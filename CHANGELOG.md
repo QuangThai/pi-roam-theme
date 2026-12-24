@@ -57,3 +57,7 @@
 - Home's tiles are cards like the others, "Models" a title of 16px; the file card's line is as quiet as the other cards'.
 - Names of groups in Search and in the composer's lists, and Viewed and All lines in Changes, are 12px labels; the files there end where the bar above them does.
 - Fixed: "Search messages for …" stood small at the far end of its row.
+- Pressed is a shade of its own on rows, tabs, the top bar's buttons, switches and the tools of Changes; a file named in a message has a clear focus ring.
+- A row reached by the keyboard never stops under New and Search or under the foot.
+- A narrow composer keeps the model's name whole and lets the figures go first.
+- Copy and Quote under an answer are no longer faded on touch screens; a shortened file name in Changes no longer runs under its counts; the Inbox's card and Search's keys end where the rest of theirs do; the list of models has the theme's scrollbar.

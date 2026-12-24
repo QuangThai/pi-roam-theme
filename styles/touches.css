@@ -186,6 +186,28 @@ body * {
 	background: var(--th-press);
 }
 
+/* The list itself, which the keyboard reaches to scroll it: its ring over New and Search, not cut by them. */
+@media (min-width: 48rem) {
+	[data-coding-sidebar] [data-coding-rail-scroll]:focus-visible {
+		outline: none;
+	}
+
+	div:has(> div > [data-coding-rail-scroll]:focus-visible) {
+		position: relative;
+
+		&::after {
+			position: absolute;
+			z-index: 3;
+			inset: 0.25rem 0 0;
+			border-radius: 0.5rem;
+			outline: 0.125rem solid var(--semantic-color-focus-ring);
+			outline-offset: -0.125rem;
+			content: "";
+			pointer-events: none;
+		}
+	}
+}
+
 /* A place leads, its sessions follow. */
 [data-coding-places] [data-coding-item-of="place"] > div > [data-coding-row] {
 	color: var(--th-text);
@@ -606,6 +628,34 @@ body * {
 	outline-offset: -0.0625rem;
 }
 
+/* What else is pressed and has no ground of Pi's for it. */
+:is([data-vcs-layout], [data-vcs-scope]):not([data-pressed]):active,
+[data-vcs-pane] [data-vcs-navigator][data-vcs-navigator]:active,
+[data-vcs-file] > header label:active,
+[data-coding-inbox] [role="tab"]:not([aria-selected="true"]):active,
+[role="dialog"][data-me] nav [data-me-section]:not([data-active]):active,
+[data-title-bar-home]:active {
+	background: var(--th-press);
+}
+
+/* The tour's button is drawn by its ground, edge included: the shade goes over it. */
+[data-onboarding-show-around]:active {
+	box-shadow: inset 0 0 0 99rem var(--th-press);
+}
+
+/* A switch keeps its two colours, a shade stronger. */
+[role="switch"]:not([data-disabled]) {
+	@media (hover: hover) {
+		&:hover {
+			filter: brightness(0.9);
+		}
+	}
+
+	&:active {
+		filter: brightness(0.8);
+	}
+}
+
 /* Pressed, a button gives a little; one that opens a list stays, as the list is placed by it. */
 @media (min-width: 48rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 	:where([data-icon-button], [data-hierarchy="primary"], [data-hierarchy="secondary"], [data-coding-pi-mark]) {
@@ -847,6 +897,11 @@ body * {
 
 	[data-command-menu] [role="option"] {
 		column-gap: 0.5rem;
+	}
+
+	/* A row's keys end where another's project does. */
+	[data-command-menu] [role="option"][data-command-row]:has(kbd) {
+		padding-inline-end: 0.75rem;
 	}
 }
 

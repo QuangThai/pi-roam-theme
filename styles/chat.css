@@ -71,6 +71,11 @@
 	color: var(--th-muted);
 }
 
+/* Quiet by their colour, not faded on top of it: on a touch screen they would be too pale to see. */
+[data-transcript-answer-foot][data-transcript-answer-foot] [data-icon-button]:not(:disabled) {
+	opacity: 1;
+}
+
 /*
  * Copy, Quote and the time are quiet marks of 14px. With a mouse they show for the answer pointed at or reached by the
  * keyboard, and always under the newest one; without a mouse they always show.
@@ -80,10 +85,6 @@
 		--semantic-dimension-size-icon: 0.875rem;
 
 		transition: opacity 150ms;
-
-		& [data-icon-button]:not(:disabled) {
-			opacity: 1;
-		}
 	}
 
 	[data-row-key]:not(:last-child, :hover, :focus-within) [data-transcript-answer-foot]:not(:has([data-popup-open])) {
