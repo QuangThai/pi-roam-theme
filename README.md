@@ -1,0 +1,120 @@
+# Clean theme
+
+A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one blue accent, and
+bots one press away in the sidebar. It
+follows each person's System, Light or Dark choice. Turned off on the Plugins page, Pi looks as it did.
+
+## How it is made
+
+At the root: what Pi and npm look for there, and what every folder uses.
+
+| File | What |
+| --- | --- |
+| `web.tsx` | Loads everything below. It replaces two parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it, and a pane's tab (`PaneTab`). It stores nothing but those two choices and sends nothing out. |
+| `server.ts` | Keeps the four settings of `settings/`. |
+| `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
+
+`styles/`
+
+| File | What |
+| --- | --- |
+| `theme.css` | One palette (`--th-*`, light and dark) and Pi's design tokens mapped onto it. Change colours here. |
+| `touches.css` | The frame around the page that tokens can't say: sidebar, tabs, dialogs, the start screen. |
+| `chat.css` | The conversation: messages, notices, the composer as one card. |
+| `markdown.css` | Markdown and its code, the same in answers, files and documents. |
+| `panes.css` | What opens beside a conversation: Changes, files, steps, documents, boards. |
+| `settings.css` | Every settings list as a rounded card. |
+| `requests.css` | What an agent asks for: its card, its sheet and the Inbox. |
+
+`icons/`
+
+| File | What |
+| --- | --- |
+| `icons.css`, `icons.svg`, `icons-LICENSE.txt` | Lucide's icons (ISC License) over Pi's, written by `npm run icons`: run it after a Pi Roam update. An icon it doesn't know shows as Pi draws it. |
+| `file-icons.css`, `file-icons.svg`, `file-icons-LICENSE.txt` | A coloured icon per file type, Pierre's (MIT License) and two of our own (PHP, databases), in the file tree, file tabs, Changes and the card under an answer. Written by `npm run file-icons` from the tables in `scripts/file-icons.mjs`. Chips in a message keep Pi's icon: the page doesn't say their file's type to a stylesheet. |
+
+`fonts/`
+
+| File | What |
+| --- | --- |
+| `fonts.css`, `*.woff2`, `*-OFL.txt` | Inter (interface) and JetBrains Mono (code), both under the SIL Open Font License, with Vietnamese. |
+
+`conversation/`
+
+| File | What |
+| --- | --- |
+| `answer-files.tsx`, `turn-files.ts`, `turn-history.ts` | The files an answer changed, as a card under it, read from the conversation's record of `edit` and `write` calls. Files a shell command changed aren't recorded, so they aren't listed; a written file has no line counts. |
+| `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
+
+`session-bar/`
+
+| File | What |
+| --- | --- |
+| `session-bar.tsx` | A session's branch, Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
+| `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`); on a phone and in the tour it stays there. |
+
+`panes/`
+
+| File | What |
+| --- | --- |
+| `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
+| `tab-in-view.ts` | A pane's open tab, scrolled to where its × can be reached. |
+
+`sidebar/`
+
+| File | What |
+| --- | --- |
+| `bots.tsx` | The sidebar's Bots group (any thing whose kind is named `<plugin>.bot`, in Pi or a place right below it) and the Projects label. |
+| `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
+| `search-key.tsx` | The key of Search (Ctrl+K, or the person's own) at the end of its row. |
+| `waiting.tsx`, `waiting-sessions.ts` | "Needs you" on the sidebar's sessions with a request the reader can answer, read from the Inbox (its newest 100). |
+
+`terminal/`
+
+| File | What |
+| --- | --- |
+| `terminal-palette.ts`, `terminal-colors.ts` | The terminal's 16 colours, and text no lighter or darker than can be read (4.5:1) on its own background, whatever a program or a prompt picks. |
+
+`settings/`
+
+| File | What |
+| --- | --- |
+| `code-type.ts`, `code-type-settings.tsx` | Text size, Code font, Code text size and Terminal text size, four rows in a person's settings (Preferences, Text and code); Pi keeps them per person. |
+
+A component's own styles stand beside it as `<name>.module.css`. `scripts/` writes the icons and runs the lab below, `test/`
+holds the tests.
+
+Rules that keep it alive across Pi's updates: tokens first; then Pi's documented extension points
+(`docs/ui-extension-points.md` in Pi Roam); a selector last, on a `data-` attribute, never on a generated class name.
+
+## Use it
+
+```sh
+npm install --ignore-scripts
+npm run deploy              # copies the theme into your default Pi and applies it; `-- <name>`: another Pi
+```
+
+Turn it off, and on again, on Pi's Plugins page. The files are copied: Pi's own `plugin install` links them, which Windows
+refuses without Developer Mode.
+
+## Try it
+
+`theme-lab` is a Pi of its own (port 8810, its own data), so the Pi people work with is never touched.
+
+```sh
+npm install --ignore-scripts
+npm run lab -- start    # copies the theme in, starts theme-lab, prints a sign-in link (single use, keep it private)
+npm run lab -- apply    # after a change; then reload the page (package.json changed: stop and start)
+npm run lab -- off      # Pi's own look; `on` brings the theme back
+npm run shots           # pictures with and without the theme, light and dark, into shots/
+npm run lab -- stop
+```
+
+`npm run check` checks types and lint. `npm test` checks that every token and attribute named still exists in the
+installed Pi Roam and that text meets WCAG AA (4.5:1) in both palettes: run it after every Pi Roam update.
+
+`"SF Mono"` is the code font until a person picks another in their settings, so a computer that has it installed under that name
+shows it, any other JetBrains Mono. It is not in this repository: Apple's licence allows it
+only for mock-ups of software for Apple's own platforms and forbids embedding it.
+
+Made for Pi Roam 1.11.0. Not covered: widgets' own colours, code highlighting, the logos.

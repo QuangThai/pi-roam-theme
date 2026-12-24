@@ -1,0 +1,106 @@
+// The theme on the page: its colours, type and corners through Pi Roam's design tokens (styles/theme.css), what tokens
+// can't say (styles/touches.css for the frame, styles/chat.css for the conversation), two groups of the sidebar
+// (sidebar/bots.tsx), and the files an answer changed above the row under it, Pi's own row kept
+// (conversation/answer-files.tsx). Turning the plugin off brings Pi's own look back whole.
+
+// biome-ignore assist/source/organizeImports: the order of these imports is the order of the built stylesheet.
+import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
+import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { CodingRailRows, CodingRailSections, SessionHere } from "@earendil-works/pi-roam/v1/web/coding";
+import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
+import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
+import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
+import { AnswerFootWithFiles } from "./conversation/answer-files.tsx";
+import { Bots, ProjectsLabel } from "./sidebar/bots.tsx";
+import { CodeFont, CodeSize, TerminalSize, TextSize } from "./settings/code-type.ts";
+import {
+	CodeFontPicker,
+	CodeSizePicker,
+	CodeTypeHold,
+	TerminalSizePicker,
+	TextSizePicker,
+} from "./settings/code-type-settings.tsx";
+import { ConversationNotes } from "./conversation/conversation-notes.tsx";
+import { messages } from "./messages.ts";
+import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
+import { PlaceStatus } from "./sidebar/place-status.tsx";
+import { themePlugin } from "./plugin.ts";
+import { SearchKey } from "./sidebar/search-key.tsx";
+import { SessionBar } from "./session-bar/session-bar.tsx";
+import { SessionShare } from "./session-bar/session-share.tsx";
+import { TabInView } from "./panes/tab-in-view.ts";
+import { TerminalColors } from "./terminal/terminal-colors.ts";
+import { WaitingSessions } from "./sidebar/waiting.tsx";
+import "./fonts/fonts.css";
+import "./styles/theme.css";
+import "./styles/touches.css";
+import "./styles/chat.css";
+import "./styles/markdown.css";
+import "./icons/icons.css";
+import "./icons/file-icons.css";
+import "./styles/panes.css";
+import "./styles/settings.css";
+import "./styles/requests.css";
+
+export default defineFacet((_host, self) => {
+	self.contribute(Translations, [
+		...messages.translations,
+		// The add menu's last item is "New…" in English, which reads as cut off: named as the sidebar's menu names it.
+		{ namespace: "pi.coding", locale: "en", override: true, messages: { newThing: "New thing…" } },
+		// "CH 99%" under the composer: how much of the last request the provider had kept.
+		{
+			namespace: "pi.transcript",
+			locale: "en",
+			override: true,
+			messages: {
+				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
+			},
+		},
+	]);
+	self.contribute(Components, [
+		componentOf(AnswerFoot, AnswerFootWithFiles, { replaces: true }),
+		componentOf(PaneTab, PaneTabWithMenu, { replaces: true }),
+		componentOf(SessionHere, SessionShare, { replaces: true }),
+	]);
+	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionBar });
+	pageHold(self, CodeTypeHold);
+	preferenceView(self, {
+		preference: TextSize,
+		title: messages.message("textSize"),
+		group: messages.message("codeGroup"),
+		description: messages.message("textSizeHint"),
+		component: TextSizePicker,
+	});
+	preferenceView(self, {
+		preference: CodeFont,
+		title: messages.message("codeFont"),
+		group: messages.message("codeGroup"),
+		description: messages.message("codeFontHint"),
+		component: CodeFontPicker,
+	});
+	preferenceView(self, {
+		preference: CodeSize,
+		title: messages.message("codeSize"),
+		group: messages.message("codeGroup"),
+		description: messages.message("codeSizeHint"),
+		component: CodeSizePicker,
+	});
+	preferenceView(self, {
+		preference: TerminalSize,
+		title: messages.message("terminalSize"),
+		group: messages.message("codeGroup"),
+		component: TerminalSizePicker,
+	});
+	pageHold(self, TerminalColors);
+	pageHold(self, ConversationNotes);
+	pageHold(self, TabInView);
+	pageHold(self, WaitingSessions);
+	pageHold(self, SearchKey);
+	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
+	// After Pinned (10), before the places (50).
+	self.contribute(CodingRailSections, [
+		{ slot: "body", part: themePlugin.id("bots"), order: 20, component: Bots },
+		{ slot: "body", part: themePlugin.id("projects"), order: 49, component: ProjectsLabel },
+	]);
+});

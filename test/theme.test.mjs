@@ -1,0 +1,203 @@
+// What a stylesheet can promise without a page: every token it sets exists in this Pi Roam, both dark blocks agree, and
+// text stays readable (WCAG AA) on what it is drawn on, in light and dark.
+
+import assert from "node:assert/strict";
+import { globSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const touches = [
+	"styles/touches.css",
+	"styles/chat.css",
+	"styles/panes.css",
+	"styles/settings.css",
+	"icons/file-icons.css",
+	"styles/requests.css",
+]
+	.map((name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8"))
+	.join("\n");
+const css = readFileSync(new URL("../styles/theme.css", import.meta.url), "utf8");
+const pi = readFileSync(
+	new URL("../node_modules/@earendil-works/design-tokens/dist/elanor/tokens.css", import.meta.url),
+	"utf8",
+);
+/** The palettes in the order written: light, the device's dark, the person's dark. */
+const [light, device, dark] = css
+	.split(/:root[^{]*\{/)
+	.slice(1)
+	.map((block) =>
+		Object.fromEntries([...block.split("}")[0].matchAll(/--th-([a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]])),
+	);
+
+const luminance = (hex) => {
+	const [r, g, b] = [1, 3, 5]
+		.map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
+		.map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+	const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+	return (high + 0.05) / (low + 0.05);
+};
+
+test("sets only tokens this Pi Roam has", () => {
+	const known = new Set([...pi.matchAll(/^\s*(--semantic-[a-z0-9-]+):/gm)].map((m) => m[1]));
+	const set = [...css.matchAll(/^\s*(--semantic-[a-z0-9-]+):/gm)].map((m) => m[1]);
+	assert.ok(set.length > 80);
+	assert.deepEqual(
+		set.filter((name) => !known.has(name)),
+		[],
+	);
+});
+
+test("uses only palette colours that exist, in light and dark", () => {
+	const used = new Set([...css.matchAll(/var\(--th-([a-z-]+)\)/g)].map((m) => m[1]));
+	assert.deepEqual(
+		[...used].filter((name) => !(name in light) || !(name in dark)),
+		[],
+	);
+	assert.deepEqual(Object.keys(light), Object.keys(dark));
+});
+
+test("the device's dark and the person's dark are the same", () => assert.deepEqual(device, dark));
+
+for (const [name, p] of Object.entries({ light, dark }))
+	test(`${name}: text is readable`, () => {
+		const grounds = ["canvas", "surface", "rail", "soft", "soft-hover"];
+		const pairs = [
+			...["text", "muted", "link"].flatMap((ink) =>
+				grounds.map((ground) => [p[ink], p[ground], `${ink} on ${ground}`]),
+			),
+			...["red", "amber", "green"].flatMap((ink) =>
+				["canvas", "surface", `${ink}-soft`].map((ground) => [p[ink], p[ground], `${ink} on ${ground}`]),
+			),
+			[p.link, p["blue-soft"], "link on blue-soft"],
+			...["rail", "soft", "soft-hover"].map((ground) => [p.red, p[ground], `red on ${ground}`]),
+			...["accent", "accent-hover", "accent-press", "red-fill", "amber-fill", "green-fill"].map((fill) => [
+				"#ffffff",
+				p[fill],
+				`white on ${fill}`,
+			]),
+			...["inverse", "inverse-hover"].map((fill) => [p["inverse-text"], p[fill], `inverse text on ${fill}`]),
+		];
+		const poor = pairs.map(([a, b, what]) => [contrast(a, b), what]).filter(([ratio]) => ratio < 4.5);
+		assert.deepEqual(
+			poor.map(([ratio, what]) => `${what}: ${ratio.toFixed(2)}`),
+			[],
+		);
+		for (const ground of ["canvas", "surface"])
+			assert.ok(contrast(p.switch, p[ground]) >= 3, `the switch on ${ground}`);
+	});
+
+test("the touches name only attributes this Pi Roam draws", () => {
+	const folder = new URL("../node_modules/@earendil-works/", import.meta.url);
+	const code = ["pi-roam/plugins", "pi-roam/src", "elanor-react/dist", "elanor-markdown/dist"]
+		.flatMap((part) =>
+			readdirSync(new URL(part, folder), { recursive: true, withFileTypes: true })
+				.filter((file) => file.isFile() && /\.(tsx|js)$/.test(file.name))
+				.map((file) => readFileSync(join(file.parentPath, file.name), "utf8")),
+		)
+		.join("\n");
+	const names = new Set([...touches.matchAll(/\[(data-[a-z-]+)/g)].map((m) => m[1]));
+	// This theme's own, drawn by its parts.
+	const mine = globSync(["*.tsx", "!(node_modules|shots)/*.tsx"], {
+		cwd: fileURLToPath(new URL("..", import.meta.url)),
+	})
+		.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"))
+		.join("\n");
+	for (const name of names) if (name.startsWith("data-quangthai-") && mine.includes(name)) names.delete(name);
+	// Set on the page by Pi's own script, not in a component.
+	names.delete("data-color-scheme");
+	assert.ok(names.size > 0);
+	assert.deepEqual(
+		[...names].filter((name) => !code.includes(name)),
+		[],
+	);
+	assert.doesNotMatch(touches, /_module|module_|chord_/, "a generated class name");
+});
+
+test("every Lucide icon still covers exactly one of Pi's (else: npm run icons)", () => {
+	const icons = readFileSync(new URL("../icons/icons.css", import.meta.url), "utf8");
+	const folder = new URL("../node_modules/@earendil-works/elanor-icons-react/dist/", import.meta.url);
+	const drawn = new Set(
+		readdirSync(folder)
+			.filter((name) => name.endsWith(".js"))
+			.map(
+				(name) =>
+					/createIcon\("[^"]+", "[^"]+", "([^"]+)"\)/.exec(readFileSync(new URL(name, folder), "utf8"))?.[1],
+			),
+	);
+	drawn.delete(undefined);
+	const tests = new Set([...icons.matchAll(/\[d(\^?)="([^"]+)"\]/g)].map((m) => `${m[1]}${m[2]}`));
+	assert.ok(tests.size > 100);
+	const wrong = [...tests].filter((test) => {
+		const start = test.startsWith("^");
+		const path = start ? test.slice(1) : test;
+		return [...drawn].filter((d) => (start ? d.startsWith(path) : d === path)).length !== 1;
+	});
+	assert.deepEqual(wrong, []);
+});
+
+test("every file icon stands on a drawing, and no drawing styles another (else: npm run file-icons)", () => {
+	const icons = readFileSync(new URL("../icons/file-icons.css", import.meta.url), "utf8");
+	const svg = readFileSync(new URL("../icons/file-icons.svg", import.meta.url), "utf8");
+	const at = new Set([...svg.matchAll(/translate\((\d+) (\d+)\)/g)].map((m) => `${m[1]} ${m[2]}`));
+	const half = Number(/--th-file-dark: -(\d+)px/.exec(icons)[1]);
+	const used = [...icons.matchAll(/--th-file-x: -?(\d+)(?:px)?;\s*--th-file-y: -?(\d+)(?:px)?;/g)];
+	assert.ok(used.length > 40);
+	for (const [, x, y] of used)
+		assert.ok(at.has(`${x} ${y}`) && at.has(`${x} ${Number(y) + half}`), `a drawing at ${x} ${y}`);
+	assert.doesNotMatch(svg, /<style|class=|id=/);
+	const page = readFileSync(
+		new URL("../node_modules/@earendil-works/elanor-icons-react/dist/description.js", import.meta.url),
+		"utf8",
+	);
+	assert.ok(page.includes(/\[d="([^"]+)"\]/.exec(icons)[1]), "Pi's own drawing of a file");
+});
+
+test("the card and the bar use only tokens and colours that exist", () => {
+	const card = ["conversation/answer-files", "session-bar/session-bar", "conversation/conversation-notes"]
+		.map((name) => readFileSync(new URL(`../${name}.module.css`, import.meta.url), "utf8"))
+		.join("\n");
+	for (const [, name] of card.matchAll(/var\((--[a-z0-9-]+)/g))
+		assert.ok(name.startsWith("--th-") ? name.slice(5) in light : pi.includes(`${name}:`), name);
+});
+
+test("Failed is said in every language of Pi's, in its own word", () => {
+	const folder = new URL("../node_modules/@earendil-works/pi-roam/plugins/translations/catalogs/", import.meta.url);
+	const languages = readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+	assert.ok(languages.length > 0);
+	for (const { name } of languages) {
+		const word = /markFailed: "([^"]+)"/.exec(readFileSync(new URL(`${name}/sessions.ts`, folder), "utf8"))[1];
+		assert.match(touches, new RegExp(`:lang\\(${name}\\) \\[data-session-mark="failed"\\][^}]*content: "${word}"`));
+	}
+});
+
+test("the bar opens views Pi still has", () => {
+	const bar = readFileSync(new URL("../session-bar/session-bar.tsx", import.meta.url), "utf8");
+	for (const [, plugin, part] of bar.matchAll(/= "pi\.([a-z]+)\.([a-z]+)";/g)) {
+		const contract = new URL(
+			`../node_modules/@earendil-works/pi-roam/plugins/${plugin}/contract.web.ts`,
+			import.meta.url,
+		);
+		assert.match(readFileSync(contract, "utf8"), new RegExp(`sidePart<.*>\\("${part}"\\)`));
+	}
+});
+
+test("every font and size offered is one the server takes, and every setting has its words", async () => {
+	const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+	const type = read("settings/code-type.ts");
+	const [fonts, sizes] = [...type.matchAll(/schema: oneOf\(([^)]+)\)/g)].map((m) => m[1].split(/,\s*/));
+	const offered = [.../CODE_FONTS = \{([^}]+)\}/.exec(type)[1].matchAll(/^\s*"?([A-Za-z ]+?)"?:/gm)].map((m) => m[1]);
+	assert.deepEqual(
+		fonts.map((name) => name.replaceAll('"', "")),
+		offered,
+	);
+	assert.deepEqual(sizes, /TERMINAL_SIZES = \[([^\]]+)\]/.exec(type)[1].split(", "));
+	assert.match(
+		read("web.tsx"),
+		/contribute\(Translations, \[\s+\.\.\.messages\.translations/,
+		"else a title shows as its key",
+	);
+});
