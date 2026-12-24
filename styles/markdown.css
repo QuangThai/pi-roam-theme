@@ -1,0 +1,147 @@
+/*
+ * Markdown wherever Pi shows it: an answer, a file beside the conversation, a document. One scale for all three.
+ */
+
+/* 14px text, blocks 10px apart, headings that lead without shouting. */
+[data-text-context="prose"] {
+	color: color-mix(in oklab, var(--th-text) 92%, var(--th-canvas));
+}
+
+[data-text-context="prose"] > * {
+	margin-block: 0;
+}
+
+[data-text-context="prose"] > * + * {
+	margin-block-start: 0.65rem;
+}
+
+[data-text-context="prose"] :is(h1, h2, h3, h4, h5, h6) {
+	color: var(--th-text);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+[data-text-context="prose"] h1 {
+	font-size: 1.25rem;
+}
+
+[data-text-context="prose"] h2 {
+	font-size: 1.125rem;
+}
+
+[data-text-context="prose"] h3 {
+	font-size: 1rem;
+}
+
+[data-text-context="prose"] :is(h4, h5, h6) {
+	font-size: 0.875rem;
+}
+
+[data-text-context="prose"] > * + :is(h1, h2, h3, h4, h5, h6) {
+	margin-block-start: 1.25rem;
+}
+
+[data-text-context="prose"] > :is(h1, h2, h3, h4, h5, h6) + * {
+	margin-block-start: 0.5rem;
+}
+
+[data-text-context="prose"] li {
+	margin-inline-start: 1.25rem;
+}
+
+[data-text-context="prose"] li + li {
+	margin-block-start: 0.25rem;
+}
+
+[data-text-context="prose"] li::marker {
+	color: var(--th-muted);
+}
+
+[data-text-context="prose"] :is(th, td) {
+	padding: 0.45rem 0.75rem;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+[data-text-context="prose"] :is(th, td):first-child {
+	padding-inline-start: 0;
+}
+
+/* A quote: a bar beside it, no ornament. */
+[data-text-context="prose"] blockquote {
+	padding-inline-start: 0.875rem;
+	border-inline-start: 2px solid var(--th-strong);
+	color: var(--th-muted);
+}
+
+[data-text-context="prose"] blockquote::before {
+	content: none;
+}
+
+/* Code: a quiet box with a hairline; one size, 13px, in a box as among words. */
+[data-text-context="prose"] [data-code-snippet] {
+	border: 1px solid var(--th-edge);
+	border-radius: 0.5rem;
+	background: var(--th-surface);
+}
+
+[data-text-context="prose"] pre {
+	padding: 0.75rem 3rem 0.75rem 0.875rem;
+}
+
+[data-text-context="prose"] pre code {
+	font-variant-ligatures: none;
+	font-size: var(--th-code-size, 0.8125rem);
+	line-height: 1.55;
+}
+
+[data-text-context="prose"] [data-code-snippet] > span:last-child {
+	background: transparent;
+}
+
+[data-text-context="prose"] :not(pre) > code {
+	padding: 0.1em 0.35em;
+	border-radius: 0.25rem;
+	background: color-mix(in oklab, var(--th-text) 10%, transparent);
+	font-size: var(--th-code-size, 0.8125rem);
+	line-height: 1;
+}
+
+/* A document's blocks each follow a marker of Pi's, which takes no room: the first has none above it. */
+[data-markdown-documents-text] [data-text-context="prose"] > [data-markdown-documents-block]:first-child + * {
+	margin-block-start: 0;
+}
+
+/* A table's lines, its head told apart by weight alone. */
+[data-text-context="prose"] th {
+	color: var(--th-text);
+	font-weight: 600;
+}
+
+[data-text-context="prose"] hr,
+[data-text-context="prose"] > * + [role="separator"],
+[data-text-context="prose"] > [role="separator"] + * {
+	margin-block-start: 1.25rem;
+}
+
+/* A task: its box, whose 24px hold 4px of air, starts where a bullet's words would lack it. */
+[data-text-context="prose"] li:has(> [role="checkbox"]) {
+	margin-inline-start: 1.5rem;
+}
+
+/* A list in a list goes on with its lines. */
+[data-text-context="prose"] li > :is(ul, ol) {
+	margin-block-start: 0.25rem;
+}
+
+[data-text-context="prose"] blockquote > * {
+	color: inherit;
+}
+
+[data-text-context="prose"] :is(th, td):last-child {
+	padding-inline-end: 0;
+}
+
+[data-text-context="prose"] img {
+	border-radius: 0.5rem;
+}

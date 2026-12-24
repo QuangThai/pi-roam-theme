@@ -1,0 +1,430 @@
+/*
+ * The conversation: messages, Markdown and the composer. As touches.css, it names Pi's data attributes and plain HTML
+ * elements inside them, never a generated class. Numbers are one scale: 4, 6, 8, 10, 14, 16 px.
+ */
+
+/* What you said: a soft bubble at the end of the line. */
+[data-transcript-user] > div:first-child {
+	padding: 0.5rem 0.875rem;
+	border-radius: 1rem;
+	background: var(--th-soft);
+}
+
+/* A file or a mention in it, a shade off the bubble. */
+[data-transcript-user] [data-chip-kind] {
+	margin-inline-end: 0.125rem;
+	background: color-mix(in oklab, var(--th-text) 9%, transparent);
+	box-shadow: none;
+}
+
+/*
+ * A file or a mention among words: a label a step smaller than them, with room on all four sides, 6px corners as the
+ * other small things. It is lower than their line, so a line with one is as tall as any other.
+ */
+:is([data-text-context="prose"], [data-transcript-user], [role="textbox"]) [data-chip-kind="mention"] {
+	box-sizing: border-box;
+	min-block-size: 0;
+	block-size: 1.25rem;
+	margin-block: 0;
+	padding: 0 0.4375rem 0 0.375rem;
+	border-radius: 0.375rem;
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+	vertical-align: middle;
+	/* On the words' own baseline. */
+	position: relative;
+	inset-block-start: -1px;
+}
+
+:is([data-text-context="prose"], [data-transcript-user], [role="textbox"]) [data-chip-kind="mention"] :is(span, bdi) {
+	font-size: inherit;
+}
+
+:is([data-text-context="prose"], [data-transcript-user], [role="textbox"]) [data-chip-kind="mention"] svg {
+	max-inline-size: 1rem;
+	max-block-size: 1rem;
+	zoom: 0.875;
+}
+
+:is([data-text-context="prose"], [data-transcript-user], [role="textbox"])
+	[data-chip-kind="mention"]
+	> span:has(> svg:only-child) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* While you write, no taller than the line: the box would grow as it lands. */
+/* A phone's words are 16px. */
+@media (max-width: 47.99rem) {
+	:is([data-text-context="prose"], [data-transcript-user], [role="textbox"]) [data-chip-kind="mention"] {
+		font-size: 0.875rem;
+	}
+}
+
+/* What was asked is set as what was answered. */
+[data-transcript-user] > div:first-child {
+	line-height: 1.625;
+}
+
+/* The time in it, readable on the bubble's own ground. */
+[data-transcript-user] time,
+[data-transcript-answer-foot] time {
+	color: var(--th-muted);
+}
+
+/* Copy, Quote and the time, clear of what they belong to. */
+[data-transcript-answer-foot] {
+	margin-block-start: 0.375rem;
+	color: var(--th-muted);
+}
+
+/* What went wrong: its sign on its title's line, room around its words. */
+[data-notice] {
+	padding-block: 0.375rem;
+	border-radius: 0.75rem;
+}
+
+[data-notice] > span:first-child {
+	translate: 0 2px;
+}
+
+/* The composer is one card, its words, its model and Send inside it. */
+[data-main-foot],
+[data-coding-start-composer] {
+	container: quangthai-composer / inline-size;
+}
+
+[data-composer][data-composer] {
+	gap: 0;
+	padding: 0;
+	border: 1px solid var(--th-strong);
+	border-radius: 1rem;
+	background: var(--th-surface);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+	transition: border-color 120ms;
+}
+
+[data-composer][data-composer]:focus-within {
+	border-color: color-mix(in oklab, var(--th-strong), var(--th-text) 10%);
+}
+
+[data-composer] [data-composer-field][data-composer-field] {
+	gap: 0.625rem;
+	padding: 0.5rem;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+[data-composer] [data-composer-field] [role="textbox"] {
+	min-block-size: 3.5rem;
+	padding: 0.375rem 1rem 0.5rem;
+}
+
+[data-composer-footer][data-composer-footer],
+[data-composer-footer][data-composer-footer] > *,
+[data-composer-footer] [data-composer-figures] {
+	align-items: center;
+}
+
+[data-composer] [data-composer-footer][data-composer-footer] {
+	margin-inline: 0.5rem;
+	margin-block-end: 0.5rem;
+	color: var(--th-muted);
+}
+
+[data-composer-footer] :is([data-providers-picker], [data-figure]) {
+	align-items: center;
+	min-block-size: 1.75rem;
+	padding-block: 0;
+	color: var(--th-muted);
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+[data-composer-footer] [data-providers-picker] :is(span) {
+	color: inherit;
+	font-size: inherit;
+	font-weight: 400;
+	line-height: inherit;
+}
+
+[data-composer-footer] :is([data-providers-picker], [data-figure]):hover {
+	color: var(--th-text);
+}
+
+/* Send is the one filled round button. */
+[data-composer] [data-composer-send][data-composer-send] {
+	border-radius: 999px;
+	background: var(--th-accent);
+	color: #ffffff;
+}
+
+[data-composer] [data-composer-send][data-composer-send]:hover {
+	background: var(--th-accent-hover);
+}
+
+[data-composer] [data-composer-send][data-composer-send][data-disabled] {
+	background: var(--th-soft-press);
+	color: var(--th-muted);
+	opacity: 1;
+}
+
+/* Stop stands where Send does, in its shape. */
+[data-composer] [data-composer-stop][data-composer-stop] {
+	border-radius: 999px;
+	background: var(--th-text);
+	color: var(--th-canvas);
+}
+
+[data-composer] [data-composer-stop][data-composer-stop]:hover {
+	background: color-mix(in oklab, var(--th-text) 85%, var(--th-canvas));
+}
+
+/* The model and the figures stand on Send's own row, between Attach and Send, in a pane as in the whole window. */
+@media (min-width: 48rem) {
+	@container quangthai-composer (min-width: 0) {
+		[data-composer] [data-composer-footer][data-composer-footer] {
+			position: relative;
+			z-index: 1;
+			flex-wrap: nowrap;
+			min-block-size: 2rem;
+			margin-block: -2.5rem 0.5rem;
+			margin-inline: 2.75rem 3rem;
+			pointer-events: none;
+		}
+
+		[data-composer-footer] :is(button, a, input, [role="combobox"]) {
+			pointer-events: auto;
+		}
+
+		/* A long model name gives way, never the row. */
+		[data-composer-footer][data-composer-footer] > * {
+			flex-wrap: nowrap;
+			min-inline-size: 0;
+		}
+
+		[data-composer-footer][data-composer-footer] > :last-child {
+			flex: none;
+			margin-inline-start: auto;
+		}
+
+		/* Pi's short words ("med") are for less room than this. */
+		[data-composer-footer] [data-providers-thinking] span > span:first-child:not(:last-child) {
+			display: inline;
+		}
+
+		[data-composer-footer] [data-providers-thinking] span > span:last-child:not(:first-child) {
+			display: none;
+		}
+	}
+
+	/* The narrowest pane keeps the model and its level: where it runs and what it cost show again with more room. */
+	@container quangthai-composer (max-width: 22rem) {
+		[data-composer-footer] :is([data-sessions-location], [data-composer-figures]) {
+			display: none;
+		}
+	}
+
+	@container quangthai-composer (min-width: 22rem) and (max-width: 30rem) {
+		[data-composer-footer] [data-figure="context"] [role="meter"] {
+			inline-size: 1.25rem;
+			min-inline-size: 0;
+		}
+	}
+}
+
+/* The rows fade out behind the composer instead of being cut at its edge. */
+[data-coding-session] [data-composer][data-composer] {
+	position: relative;
+
+	&::before {
+		position: absolute;
+		inset-block: -1.25rem calc(100% + 1px);
+		inset-inline: -0.5rem;
+		background: linear-gradient(transparent, var(--th-canvas));
+		content: "";
+		pointer-events: none;
+	}
+}
+
+/*
+ * What Pi has to say about the next message (an archived subagent comes back, no model answers) is the card's own head:
+ * its corners the card's, a line under it, its icon and words on the field's lines. Only the icon keeps the warning's colour.
+ */
+[data-composer] [data-composer-state][data-semantic] {
+	align-items: center;
+	min-block-size: 2.25rem;
+	padding: 0.125rem 0.5rem 0.125rem 2.125rem;
+	border-radius: 0.9375rem 0.9375rem 0 0;
+	border-block-end: 1px solid var(--th-edge);
+	background: var(--th-soft);
+	color: var(--th-muted);
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+
+	& > span:first-child {
+		margin-block: 0;
+		translate: none;
+	}
+
+	& > div {
+		margin-block: 0;
+	}
+}
+
+/* Stop's square is full: what is running is told by its weight. */
+[data-composer][data-composer] [data-composer-stop][data-composer-stop] svg:has(> path:first-child) {
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	border-radius: 0.125rem;
+	background: currentColor;
+	mask: none;
+}
+
+[data-composer] [data-composer-stop] svg path {
+	display: none;
+}
+
+/* Who a message is from, when not from you: the icon small and apart from the name. */
+[data-transcript-sender] svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	margin-inline-end: 0.375rem;
+	vertical-align: -0.125rem;
+}
+
+[data-transcript-sender] {
+	font-size: 0.8125rem;
+}
+
+/* A message that waits its turn: paler than one sent, still readable. */
+[data-transcript-user][data-pending] > div:first-child {
+	opacity: 0.8;
+}
+
+[data-transcript-user][data-pending] [data-transcript-note] {
+	color: var(--th-muted);
+}
+
+/* What a composer part puts in the title bar leaves only its marker here: no gap for it beside Send. */
+[data-composer] span:has(> [data-title-bar-marker]):not(:has(> :not([data-title-bar-marker]))) {
+	display: none;
+}
+
+/* A failure explained (conversation-notes.tsx): its sentence stands for the raw words until they are asked for. */
+[data-notice][data-quangthai-explained] > [data-open] {
+	order: 2;
+}
+
+[data-notice][data-quangthai-explained=""] > [data-open],
+[data-row-key][data-quangthai-repeated] {
+	display: none;
+}
+
+/*
+ * What a run did, in one quiet line: a step smaller than the answer, as tall as its words need, and its time and arrow
+ * right after the words. An answer that takes the line's place (`alone`) counts on the same height, so nothing moves.
+ */
+[data-transcript-activity] {
+	font-size: 0.8125rem;
+}
+
+@media (pointer: fine) {
+	:is([data-transcript-activity], [data-transcript-alone]) {
+		--semantic-dimension-size-large: 1.75rem;
+		--semantic-dimension-size-medium: 1.75rem;
+	}
+}
+
+[data-transcript-activity] {
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	gap: 0.5rem;
+}
+
+/* The words give the line its width: Pi lays them over it, for steps turning by. */
+[data-transcript-activity] > span:not([aria-hidden], [data-transcript-working]) {
+	flex: 0 1 auto;
+}
+
+[data-transcript-activity] > span:not([aria-hidden], [data-transcript-working]) > span {
+	display: block;
+	position: relative;
+	inset-inline: auto;
+}
+
+/* Of the steps laid out to turn by, the one that shows sets the width: the arrow stays put under the pointer. */
+[data-transcript-activity] > span:not([data-transcript-working]) > span > [aria-hidden="true"] {
+	inline-size: 0;
+	min-inline-size: 100%;
+}
+
+[data-transcript-activity] > [aria-hidden] {
+	font-size: inherit;
+	line-height: 1.5rem;
+}
+
+/* The mark of a run going on, off its words by the line's gap. */
+[data-transcript-activity] > [data-transcript-working] {
+	margin-inline-end: 0;
+}
+
+/* Lit by its words alone, without a bar behind them. */
+[data-transcript-activity][data-transcript-activity]::before {
+	inset-inline: -0.375rem;
+	background: none;
+}
+
+/* The thinking levels are Pi's own words, in small letters: named as the menus around them are, "Medium". */
+[data-providers-thinking],
+[data-providers-levels] [data-providers-level],
+[data-command-row]:is(
+		[data-command-row="off"],
+		[data-command-row="minimal"],
+		[data-command-row="low"],
+		[data-command-row="medium"],
+		[data-command-row="high"],
+		[data-command-row="xhigh"],
+		[data-command-row="max"]
+	) {
+	text-transform: capitalize;
+}
+
+/*
+ * "xhigh" reads as a slip of the keys: "Extra High" is written over it, at the size its place has. The button doesn't
+ * say its level itself, the field it keeps beside it does.
+ */
+@property --th-level-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 14px;
+}
+
+[data-providers-thinking]:has(~ input[value="xhigh"]),
+[data-providers-level="xhigh"],
+[data-command-row="xhigh"] {
+	--th-level-size: 1em;
+}
+
+:is(
+		[data-providers-thinking]:has(~ input[value="xhigh"]) > span,
+		[data-providers-level="xhigh"] > div:first-child,
+		[data-command-row="xhigh"] > [data-command-label]
+	) {
+	display: flex;
+	font-size: 0;
+
+	&::after {
+		font-size: var(--th-level-size);
+		content: "Extra High";
+	}
+}
+
+/* The time in a question's bubble, on the line of its last words. */
+[data-transcript-user] time {
+	position: relative;
+	inset-block-end: 0.11rem;
+}

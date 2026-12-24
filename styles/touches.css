@@ -1,0 +1,714 @@
+/*
+ * What tokens can't say, kept short. Only Pi's own data attributes are named, never its generated class names, and
+ * nothing here moves or hides a part: when Pi renames one, that touch is lost and the page still works.
+ */
+
+/*
+ * Scrollbars as thin as the lines, but for the boxes that draw their own (the sidebar, the composer): the browser's stay
+ * hidden there, or Windows shows its arrows on both edges. `:where`, so any rule of Pi's still wins.
+ */
+@supports not selector(::-webkit-scrollbar) {
+	:where(:not([data-id$="-viewport"])) {
+		scrollbar-color: var(--th-strong) transparent;
+		scrollbar-width: thin;
+	}
+}
+
+/* Chromium and Safari take these only without the two above: a round thumb, no arrows, no track. */
+@media (pointer: fine) {
+	:where(:not([data-id$="-viewport"]))::-webkit-scrollbar {
+		width: 0.625rem;
+		height: 0.625rem;
+	}
+
+	:where(:not([data-id$="-viewport"]))::-webkit-scrollbar-thumb {
+		border: 2px solid transparent;
+		border-radius: 999px;
+		background: var(--th-strong) content-box;
+	}
+
+	:where(:not([data-id$="-viewport"]))::-webkit-scrollbar-thumb:hover {
+		background: var(--th-switch) content-box;
+	}
+
+	:where(:not([data-id$="-viewport"]))::-webkit-scrollbar-button {
+		display: none;
+	}
+
+	:where(:not([data-id$="-viewport"]))::-webkit-scrollbar-corner,
+	:where(:not([data-id$="-viewport"]))::-webkit-scrollbar-track {
+		background: transparent;
+	}
+}
+
+/* Code reads as typed: `&&` and `=>` stay two characters. Important, as Pi's `font:` shorthands reset it on each part. */
+body,
+body * {
+	/* biome-ignore lint/complexity/noImportantStyles: Pi's shorthands would win otherwise. */
+	font-variant-ligatures: no-contextual !important;
+}
+
+/* The sidebar on a ground of its own. Its canvas token is set, not only its background, so its fades match. */
+[data-coding-sidebar] {
+	--semantic-color-background-canvas: var(--th-rail);
+	background: var(--th-rail);
+}
+
+/* New as the sidebar's one button; its menu (⋯) shares the frame. The compact sidebar has no such row. */
+[data-coding-rail-actions] > :has(> [data-coding-new]) {
+	margin-block-end: var(--semantic-dimension-space-gap-x-small);
+	background: var(--th-surface);
+	box-shadow: inset 0 0 0 1px var(--th-strong);
+}
+
+@media (hover: hover) {
+	[data-coding-rail-actions] > :has(> [data-coding-new]:hover) {
+		background: var(--th-soft);
+	}
+
+	/* The home page's tiles and a file named in a message. */
+	[data-app-tile]:hover,
+	[data-mention-open]:hover [data-chip-kind="mention"] {
+		background: var(--th-soft-hover);
+	}
+}
+
+[data-coding-rail-actions] [data-coding-new][data-coding-new] {
+	color: var(--th-text);
+	font-weight: 500;
+}
+
+/* New, Search and every row below are one height. */
+@media (min-width: 48rem) {
+	[data-coding-rail-actions] [data-icon-start][data-icon-start] {
+		min-block-size: 2rem;
+	}
+}
+
+/* Groups stand the same way apart. */
+[data-coding-pinned] [role="group"] {
+	margin-block-end: 0;
+}
+
+/* The open session is told by its ground and full colour; its weight stays, so its name doesn't shift. */
+[data-coding-rail] :is([data-coding-row], [data-coding-thing])[data-active] {
+	color: var(--th-text);
+	font-weight: 400;
+}
+
+/* Pi's own group labels as bots.module.css draws this theme's. */
+[data-coding-rail] :is([data-coding-pinned-label], [data-coding-things-label]) {
+	min-block-size: 1.75rem;
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+/* A row pointed at and the open one next to it stay two shapes. */
+[data-coding-rail] ul:has(> li > div > [data-coding-row]),
+[data-coding-rail] ul:has(> [data-quangthai-bot]),
+[data-coding-archive] ul {
+	gap: 0.125rem;
+}
+
+[data-coding-rail] li:has(> div > [data-coding-row]) > div ~ *,
+[data-coding-level] > [data-coding-archive],
+[data-coding-archive] li > button ~ * {
+	margin-block-start: 0.125rem;
+}
+
+/* A place leads, its sessions follow in the quiet colour until pointed at or open. */
+[data-coding-places] [data-coding-item-of="place"] > div > [data-coding-row] {
+	color: var(--th-text);
+	font-weight: 500;
+}
+
+[data-coding-places] [data-coding-row]:hover {
+	color: var(--th-text);
+}
+
+/* Sidebar rows on one 10px inset, their time or place quieter than their name. */
+[data-coding-rail] {
+	--rail-row-start: 0.625rem;
+	--rail-row-end: 0.625rem;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Icons that wait to be needed are quiet, and come forward when pointed at. */
+[data-icon-button][data-hierarchy="tertiary"][data-semantic="neutral"] {
+	color: var(--th-muted);
+}
+
+[data-icon-button][data-hierarchy="tertiary"][data-semantic="neutral"]:is(
+		:hover,
+		[aria-pressed="true"],
+		[data-popup-open]
+	) {
+	color: var(--th-text);
+}
+
+/*
+ * An icon button lights up whole: Pi draws the small one's ground at the icon's size, which at 16px leaves nothing around
+ * the icon. 28px alone in a bar, its margin giving the extra back so nothing moves; 24px inside a row or a tab.
+ */
+[data-icon-button][data-icon-button]::before {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+@media (min-width: 48rem) {
+	[data-icon-button][data-density="compact"],
+	[data-coding-rail-foot] [data-coding-rail-collapse] {
+		border-radius: 0.375rem;
+	}
+
+	[data-icon-button][data-density="compact"]:not(
+			[data-coding-more],
+			[data-coding-new-more],
+			[data-coding-fold],
+			[data-pane-close],
+			[data-terminals-kill],
+			[data-sessions-location],
+			[data-files-folder-menu],
+			[data-things-row-more],
+			[data-vcs-file] *
+		) {
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		margin: -0.125rem;
+	}
+
+	/* At the window's edge: past it, the page would scroll sideways. */
+	[data-pane-tabs][data-pane-tabs][data-pane-tabs] [data-pane-group-menu][data-pane-group-menu] {
+		margin-inline: -0.125rem 0.125rem;
+	}
+
+	/* Its box clips what hangs out of it. */
+	[data-coding-add][data-icon-button][data-density][data-hierarchy] {
+		margin: 0;
+	}
+
+	/* Pi makes room for 32px here. */
+	[data-vcs-pane] [data-vcs-refresh][data-icon-button][data-density] {
+		min-inline-size: 0;
+		min-block-size: 0;
+		margin: 0.125rem;
+	}
+
+	/* Pi's own button, not the kit's: its place in the foot is Pi's to say. */
+	[data-coding-rail-foot] [data-coding-rail-collapse] {
+		min-inline-size: 1.75rem;
+		block-size: 1.75rem;
+		margin-block: -0.125rem;
+	}
+
+	/* Folded, the sidebar is as wide as this button. */
+	[data-coding-rail-foot] [data-coding-rail-collapse][aria-expanded="false"] {
+		margin-inline: -0.125rem;
+	}
+
+	/* As far from the row's end as from its top and bottom. */
+	[data-coding-rail] :is([data-coding-more], [data-coding-new-more]) {
+		margin-inline-end: -0.375rem;
+	}
+
+	[data-pane-tab] [data-pane-close][data-icon-button] {
+		margin-inline-end: -0.125rem;
+	}
+
+	[data-command-menu] [data-command-more][data-icon-button] {
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		border-radius: 0.375rem;
+	}
+}
+
+[data-coding-rail-foot] [data-coding-rail-collapse]:not(:hover) {
+	color: var(--th-muted);
+}
+
+[data-coding-rail-foot] svg:not([data-coding-pi-mark] svg) {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+/* A pane's tabs: words on the page's own ground, the open one on a soft pill, no editor-like boxes or lines. */
+[data-pane-tabs][data-pane-tabs] {
+	--tab-edge: transparent;
+	align-items: center;
+	background: var(--th-canvas);
+}
+
+/* A band lower in the window, under a pane's edge, with the same air around its tabs. */
+[data-pane-tabs][data-pane-tabs]:not([data-top-band]) {
+	padding-block: 0.25rem;
+}
+
+/* In the window's top row they stand on its middle, with the account and New. */
+[data-pane-tabs][data-pane-tabs][data-top-band] {
+	padding-block-start: 0;
+}
+
+[data-pane-tabs][data-pane-tabs][data-pane-tabs] [data-pane-group-menu][data-pane-group-menu] {
+	margin-block: 0;
+}
+
+[data-pane-tabs] [data-pane-tab][data-pane-tab] {
+	--pane-inset: 0px;
+	min-inline-size: 0;
+	block-size: 1.75rem;
+	align-self: center;
+	/* Scrolled to, it stops clear of the edge's fade. */
+	scroll-margin-inline: 2rem;
+	margin-inline-start: 0.375rem;
+	border: 0;
+	border-radius: 0.5rem;
+	background: transparent;
+	box-shadow: none;
+}
+
+[data-pane-tabs] [data-pane-tab][data-pane-tab]::before,
+[data-pane-tabs] [data-pane-tab][data-pane-tab]::after {
+	display: none;
+}
+
+[data-pane-tabs] [data-pane-tab][data-pane-tab][data-active] {
+	background: var(--th-soft);
+}
+
+[data-pane-tabs] [data-pane-tab] [role="tab"] {
+	padding-inline: 0.625rem;
+	font-weight: 500;
+}
+
+/*
+ * In a narrow pane a tab gives up some of its name before it gives up its ×: a lone long one was cut off with it. As a
+ * grid the list still counts its tabs' least widths, by which Pi knows when to fade its edges. A tab without × (Chat) is
+ * short, so beside one the least is its own. While a tab is dragged, a line stands among them
+ * (next rule).
+ */
+[data-pane-tabs] [role="tablist"]:not(:has(> :not([data-pane-tab]))) {
+	--th-tab-least: 7rem;
+
+	display: grid;
+	flex: 0 1 auto;
+	grid-auto-columns: minmax(var(--th-tab-least), max-content);
+	grid-auto-flow: column;
+	min-inline-size: min-content;
+
+	&:has(> [data-pane-tab]:not([data-pane-tab^="side:"])) {
+		--th-tab-least: 3.5rem;
+	}
+}
+
+/* While a tab is dragged over the bar all of them fit in it: a place past the edge couldn't be pointed at. */
+[data-pane-tabs] [role="tablist"]:has(> [data-pane-insert]) {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+
+	> [data-pane-tab] {
+		flex: 0 1 auto;
+		min-inline-size: 2.25rem;
+	}
+}
+
+/* The account in the bar is a name, not a call to act. */
+[data-title-bar] [data-account] {
+	min-block-size: 1.75rem;
+	padding-inline: 0.5rem;
+	margin-inline-end: -0.25rem;
+	border-radius: 0.5rem;
+	color: var(--th-muted);
+	font-size: 0.8125rem;
+}
+
+[data-title-bar] [data-account]:hover {
+	color: var(--th-text);
+}
+
+/* A phone's tabs in the same way. */
+[data-coding-strip][data-coding-strip] {
+	--edge: transparent;
+	background: var(--th-canvas);
+}
+
+[data-coding-strip] [data-coding-chip][data-coding-chip] {
+	align-self: center;
+	margin-inline-start: 0.375rem;
+	border-radius: 0.5rem;
+	background: transparent;
+}
+
+[data-coding-strip] [data-coding-chip][data-coding-chip]::before,
+[data-coding-strip] [data-coding-chip][data-coding-chip]::after {
+	display: none;
+}
+
+[data-coding-strip] [data-coding-chip][data-coding-chip][data-active] {
+	background: var(--th-soft);
+}
+
+/* What opens over the page is a step above it, in the dark too. */
+[role="dialog"] {
+	--semantic-color-background-canvas: var(--th-surface);
+}
+
+/* The start screen asks its question as a headline. */
+@media (min-width: 48rem) {
+	[data-coding-start-composer] :is(h1, h2, h3) {
+		font-size: 1.75rem;
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+	}
+}
+
+/* Buttons with words: 32px tall with room beside the words; the outlined one is neutral, the accent for the one that acts. */
+@media (min-width: 48rem) {
+	:is(button, a):is([data-hierarchy="primary"], [data-hierarchy="secondary"])[data-density="default"]:not(
+			[data-icon-button]
+		) {
+		min-block-size: 2rem;
+		padding-inline: 0.75rem;
+		font-weight: 500;
+	}
+
+	button:is([data-hierarchy="primary"], [data-hierarchy="secondary"])[data-density="default"][data-icon-start]:not(
+			[data-icon-button]
+		) {
+		gap: 0.375rem;
+		padding-inline-start: 0.625rem;
+	}
+}
+
+[data-hierarchy="secondary"][data-semantic="neutral"]:not([data-icon-button]) {
+	box-shadow: inset 0 0 0 1px var(--th-strong);
+	color: var(--th-text);
+}
+
+/*
+ * Menus and lists that open: wide enough that a short one doesn't look cut off ("New…" is a whole name: its dots say a
+ * step follows), rows 28px on a 4px frame, their corners inside its corners, icons quieter than their words.
+ */
+[role="menuitem"] > span + span {
+	padding-inline-start: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+	[role="menu"] {
+		min-inline-size: min(max(var(--anchor-width, 0px), 11rem), var(--available-width, 100vw));
+	}
+
+	[role="menu"] > [role="menuitem"],
+	[role="menu"] [role="group"] > [role="menuitem"],
+	[role="listbox"] [role="option"] {
+		border-radius: 0.375rem;
+	}
+
+	[role="menuitem"]:has(> span > svg) {
+		padding-inline-start: 0.5rem;
+	}
+
+	[role="menuitem"]:not([data-highlighted]) > span > svg {
+		opacity: 0.8;
+	}
+
+	[data-command-menu] [role="option"] {
+		min-block-size: 2.25rem;
+		padding-block: 0.25rem;
+	}
+
+	/* The search's words in the list's own size. */
+	[data-command-menu] [role="combobox"] {
+		font-size: 0.875rem;
+		line-height: 1.5rem;
+	}
+}
+
+/*
+ * Dialogs, one make: 24px around, 16px corners, a 16px title on Close's middle, 13px titles for parts, the buttons that
+ * end it at its end. Pi's own room is one token, which the full-width parts inside take back by the same.
+ */
+@media (min-width: 48rem) {
+	[role="dialog"]:is([data-sheet-frame="modal"], [data-things-confirm]) {
+		--semantic-dimension-space-padding-xxx-large: 1.5rem;
+	}
+
+	[role="dialog"]:is([data-sheet-frame="modal"], [data-things-confirm], [data-me], [data-command-menu]) {
+		border-radius: 1rem;
+	}
+
+	[role="dialog"][data-sheet-frame="modal"] > div:first-child > h2,
+	[role="dialog"][data-sheet-frame="modal"] > div:first-child > div > h2,
+	[role="dialog"][data-things-confirm] h2 {
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.5rem;
+		letter-spacing: -0.01em;
+	}
+
+	/* A title of two lines keeps Close at the first. */
+	[role="dialog"][data-sheet-frame="modal"] > div:first-child {
+		align-items: flex-start;
+	}
+
+	[role="dialog"] :is([data-sheet-close], [data-me-close])[data-icon-button][data-density] {
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		border-radius: 0.375rem;
+	}
+
+	[role="dialog"] [data-sheet-close][data-icon-button][data-density] {
+		margin: -0.125rem -0.25rem -0.125rem 0;
+	}
+
+	[data-things-confirm] div:has(> [data-things-confirm-cancel]) {
+		justify-content: flex-end;
+	}
+
+	[data-things-move] > [data-things-move-confirm] {
+		align-self: flex-end;
+	}
+
+	/* What is being made, a step under the dialog's title. */
+	[role="dialog"] [data-things-make-name-open] > h2 {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	/* Its icon and name stand on the edge the title does. */
+	[role="dialog"] [data-things-make-step] > div:first-child {
+		padding-inline: 0;
+	}
+
+	/* The person's settings: their name no louder than the section's title, the sections close together. */
+	[role="dialog"][data-me] h2 {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+	}
+
+	[role="dialog"][data-me] nav ul {
+		gap: 0.125rem;
+	}
+
+	[role="dialog"][data-me] nav [data-me-section] {
+		min-block-size: 2rem;
+	}
+}
+
+/* Words that light up have room beside them, and stand where they did. */
+@media (min-width: 48rem) {
+	li [role="combobox"][data-variant="ghost"][data-density="compact"] {
+		min-block-size: 1.75rem;
+		margin-inline-end: -0.5rem;
+		padding-inline: 0.5rem;
+	}
+
+	[data-coding-where][data-density="compact"] {
+		min-block-size: 1.75rem;
+		margin-inline: 0;
+		padding-inline: 0.5rem;
+	}
+
+	[data-things-settings-up][data-density="compact"] {
+		min-block-size: 1.75rem;
+		margin-inline-start: -0.25rem;
+		padding-inline: 0.25rem 0.5rem;
+	}
+
+	input:is([type="text"], [type="password"], [type="email"], [type="url"], [type="number"], [type="search"]):not(
+			[role="combobox"],
+			[aria-hidden="true"],
+			[data-coding-rail] *
+		),
+	textarea:not([data-terminal-input]) {
+		padding-inline: 0.625rem;
+	}
+}
+
+[data-suggestion] {
+	gap: 0.5rem;
+}
+
+/* The tour's button in the page's own type. */
+[data-onboarding-show-around] {
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+/* Small buttons that act, with room beside their words, and fields as tall as the buttons they stand with. */
+@media (min-width: 48rem) {
+	:is(button, a):is([data-hierarchy="primary"], [data-hierarchy="secondary"])[data-density="compact"]:not(
+			[data-icon-button]
+		) {
+		min-block-size: 1.75rem;
+		padding-inline: 0.625rem;
+	}
+
+	input:is([type="text"], [type="password"], [type="email"], [type="url"], [type="number"]):not(
+			[role="combobox"],
+			[data-coding-rail] *
+		) {
+		min-block-size: 2rem;
+	}
+}
+
+/* Search's rows: 36px, close together. */
+@media (min-width: 48rem) {
+	[data-command-menu] [role="listbox"],
+	[data-command-menu] [role="group"] {
+		gap: 0.125rem;
+	}
+
+	[data-command-menu] [role="option"] {
+		column-gap: 0.5rem;
+	}
+}
+
+/* A page with nothing but words (signed out): in the middle, not in its corner. */
+main:has(h1):not(:has(a, button, input, textarea, svg, img, iframe)) {
+	display: grid;
+	place-content: center;
+	min-block-size: 100dvh;
+}
+
+/* A session's status in a word beside its mark: Pi's own word for it, in the reader's language. */
+[data-coding-rail] [data-session-mark][aria-label] {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+	inline-size: auto;
+	color: var(--th-muted);
+	font: var(--semantic-typography-ui-tertiary);
+	white-space: nowrap;
+}
+
+[data-coding-rail] [data-session-mark][aria-label]::after {
+	content: attr(aria-label);
+}
+
+[data-coding-rail] [data-session-mark="unread"][aria-label] {
+	color: var(--th-link);
+}
+
+/* Its reason, part of the mark's name, stays in its tooltip and the row's menu. */
+[data-coding-rail] [data-session-mark="failed"][aria-label] {
+	color: var(--th-red);
+}
+
+[data-coding-rail] [data-session-mark="failed"][aria-label]::after {
+	content: "Failed";
+}
+
+[data-coding-rail]:lang(de) [data-session-mark="failed"][aria-label]::after {
+	content: "Fehlgeschlagen";
+}
+
+[data-coding-rail]:lang(es) [data-session-mark="failed"][aria-label]::after {
+	content: "Fallida";
+}
+
+[data-coding-rail]:lang(fr) [data-session-mark="failed"][aria-label]::after {
+	content: "Échec";
+}
+
+[data-coding-rail]:lang(ja) [data-session-mark="failed"][aria-label]::after {
+	content: "失敗";
+}
+
+[data-coding-rail]:lang(ko) [data-session-mark="failed"][aria-label]::after {
+	content: "실패";
+}
+
+[data-coding-rail]:lang(zh-Hans) [data-session-mark="failed"][aria-label]::after {
+	content: "失败";
+}
+
+[data-coding-rail]:lang(zh-Hant) [data-session-mark="failed"][aria-label]::after {
+	content: "失敗";
+}
+
+[data-coding-rail] [data-session-mark="unread"] > span,
+[data-coding-rail] [data-session-mark="failed"] > span {
+	inline-size: 0.375rem;
+	block-size: 0.375rem;
+}
+
+/* A project tells its sessions' status only while they are folded away. */
+[data-coding-rail] :has(> [data-coding-fold][aria-expanded="true"]) [data-quangthai-place-status] {
+	display: none;
+}
+
+/* Share stands last in the top bar, after what the session shows. */
+[data-title-bar] div:has(> [data-coding-here]) {
+	order: 1;
+}
+
+/* A row of Share keeps its role whole: a long name gives way. */
+[data-things-share-row] > :last-child {
+	min-inline-size: max-content;
+}
+
+/* A state in a word ("Answered", "Declined"): small type with the same air at both ends, on the middle of its line. */
+[data-variant="soft"][data-density="compact"]:not([data-chip-kind], button) {
+	box-sizing: border-box;
+	min-block-size: 1.25rem;
+	padding: 0 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.25rem;
+
+	& > span,
+	& > span > span {
+		margin: 0;
+		padding: 0;
+		font: inherit;
+	}
+}
+
+/* A field being written in: its line in the accent and a soft ring inside it, not a second frame around it. */
+:is(textarea, input):not([type="checkbox"], [type="radio"])[data-focused],
+:is(textarea, input):not([type="checkbox"], [type="radio"])[aria-invalid]:focus-visible {
+	outline: 3px solid color-mix(in oklab, var(--th-link) 24%, transparent);
+	outline-offset: -3px;
+}
+
+textarea[rows] {
+	padding: 0.5rem 0.75rem;
+}
+
+/* The key of Search at its row's end, where a session has its time (sidebar/search-key.tsx). */
+@media (min-width: 48rem) and (hover: hover) {
+	[data-coding-rail-actions] [data-command-menu-button]::after {
+		margin-inline-start: auto;
+		color: var(--th-muted);
+		font-size: 0.75rem;
+		font-weight: 400;
+		content: var(--th-search-key, "");
+	}
+}
+
+/* The home page's defaults, the thinking level with its capital as everywhere else. */
+[data-home-defaults-row] > span:not([aria-hidden]) > span {
+	text-transform: capitalize;
+}
+
+/* A session found by the search: its project at the row's end, whole, however long the session's name. */
+[data-command-menu] a[data-command-row] > div {
+	flex: 1;
+	min-inline-size: 0;
+
+	& > :first-child:not(:last-child) {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	& > :not(:first-child):last-child {
+		flex: none;
+		max-inline-size: 40%;
+		margin-inline-start: auto;
+		padding-inline-start: 0.75rem;
+		font-size: 0.75rem;
+	}
+}

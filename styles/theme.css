@@ -1,0 +1,297 @@
+/*
+ * One palette (the --th-* colours, light and dark) and one mapping of Pi Roam's design tokens onto it.
+ * Change a colour in the palette, never in the mapping. Sizes are in rem, so a person's text size still applies.
+ * `:root:root:root` outranks Pi's own `:root[data-color-scheme]`, whatever the order the stylesheets load in.
+ * The two dark blocks hold the same colours (the device's choice, and the person's): test/theme.test.mjs compares them.
+ */
+
+:root {
+	--th-canvas: #fcfcfc;
+	--th-surface: #ffffff;
+	--th-rail: #f8f8f9;
+	--th-text: #18181b;
+	--th-muted: #5e5e67;
+	--th-edge: #e6e6e9;
+	--th-strong: #d6d6db;
+	--th-soft: #f3f3f5;
+	--th-soft-hover: #ebebee;
+	--th-soft-press: #e8e8eb;
+	--th-hover: rgb(24 24 27 / 0.05);
+	--th-press: rgb(24 24 27 / 0.09);
+	--th-inverse: #27272a;
+	--th-inverse-hover: #3f3f46;
+	--th-inverse-text: #fafafa;
+	--th-switch: #85858f;
+	--th-accent: #2453d6;
+	--th-accent-hover: #1d47bd;
+	--th-accent-press: #193da3;
+	--th-link: #2453d6;
+	--th-red: #b42318;
+	--th-red-fill: #c9281c;
+	--th-red-soft: #fdeceb;
+	--th-amber: #8a5300;
+	--th-amber-fill: #925800;
+	--th-amber-soft: #fdf3dc;
+	--th-green: #04714f;
+	--th-green-fill: #047857;
+	--th-green-soft: #e3f6ee;
+	--th-blue-soft: #eaf0fe;
+	--th-popup: 0 8px 28px rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme="light"]) {
+		--th-canvas: #000000;
+		--th-surface: #111111;
+		--th-rail: #0c0c0c;
+		--th-text: #f2f2f2;
+		--th-muted: #a1a1a1;
+		--th-edge: #1f1f1f;
+		--th-strong: #2e2e2e;
+		--th-soft: #1a1a1a;
+		--th-soft-hover: #222222;
+		--th-soft-press: #2b2b2b;
+		--th-hover: rgb(255 255 255 / 0.06);
+		--th-press: rgb(255 255 255 / 0.1);
+		--th-inverse: #ececef;
+		--th-inverse-hover: #d6d6db;
+		--th-inverse-text: #18181b;
+		--th-switch: #6e6e78;
+		--th-accent: #3563e9;
+		--th-accent-hover: #2d58d8;
+		--th-accent-press: #264dc2;
+		--th-link: #8fb1ff;
+		--th-red: #ff8f87;
+		--th-red-fill: #c9372c;
+		--th-red-soft: #2e1614;
+		--th-amber: #f0b849;
+		--th-amber-fill: #8f5b00;
+		--th-amber-soft: #2a1f0b;
+		--th-green: #4fd1a1;
+		--th-green-fill: #047857;
+		--th-green-soft: #0d251c;
+		--th-blue-soft: #151f38;
+		--th-popup: 0 12px 32px rgb(0 0 0 / 0.6);
+	}
+}
+
+:root[data-color-scheme="dark"] {
+	--th-canvas: #000000;
+	--th-surface: #111111;
+	--th-rail: #0c0c0c;
+	--th-text: #f2f2f2;
+	--th-muted: #a1a1a1;
+	--th-edge: #1f1f1f;
+	--th-strong: #2e2e2e;
+	--th-soft: #1a1a1a;
+	--th-soft-hover: #222222;
+	--th-soft-press: #2b2b2b;
+	--th-hover: rgb(255 255 255 / 0.06);
+	--th-press: rgb(255 255 255 / 0.1);
+	--th-inverse: #ececef;
+	--th-inverse-hover: #d6d6db;
+	--th-inverse-text: #18181b;
+	--th-switch: #6e6e78;
+	--th-accent: #3563e9;
+	--th-accent-hover: #2d58d8;
+	--th-accent-press: #264dc2;
+	--th-link: #8fb1ff;
+	--th-red: #ff8f87;
+	--th-red-fill: #c9372c;
+	--th-red-soft: #2e1614;
+	--th-amber: #f0b849;
+	--th-amber-fill: #8f5b00;
+	--th-amber-soft: #2a1f0b;
+	--th-green: #4fd1a1;
+	--th-green-fill: #047857;
+	--th-green-soft: #0d251c;
+	--th-blue-soft: #151f38;
+	--th-popup: 0 12px 32px rgb(0 0 0 / 0.6);
+}
+
+:root:root:root {
+	/* Type */
+	--semantic-font-family-ui:
+		"Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, "Yu Gothic UI", sans-serif;
+	--semantic-font-family-prose: var(--semantic-font-family-ui);
+	--semantic-font-family-code:
+		var(--th-code-font, "SF Mono"), "JetBrains Mono Variable", ui-monospace, "BIZ UDGothic", monospace;
+	--semantic-font-weight-emphasis: 600;
+	--semantic-font-weight-ui-emphasis: 600;
+	--semantic-font-weight-ui-selected: 500;
+	--semantic-typography-ui-secondary-font-weight: 400;
+	--semantic-typography-ui-tertiary-font-weight: 400;
+	--semantic-typography-ui-label-font-weight: 500;
+	--semantic-typography-heading-app-1-font-weight: 600;
+	--semantic-typography-heading-app-2-font-weight: 600;
+	--semantic-typography-heading-app-3-font-weight: 600;
+	--semantic-typography-heading-app-4-font-weight: 600;
+	--semantic-typography-heading-app-5-font-weight: 600;
+	--semantic-typography-heading-app-6-font-weight: 600;
+
+	/* Corners */
+	--semantic-dimension-radius-small: 0.5rem;
+	--semantic-dimension-radius-medium: 0.5rem;
+	--semantic-dimension-radius-large: 0.75rem;
+
+	/* Sizes: 16px icons, a 46rem column for reading */
+	--semantic-dimension-size-icon: 1rem;
+	--semantic-dimension-size-max-width-content-medium: 46rem;
+
+	/* Surfaces and lines */
+	--semantic-color-background-canvas: var(--th-canvas);
+	--semantic-color-background-surface: var(--th-surface);
+	--semantic-color-background-skeleton: var(--th-soft-press);
+	--semantic-color-border-edge: var(--th-edge);
+	--semantic-color-border-secondary: var(--th-edge);
+	--semantic-color-border-primary: var(--th-strong);
+	--semantic-shadow-popup: var(--th-popup);
+
+	/* Text and icons */
+	--semantic-color-text-primary: var(--th-text);
+	--semantic-color-text-secondary: var(--th-muted);
+	--semantic-color-text-code: var(--th-text);
+	--semantic-color-text-link: var(--th-link);
+	--semantic-color-text-information: var(--th-link);
+	--semantic-color-text-negative: var(--th-red);
+	--semantic-color-text-warning: var(--th-amber);
+	--semantic-color-text-positive: var(--th-green);
+
+	/* Filled controls: the accent acts, neutral stays quiet */
+	--semantic-color-background-fill-primary: var(--th-accent);
+	--semantic-color-background-fill-primary-hover: var(--th-accent-hover);
+	--semantic-color-background-fill-primary-active: var(--th-accent-press);
+	--semantic-color-background-fill-primary-information: var(--th-accent);
+	--semantic-color-background-fill-primary-information-hover: var(--th-accent-hover);
+	--semantic-color-background-fill-primary-information-active: var(--th-accent-press);
+	--semantic-color-background-fill-inverse: var(--th-inverse);
+	--semantic-color-background-fill-inverse-hover: var(--th-inverse-hover);
+	--semantic-color-background-fill-inverse-active: var(--th-inverse-hover);
+	--semantic-color-background-fill-primary-negative: var(--th-red-fill);
+	--semantic-color-background-fill-primary-negative-hover: color-mix(in oklab, var(--th-red-fill) 88%, black);
+	--semantic-color-background-fill-primary-negative-active: color-mix(in oklab, var(--th-red-fill) 78%, black);
+	--semantic-color-background-fill-primary-warning: var(--th-amber-fill);
+	--semantic-color-background-fill-primary-warning-hover: color-mix(in oklab, var(--th-amber-fill) 88%, black);
+	--semantic-color-background-fill-primary-warning-active: color-mix(in oklab, var(--th-amber-fill) 78%, black);
+	--semantic-color-background-fill-primary-positive: var(--th-green-fill);
+	--semantic-color-background-fill-primary-positive-hover: color-mix(in oklab, var(--th-green-fill) 88%, black);
+	--semantic-color-background-fill-primary-positive-active: color-mix(in oklab, var(--th-green-fill) 78%, black);
+	--semantic-color-text-on-primary-fill: #ffffff;
+	--semantic-color-text-on-inverse-fill: var(--th-inverse-text);
+
+	/* Quiet controls */
+	--semantic-color-background-fill-secondary: var(--th-soft);
+	--semantic-color-background-fill-secondary-hover: var(--th-soft-hover);
+	--semantic-color-background-fill-secondary-active: var(--th-soft-press);
+	--semantic-color-text-on-secondary-fill: var(--th-text);
+	--semantic-color-background-fill-secondary-information: var(--th-blue-soft);
+	--semantic-color-background-fill-secondary-information-hover: color-mix(
+		in oklab,
+		var(--th-blue-soft) 92%,
+		var(--th-link)
+	);
+	--semantic-color-background-fill-secondary-information-active: color-mix(
+		in oklab,
+		var(--th-blue-soft) 85%,
+		var(--th-link)
+	);
+	--semantic-color-text-on-secondary-fill-information: var(--th-link);
+	--semantic-color-background-fill-secondary-negative: var(--th-red-soft);
+	--semantic-color-background-fill-secondary-negative-hover: color-mix(
+		in oklab,
+		var(--th-red-soft) 92%,
+		var(--th-red)
+	);
+	--semantic-color-background-fill-secondary-negative-active: color-mix(
+		in oklab,
+		var(--th-red-soft) 85%,
+		var(--th-red)
+	);
+	--semantic-color-text-on-secondary-fill-negative: var(--th-red);
+	--semantic-color-background-fill-secondary-warning: var(--th-amber-soft);
+	--semantic-color-background-fill-secondary-warning-hover: color-mix(
+		in oklab,
+		var(--th-amber-soft) 92%,
+		var(--th-amber)
+	);
+	--semantic-color-background-fill-secondary-warning-active: color-mix(
+		in oklab,
+		var(--th-amber-soft) 85%,
+		var(--th-amber)
+	);
+	--semantic-color-text-on-secondary-fill-warning: var(--th-amber);
+	--semantic-color-background-fill-secondary-positive: var(--th-green-soft);
+	--semantic-color-background-fill-secondary-positive-hover: color-mix(
+		in oklab,
+		var(--th-green-soft) 92%,
+		var(--th-green)
+	);
+	--semantic-color-background-fill-secondary-positive-active: color-mix(
+		in oklab,
+		var(--th-green-soft) 85%,
+		var(--th-green)
+	);
+	--semantic-color-text-on-secondary-fill-positive: var(--th-green);
+	--semantic-color-background-fill-ghost-hover: var(--th-hover);
+	--semantic-color-background-fill-ghost-active: var(--th-press);
+	--semantic-color-background-fill-ghost-neutral-hover: var(--th-hover);
+	--semantic-color-background-fill-ghost-neutral-active: var(--th-press);
+	--semantic-color-background-fill-ghost-information-hover: var(--th-hover);
+	--semantic-color-background-fill-ghost-information-active: var(--th-press);
+	--semantic-color-background-fill-ghost-negative-hover: var(--th-hover);
+	--semantic-color-background-fill-ghost-negative-active: var(--th-press);
+	--semantic-color-background-fill-ghost-warning-hover: var(--th-hover);
+	--semantic-color-background-fill-ghost-warning-active: var(--th-press);
+	--semantic-color-background-fill-ghost-positive-hover: var(--th-hover);
+	--semantic-color-background-fill-ghost-positive-active: var(--th-press);
+
+	/* Chosen, switched on, focused */
+	--semantic-color-background-fill-selected: var(--th-accent);
+	--semantic-color-background-fill-selected-hover: var(--th-accent-hover);
+	--semantic-color-background-fill-selected-active: var(--th-accent-press);
+	--semantic-color-icon-on-selected-fill: #ffffff;
+	--semantic-color-background-switch: var(--th-switch);
+	--semantic-color-background-switch-knob: #ffffff;
+	--semantic-color-focus-ring: var(--th-link);
+	--semantic-color-focus-halo: color-mix(in oklab, var(--th-link) 35%, transparent);
+	--semantic-color-focus-ring-negative: var(--th-red);
+	--semantic-color-border-negative: var(--th-red);
+	--semantic-color-focus-ring-warning: var(--th-amber);
+	--semantic-color-border-warning: var(--th-amber);
+	--semantic-color-focus-ring-positive: var(--th-green);
+	--semantic-color-border-positive: var(--th-green);
+	--semantic-color-border-information: var(--th-link);
+}
+
+/* A desktop's denser type: 14px on 20px. A phone keeps Pi's sizes: a field under 16px makes Safari zoom in. */
+@media (min-width: 48rem) {
+	:root:root:root {
+		--semantic-typography-ui-primary-font-size: 0.875rem;
+		--semantic-typography-ui-primary-line-height: 1.4286;
+		--semantic-typography-ui-label-font-size: 0.875rem;
+		--semantic-typography-ui-label-line-height: 1.4286;
+		--semantic-typography-ui-secondary-font-size: 0.875rem;
+		--semantic-typography-ui-secondary-line-height: 1.4286;
+		--semantic-typography-ui-tertiary-font-size: 0.75rem;
+		--semantic-typography-ui-tertiary-line-height: 1.3333;
+		--semantic-typography-prose-primary-font-size: 0.875rem;
+		--semantic-typography-prose-primary-line-height: 1.625;
+		--semantic-typography-prose-secondary-font-size: 0.8125rem;
+		--semantic-typography-code-primary-font-size: var(--th-code-size, 0.8125rem);
+		--semantic-typography-code-primary-line-height: 1.5;
+		--semantic-typography-code-secondary-font-size: var(--th-code-size, 0.8125rem);
+		--semantic-typography-code-secondary-line-height: 1.5;
+		--semantic-typography-heading-app-1-font-size: 1.5rem;
+		--semantic-typography-heading-app-2-font-size: 1.375rem;
+		--semantic-typography-heading-app-3-font-size: 1.25rem;
+		--semantic-typography-heading-app-4-font-size: 1.1875rem;
+		--semantic-typography-heading-app-5-font-size: 1.125rem;
+		--semantic-typography-heading-app-6-font-size: 1rem;
+	}
+}
+
+/* A checkbox is 16px: the small radius would make it a disc. */
+[role="checkbox"] {
+	--semantic-dimension-radius-small: 0.25rem;
+	--semantic-color-border-primary: color-mix(in oklab, var(--th-text) 38%, transparent);
+}

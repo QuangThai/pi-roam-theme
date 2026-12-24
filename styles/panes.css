@@ -1,0 +1,293 @@
+/* The panes beside a conversation: Changes, files, steps, documents, boards. */
+
+[data-vcs-pane] svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+[data-vcs-pane] header > span:first-child:has(> svg) {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+[data-vcs-layout] {
+	min-block-size: 1.25rem;
+}
+
+/* Of the two layouts, the one in use in full colour. */
+[data-vcs-layout]:not([data-pressed]),
+[data-vcs-scope]:not([data-pressed]) {
+	color: var(--th-muted);
+}
+
+/* Where a hunk starts is a note, not news. */
+[data-vcs-diff] {
+	--semantic-color-background-fill-secondary-information: var(--th-soft);
+	--semantic-color-text-on-secondary-fill-information: var(--th-muted);
+	--semantic-color-text-information: var(--th-muted);
+}
+
+/* A file: one card down to its corners, its counts and its box apart. */
+[data-vcs-file] > header {
+	column-gap: 0.625rem;
+}
+
+[data-vcs-file] > header label {
+	gap: 0.375rem;
+}
+
+[data-vcs-file] [data-vcs-diff] {
+	border-end-start-radius: 0.4375rem;
+	border-end-end-radius: 0.4375rem;
+}
+
+/* A terminal's text, in the size the person chose (code-type.ts); a phone keeps Pi's until they choose. */
+@media (min-width: 48rem) {
+	[data-terminal] [data-terminal-screen][data-terminal-screen] {
+		font-size: var(--th-terminal-size, 0.75rem);
+		line-height: 1.45;
+	}
+}
+
+/* The file tree: folders and files one height, their icons a shade under their names. */
+[data-files-entry] {
+	box-sizing: border-box;
+	block-size: 1.75rem;
+}
+
+[data-files-entry] svg {
+	color: var(--th-muted);
+}
+
+/* A picture and a page: framed, their corners the cards'. */
+[data-files-picture-open] {
+	border-radius: 0.5rem;
+	box-shadow: 0 0 0 1px var(--th-edge);
+	overflow: clip;
+}
+
+[data-files-page],
+[data-files-pdf],
+[data-files-video] {
+	box-sizing: border-box;
+	border: 1px solid var(--th-edge);
+	border-radius: 0.5rem;
+}
+
+/* Steps close to each other, their words as small as the line's in the conversation. */
+[data-transcript-step][data-closed] {
+	padding-block-end: 0.25rem;
+}
+
+[data-transcript-step] > h3 > button > span > span:first-child {
+	font-size: 0.8125rem;
+}
+
+/* A step: its icon and its words one row, lit together. */
+[data-transcript-step] > h3 {
+	border-radius: 0.5rem;
+}
+
+[data-transcript-step] > h3:hover {
+	background: var(--th-soft);
+}
+
+[data-transcript-step] > h3 > button[data-orientation]:hover {
+	background: transparent;
+}
+
+[data-transcript-step] > h3 code {
+	margin-inline-start: 0.375rem;
+	font-size: var(--th-code-size, 0.8125rem);
+}
+
+/* What a tool ran and said: the box code has in an answer. */
+:is([data-tools-code], [data-transcript-step]) [data-code-snippet] {
+	border: 1px solid var(--th-edge);
+	background: var(--th-surface);
+}
+
+:is([data-tools-code], [data-transcript-step]) pre {
+	padding: 0.625rem 0.875rem;
+}
+
+:is([data-tools-code], [data-transcript-step]) pre code {
+	font-size: var(--th-code-size, 0.8125rem);
+	line-height: 1.55;
+}
+
+/* A document: its bar's buttons with room in them, its source in a field. */
+:is([data-markdown-documents-comment], [data-markdown-documents-edit], [data-markdown-documents-done])[data-density] {
+	min-block-size: 1.75rem;
+	padding-inline: 0.625rem;
+}
+
+[data-markdown-documents-editing] > :last-child {
+	border: 1px solid var(--th-edge);
+	border-radius: 0.5rem;
+	background: var(--th-surface);
+	padding: 0.5rem;
+	overflow: clip;
+}
+
+/* A widget's HTML: a field with room for some, clear of the line under it. */
+[data-html-widgets-make] textarea {
+	min-block-size: 8rem;
+	margin-block-end: 0.75rem;
+	font-family: var(--semantic-font-family-code);
+	font-size: var(--th-code-size, 0.8125rem);
+}
+
+/* A board: one card, its bar's colours the size of its tools. */
+[data-canvas] {
+	border: 1px solid var(--th-edge);
+	border-radius: 0.75rem;
+	overflow: clip;
+}
+
+[data-canvas-bar] button[data-color] {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin: 0.125rem;
+}
+
+/* Things not opened yet: the mark in the accent, off the plus's arms. */
+[data-coding-add-unopened] {
+	background: var(--th-accent);
+	translate: 0.25rem -0.125rem;
+}
+
+/* What is said on a document: a card with room, its buttons as the bar's. */
+:is([data-markdown-documents-comments], [data-markdown-documents-comment-form]) {
+	padding: 0.75rem;
+	background: var(--th-surface);
+}
+
+:is([data-markdown-documents-comments], [data-markdown-documents-comment-form])
+	button[data-density]:not([data-icon-button]) {
+	min-block-size: 1.75rem;
+	padding-inline: 0.625rem;
+}
+
+/* What a figure under the composer is made of. */
+[data-figure-detail] {
+	padding: 0.75rem 0.875rem;
+}
+
+[data-figure-detail] :is(h2, h3) {
+	font-size: 0.875rem;
+}
+
+/* On a phone a pane is as wide as the screen: its words stand where the conversation's do, a board has no frame. */
+@media (width < 48rem) {
+	:is([data-markdown-documents-view], [data-markdown-documents-editing], [data-vcs-pane]) {
+		box-sizing: border-box;
+		padding-inline: 0.75rem;
+	}
+
+	[data-files-shown] [data-files-markdown] {
+		padding-inline: 0.25rem;
+	}
+
+	[data-canvas] {
+		border: 0;
+		border-radius: 0;
+	}
+
+	[data-coding-strip][data-coding-strip] {
+		padding-block: 0.25rem;
+	}
+}
+
+/* A widget is a page: framed as one. */
+[data-html-widgets-frame] {
+	box-sizing: border-box;
+	border: 1px solid var(--th-edge);
+	border-radius: 0.5rem;
+}
+
+/* A subagent's card, on the ground every card has. */
+[data-subagent-card] {
+	border-radius: 0.5rem;
+	background: var(--th-surface);
+}
+
+/*
+ * Changes on a desktop: what is compared and the tools on one row. The branch is in the top bar already; it and what it
+ * is compared with show under the row on Branch, where they matter.
+ */
+@media (min-width: 48rem) {
+	[data-vcs-pane]:has(> div > [data-vcs-scope]) {
+		position: relative;
+	}
+
+	[data-vcs-pane] > div:has(> [data-vcs-scope]) {
+		position: absolute;
+		inset-block-start: 0.25rem;
+		inset-inline-start: 0;
+	}
+
+	[data-vcs-pane]:has(> div > [data-vcs-scope]) > header > div:has(> [data-vcs-branch]) {
+		flex-wrap: wrap;
+	}
+
+	[data-vcs-pane]:has(> div > [data-vcs-scope]) > header > div > div:has([data-vcs-refresh]) {
+		flex: 1 0 100%;
+		justify-content: flex-end;
+		order: -1;
+	}
+
+	/* Side by side needs more room than this: the switch for it gives its place to the scopes. */
+	@container (width < 20rem) {
+		[data-vcs-pane] > header > div > div > div:has(> [data-vcs-layout]) {
+			display: none;
+		}
+	}
+
+	[data-vcs-pane]:has([data-vcs-scope="uncommitted"][aria-pressed="true"]) > header {
+		& > div:has(> [data-vcs-branch]) > :not(div),
+		& > div:has(> [data-vcs-branch]) + p {
+			display: none;
+		}
+	}
+}
+
+/* The tree's root: its folder as close to its name as a row's. */
+@media (pointer: fine) {
+	[data-files-crumbs] li:first-child:has(> [data-files-parents]) {
+		margin-inline-end: -0.25rem;
+	}
+}
+
+/* What lights up under the pointer keeps the same room at both ends. */
+[data-vcs-pane] [data-vcs-navigator][data-vcs-navigator] {
+	padding-inline: 0.5rem;
+}
+
+[data-vcs-file] [data-vcs-whole="off"][data-vcs-whole] {
+	padding-inline: 0.5rem;
+}
+
+[data-transcript-step] > h3 {
+	margin-inline: -0.25rem;
+	padding-inline-start: 0.5rem;
+}
+
+[data-transcript-step] > h3 > button[data-orientation] {
+	padding-inline-end: 0.5rem;
+}
+
+@media (hover: hover) {
+	[data-vcs-layout]:hover,
+	[data-vcs-scope]:hover,
+	[data-vcs-file] > header label:hover {
+		color: var(--th-text);
+	}
+}
+
+@media (pointer: fine) {
+	[data-files-crumbs] li button:not([data-files-parents]) {
+		margin-inline: -0.125rem;
+		padding-inline: 0.375rem;
+	}
+}
