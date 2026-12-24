@@ -41,6 +41,14 @@
 	}
 }
 
+/* The list of models, which Pi gives the browser's thin bar and its arrows. */
+@supports selector(::-webkit-scrollbar) {
+	[data-providers-models] [role="listbox"] {
+		scrollbar-color: auto;
+		scrollbar-width: auto;
+	}
+}
+
 /* Code reads as typed: `&&` and `=>` stay two characters. Important, as Pi's `font:` shorthands reset it on each part. */
 body,
 body * {
@@ -103,10 +111,17 @@ body * {
 	[data-coding-sidebar] [data-coding-rail-actions]::after {
 		position: absolute;
 		inset: 100% 0 auto;
-		block-size: 1.25rem;
-		background: linear-gradient(var(--th-rail) 0.5rem, transparent);
+		block-size: 0.625rem;
+		background: linear-gradient(var(--th-rail), transparent);
 		content: "";
 		pointer-events: none;
+	}
+}
+
+/* A row reached by the keyboard comes to a stop between them, not under them. */
+@media (min-width: 48rem) {
+	[data-coding-sidebar] [data-coding-rail-scroll] {
+		scroll-padding-block: 5.625rem 1.625rem;
 	}
 }
 
@@ -162,6 +177,13 @@ body * {
 [data-coding-level] > [data-coding-archive],
 [data-coding-archive] li > button ~ * {
 	margin-block-start: 0.125rem;
+}
+
+/* Pressed, a row answers as Search beside it does. */
+[data-coding-rail] li > div:has(> :is([data-coding-row], [data-coding-thing]):not([data-active]):active),
+[data-coding-rail-actions] > :has(> [data-coding-new]:active),
+[data-coding-rail] [data-coding-archive-fold]:active {
+	background: var(--th-press);
 }
 
 /* A place leads, its sessions follow. */
@@ -302,7 +324,7 @@ body * {
 }
 
 [data-coding-sidebar] [data-coding-rail] {
-	padding-block-end: 0.75rem;
+	padding-block-end: 1.25rem;
 }
 
 /* One right edge (times, carets, Search's key, Settings) and one column of icons. Folded, Pi centres its column. */
@@ -327,7 +349,7 @@ body * {
 	 */
 	[data-coding-rail]
 		li
-		> div:not(:has(> [data-active]))
+		> div:has(> :is([data-coding-row], [data-coding-thing]):not([data-active]))
 		[data-coding-more][data-icon-button][data-hierarchy="tertiary"]:not(:active, [data-popup-open]) {
 		color: color-mix(in oklab, var(--th-muted) 70%, var(--th-surface));
 	}
@@ -577,6 +599,13 @@ body * {
 	outline-offset: -0.1875rem;
 }
 
+/* A file named in a message, the ring close around its label. */
+[data-mention-open]:focus-visible {
+	border-radius: 0.4375rem;
+	outline: 0.125rem solid var(--semantic-color-focus-ring);
+	outline-offset: -0.0625rem;
+}
+
 /* Pressed, a button gives a little; one that opens a list stays, as the list is placed by it. */
 @media (min-width: 48rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 	:where([data-icon-button], [data-hierarchy="primary"], [data-hierarchy="secondary"], [data-coding-pi-mark]) {
@@ -690,12 +719,6 @@ body * {
 	[role="dialog"] [data-things-make-name-open] > h2 {
 		font-size: 0.875rem;
 		line-height: 1.25rem;
-	}
-
-	/* Its pencil is square: as tall as the line, the icon's sheet showed its neighbour too. */
-	[role="dialog"] [data-things-make-name-open] > svg {
-		block-size: 1rem;
-		align-self: center;
 	}
 
 	/* Its icon and name stand on the edge the title does. */
@@ -988,6 +1011,7 @@ textarea[rows] {
 
 /* A session found by the search: its project at the row's end, whole, however long the session's name. */
 [data-command-menu] a[data-command-row] > div {
+	align-items: center;
 	flex: 1;
 	min-inline-size: 0;
 

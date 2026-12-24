@@ -77,6 +77,7 @@ label:has([data-coding-answer]) {
 /* The Inbox: one card, a request a row. */
 [data-coding-inbox-list] > ul {
 	overflow: clip;
+	inline-size: auto;
 	margin-inline: 0.375rem;
 	border: 1px solid var(--th-edge);
 	border-radius: 0.75rem;

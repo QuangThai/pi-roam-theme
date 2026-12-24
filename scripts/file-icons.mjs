@@ -203,8 +203,9 @@ ${rules.join("\n\n")}
 	}
 
 	/* The name keeps to what the icon leaves, or it runs under the counts. */
-	[data-vcs-open-file] > :last-child {
-		max-inline-size: calc(100% - 22px);
+	[data-vcs-file] [data-vcs-open-file] > :last-child {
+		flex: 0 1 auto;
+		min-inline-size: 0;
 	}
 }
 `,

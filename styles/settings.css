@@ -108,8 +108,9 @@ h3:is(
 }
 
 /* The pencil beside a name in the making is as high as its line: as an icon it is square. */
-[data-things-make-name-open] svg {
+[data-things-make-name-open][data-things-make-name-open] > svg {
 	block-size: 1rem;
+	align-self: center;
 }
 
 [role="dialog"] [data-things-move][data-things-move] h3 {

@@ -54,6 +54,21 @@
 	}
 }
 
+.toggle.toggle:active,
+.toggle.toggle[aria-pressed="true"]:active {
+	background: var(--th-soft-press);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.toggle.toggle {
+		transition: scale 0.15s;
+	}
+
+	.toggle.toggle:active {
+		scale: 0.97;
+	}
+}
+
 .counts {
 	display: inline-flex;
 	gap: 0.25rem;
