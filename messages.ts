@@ -1,0 +1,48 @@
+import { themePlugin } from "./plugin.ts";
+
+/** The texts people read. */
+export const messages = themePlugin.messages({
+	en: {
+		bots: "Bots",
+		projects: "Projects",
+		changedFiles: (count: number) => (count === 1 ? "1 file changed" : `${count} files changed`),
+		openChanges: "View changes",
+		terminal: "Terminal",
+		keepOpen: "Keep open",
+		needsYou: "Needs you",
+		showDetails: "Show details",
+		hideDetails: "Hide details",
+		codeFont: "Code font",
+		codeFontHint: "For code, Changes and terminals. A font this computer doesn't have shows as JetBrains Mono.",
+		textSize: "Text size",
+		textSizeHint: "The whole page, in proportion. Ctrl + and Ctrl − add to it.",
+		codeSize: "Code text size",
+		codeSizeHint: "Code in answers, files and Changes.",
+		terminalSize: "Terminal text size",
+		codeGroup: "Text and code",
+		pixels: (size: number) => `${size} px`,
+		showAll: (count: number) => `Show all ${count} files`,
+	},
+	de: {
+		bots: "Bots",
+		projects: "Projekte",
+		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
+		openChanges: "Änderungen ansehen",
+		terminal: "Terminal",
+		keepOpen: "Geöffnet lassen",
+		needsYou: "Wartet auf dich",
+		showDetails: "Details anzeigen",
+		hideDetails: "Details ausblenden",
+		codeFont: "Code-Schriftart",
+		codeFontHint:
+			"Für Code, Änderungen und Terminals. Fehlt die Schriftart auf diesem Computer, erscheint JetBrains Mono.",
+		textSize: "Textgröße",
+		textSizeHint: "Die ganze Seite, im Verhältnis. Strg + und Strg − kommen hinzu.",
+		codeSize: "Textgröße von Code",
+		codeSizeHint: "Code in Antworten, Dateien und Änderungen.",
+		terminalSize: "Textgröße im Terminal",
+		codeGroup: "Text und Code",
+		pixels: (size: number) => `${size} px`,
+		showAll: (count: number) => `Alle ${count} Dateien anzeigen`,
+	},
+});

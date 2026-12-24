@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "quangthai.theme",
+	"version": "0.1.0",
+	"title": "Clean theme",
+	"description": "A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one blue accent, and bots one press away in the sidebar.",
+	"icon": "palette",
+	"requires": ["pi.coding"]
+}
