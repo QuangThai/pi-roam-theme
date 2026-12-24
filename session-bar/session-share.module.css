@@ -1,0 +1,41 @@
+.words {
+	max-inline-size: 12rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Somebody else is in the session now. */
+.live {
+	flex: none;
+	inline-size: 0.4375rem;
+	block-size: 0.4375rem;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-positive);
+}
+
+/* Above the composer it stands over the rows: filled, and answering a finger around itself. */
+.dock.dock {
+	position: relative;
+	flex: none;
+	min-block-size: 1.75rem;
+	min-inline-size: 1.75rem;
+	column-gap: 0.375rem;
+	padding-inline: 0.375rem;
+	border-radius: 0.375rem;
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.dock.dock::after {
+	position: absolute;
+	inset: -0.5rem;
+	content: "";
+}
+
+.dock svg {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+}

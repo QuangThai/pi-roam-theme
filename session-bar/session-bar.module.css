@@ -1,0 +1,65 @@
+.branch,
+.toggle {
+	display: inline-flex;
+	align-items: center;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.branch {
+	gap: 0.375rem;
+	margin-inline-end: 0.25rem;
+}
+
+.branch svg,
+.toggle svg {
+	flex: none;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.name {
+	max-inline-size: 10rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.toggle.toggle {
+	min-block-size: 1.75rem;
+	column-gap: 0.375rem;
+	padding-inline: 0.5rem;
+	border: 1px solid var(--semantic-color-border-primary);
+	border-radius: 0.5rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.toggle.toggle:is(:hover, [aria-pressed="true"]) {
+	color: var(--semantic-color-text-primary);
+}
+
+.toggle.toggle[aria-pressed="true"] {
+	background: var(--th-soft);
+}
+
+.counts {
+	display: inline-flex;
+	gap: 0.25rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.added {
+	color: var(--semantic-color-text-positive);
+}
+
+.removed {
+	color: var(--semantic-color-text-negative);
+}
+
+/* A narrow window keeps its room for the tabs: the branch goes first, it is in Changes too. */
+@media (width < 72rem) {
+	.branch {
+		display: none;
+	}
+}

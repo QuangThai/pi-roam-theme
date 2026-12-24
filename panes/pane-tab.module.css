@@ -1,0 +1,132 @@
+/*
+ * Pi's tab (plugins/layout/tab-bar.module.css), whose classes a plugin can't name: its layout, dot and × here, its
+ * height, pill and room in touches.css.
+ */
+.tab {
+	--app-region: no-drag;
+
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	min-inline-size: 60px;
+	max-inline-size: 15rem;
+	color: var(--th-muted);
+	touch-action: none;
+}
+
+.tab:hover,
+[data-pane-tabs][data-focused] .tab[data-active] {
+	color: var(--th-text);
+}
+
+.button {
+	display: flex;
+	align-items: center;
+	align-self: stretch;
+	gap: 0.5rem;
+	min-inline-size: 0;
+	margin-inline: 0;
+	padding-block: 0;
+	color: inherit;
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+
+.button::after {
+	content: none;
+}
+
+.tab:has(> .button:focus-visible) {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+
+.tab:has(> .button:focus-visible) > .button {
+	outline: none;
+}
+
+.icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.icon svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.title {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A preview the next file replaces, until it is kept. */
+.tab[data-pane-pending] .title {
+	font-style: italic;
+}
+
+.heard {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.trail {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.5rem;
+	margin-inline-end: 0.25rem;
+}
+
+.trail:not(:has(.close)) {
+	margin-inline-end: 0.625rem;
+}
+
+.unseen {
+	flex: none;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-radius: 50%;
+	background: var(--semantic-color-icon-information);
+}
+
+.close {
+	flex: none;
+	color: inherit;
+}
+
+/* The dot and the × share one place: the × on the open tab and under the pointer, the dot otherwise. */
+@media (hover: hover) {
+	.trail {
+		display: grid;
+		place-items: center;
+	}
+
+	.trail > * {
+		grid-area: 1 / 1;
+	}
+
+	.tab:not(:hover, :focus-within):is(:not([data-active]), :has(.unseen)) .close {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.tab:is(:hover, :focus-within) .trail:has(.close) > .unseen {
+		opacity: 0;
+	}
+}
+
+@media (forced-colors: active) {
+	.unseen {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+}

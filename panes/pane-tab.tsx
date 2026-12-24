@@ -1,0 +1,193 @@
+// A pane's tab, as Pi draws it, with a menu on right click that says what a tab can do: keep a preview open, show a file
+// in Files, copy its path, and four ways to close. Pi's own menu holds Close alone while one tab is open. An item that
+// can't do anything now stays, greyed, so the menu is the same each time.
+
+import { IconButton, Tabs } from "@earendil-works/elanor-react";
+import { checkValue, segmentsPath } from "@earendil-works/pi-roam/v1";
+import { MachineId } from "@earendil-works/pi-roam/v1/environments";
+import { messages as filesMessages } from "@earendil-works/pi-roam/v1/files";
+import {
+	CloseIcon,
+	ContextMenu,
+	FolderOpenIcon,
+	KeepIcon,
+	useAction,
+	useMessages,
+	usePopup,
+} from "@earendil-works/pi-roam/v1/web";
+import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
+import { messages as layoutMessages, type PaneId, type PaneTabProps } from "@earendil-works/pi-roam/v1/web/layout";
+import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
+import type { ReactNode } from "react";
+import { messages } from "../messages.ts";
+import styles from "./pane-tab.module.css";
+
+const MIDDLE = 1;
+
+export function PaneTabWithMenu(props: PaneTabProps) {
+	const { tab, tabs, actions } = props;
+	const { t } = useMessages(layoutMessages);
+	const popup = usePopup();
+	const { pane, icon: Icon } = tab;
+	return (
+		// Chat alone has nothing to offer: no menu of grey words.
+		<ContextMenu.Root disabled={!tabs.some((one) => one.closable)} popup={popup}>
+			<ContextMenu.Trigger
+				render={
+					<span
+						{...tab.mark}
+						className={styles.tab}
+						data-active={tab.active ? "" : undefined}
+						data-pane-pending={tab.pending ? "" : undefined}
+					/>
+				}
+			>
+				<Tabs.Tab
+					className={styles.button}
+					onAuxClick={(event) => {
+						if (event.button === MIDDLE && tab.closable) actions.close([pane]);
+					}}
+					onClick={() => actions.show(pane)}
+					onDoubleClick={() => {
+						if (tab.pending) actions.keep(pane);
+					}}
+					onPointerDown={(event) => actions.drag(pane, event)}
+					value={pane}
+				>
+					{Icon === undefined ? null : (
+						<span aria-hidden="true" className={styles.icon}>
+							<Icon />
+						</span>
+					)}
+					<span className={styles.title} data-pane-title="">
+						{tab.title}
+					</span>
+					{tab.unseen ? <span className={styles.heard}>, {t("unseen")}</span> : null}
+				</Tabs.Tab>
+				{tab.closable || tab.unseen ? (
+					<span className={styles.trail}>
+						{tab.unseen ? <span aria-hidden="true" className={styles.unseen} data-pane-unseen={pane} /> : null}
+						{tab.closable ? (
+							<IconButton
+								aria-label={t("close", tab.title)}
+								className={styles.close}
+								data-pane-close={pane}
+								onClick={() => actions.close([pane])}
+							>
+								<CloseIcon />
+							</IconButton>
+						) : null}
+					</span>
+				) : null}
+			</ContextMenu.Trigger>
+			<ContextMenu.Portal>
+				<ContextMenu.Positioner>
+					<ContextMenu.Popup data-pane-menu={pane}>
+						<Items {...props} />
+					</ContextMenu.Popup>
+				</ContextMenu.Positioner>
+			</ContextMenu.Portal>
+		</ContextMenu.Root>
+	);
+}
+
+/** Drawn, and its panes counted, only while the menu is open. */
+function Items({ tab, index, tabs, actions }: PaneTabProps) {
+	const { t } = useMessages(messages);
+	const layout = useMessages(layoutMessages);
+	const files = useMessages(filesMessages);
+	const side = useSessionSide();
+	const copying = useAction();
+	const spot = spotOf(tab.pane);
+	const closable = (among: PaneTabProps["tabs"]) => among.filter((one) => one.closable).map((one) => one.pane);
+	const closes = (
+		icon: ReactNode,
+		label: "closeTab" | "closeOthers" | "closeRight" | "closeAll",
+		panes: readonly PaneId[],
+	) => (
+		<ContextMenu.Item disabled={panes.length === 0} icon={icon} onClick={() => actions.close(panes)}>
+			{layout.t(label)}
+		</ContextMenu.Item>
+	);
+	return (
+		<>
+			{tab.pending ? (
+				<ContextMenu.Item icon={<KeepIcon />} onClick={() => actions.keep(tab.pane)}>
+					{t("keepOpen")}
+				</ContextMenu.Item>
+			) : null}
+			{spot === undefined || side === undefined ? null : (
+				<ContextMenu.Item icon={<FolderOpenIcon />} onClick={() => side.open(FilesPane, { spot })}>
+					{files.t("showInFiles")}
+				</ContextMenu.Item>
+			)}
+			{spot === undefined ? null : (
+				<ContextMenu.Item
+					icon={<CopyIcon />}
+					onClick={() => copying.run(() => navigator.clipboard.writeText(spot.path))}
+				>
+					{files.t("copyPath")}
+				</ContextMenu.Item>
+			)}
+			{tab.pending || spot !== undefined ? <ContextMenu.Separator /> : null}
+			{closes(<CloseIcon />, "closeTab", tab.closable ? [tab.pane] : [])}
+			{closes(<CloseOthersIcon />, "closeOthers", closable(tabs.filter((one) => one.pane !== tab.pane)))}
+			{closes(<CloseRightIcon />, "closeRight", closable(tabs.slice(index + 1)))}
+			{closes(<CloseAllIcon />, "closeAll", closable(tabs))}
+		</>
+	);
+}
+
+/** The file a tab shows: a File pane's id is `side:pi.files.file/<machine>/<path…>`, each piece encoded. */
+function spotOf(pane: string): { readonly machine: MachineId; readonly path: string } | undefined {
+	const [part, machine, ...names] = pane.split("/");
+	if (part !== "side:pi.files.file" || machine === undefined || names.length === 0) return undefined;
+	if (checkValue(MachineId, machine) !== undefined) return undefined;
+	const path = segmentsPath(names.map(decodeURIComponent));
+	return path === undefined ? undefined : { machine: machine as MachineId, path };
+}
+
+/** Lucide's drawings (ISC License, icons-LICENSE.txt) of what Pi has no icon for. */
+function Drawing({ children }: { readonly children: ReactNode }) {
+	return (
+		<svg
+			aria-hidden="true"
+			fill="none"
+			height="16"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth="2"
+			viewBox="0 0 24 24"
+			width="16"
+		>
+			{children}
+		</svg>
+	);
+}
+const SHEET = <rect height="14" rx="2" ry="2" width="14" x="8" y="8" />;
+const BEHIND = <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />;
+const CopyIcon = () => (
+	<Drawing>
+		{SHEET}
+		{BEHIND}
+	</Drawing>
+);
+const CloseOthersIcon = () => (
+	<Drawing>
+		<path d="m12 12 6 6M18 12l-6 6" />
+		{SHEET}
+		{BEHIND}
+	</Drawing>
+);
+const CloseRightIcon = () => (
+	<Drawing>
+		<path d="M17 12H3M11 18l6-6-6-6M21 5v14" />
+	</Drawing>
+);
+const CloseAllIcon = () => (
+	<Drawing>
+		<circle cx="12" cy="12" r="10" />
+		<path d="m15 9-6 6M9 9l6 6" />
+	</Drawing>
+);
