@@ -1,6 +1,6 @@
 /*
  * What tokens can't say, kept short. Only Pi's own data attributes are named, never its generated class names, and
- * nothing here moves or hides a part: when Pi renames one, that touch is lost and the page still works.
+ * nothing here hides a part: when Pi renames one, that touch is lost and the page still works.
  */
 
 /*
@@ -54,25 +54,28 @@ body * {
 	background: var(--th-rail);
 }
 
-/* New as the sidebar's one button; its menu (⋯) shares the frame. The compact sidebar has no such row. */
-[data-coding-rail-actions] > :has(> [data-coding-new]) {
-	margin-block-end: var(--semantic-dimension-space-gap-x-small);
-	background: var(--th-surface);
-	box-shadow: inset 0 0 0 1px var(--th-strong);
+/*
+ * Folded, beside a session's tabs, Pi paints the sidebar's top as a tab band with a line under it. This theme's tabs have
+ * neither, so the box stood alone in the corner. Folded is told by the compact top it then has.
+ */
+:root:root:root [data-coding-sidebar]:has(> [data-coding-compact-top]) {
+	background: var(--th-rail);
+	border-image: none;
 }
 
 @media (hover: hover) {
-	[data-coding-rail-actions] > :has(> [data-coding-new]:hover) {
+	/* The home page's tiles and a file named in a message. */
+	[data-map] [data-app-tile]:hover {
 		background: var(--th-soft);
 	}
 
-	/* The home page's tiles and a file named in a message. */
 	[data-app-tile]:hover,
 	[data-mention-open]:hover [data-chip-kind="mention"] {
 		background: var(--th-soft-hover);
 	}
 }
 
+/* New is the first row, told by the text's colour and a weight; the frame below is the open session's. */
 [data-coding-rail-actions] [data-coding-new][data-coding-new] {
 	color: var(--th-text);
 	font-weight: 500;
@@ -85,12 +88,58 @@ body * {
 	}
 }
 
-/* Groups stand the same way apart. */
+/*
+ * New and Search stay while the list goes under them and fades out there, as it does above the foot. Their ground is the
+ * rail's, so over a short list nothing shows.
+ */
+@media (min-width: 48rem) {
+	[data-coding-sidebar] [data-coding-rail-actions] {
+		position: sticky;
+		z-index: 2;
+		inset-block-start: 0;
+		background: var(--th-rail);
+	}
+
+	[data-coding-sidebar] [data-coding-rail-actions]::after {
+		position: absolute;
+		inset: 100% 0 auto;
+		block-size: 1.25rem;
+		background: linear-gradient(var(--th-rail) 0.5rem, transparent);
+		content: "";
+		pointer-events: none;
+	}
+}
+
+/* Groups stand the same way apart, further than the rows of one. */
+[data-coding-rail][data-coding-rail] > [data-coding-browse] {
+	gap: 0.75rem;
+}
+
 [data-coding-pinned] [role="group"] {
 	margin-block-end: 0;
 }
 
-/* The open session is told by its ground and full colour; its weight stays, so its name doesn't shift. */
+/*
+ * A row's name is what the sidebar is read for: a step above the quiet words around it (times, labels, Search), a step
+ * under the places and the open one.
+ */
+[data-coding-rail] :is([data-coding-row], [data-coding-thing]) {
+	color: var(--th-name);
+}
+
+[data-coding-rail] :is([data-coding-row], [data-coding-thing]):is(:hover, :focus-visible) {
+	color: var(--th-text);
+}
+
+/*
+ * The open session is the one framed row, where a row pointed at is a wash: side by side the two greys read as one block.
+ * Its weight stays, so its name doesn't shift. A phone's drawer stands on the surface itself and keeps Pi's fill.
+ */
+[data-coding-sidebar] [data-coding-rail] li > div:has(> :is([data-coding-row], [data-coding-thing])[data-active]) {
+	background: var(--th-open);
+	box-shadow: inset 0 0 0 1px var(--th-open-edge);
+}
+
 [data-coding-rail] :is([data-coding-row], [data-coding-thing])[data-active] {
 	color: var(--th-text);
 	font-weight: 400;
@@ -115,14 +164,10 @@ body * {
 	margin-block-start: 0.125rem;
 }
 
-/* A place leads, its sessions follow in the quiet colour until pointed at or open. */
+/* A place leads, its sessions follow. */
 [data-coding-places] [data-coding-item-of="place"] > div > [data-coding-row] {
 	color: var(--th-text);
 	font-weight: 500;
-}
-
-[data-coding-places] [data-coding-row]:hover {
-	color: var(--th-text);
 }
 
 /* Sidebar rows on one 10px inset, their time or place quieter than their name. */
@@ -130,6 +175,16 @@ body * {
 	--rail-row-start: 0.625rem;
 	--rail-row-end: 0.625rem;
 	-webkit-font-smoothing: antialiased;
+}
+
+/*
+ * One left edge for every name: a session with nothing before it (loose, pinned) leaves the icons' column empty. A level
+ * lists its sessions before its places, so a loose one is never read as the place's above it.
+ */
+[data-coding-rail]
+	li:is([data-coding-item-of="session"], [data-coding-pinned-item])
+	> div:has(> :is([data-coding-row], [data-coding-thing])):not(:has(> [data-coding-fold])) {
+	padding-inline-start: calc(var(--rail-row-start) + max(var(--rail-depth, 0), 1) * var(--rail-step, 0px));
 }
 
 /* Icons that wait to be needed are quiet, and come forward when pointed at. */
@@ -225,6 +280,56 @@ body * {
 		> svg {
 		inline-size: 0.875rem;
 		block-size: 0.875rem;
+	}
+}
+
+/*
+ * The foot without a line: a short list ends in air, a long one fades out into the foot. The fade is the rail's own colour
+ * and takes no press; the last row ends clear of it. A phone's drawer keeps its line.
+ */
+[data-coding-sidebar] [data-coding-rail-foot] {
+	position: relative;
+	border-block-start-color: transparent;
+}
+
+[data-coding-sidebar] [data-coding-rail-foot]::before {
+	position: absolute;
+	inset: auto 0 100%;
+	block-size: 1.25rem;
+	background: linear-gradient(transparent, var(--th-rail));
+	content: "";
+	pointer-events: none;
+}
+
+[data-coding-sidebar] [data-coding-rail] {
+	padding-block-end: 0.75rem;
+}
+
+/* One right edge (times, carets, Search's key, Settings) and one column of icons. Folded, Pi centres its column. */
+@media (min-width: 48rem) {
+	[data-coding-rail-actions] [data-command-menu-button][data-icon-start] {
+		padding-inline-end: var(--rail-row-end);
+	}
+
+	[data-coding-sidebar]:not(:has(> [data-coding-compact-top])) [data-coding-rail-foot] {
+		padding-inline: 0.875rem;
+	}
+}
+
+@media (width < 48rem) {
+	[data-coding-drawer] [data-coding-rail-foot] [data-coding-pi-mark] {
+		margin-inline-start: 0.125rem;
+	}
+
+	/*
+	 * A menu on every row is a column of dots as loud as the names: they step back (3:1 still) until pressed or open. Not
+	 * the open row's, whose ground is darker.
+	 */
+	[data-coding-rail]
+		li
+		> div:not(:has(> [data-active]))
+		[data-coding-more][data-icon-button][data-hierarchy="tertiary"]:not(:active, [data-popup-open]) {
+		color: color-mix(in oklab, var(--th-muted) 70%, var(--th-surface));
 	}
 }
 
@@ -650,6 +755,36 @@ body * {
 	gap: 0.5rem;
 }
 
+/* A group's name over its rows is a label, in the composer's lists and in Search as in the sidebar. */
+@media (min-width: 48rem) {
+	[data-suggestion-group] > div:first-child:not([role]),
+	[data-command-menu] [data-command-group] > div[id]:first-child {
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1rem;
+	}
+}
+
+/* Home's tiles are the same card as everywhere, its part no louder than a page's section. */
+[data-map] [data-app-tile] {
+	border-radius: 0.75rem;
+	background: var(--th-surface);
+}
+
+@media (min-width: 48rem) {
+	[data-act-head] h2 {
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.5rem;
+	}
+}
+
+[data-act-head] [data-mini="info"][data-mini][data-mini] {
+	background: var(--th-soft);
+	box-shadow: none;
+	color: var(--th-muted);
+}
+
 /* The tour's button in the page's own type. */
 [data-onboarding-show-around] {
 	font-size: 0.875rem;
@@ -856,7 +991,7 @@ textarea[rows] {
 	flex: 1;
 	min-inline-size: 0;
 
-	& > :first-child:not(:last-child) {
+	& > [data-command-label] {
 		flex: 0 1 auto;
 		min-inline-size: 0;
 		overflow: hidden;
@@ -864,7 +999,12 @@ textarea[rows] {
 		white-space: nowrap;
 	}
 
-	& > :not(:first-child):last-child {
+	/* After an icon ("Search messages for …"): its box is wider than the other rows' icons. */
+	& > :first-child:not([data-command-label]) + [data-command-label] {
+		margin-inline-start: -0.25rem;
+	}
+
+	& > [data-command-hint] {
 		flex: none;
 		max-inline-size: 40%;
 		margin-inline-start: auto;

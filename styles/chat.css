@@ -168,10 +168,41 @@
 	translate: 0 2px;
 }
 
-/* The composer is one card, its words, its model and Send inside it. */
+/*
+ * The composer is one card, its words, its model and Send inside it. It stands on the conversation's own edges, as its
+ * bubbles, code and other cards do, not hung out by its text (Pi's own switch, transcript/contract.web.ts).
+ */
 [data-main-foot],
 [data-coding-start-composer] {
+	--transcript-composer-hang: 0;
+	--transcript-composer-hang-inset: 0px;
+
 	container: quangthai-composer / inline-size;
+}
+
+/*
+ * And on its middle: the rows are centred in what a scrollbar leaves, the composer in the whole pane. The bar keeps its
+ * room, at both sides where there is room for the column, its padding and two bars (46 + 4 + 1.25rem); in a narrower pane
+ * the composer gives up as much at its end.
+ */
+@media (pointer: fine) {
+	[data-transcript-scroller] {
+		scrollbar-gutter: stable;
+	}
+
+	[data-main-foot] {
+		margin-inline-end: 0.625rem;
+	}
+
+	@container (inline-size > 51.25rem) {
+		[data-transcript-scroller] {
+			scrollbar-gutter: stable both-edges;
+		}
+
+		[data-main-foot] {
+			margin-inline-end: 0;
+		}
+	}
 }
 
 [data-composer][data-composer] {
@@ -314,34 +345,36 @@
 	background: var(--semantic-color-background-fill-primary-negative-active);
 }
 
-/* The model and the figures stand on Send's own row, between Attach and Send, in a pane as in the whole window. */
+/* The model and the figures stand on Send's own row, between Attach and Send, in a pane, in the whole window, on a phone. */
+@container quangthai-composer (min-width: 0) {
+	[data-composer] [data-composer-footer][data-composer-footer] {
+		position: relative;
+		z-index: 1;
+		flex-wrap: nowrap;
+		min-block-size: 2rem;
+		margin-block: -2.5rem 0.5rem;
+		margin-inline: 2.75rem 3rem;
+		pointer-events: none;
+	}
+
+	[data-composer-footer] :is(button, a, input, [role="combobox"]) {
+		pointer-events: auto;
+	}
+
+	/* A long model name gives way, never the row. */
+	[data-composer-footer][data-composer-footer] > * {
+		flex-wrap: nowrap;
+		min-inline-size: 0;
+	}
+
+	[data-composer-footer][data-composer-footer] > :last-child {
+		flex: none;
+		margin-inline-start: auto;
+	}
+}
+
 @media (min-width: 48rem) {
 	@container quangthai-composer (min-width: 0) {
-		[data-composer] [data-composer-footer][data-composer-footer] {
-			position: relative;
-			z-index: 1;
-			flex-wrap: nowrap;
-			min-block-size: 2rem;
-			margin-block: -2.5rem 0.5rem;
-			margin-inline: 2.75rem 3rem;
-			pointer-events: none;
-		}
-
-		[data-composer-footer] :is(button, a, input, [role="combobox"]) {
-			pointer-events: auto;
-		}
-
-		/* A long model name gives way, never the row. */
-		[data-composer-footer][data-composer-footer] > * {
-			flex-wrap: nowrap;
-			min-inline-size: 0;
-		}
-
-		[data-composer-footer][data-composer-footer] > :last-child {
-			flex: none;
-			margin-inline-start: auto;
-		}
-
 		/* Pi's short words ("med") are for less room than this. */
 		[data-composer-footer] [data-providers-thinking] span > span:first-child:not(:last-child) {
 			display: inline;
@@ -351,19 +384,19 @@
 			display: none;
 		}
 	}
+}
 
-	/* The narrowest pane keeps the model and its level: where it runs and what it cost show again with more room. */
-	@container quangthai-composer (max-width: 22rem) {
-		[data-composer-footer] :is([data-sessions-location], [data-composer-figures]) {
-			display: none;
-		}
+/* The narrowest pane keeps the model and its level: where it runs and what it cost show again with more room. */
+@container quangthai-composer (max-width: 20.5rem) {
+	[data-composer-footer] :is([data-sessions-location], [data-composer-figures]) {
+		display: none;
 	}
+}
 
-	@container quangthai-composer (min-width: 22rem) and (max-width: 30rem) {
-		[data-composer-footer] [data-figure="context"] [role="meter"] {
-			inline-size: 1.25rem;
-			min-inline-size: 0;
-		}
+@container quangthai-composer (min-width: 20.5rem) and (max-width: 30rem) {
+	[data-composer-footer] [data-figure="context"] [role="meter"] {
+		inline-size: 1.25rem;
+		min-inline-size: 0;
 	}
 }
 

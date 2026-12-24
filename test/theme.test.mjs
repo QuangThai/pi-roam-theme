@@ -64,9 +64,9 @@ test("the device's dark and the person's dark are the same", () => assert.deepEq
 
 for (const [name, p] of Object.entries({ light, dark }))
 	test(`${name}: text is readable`, () => {
-		const grounds = ["canvas", "surface", "rail", "soft", "soft-hover"];
+		const grounds = ["canvas", "surface", "rail", "soft", "soft-hover", "open"];
 		const pairs = [
-			...["text", "muted", "link"].flatMap((ink) =>
+			...["text", "name", "muted", "link"].flatMap((ink) =>
 				grounds.map((ground) => [p[ink], p[ground], `${ink} on ${ground}`]),
 			),
 			...["red", "amber", "green"].flatMap((ink) =>

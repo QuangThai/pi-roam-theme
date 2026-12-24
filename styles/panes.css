@@ -36,6 +36,22 @@
 	gap: 0.375rem;
 }
 
+/* Viewed and All lines, said once a file, are labels, as the counts beside them. */
+@media (min-width: 48rem) {
+	[data-vcs-file] > header :is(label, [data-vcs-whole], [data-vcs-whole] *) {
+		font-size: 0.75rem;
+		line-height: 1rem;
+	}
+}
+
+/* The files end where the bar above them does: their scrollbar stands in the pane's own room. */
+@media (pointer: fine) {
+	[data-vcs-pane] [data-vcs-diffs] {
+		margin-inline-end: -0.625rem;
+		scrollbar-gutter: stable;
+	}
+}
+
 [data-vcs-file] [data-vcs-diff] {
 	border-end-start-radius: 0.4375rem;
 	border-end-end-radius: 0.4375rem;

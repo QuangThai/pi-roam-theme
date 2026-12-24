@@ -10,9 +10,12 @@
 	--th-surface: #ffffff;
 	--th-rail: #f8f8f9;
 	--th-text: #18181b;
+	--th-name: #424245;
 	--th-muted: #5e5e67;
 	--th-edge: #e6e6e9;
 	--th-strong: #d6d6db;
+	--th-open: #ffffff;
+	--th-open-edge: #d6d6db;
 	--th-soft: #f3f3f5;
 	--th-soft-hover: #ebebee;
 	--th-soft-press: #e8e8eb;
@@ -45,9 +48,12 @@
 		--th-surface: #111111;
 		--th-rail: #0c0c0c;
 		--th-text: #f2f2f2;
+		--th-name: #b8b8b8;
 		--th-muted: #a1a1a1;
 		--th-edge: #1f1f1f;
 		--th-strong: #2e2e2e;
+		--th-open: #242424;
+		--th-open-edge: #383838;
 		--th-soft: #1a1a1a;
 		--th-soft-hover: #222222;
 		--th-soft-press: #2b2b2b;
@@ -80,9 +86,12 @@
 	--th-surface: #111111;
 	--th-rail: #0c0c0c;
 	--th-text: #f2f2f2;
+	--th-name: #b8b8b8;
 	--th-muted: #a1a1a1;
 	--th-edge: #1f1f1f;
 	--th-strong: #2e2e2e;
+	--th-open: #242424;
+	--th-open-edge: #383838;
 	--th-soft: #1a1a1a;
 	--th-soft-hover: #222222;
 	--th-soft-press: #2b2b2b;

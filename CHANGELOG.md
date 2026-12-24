@@ -48,3 +48,12 @@
 - Keyboard focus is a clear line inside a button, white on a filled one; buttons give a little when pressed, and disabled ones are easier to read.
 - Quieter icons in menus and outlined buttons, clearer lines around text fields, smaller tooltips, no grey rim on filled buttons.
 - Fixed: the pencil beside a new project's name showed part of another icon.
+- The sidebar in three tones: places, then names, then times and labels. The open session is the one framed row; New is a plain first row again.
+- Every name in the sidebar starts on one line, and times, keys, arrows and Settings end on one. New and Search stay while the list scrolls; it fades out under them and above the foot, which has no line. Groups stand further apart.
+- The folded sidebar has no box in its corner; on a phone the rows' menus are quieter than the names.
+- The composer stands on the same edges and the same middle as the messages and cards above it, whether or not there is a scrollbar.
+- On a phone the composer has two rows instead of three: the model, its level and the figures stand between Attach and Send.
+- Changes, Terminal and Share in the top bar are words with an icon, no boxes; the open one has a ground.
+- Home's tiles are cards like the others, "Models" a title of 16px; the file card's line is as quiet as the other cards'.
+- Names of groups in Search and in the composer's lists, and Viewed and All lines in Changes, are 12px labels; the files there end where the bar above them does.
+- Fixed: "Search messages for …" stood small at the far end of its row.
