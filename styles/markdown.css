@@ -2,7 +2,7 @@
  * Markdown wherever Pi shows it: an answer, a file beside the conversation, a document. One scale for all three.
  */
 
-/* 14px text, blocks 10px apart, headings that lead without shouting. */
+/* 14px text (16px on a phone), blocks 10px apart. Every other size is in em: it follows its own text, whatever its size. */
 [data-text-context="prose"] {
 	color: color-mix(in oklab, var(--th-text) 92%, var(--th-canvas));
 }
@@ -22,19 +22,23 @@
 }
 
 [data-text-context="prose"] h1 {
-	font-size: 1.25rem;
+	font-size: 1.4286em;
 }
 
 [data-text-context="prose"] h2 {
-	font-size: 1.125rem;
+	font-size: 1.2857em;
 }
 
 [data-text-context="prose"] h3 {
-	font-size: 1rem;
+	font-size: 1.1429em;
 }
 
 [data-text-context="prose"] :is(h4, h5, h6) {
-	font-size: 0.875rem;
+	font-size: 1em;
+}
+
+[data-text-context="prose"] h6 {
+	color: var(--th-muted);
 }
 
 [data-text-context="prose"] > * + :is(h1, h2, h3, h4, h5, h6) {
@@ -71,14 +75,14 @@
 [data-text-context="prose"] blockquote {
 	padding-inline-start: 0.875rem;
 	border-inline-start: 2px solid var(--th-strong);
-	color: var(--th-muted);
+	color: inherit;
 }
 
 [data-text-context="prose"] blockquote::before {
 	content: none;
 }
 
-/* Code: a quiet box with a hairline; one size, 13px, in a box as among words. */
+/* Code in a box: a quiet one with a hairline, in the size the person chose (code-type.ts). */
 [data-text-context="prose"] [data-code-snippet] {
 	border: 1px solid var(--th-edge);
 	border-radius: 0.5rem;
@@ -99,11 +103,108 @@
 	background: transparent;
 }
 
+/*
+ * A conversation's blocks have a head: the language at its start, Wrap lines and Copy at its end (code-blocks.tsx writes
+ * the language and Wrap lines).
+ */
+[data-transcript-markdown] [data-code-snippet] {
+	flex-wrap: wrap;
+	gap: 0;
+}
+
+[data-transcript-markdown] [data-code-snippet]::before,
+[data-transcript-markdown] [data-code-snippet] > span:last-child {
+	position: static;
+	box-sizing: border-box;
+	block-size: 1.875rem;
+}
+
+[data-transcript-markdown] [data-code-snippet]::before {
+	flex: 1 1 0;
+	min-inline-size: 0;
+	padding-block-start: 0.375rem;
+	padding-inline: 0.75rem 0.5rem;
+	overflow: hidden;
+	color: color-mix(in oklab, var(--th-text) 72%, transparent);
+	content: attr(data-quangthai-language);
+	font: 0.6875rem / 1.5rem var(--semantic-font-family-code);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	user-select: none;
+}
+
+[data-transcript-markdown] [data-code-snippet] > span:last-child {
+	--semantic-dimension-size-icon: 0.75rem;
+
+	gap: 0.125rem;
+	margin: 0;
+	padding: 0.375rem 0.375rem 0 0;
+	opacity: 1;
+}
+
+[data-transcript-markdown] [data-code-snippet] > span:last-child::before {
+	content: none;
+}
+
+[data-transcript-markdown] [data-code-snippet] > span:last-child > span {
+	display: contents;
+}
+
+[data-transcript-markdown] [data-code-snippet] > span:last-child [data-icon-button][data-density] {
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	margin: 0;
+	border-radius: 0.5rem;
+}
+
+[data-transcript-markdown] [data-code-snippet] [data-icon-button][aria-pressed="true"]::before {
+	background: var(--th-soft-press);
+}
+
+[data-transcript-markdown] [data-code-snippet] > div {
+	flex: 0 0 100%;
+	order: 1;
+}
+
+[data-transcript-markdown] [data-code-snippet] pre {
+	padding: 0.8rem 0.9rem;
+}
+
+[data-code-snippet][data-quangthai-wrapped] :is(pre, code) {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+@media (width < 48rem) {
+	[data-transcript-markdown] [data-code-snippet]::before,
+	[data-transcript-markdown] [data-code-snippet] > span:last-child {
+		block-size: 2.125rem;
+		line-height: 1.75rem;
+	}
+
+	[data-transcript-markdown] [data-code-snippet] > span:last-child [data-icon-button][data-density] {
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+	}
+}
+
+/* A finger's target: as high as the head and a little below it. */
+@media (pointer: coarse) {
+	[data-transcript-markdown] [data-code-snippet] > span:last-child [data-icon-button]::after {
+		position: absolute;
+		inset: -0.375rem -0.0625rem -0.625rem;
+		content: "";
+	}
+}
+
+/* Code among words is a part of their sentence: sized by it, in a heading, a table or a larger text alike. */
 [data-text-context="prose"] :not(pre) > code {
 	padding: 0.1em 0.35em;
 	border-radius: 0.25rem;
 	background: color-mix(in oklab, var(--th-text) 10%, transparent);
-	font-size: var(--th-code-size, 0.8125rem);
+	box-decoration-break: clone;
+	font-size: 0.85em;
 	line-height: 1;
 }
 
@@ -144,4 +245,15 @@
 
 [data-text-context="prose"] img {
 	border-radius: 0.5rem;
+}
+
+/* A link's line is quieter than its words until it is pointed at. A chip that opens is no such link. */
+[data-text-context="prose"] a:not([data-mention-open]) {
+	text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+[data-text-context="prose"] a:not([data-mention-open]):hover {
+	text-decoration-color: currentcolor;
 }

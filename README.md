@@ -10,7 +10,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces two parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it, and a pane's tab (`PaneTab`). It stores nothing but those two choices and sends nothing out. |
+| `web.tsx` | Loads everything below. It replaces two parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, and a pane's tab (`PaneTab`). It stores nothing but those two choices and sends nothing out. |
 | `server.ts` | Keeps the four settings of `settings/`. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 
@@ -44,6 +44,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `answer-files.tsx`, `turn-files.ts`, `turn-history.ts` | The files an answer changed, as a card under it, read from the conversation's record of `edit` and `write` calls. Files a shell command changed aren't recorded, so they aren't listed; a written file has no line counts. |
+| `code-blocks.tsx`, `code-languages.ts` | The head of a block of code: its language, read from a finished answer's Markdown (one still being written, or a note between steps, shows none), and Wrap lines beside Pi's Copy. |
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
 
 `session-bar/`

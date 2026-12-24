@@ -16,9 +16,9 @@
 [data-transcript-entry="pi.things.request"] h3,
 [data-coding-inbox-detail] h2,
 [role="dialog"] header h2 {
-	font-size: 0.875rem;
+	font-size: var(--semantic-typography-ui-primary-font-size);
 	font-weight: 600;
-	line-height: 1.25rem;
+	line-height: 1.4286;
 	letter-spacing: normal;
 }
 
@@ -160,7 +160,7 @@ label:has([data-coding-answer]) {
 /* Which of the Inbox's two lists shows. */
 [data-coding-inbox] [role="tab"] {
 	color: var(--th-muted);
-	font-size: 0.8125rem;
+	font-size: 0.875rem;
 	font-weight: 500;
 
 	&:hover {

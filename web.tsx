@@ -11,7 +11,7 @@ import { CodingRailRows, CodingRailSections, SessionHere } from "@earendil-works
 import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
-import { AnswerFootWithFiles } from "./conversation/answer-files.tsx";
+import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
 import { Bots, ProjectsLabel } from "./sidebar/bots.tsx";
 import { CodeFont, CodeSize, TerminalSize, TextSize } from "./settings/code-type.ts";
 import {
@@ -59,7 +59,7 @@ export default defineFacet((_host, self) => {
 		},
 	]);
 	self.contribute(Components, [
-		componentOf(AnswerFoot, AnswerFootWithFiles, { replaces: true }),
+		componentOf(AnswerFoot, AnswerFootNamingCode, { replaces: true }),
 		componentOf(PaneTab, PaneTabWithMenu, { replaces: true }),
 		componentOf(SessionHere, SessionShare, { replaces: true }),
 	]);
@@ -94,6 +94,7 @@ export default defineFacet((_host, self) => {
 	});
 	pageHold(self, TerminalColors);
 	pageHold(self, ConversationNotes);
+	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
 	pageHold(self, WaitingSessions);
 	pageHold(self, SearchKey);

@@ -155,11 +155,6 @@ body * {
 }
 
 @media (min-width: 48rem) {
-	[data-icon-button][data-density="compact"],
-	[data-coding-rail-foot] [data-coding-rail-collapse] {
-		border-radius: 0.375rem;
-	}
-
 	[data-icon-button][data-density="compact"]:not(
 			[data-coding-more],
 			[data-coding-new-more],
@@ -217,12 +212,63 @@ body * {
 	[data-command-menu] [data-command-more][data-icon-button] {
 		inline-size: 1.75rem;
 		block-size: 1.75rem;
-		border-radius: 0.375rem;
+	}
+
+	/* In a row, beside its words or its time, the icon is their size. */
+	[data-icon-button]:is(
+			[data-coding-more],
+			[data-coding-new-more],
+			[data-pane-close],
+			[data-terminals-kill],
+			[data-things-row-more]
+		)
+		> svg {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
 	}
 }
 
 [data-coding-rail-foot] [data-coding-rail-collapse]:not(:hover) {
 	color: var(--th-muted);
+}
+
+/*
+ * Pi's mark, a link home, answers as the icon buttons beside it do. The ground hangs out of its box to their size, so the
+ * mark and all beside it stay where they were.
+ */
+[data-coding-rail-foot] [data-coding-pi-mark] {
+	position: relative;
+	isolation: isolate;
+	outline: 0;
+
+	&::before {
+		position: absolute;
+		z-index: -1;
+		inset: -0.25rem;
+		border-radius: 0.5rem;
+		content: "";
+	}
+
+	&:active::before {
+		background: var(--semantic-color-background-fill-ghost-neutral-active);
+	}
+
+	&:focus-visible::before {
+		outline: 0.125rem solid var(--semantic-color-focus-ring);
+		outline-offset: -0.125rem;
+	}
+}
+
+@media (min-width: 48rem) {
+	[data-coding-rail-foot] [data-coding-pi-mark]::before {
+		inset: -0.125rem;
+	}
+}
+
+@media (hover: hover) {
+	[data-coding-rail-foot] [data-coding-pi-mark]:hover:not(:active)::before {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
 }
 
 [data-coding-rail-foot] svg:not([data-coding-pi-mark] svg) {
@@ -317,7 +363,7 @@ body * {
 	margin-inline-end: -0.25rem;
 	border-radius: 0.5rem;
 	color: var(--th-muted);
-	font-size: 0.8125rem;
+	font-size: 0.75rem;
 }
 
 [data-title-bar] [data-account]:hover {
@@ -384,6 +430,65 @@ body * {
 	color: var(--th-text);
 }
 
+/* Its icon and a list's arrow are quieter than the words. */
+[data-hierarchy="secondary"][data-semantic="neutral"] svg,
+[role="combobox"][data-variant="ghost"] svg {
+	color: var(--th-muted);
+}
+
+/* A filled button is its colour to the edge: Pi's grey line shows as a rim on it. */
+[data-hierarchy="primary"] {
+	--semantic-color-border-edge: transparent;
+}
+
+/* Off, yet readable. */
+[data-disabled],
+:disabled {
+	--semantic-number-opacity-disabled: 0.64;
+}
+
+/*
+ * Reached by the keyboard: one plain line inside the edge, where no list or bar cuts it off, white on a filled button. Pi's
+ * wide halo is too faint to find on a dark page. In the sidebar the line is a row's, not its button's.
+ */
+:is(button, a, [role="checkbox"], [role="switch"], [data-coding-rail]) {
+	--semantic-color-focus-halo: var(--semantic-color-focus-ring);
+	--semantic-color-focus-halo-negative: var(--semantic-color-focus-ring-negative);
+	--semantic-dimension-border-width-focus-halo: 0.125rem;
+}
+
+:where(
+		[data-icon-button],
+		[data-hierarchy],
+		[role="combobox"][data-variant],
+		[data-coding-rail-collapse]
+	):focus-visible,
+[data-coding-rail] :has(> :is([data-coding-row], [data-coding-thing], [data-coding-new]):focus-visible) {
+	outline-offset: -0.125rem;
+}
+
+:is([data-hierarchy="primary"], [data-composer-send], [data-composer-stop]):focus-visible {
+	outline-color: #ffffff;
+	outline-offset: -0.1875rem;
+}
+
+/* Pressed, a button gives a little; one that opens a list stays, as the list is placed by it. */
+@media (min-width: 48rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	:where([data-icon-button], [data-hierarchy="primary"], [data-hierarchy="secondary"], [data-coding-pi-mark]) {
+		transition: scale 0.15s;
+	}
+
+	:is(
+			[data-icon-button],
+			[data-hierarchy="primary"],
+			[data-hierarchy="secondary"],
+			[data-coding-pi-mark],
+			[data-coding-rail-collapse]
+		):active:not([aria-haspopup], [data-disabled]) {
+		scale: 0.97;
+	}
+}
+
 /*
  * Menus and lists that open: wide enough that a short one doesn't look cut off ("New…" is a whole name: its dots say a
  * step follows), rows 28px on a 4px frame, their corners inside its corners, icons quieter than their words.
@@ -407,8 +512,17 @@ body * {
 		padding-inline-start: 0.5rem;
 	}
 
+	/* Pi's own token, so a red "Delete…" keeps its red icon. */
+	[role="menu"] {
+		--semantic-color-icon-primary: var(--th-muted);
+	}
+
 	[role="menuitem"]:not([data-highlighted]) > span > svg {
 		opacity: 0.8;
+	}
+
+	:is([role="menuitem"], [role="option"]):not([data-disabled], [aria-disabled="true"]) {
+		cursor: pointer;
 	}
 
 	[data-command-menu] [role="option"] {
@@ -453,7 +567,6 @@ body * {
 	[role="dialog"] :is([data-sheet-close], [data-me-close])[data-icon-button][data-density] {
 		inline-size: 1.75rem;
 		block-size: 1.75rem;
-		border-radius: 0.375rem;
 	}
 
 	[role="dialog"] [data-sheet-close][data-icon-button][data-density] {
@@ -472,6 +585,12 @@ body * {
 	[role="dialog"] [data-things-make-name-open] > h2 {
 		font-size: 0.875rem;
 		line-height: 1.25rem;
+	}
+
+	/* Its pencil is square: as tall as the line, the icon's sheet showed its neighbour too. */
+	[role="dialog"] [data-things-make-name-open] > svg {
+		block-size: 1rem;
+		align-self: center;
 	}
 
 	/* Its icon and name stand on the edge the title does. */
@@ -520,7 +639,10 @@ body * {
 			[data-coding-rail] *
 		),
 	textarea:not([data-terminal-input]) {
-		padding-inline: 0.625rem;
+		/* Its line as clear as an outlined button's. */
+		--semantic-color-border-edge: var(--th-strong);
+
+		padding-inline: 0.6875rem;
 	}
 }
 
@@ -541,6 +663,13 @@ body * {
 		) {
 		min-block-size: 1.75rem;
 		padding-inline: 0.625rem;
+		font-weight: 500;
+	}
+
+	button:is([data-hierarchy="primary"], [data-hierarchy="secondary"])[data-density="compact"][data-icon-start]:not(
+			[data-icon-button]
+		) {
+		padding-inline-start: 0.5rem;
 	}
 
 	input:is([type="text"], [type="password"], [type="email"], [type="url"], [type="number"]):not(
@@ -664,11 +793,42 @@ main:has(h1):not(:has(a, button, input, textarea, svg, img, iframe)) {
 	}
 }
 
+/*
+ * What a button is for, said on pointing at it: small type in a small box. Pi gives it no name: it is the one popup placed
+ * by its button (`--anchor-width`) with no role and nothing to press.
+ */
+@media (min-width: 48rem) {
+	[role="presentation"][style*="--anchor-width"] > [tabindex="-1"]:not([role], :has([role], button, input)) {
+		max-inline-size: min(20rem, var(--available-width));
+		padding: 0.25rem 0.5rem;
+		border-radius: 0.375rem;
+		box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+		font: var(--semantic-typography-ui-tertiary);
+	}
+}
+
 /* A field being written in: its line in the accent and a soft ring inside it, not a second frame around it. */
+:is(textarea, input):not([type="checkbox"], [type="radio"]) {
+	--semantic-color-focus-halo: color-mix(in oklab, var(--semantic-color-focus-ring) 24%, transparent);
+	--semantic-color-focus-halo-negative: color-mix(
+		in oklab,
+		var(--semantic-color-focus-ring-negative) 24%,
+		transparent
+	);
+
+	&:focus-visible {
+		outline-offset: -3px;
+	}
+}
+
 :is(textarea, input):not([type="checkbox"], [type="radio"])[data-focused],
 :is(textarea, input):not([type="checkbox"], [type="radio"])[aria-invalid]:focus-visible {
-	outline: 3px solid color-mix(in oklab, var(--th-link) 24%, transparent);
+	outline: 3px solid var(--semantic-color-focus-halo);
 	outline-offset: -3px;
+}
+
+:is(textarea, input):not([type="checkbox"], [type="radio"])[aria-invalid="true"]:focus-visible {
+	outline-color: var(--semantic-color-focus-halo-negative);
 }
 
 textarea[rows] {

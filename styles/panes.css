@@ -74,13 +74,13 @@
 	border-radius: 0.5rem;
 }
 
-/* Steps close to each other, their words as small as the line's in the conversation. */
+/* Steps close to each other, their words the size of the line's in the conversation. */
 [data-transcript-step][data-closed] {
 	padding-block-end: 0.25rem;
 }
 
 [data-transcript-step] > h3 > button > span > span:first-child {
-	font-size: 0.8125rem;
+	font-size: 0.875rem;
 }
 
 /* A step: its icon and its words one row, lit together. */
@@ -98,7 +98,7 @@
 
 [data-transcript-step] > h3 code {
 	margin-inline-start: 0.375rem;
-	font-size: var(--th-code-size, 0.8125rem);
+	font-size: 0.85em;
 }
 
 /* What a tool ran and said: the box code has in an answer. */

@@ -276,7 +276,7 @@
 		--semantic-typography-ui-tertiary-line-height: 1.3333;
 		--semantic-typography-prose-primary-font-size: 0.875rem;
 		--semantic-typography-prose-primary-line-height: 1.625;
-		--semantic-typography-prose-secondary-font-size: 0.8125rem;
+		--semantic-typography-prose-secondary-font-size: 0.875rem;
 		--semantic-typography-code-primary-font-size: var(--th-code-size, 0.8125rem);
 		--semantic-typography-code-primary-line-height: 1.5;
 		--semantic-typography-code-secondary-font-size: var(--th-code-size, 0.8125rem);

@@ -201,3 +201,14 @@ test("every font and size offered is one the server takes, and every setting has
 		"else a title shows as its key",
 	);
 });
+
+test("words are 12 or 14px, never the step between: 13px is code's alone", () => {
+	const root = fileURLToPath(new URL("..", import.meta.url));
+	const odd = globSync(["styles/*.css", "!(node_modules|shots)/*.module.css"], { cwd: root }).flatMap((file) =>
+		[...readFileSync(join(root, file), "utf8").matchAll(/font-size: (0\.8125rem|13px);/g)].map(() => file),
+	);
+	assert.deepEqual(odd, []);
+	const markdown = readFileSync(join(root, "styles/markdown.css"), "utf8");
+	const inline = /:not\(pre\) > code \{([^}]+)\}/.exec(markdown)[1];
+	assert.match(inline, /font-size: 0\.85em;/, "code among words follows its sentence");
+});

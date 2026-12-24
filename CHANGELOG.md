@@ -18,7 +18,7 @@
 - Icon buttons light up whole, 28px in bars and 24px in rows, instead of only behind their icon.
 - Menus at least 176px wide; dialogs of one make: 16px titles, 24px of room, 16px corners, their buttons at the end.
 - The add menu's "New…" reads "New thing…", in English.
-- Files named among words: a 22px label with room around, 13px, 6px corners. Thinking levels start with a capital; "xhigh" reads "Extra High".
+- Files named among words: a 22px label with room around, 6px corners. Thinking levels start with a capital; "xhigh" reads "Extra High".
 - A tab's menu: Keep open, Show in Files, Copy path, and every way to close it, greyed where there is nothing to close.
 - A long tab in a narrow pane shortens its name and keeps its ×.
 - The composer keeps one shape in a pane as in the whole window: Attach, model, level, figures and Send on one row.
@@ -27,9 +27,9 @@
 - What an agent asks for: a card like the others, its choices a row each; the Inbox one card with the request before where it comes from.
 - A session whose request waits for the reader says "Needs you" in the sidebar, and so does its folded project.
 - Text size (12–18px, the whole page) and Code text size in a person's settings, beside Code font and Terminal text size.
-- One line height for questions, answers and tables; code is one size in a sentence and in a block; file names no longer push lines apart.
+- One line height for questions, answers and tables; file names no longer push lines apart.
 - Badges 20px tall, 12px, 8px each side; a focused field has a soft ring inside its line instead of a second frame.
-- What a run did is one small line, 28px instead of 40px, 13px words with the time and the arrow right after them and no bar under the pointer; steps sit closer.
+- What a run did is one small line, 28px instead of 40px, with the time and the arrow right after them and no bar under the pointer; steps sit closer.
 - Subagents, widgets, queued messages, Stop, search, moving things and the signed-out page.
 - The source in folders by subject (styles, icons, fonts, one per feature); the look is the same.
 - Named Clean theme, `quangthai.theme`.
@@ -38,3 +38,13 @@
 - The same room at both ends of what lights up in Changes, steps and the path above the files; New, the switches, Viewed, the Inbox's tabs, files in messages and the home page's tiles answer the pointer.
 - Search shows its key at the row's end, and a found session its project; "CH 99%" reads "Cache 99%"; the home page writes the thinking level with a capital.
 - `npm run deploy` puts the theme into the Pi people work with.
+- Words are 14px or 12px everywhere, 13px is left to code: the line of a run, steps, file names among words and settings' titles were 13px beside 14px answers. On a phone they are the answer's 16px.
+- Code in a sentence, a heading or a table is 0.85 of the text around it, whatever text size is chosen; Code text size is for blocks. Headings are sized by their text too, so on a phone none is smaller than it.
+- Copy, Quote and the time are 14px marks that show for the answer pointed at or focused, and always under the newest one and on touch screens; links have a quieter line, quotes the text's own colour.
+- Code in an answer has a head: its language, Wrap lines and Copy, always in view. The language shows once the answer is finished.
+- The composer: a quieter line around it, two lines of room at an answer's line height, the model and its level at 14px, Attach at 28px, Stop in red.
+- The time of a message stands under its bubble, shown for the one pointed at, and always under the newest and on touch screens; an answer to a question has it at the end of that question's line.
+- The Pi logo at the sidebar's foot lights up like the buttons beside it.
+- Keyboard focus is a clear line inside a button, white on a filled one; buttons give a little when pressed, and disabled ones are easier to read.
+- Quieter icons in menus and outlined buttons, clearer lines around text fields, smaller tooltips, no grey rim on filled buttons.
+- Fixed: the pencil beside a new project's name showed part of another icon.

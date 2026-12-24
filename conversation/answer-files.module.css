@@ -69,6 +69,11 @@
 	background: var(--semantic-color-background-fill-secondary-hover);
 }
 
+.file:focus-visible {
+	outline: 2px solid var(--th-link);
+	outline-offset: -2px;
+}
+
 .name,
 .folder {
 	overflow: hidden;
