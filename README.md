@@ -1,156 +1,17 @@
 # Inkwell
 
-A calm look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one accent, and
-bots one press away in the sidebar. It
-follows each person's System, Light or Dark choice, and each person picks a palette for light and one for dark out of
-twenty-one (settings, Themes): Ink, Tide, Moss, Ember, Clay, Rose, Dusk and Slate, and thirteen well-known ones: Dracula,
-Catppuccin, Tokyo Night, Gruvbox, Nord, Solarized, One, Rosé Pine, Everforest, Kanagawa, Ayu, GitHub and Night Owl. Turned off on the Plugins page, Pi looks as it did.
+A calm look for [Pi Roam](https://www.npmjs.com/package/@earendil-works/pi-roam): quiet surfaces, thin borders, the Inter
+font and one accent, on a desktop and a phone, in twenty-one palettes that each come in light and dark. Turned off on the
+Plugins page, Pi looks as it did.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
   <img alt="A conversation with its changes beside it, in Ink" src="docs/images/chat-light.png">
 </picture>
 
-## Themes
+## Install
 
-![Six of the twenty-one palettes: Dracula, Tokyo Night, Gruvbox, Catppuccin Latte, Solarized and Rosé Pine Dawn](docs/images/palettes.png)
-
-![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)
-
-## On a phone
-
-![A conversation in dark and in light, and Themes](docs/images/phone.png)
-
-## How it is made
-
-At the root: what Pi and npm look for there, and what every folder uses.
-
-| File | What |
-| --- | --- |
-| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores the four choices of `settings/` and the two of `palettes/`, and on the device which of the sidebar's groups are folded, whether files wrap their lines, and the branch and line counts each session last showed; it sends nothing out. |
-| `server.ts` | Keeps the four settings of `settings/` and the two palettes, and puts the palettes this browser last saw on a page before its first paint. |
-| `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
-
-`styles/`
-
-| File | What |
-| --- | --- |
-| `theme.css` | Ink, the first palette (`--th-*`, light and dark), and Pi's design tokens mapped onto it. Change Ink's colours here. |
-| `palettes.css` | The same `--th-*` colours for every other palette, written by `npm run palettes`. |
-| `touches.css` | The frame around the page that tokens can't say: sidebar, tabs, dialogs, the start screen. |
-| `chat.css` | The conversation: messages, notices, the composer as one card. |
-| `markdown.css` | Markdown and its code, the same in answers, files and documents. |
-| `panes.css` | What opens beside a conversation: Changes, files, steps, documents, boards. |
-| `settings.css` | Every settings list as a rounded card. |
-| `requests.css` | What an agent asks for: its card, its sheet and the Inbox. |
-| `phone.css` | What only a phone has: its top bar, sizes for a finger, menus from the bottom, Changes in one column. |
-
-`palettes/`
-
-| File | What |
-| --- | --- |
-| `seeds.ts` | Every palette by the few colours it is made of: canvas, text, accent and six hues, for light and for dark. Change or add one here, then `npm run palettes`. |
-| `palettes-LICENSE.txt` | Whose the well-known palettes are. Their colours are their authors'; one too faint to read is moved in lightness alone, and Nord, which has no light theme, gets one from its own colours. |
-| `derive.ts`, `written.ts`, `terminal-table.ts` | The rest of a palette worked out from its seed, every text moved until it can be read (4.5:1), and what `npm run palettes` writes of it for the page and for terminals. |
-| `choice.ts`, `palette-hold.ts`, `attribute.ts` | The two choices, kept by Pi per person and by the browser for its next page's first paint, and the attributes on the page's root that carry them. |
-| `sliding-row.ts` | A row of palettes under a mouse: the wheel slides it sideways, it can be dragged and thrown, and the palette it comes to is the one in use. |
-| `palette-section.tsx`, `palette-icon.tsx` | Themes in a person's settings: Pi's System, Light or Dark, and for each mode a row of palettes that scrolls sideways. |
-
-`icons/`
-
-| File | What |
-| --- | --- |
-| `icons.css`, `icons.svg`, `icons-LICENSE.txt` | Lucide's icons (ISC License) over Pi's, written by `npm run icons`: run it after a Pi Roam update. An icon it doesn't know shows as Pi draws it. |
-| `file-icons.css`, `file-icons.svg`, `file-icons-LICENSE.txt` | A coloured icon per file type, Pierre's (MIT License) and two of our own (PHP, databases), in the file tree, file tabs, Changes and the card under an answer. Written by `npm run file-icons` from the tables in `scripts/file-icons.mjs`. Chips in a message keep Pi's icon: the page doesn't say their file's type to a stylesheet. |
-
-`fonts/`
-
-| File | What |
-| --- | --- |
-| `fonts.css`, `*.woff2`, `*-OFL.txt` | Inter (interface) and JetBrains Mono (code), both under the SIL Open Font License, with Vietnamese. |
-
-`conversation/`
-
-| File | What |
-| --- | --- |
-| `answer-files.tsx`, `turn-files.ts`, `turn-history.ts` | The files an answer changed, as a card under it, read from the conversation's record of `edit` and `write` calls. Files a shell command changed aren't recorded, so they aren't listed; a written file has no line counts. |
-| `slack-messages.ts`, `slack-names.ts`, `slack-words.ts` | What pi-roam-slack writes for its agent, shown for a person: a thread's subagent named by when the thread started, in any language, a message's first line as `#channel · 1 message`, writers without their ids, what it asks an agent about a thread in one sentence with its own words behind Show details. The agent and the plugin keep theirs. |
-| `slack-filter.tsx` | The filter of the subagents' list, by the names shown ("Dec 24"), while a Slack thread is in it. |
-| `said-twice.ts` | A thing named after its kind says it once in the list "@" opens. |
-| `card-room.ts` | The height that card had, kept for the tab, so a reload or Back doesn't move what is read. |
-| `code-blocks.tsx`, `code-languages.ts` | The head of a block of code: its language, read from a finished answer's Markdown (one still being written, or a note between steps, shows none), and Wrap lines beside Pi's Copy. |
-| `code-colors.tsx`, `code-repairs.ts` | An answer's code in its right colours on a slow page. Shiki gives a line half a second and Pi keeps what came of it; the block is coloured again through `useCodeColors` and what differs drawn over with CSS custom highlights, as Pi draws a document's comments. |
-| `failed-count.ts` | "1 failed" held at the end of a run's line, where a narrow page cut it off. |
-| `open-at-end.ts`, `reading-place.ts` | A conversation opens at its end in Safari too, and a reload comes back to the line it was left at. |
-| `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
-| `failure-ways.tsx`, `said-again.ts` | Try again and Change model on the failure a conversation ends with: the reader's own last message sent once more, its mentions with it, and the composer's list of models. |
-
-`session-bar/`
-
-| File | What |
-| --- | --- |
-| `not-open-word.ts` | What the dot on a + is about: "In this session, not open" over those things in its menu. |
-| `cut-name.ts`, `cut-names.ts` | "…" after a session's name Pi cut at 100 characters, in the top bar and in Search. |
-| `session-bar.tsx` | Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop, and the session's branch under the composer's field. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
-| `session-name.tsx` | The project and the session, first in the top row. It takes the row, so the tabs of views open beside the conversation have one of their own under it. |
-| `session-add.tsx` | The + in the top bar while the conversation is alone; with views open each row of tabs ends in Pi's own. |
-| `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`), whichever view shows; in the tour it stays there. |
-| `session-strip.tsx` | A session's tabs on a phone, in place of Pi's strip (`SessionStripView`): none while the conversation is alone, its + then in the top bar. |
-
-`panes/`
-
-| File | What |
-| --- | --- |
-| `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
-| `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
-| `file-kind.ts` | A file's type at its foot in a word: "JSON", "PNG image". English only: a translation stands for a language's whole catalog. |
-| `file-wrap.tsx`, `line-rows.ts` | Wrap lines at the foot of a file read as text, one choice for all files on a device; the numbers stand beside the first row of their lines. |
-| `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
-| `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |
-
-`sidebar/`
-
-| File | What |
-| --- | --- |
-| `rail-head.tsx` | The sidebar's first row on a desktop: Pi's mark, Search and Collapse, New under them (look: `styles/rail-head.css`). |
-| `needs-you.tsx` | The sidebar's first group: sessions waiting for an answer of the reader's, from any project. Not drawn while there is none. |
-| `archive-foot.ts` | Archive at the sidebar's end, over the foot, and the list ending where it starts. |
-| `rail-groups.tsx` | Pinned, Sessions and Projects over their groups, each folding its own; the open session stays in sight (look, and Pi's Archive in the same way: `styles/rail-groups.css`). |
-| `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
-| `failed-sessions.ts` | How many failed sessions a folded group hides, for its word to say. |
-| `whole-name.tsx` | The whole name of a row whose own is cut, beside the sidebar, on pointing at it or reaching it by the keyboard. |
-| `waiting.tsx`, `waiting-sessions.ts` | "Needs you" on the sidebar's sessions with a request the reader can answer, read from the Inbox (its newest 100). |
-
-`terminal/`
-
-| File | What |
-| --- | --- |
-| `terminal-palette.ts`, `terminal-colors.ts` | The terminal's 16 colours, and text no lighter or darker than can be read (4.5:1) on its own background, whatever a program or a prompt picks. |
-
-`settings/`
-
-| File | What |
-| --- | --- |
-| `code-type.ts`, `code-type-settings.tsx` | Text size, Code font, Code text size and Terminal text size, four rows in a person's settings (Preferences, Text and code); Pi keeps them per person. |
-| `bar-width.ts` | How wide a scrollbar stands in Firefox, which only a measure tells. |
-
-`page/`
-
-| File | What |
-| --- | --- |
-| `tip.tsx` | What an icon alone is for, said on pointing at it as Pi says it of its own. |
-| `tab-title.tsx`, `title-words.ts` | The browser's tab says the open session's name, and before it `?` where it needs an answer, `●` while it works, and `✓` or `!` where it ended out of sight, until it is seen. |
-| `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
-| `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
-| `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |
-
-A component's own styles stand beside it as `<name>.module.css`. `scripts/` writes the icons and runs the lab below, `test/`
-holds the tests.
-
-Rules that keep it alive across Pi's updates: tokens first; then Pi's documented extension points
-(`docs/ui-extension-points.md` in Pi Roam); a selector last, on a `data-` attribute, never on a generated class name.
-
-## Use it
+Made for Pi Roam 1.11.0. In a clone of this repository:
 
 ```sh
 npm install --ignore-scripts
@@ -160,12 +21,41 @@ npm run deploy              # copies the theme into your default Pi and applies 
 Turn it off, and on again, on Pi's Plugins page. The files are copied: Pi's own `plugin install` links them, which Windows
 refuses without Developer Mode.
 
-## Try it
+## What it adds
 
-`theme-lab` is a Pi of its own (port 8840, its own data), so the Pi people work with is never touched.
+- **Palettes** for the page, its code and its terminals, one picked for light and one for dark.
+- **A sidebar that says what waits**: "Needs you" first, then a word for sessions that work, failed or are unread.
+- **Files under an answer**: a card with what it changed, and an icon per file type.
+- **A way on after a failure**: one sentence for what went wrong, with Try again and Change model.
+- **The browser's tab** names the open session and shows whether it works, is done or needs you.
+- **Changes, Terminal and Share** in the top bar, and tabs with a fuller menu.
+- **Text sizes and the code font** in your settings.
+
+## Themes
+
+Settings, Themes. System, Light or Dark stays Pi's own choice; each mode keeps a palette of its own. Scroll a row and the
+page takes each palette it comes to.
+
+![Six of the twenty-one palettes: Dracula, Tokyo Night, Gruvbox, Catppuccin Latte, Solarized and Rosé Pine Dawn](docs/images/palettes.png)
+
+- **Inkwell's own**: Ink, Tide, Moss, Ember, Clay, Rose, Dusk, Slate.
+- **Well-known**: Dracula, Catppuccin, Tokyo Night, Gruvbox, Nord, Solarized, One, Rosé Pine, Everforest, Kanagawa, Ayu,
+  GitHub, Night Owl.
+
+![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)
+
+## On a phone
+
+![A conversation in dark and in light, and Themes](docs/images/phone.png)
+
+## Work on it
+
+[How it is made](docs/how-it-is-made.md) says what each file is for. To add or change a palette, edit `palettes/seeds.ts`
+and run `npm run palettes`.
+
+Try changes on `theme-lab`, a Pi of its own (port 8840, its own data), so the Pi people work with is never touched:
 
 ```sh
-npm install --ignore-scripts
 npm run lab -- start    # copies the theme in, starts theme-lab, prints a sign-in link (single use, keep it private)
 npm run lab -- apply    # after a change; then reload the page (package.json changed: stop and start)
 npm run lab -- off      # Pi's own look; `on` brings the theme back
@@ -177,8 +67,15 @@ npm run lab -- stop
 theme on Pi's page stand-ins, under React's StrictMode. `npm test` checks that every token and attribute named still exists in the
 installed Pi Roam and that text meets WCAG AA (4.5:1) in every palette: run it after every Pi Roam update.
 
-`"SF Mono"` is the code font until a person picks another in their settings, so a computer that has it installed under that name
-shows it, any other JetBrains Mono. It is not in this repository: Apple's licence allows it
-only for mock-ups of software for Apple's own platforms and forbids embedding it.
+Not covered: widgets' own colours, the logos, the browser's bar on a phone.
 
-Made for Pi Roam 1.11.0. Not covered: widgets' own colours, the logos, the browser's bar on a phone.
+## Licenses
+
+The theme is under the [MIT License](LICENSE). What it carries keeps its own:
+
+- [The well-known palettes](palettes/palettes-LICENSE.txt), their authors'.
+- Icons: [Lucide](icons/icons-LICENSE.txt) (ISC) and [Pierre's file icons](icons/file-icons-LICENSE.txt) (MIT).
+- Inter and JetBrains Mono in `fonts/`, under the SIL Open Font License.
+
+`"SF Mono"` is the code font on a computer that has it installed, until a person picks another; any other shows JetBrains
+Mono. SF Mono is not in this repository: Apple's licence forbids embedding it.
