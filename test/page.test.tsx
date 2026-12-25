@@ -238,3 +238,38 @@ it("opens a terminal of the list and a file by Enter and Space, and leaves alone
 	assert.deepEqual(shown, ["one", "one", "file", "file"]);
 	assert.deepEqual(page.errors, []);
 });
+
+it("offers Wrap lines at the foot of a file read as text alone, and leaves Pi's text as it was once pressed again", async () => {
+	const file = (status: string) => (
+		<div data-files-file="/a.js">
+			<div data-files-shown="pi.files.text" data-files-status={status}>
+				<div>
+					<div data-files-numbered="">
+						<pre data-files-gutter="">1</pre>
+						<pre data-files-text="">{CODE}</pre>
+					</div>
+				</div>
+			</div>
+			<div data-files-foot="">
+				<button data-files-download="" type="button">
+					Download
+				</button>
+			</div>
+		</div>
+	);
+	page.render(file("loading"));
+	await waitFor(() => assert.ok(document.querySelector("[data-quangthai-wrap-file]")));
+	assert.equal(page.screen.queryByRole("button", { name: "Wrap lines" }), null);
+	page.render(file("shown"));
+	const button = await page.screen.findByRole("button", { name: "Wrap lines" });
+	const text = document.querySelector("[data-files-numbered]");
+	const before = text?.outerHTML;
+	await page.user.click(button);
+	assert.equal(button.getAttribute("aria-pressed"), "true");
+	assert.ok(text?.hasAttribute("data-quangthai-wrapped"));
+	await page.user.click(button);
+	assert.equal(text?.outerHTML.replace(' style=""', ""), before);
+	page.render(<p>gone</p>);
+	await page.screen.findByText("gone");
+	assert.deepEqual(page.errors, []);
+});

@@ -70,6 +70,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
 | `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
+| `file-wrap.tsx`, `line-rows.ts` | Wrap lines at the foot of a file read as text, one choice for all files on a device; the numbers stand beside the first row of their lines. |
 | `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
 | `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |
 
@@ -102,6 +103,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `tip.tsx` | What an icon alone is for, said on pointing at it as Pi says it of its own. |
+| `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
 | `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |
 
 A component's own styles stand beside it as `<name>.module.css`. `scripts/` writes the icons and runs the lab below, `test/`

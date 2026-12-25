@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
+import { WrapIcon } from "../page/wrap-icon.tsx";
 import { AnswerFootWithFiles } from "./answer-files.tsx";
 import { RightColors } from "./code-colors.tsx";
 import { codesIn, languagesOf } from "./code-languages.ts";
@@ -80,21 +81,7 @@ function Wrap({ block: { element } }: { readonly block: Block }) {
 			onMouseDown={(event) => event.preventDefault()}
 			title={t("wrapLines")}
 		>
-			{/* Lucide's "text-wrap" (ISC License, icons/icons-LICENSE.txt). */}
-			<svg
-				aria-hidden="true"
-				fill="none"
-				stroke="currentColor"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				strokeWidth="2"
-				viewBox="0 0 24 24"
-			>
-				<path d="m16 16-3 3 3 3" />
-				<path d="M3 12h14.5a1 1 0 0 1 0 7H13" />
-				<path d="M3 19h6" />
-				<path d="M3 5h18" />
-			</svg>
+			<WrapIcon />
 		</IconButton>
 	);
 }

@@ -91,6 +91,85 @@
 	border-radius: 0.5rem;
 }
 
+/* A page and a PDF take the pane down to its foot, where Pi stops them at 70% of the window. */
+[data-files-shown]:has(> :not([hidden]) > :is([data-files-page], [data-files-pdf])) {
+	display: flex;
+	flex-direction: column;
+	padding-block-end: 0.5rem;
+
+	> :not([hidden]) {
+		display: flex;
+		flex: 1;
+		min-block-size: 12rem;
+	}
+
+	> :not([hidden]) > iframe[title] {
+		block-size: auto;
+	}
+}
+
+/* A file's lines wrapped: its numbers written anew beside the lines' first rows, a line asked for as tall as it is. */
+[data-files-numbered] {
+	overflow-anchor: none;
+}
+
+[data-files-numbered][data-quangthai-wrapped][data-quangthai-wrapped] {
+	inline-size: auto;
+	min-inline-size: 0;
+
+	[data-files-text] {
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+	}
+
+	[data-files-gutter][data-quangthai-numbers] {
+		visibility: hidden;
+
+		&::after {
+			content: attr(data-quangthai-numbers);
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-end: 0;
+			padding: inherit;
+			visibility: visible;
+		}
+	}
+
+	[data-files-line-mark] {
+		inset-block-start: calc(var(--semantic-dimension-space-padding-small) + var(--quangthai-rows-above, 0) * 1lh);
+		block-size: calc(var(--quangthai-rows, 1) * 1lh);
+		visibility: visible;
+	}
+}
+
+[data-quangthai-wrap-file] {
+	display: contents;
+}
+
+/* On a phone too, where no pointer tells a button that is on from one that is off. */
+[data-quangthai-wrap-file] > [data-icon-button][aria-pressed="true"]::before {
+	background: var(--th-soft-press);
+}
+
+@media (width < 48rem) {
+	[data-quangthai-wrap-file] > button[data-icon-button] {
+		min-block-size: var(--semantic-dimension-size-x-large);
+		min-inline-size: var(--semantic-dimension-size-x-large);
+
+		&[aria-pressed="true"]::before {
+			inset: 0;
+			inline-size: 2.25rem;
+			block-size: 2.25rem;
+			margin: auto;
+		}
+	}
+
+	/* As tall as the foot already: the room Pi adds for a finger around it made the pane scroll by 4px. */
+	[data-files-foot] [data-files-viewers][data-files-viewers]::after {
+		inset-block: 0;
+	}
+}
+
 /* Steps close to each other, their words the size of the line's in the conversation. */
 [data-transcript-step][data-closed] {
 	padding-block-end: 0.25rem;

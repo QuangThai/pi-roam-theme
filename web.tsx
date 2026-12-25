@@ -46,6 +46,7 @@ import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
 import { BarWidth } from "./settings/bar-width.ts";
+import { FileWrap } from "./panes/file-wrap.tsx";
 import { ListKeys } from "./panes/list-keys.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
@@ -138,6 +139,7 @@ export default defineFacet((_host, self) => {
 	});
 	pageHold(self, TerminalColors);
 	pageHold(self, ListKeys);
+	pageHold(self, FileWrap);
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
