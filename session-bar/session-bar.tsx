@@ -1,7 +1,6 @@
-// A session's controls in the window's top bar: Changes, named by its branch with what is not committed yet, and Terminal, shown
-// there through Pi's own `TitleBarItem`. They are declared in the tab of its conversation, which stands while that still
+// A session's controls in the window's top bar: Changes, with the lines not committed yet, and Terminal, shown there through Pi's own `TitleBarItem`. They are declared in the tab of its conversation, which stands while that still
 // loads; what is not committed is read in the composer, the one place that knows the session, and told to them
-// (bar-store.ts). Not on a phone, whose bar is the title's: its + opens the same views.
+// (bar-store.ts), and its branch stands there too, under the words it is about. Not on a phone, whose bar is the title's: its + opens the same views.
 
 import { Button } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
@@ -19,12 +18,13 @@ import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { useConversationLocation, useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ReactNode, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { messages } from "../messages.ts";
-import { lastShare, type Repository, tell, useTold } from "./bar-store.ts";
+import { Tip } from "../page/tip.tsx";
+import { type Repository, tell, useTold } from "./bar-store.ts";
 import styles from "./session-bar.module.css";
 import { SessionNameBeside } from "./session-name.tsx";
-import { ShareIcon } from "./share-icon.tsx";
+import { BarShare } from "./session-share.tsx";
 
 /** Pi's own side views, by the parts their plugins contribute. */
 const CHANGES = "pi.vcs.changes";
@@ -56,6 +56,23 @@ function MainRepository({
 	return null;
 }
 
+/** The branch the agent works on, in the row under the composer's field; what changed on it is the top bar's. */
+export function SessionBranch(_: ComposerButtonProps) {
+	const narrow = useNarrowViewport();
+	const { t } = useMessages(vcsMessages);
+	const { repository } = useTold(useSessionTabs()?.area);
+	if (narrow || repository === undefined) return null;
+	const branch = repository.branch === "" ? t("detached") : repository.branch;
+	return (
+		<Tip says={branch} side="top">
+			<span className={styles.branch} data-quangthai-branch="">
+				<CallSplitIcon />
+				<span className={styles.name}>{branch}</span>
+			</span>
+		</Tip>
+	);
+}
+
 /** The controls, for the tab of a session's conversation (panes/pane-tab.tsx); nothing where no session's tabs are. */
 export function SessionBar() {
 	const { t } = useMessages(messages);
@@ -67,9 +84,8 @@ export function SessionBar() {
 	return (
 		<>
 			<SessionNameBeside tabs={tabs} />
-			<PaneToggle branch={branch} framed lines={state?.lines} part={CHANGES} tabs={tabs} title={vcs.t("title")}>
-				{branch === undefined ? <ChangesIcon /> : <CallSplitIcon />}
-				<span className={styles.name}>{branch ?? vcs.t("title")}</span>
+			<PaneToggle branch={branch} lines={state?.lines} part={CHANGES} tabs={tabs} title={vcs.t("title")}>
+				<ChangesIcon />
 				{state === undefined || state.lines.added + state.lines.removed === 0 ? null : (
 					<span className={styles.counts}>
 						{state.lines.added > 0 ? <span className={styles.added}>+{state.lines.added}</span> : null}
@@ -80,38 +96,8 @@ export function SessionBar() {
 			<PaneToggle part={TERMINAL} tabs={tabs} title={t("terminal")}>
 				<TerminalIcon />
 			</PaneToggle>
-			<SharePlace tabs={tabs} />
+			<BarShare />
 		</>
-	);
-}
-
-/**
- * Share's place among the controls. The session's own is declared here from where Pi has it, above the composer
- * (session-share.tsx); until that is there its look stands in for it, nothing to press yet.
- */
-export function SharePlace({ tabs }: { readonly tabs: SessionTabs }) {
-	const { share } = useTold(tabs.area);
-	const { area } = tabs;
-	const place = useCallback((sharePlace: Element | null) => tell(area, { sharePlace }), [area]);
-	return (
-		<>
-			<span hidden ref={place} />
-			{share === true || !lastShare.shown ? null : <ShareToCome />}
-		</>
-	);
-}
-
-function ShareToCome() {
-	return (
-		<TitleBarItem id="quangthai.theme.share-to-come">
-			<span
-				aria-hidden="true"
-				className={`${styles.toggle} ${styles.bare} ${styles.still}`}
-				data-quangthai-share-to-come=""
-			>
-				<ShareIcon />
-			</span>
-		</TitleBarItem>
 	);
 }
 
@@ -143,7 +129,6 @@ function PaneToggle({
 	title,
 	branch,
 	lines,
-	framed = false,
 	children,
 }: {
 	readonly part: string;
@@ -153,8 +138,6 @@ function PaneToggle({
 	readonly branch?: string | undefined;
 	/** What the button counts, said with its name. */
 	readonly lines?: Repository["lines"] | undefined;
-	/** An edge around it: it holds several words. */
-	readonly framed?: boolean;
 	readonly children: ReactNode;
 }) {
 	const open = tabs.views.find(({ kind, pane }) => kind === "part" && partOf(pane) === part);
@@ -166,26 +149,27 @@ function PaneToggle({
 	};
 	return (
 		<TitleBarItem id={`quangthai.theme.${part}`}>
-			<Button
-				aria-label={[
-					title,
-					branch,
-					lines?.added ? `+${lines.added}` : "",
-					lines?.removed ? `−${lines.removed}` : "",
-				]
-					.filter(Boolean)
-					.join(" ")}
-				aria-pressed={open !== undefined}
-				className={`${styles.toggle} ${framed ? styles.framed : styles.bare}`}
-				data-quangthai-toggle={part}
-				density="compact"
-				hierarchy="tertiary"
-				onClick={press}
-				semantic="neutral"
-				title={branch === undefined ? title : `${title} · ${branch}`}
-			>
-				{children}
-			</Button>
+			<Tip says={branch === undefined ? title : `${title} · ${branch}`}>
+				<Button
+					aria-label={[
+						title,
+						branch,
+						lines?.added ? `+${lines.added}` : "",
+						lines?.removed ? `−${lines.removed}` : "",
+					]
+						.filter(Boolean)
+						.join(" ")}
+					aria-pressed={open !== undefined}
+					className={`${styles.toggle} ${lines?.added || lines?.removed ? "" : styles.bare}`}
+					data-quangthai-toggle={part}
+					density="compact"
+					hierarchy="tertiary"
+					onClick={press}
+					semantic="neutral"
+				>
+					{children}
+				</Button>
+			</Tip>
 		</TitleBarItem>
 	);
 }

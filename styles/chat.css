@@ -392,6 +392,26 @@
 		flex: none;
 		margin-inline-start: auto;
 	}
+
+	/* The branch (session-bar.tsx) leads what is said of where it runs and what it cost. A narrow composer goes without. */
+	[data-composer-footer][data-composer-footer] > :has(> [data-quangthai-branch]) {
+		display: none;
+	}
+}
+
+@container quangthai-composer (min-width: 38rem) {
+	[data-composer-footer][data-composer-footer] > :has(> [data-quangthai-branch]) {
+		display: flex;
+		flex: 0 1 auto;
+		order: 1;
+		margin-inline-start: auto;
+		pointer-events: auto;
+
+		& ~ :last-child {
+			order: 2;
+			margin-inline-start: 0;
+		}
+	}
 }
 
 @media (min-width: 48rem) {

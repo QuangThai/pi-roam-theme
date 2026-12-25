@@ -56,9 +56,9 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `session-bar.tsx` | Changes, named by the session's branch (with the lines not committed yet), and Terminal in the top bar, on a desktop. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
-| `session-name.tsx` | The project and the session, first in the top row. |
-| `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`); in the tour it stays there. |
+| `session-bar.tsx` | Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop, and the session's branch under the composer's field. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
+| `session-name.tsx` | The project and the session, first in the top row. With views open beside the conversation it takes the row, so their tabs have one of their own under it. |
+| `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`), whichever view shows; in the tour it stays there. |
 | `session-strip.tsx` | A session's tabs on a phone, in place of Pi's strip (`SessionStripView`): none while the conversation is alone, its + then in the top bar. |
 
 `panes/`
@@ -95,6 +95,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
+| `tip.tsx` | What an icon alone is for, said on pointing at it as Pi says it of its own. |
 | `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |
 
 A component's own styles stand beside it as `<name>.module.css`. `scripts/` writes the icons and runs the lab below, `test/`

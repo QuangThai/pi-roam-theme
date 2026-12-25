@@ -10,7 +10,7 @@
 	flex: none;
 	align-items: center;
 	min-inline-size: 60px;
-	max-inline-size: 15rem;
+	max-inline-size: 18.5rem;
 	color: var(--th-muted);
 	touch-action: none;
 }

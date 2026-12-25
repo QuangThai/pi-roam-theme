@@ -33,7 +33,7 @@ import { messages } from "./messages.ts";
 import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
 import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
-import { SessionRepository } from "./session-bar/session-bar.tsx";
+import { SessionBranch, SessionRepository } from "./session-bar/session-bar.tsx";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
@@ -83,6 +83,7 @@ export default defineFacet((_host, self) => {
 		componentOf(SessionStripView, SessionStrip, { replaces: true }),
 	]);
 	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionRepository });
+	composerPart(self, { slot: "footer", part: themePlugin.id("session-branch"), component: SessionBranch });
 	pageHold(self, CodeTypeHold);
 	preferenceView(self, {
 		preference: TextSize,

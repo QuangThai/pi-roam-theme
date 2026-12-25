@@ -23,7 +23,7 @@
 
 .place {
 	flex: none;
-	max-inline-size: 40%;
+	max-inline-size: 9rem;
 }
 
 .name {
@@ -31,6 +31,12 @@
 }
 
 /* Little room is the name's. */
+@media (width < 72rem) {
+	.place {
+		max-inline-size: 5.5rem;
+	}
+}
+
 @media (width < 62rem) {
 	.place,
 	.slash {

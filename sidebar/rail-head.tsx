@@ -18,6 +18,7 @@ import {
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Tip } from "../page/tip.tsx";
 import { watchFor } from "../page/watch.ts";
 
 /** Inbox's word beside its icon in the foot, which styles/rail-head.css writes out: Pi has it in a tooltip only. */
@@ -79,9 +80,11 @@ function Head() {
 						<>
 							{folded ? null : (
 								<>
-									<a aria-label={t("home")} data-quangthai-home="" href={href(homePath([]))} title={t("home")}>
-										<PiMark size={20} />
-									</a>
+									<Tip says={t("home")}>
+										<a aria-label={t("home")} data-quangthai-home="" href={href(homePath([]))}>
+											<PiMark size={20} />
+										</a>
+									</Tip>
 									<CommandMenuButton tipSide="bottom" />
 								</>
 							)}
@@ -94,7 +97,6 @@ function Head() {
 								onClick={() => {
 									pressed.current = true;
 								}}
-								title={collapse}
 							>
 								<DockToRightIcon aria-hidden="true" />
 							</Sidebar.Trigger>

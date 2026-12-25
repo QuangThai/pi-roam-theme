@@ -21,9 +21,8 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
-import { useLayoutEffect, useMemo } from "react";
-import { createPortal } from "react-dom";
-import { lastShare, tell, useTold } from "./bar-store.ts";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { Tip } from "../page/tip.tsx";
 import bar from "./session-bar.module.css";
 import styles from "./session-share.module.css";
 import { ShareIcon } from "./share-icon.tsx";
@@ -35,12 +34,32 @@ const INFO = ["info"] as const;
 const LIST = ["list"] as const;
 const SHEET = "share";
 
+/** Whether the last session shown had Share in the bar: the next one most likely has it too, and the first one. */
+const last = { shown: true };
+
+/** Pi's place for Share, above the composer: only where no session's tabs are. In a session it is the bar's. */
 export function SessionShare({ session }: { readonly session: SessionId }) {
+	return useSessionTabs() === undefined ? <ShareButton inBar={false} session={session} /> : null;
+}
+
+/** Share among the bar's controls: from the session's first moment, and whichever of its views shows. */
+export function BarShare() {
+	const [session, setSession] = useState<SessionId>();
+	const find = useCallback((mark: Element | null) => {
+		if (mark !== null)
+			setSession(mark.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession as SessionId | undefined);
+	}, []);
+	return (
+		<>
+			<span hidden ref={find} />
+			{session === undefined ? null : <ShareButton inBar session={session} />}
+		</>
+	);
+}
+
+function ShareButton({ session, inBar }: { readonly session: SessionId; readonly inBar: boolean }) {
 	const { t, locale } = useMessages(codingMessages);
 	const narrow = useNarrowViewport();
-	const area = useSessionTabs()?.area;
-	const { sharePlace } = useTold(area);
-	const inBar = area !== undefined;
 	const me = useMe();
 	const reader = me?.kind === "person" ? me.person : undefined;
 	const presence = useHeld(SessionPresence, { session }, PRESENCE);
@@ -59,12 +78,10 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 	const rest = others - named.length;
 	const invites = alone && here !== undefined && access?.shares === true;
 	// Until who is here and who may enter is known: as the session before, not gone and back.
-	const shown = here === undefined || access === undefined ? inBar && lastShare.shown : !alone || invites;
+	const shown = here === undefined || access === undefined ? inBar && last.shown : !alone || invites;
 	useLayoutEffect(() => {
-		if (area === undefined) return;
-		lastShare.shown = shown;
-		tell(area, { share: true });
-	}, [area, shown]);
+		if (inBar) last.shown = shown;
+	}, [inBar, shown]);
 	const label = [
 		...(access?.private ? [t("accessPrivate")] : []),
 		...(others > 0 ? [t("hereNamed", names.format(rest > 0 ? [...named, t("hereMore", rest)] : named), others)] : []),
@@ -83,31 +100,31 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 						? t("accessCount", granted)
 						: undefined;
 	const button = (
-		<Button
-			aria-label={label === "" ? t("hereShare") : label}
-			className={inBar ? `${bar.toggle} ${words === undefined ? bar.bare : ""}` : styles.dock}
-			data-coding-here={String(others)}
-			data-coding-here-share={invites ? "" : undefined}
-			density="compact"
-			hierarchy="tertiary"
-			onClick={() => sheet.open(SHEET)}
-			semantic="neutral"
-			title={label === "" ? t("hereShare") : label}
-		>
-			{others > 0 ? (
-				<span aria-hidden="true" className={styles.live} />
-			) : access?.private ? (
-				<LockIcon />
-			) : (
-				<ShareIcon />
-			)}
-			{words === undefined ? null : <span className={inBar ? bar.name : styles.words}>{words}</span>}
-		</Button>
+		<Tip says={label === "" ? t("hereShare") : label}>
+			<Button
+				aria-label={label === "" ? t("hereShare") : label}
+				className={inBar ? `${bar.toggle} ${words === undefined ? bar.bare : ""}` : styles.dock}
+				data-coding-here={String(others)}
+				data-coding-here-share={invites ? "" : undefined}
+				density="compact"
+				hierarchy="tertiary"
+				onClick={() => sheet.open(SHEET)}
+				semantic="neutral"
+			>
+				{others > 0 ? (
+					<span aria-hidden="true" className={styles.live} />
+				) : access?.private ? (
+					<LockIcon />
+				) : (
+					<ShareIcon />
+				)}
+				{words === undefined ? null : <span className={inBar ? bar.name : styles.words}>{words}</span>}
+			</Button>
+		</Tip>
 	);
-	const item = <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem>;
 	return (
 		<>
-			{!shown ? null : !inBar ? button : sharePlace ? createPortal(item, sharePlace) : item}
+			{!shown ? null : inBar ? <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem> : button}
 			{sheet.isOpen(SHEET) ? (
 				<SheetFrame onClose={sheet.close} title={t("hereShare")}>
 					<ShareSheet reader={reader} session={session} />

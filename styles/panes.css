@@ -168,6 +168,11 @@
 	margin: 0.125rem;
 }
 
+/* Said once, by the conversation's own +: the same dot on every pane's said nothing more. */
+[data-pane-tabs]:not(:has([data-pane-tab^="transcript"])) [data-coding-add-unopened][data-coding-add-unopened] {
+	display: none;
+}
+
 /* Things not opened yet: the mark in the accent, off the plus's arms. */
 [data-coding-add-unopened] {
 	background: var(--th-accent);

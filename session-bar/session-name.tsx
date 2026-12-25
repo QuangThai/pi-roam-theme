@@ -10,6 +10,8 @@ import styles from "./session-name.module.css";
 
 /** Where the session's area starts in the window, told to the bar over it (styles/touches.css). */
 const START = "--quangthai-area-start";
+/** How wide the controls beside it are: a long branch leaves the name less. */
+const CONTROLS = "--quangthai-controls";
 
 /** Pi's title of what shows without the sidebar: a session's in this theme's words, on a phone and of a place Pi's own. */
 export function ScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
@@ -17,9 +19,13 @@ export function ScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
 	return shows.kind === "session" && !narrow ? <SessionName session={shows.session} /> : <BuiltIn shows={shows} />;
 }
 
+/** Whether views are open beside the conversation: their tabs then have a row of their own, and the name this one. */
+const VIEWS = "data-quangthai-views";
+
 /** The session's name beside the open sidebar, where Pi gives no title. */
 export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
 	const { area } = tabs;
+	const views = tabs.views.length > 1;
 	const row = useTitleRow();
 	const [mark, setMark] = useState<HTMLElement | null>(null);
 	const [session, setSession] = useState<SessionId>();
@@ -28,10 +34,13 @@ export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
 		if (whole === null || mark === null) return;
 		setSession(whole.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession as SessionId | undefined);
 		const root = document.documentElement;
+		const controls = document.querySelector('[data-title-bar-slot="items"]');
 		const measure = () => {
 			const { left, width } = whole.getBoundingClientRect();
 			// Hidden behind another screen it has no width: what was said stays.
 			if (width === 0) return;
+			root.toggleAttribute(VIEWS, views);
+			if (controls) root.style.setProperty(CONTROLS, `${Math.ceil(controls.getBoundingClientRect().width)}px`);
 			if (root.style.getPropertyValue(START) !== `${left}px`) {
 				root.style.setProperty(START, `${left}px`);
 				// The row looks again when a place in it comes or goes, not when one moves: this one is no place at all.
@@ -40,9 +49,10 @@ export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
 		};
 		const sized = new ResizeObserver(measure);
 		sized.observe(whole);
+		if (controls) sized.observe(controls);
 		measure();
 		return () => sized.disconnect();
-	}, [area, mark, row]);
+	}, [area, mark, row, views]);
 	return (
 		<>
 			<span hidden ref={setMark} />

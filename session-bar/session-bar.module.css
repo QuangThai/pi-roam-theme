@@ -4,11 +4,6 @@
 	block-size: 1rem;
 }
 
-.framed svg {
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
-}
-
 .name {
 	max-inline-size: 10rem;
 	overflow: hidden;
@@ -16,7 +11,7 @@
 	white-space: nowrap;
 }
 
-/* The branch and what changed on it are one button, with an edge as they are several words; the others an icon each. */
+/* Quiet icons in a row, no edges: what they open is told by a tip. Only Changes says something, its counts. */
 .toggle.toggle {
 	display: inline-flex;
 	align-items: center;
@@ -27,10 +22,6 @@
 	border-radius: 0.5rem;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-tertiary);
-}
-
-.toggle.framed {
-	border-color: var(--th-open-edge);
 }
 
 .toggle.bare {
@@ -86,14 +77,18 @@
 	color: var(--semantic-color-text-negative);
 }
 
-/* A place kept, not a button yet. */
-.still.still {
-	pointer-events: none;
+/* Under the composer's field, a word among its figures (its place and when it shows: styles/chat.css). */
+.branch {
+	display: inline-flex;
+	align-items: center;
+	column-gap: 0.375rem;
+	min-inline-size: 0;
+	padding-inline: 0.375rem;
+	font: var(--semantic-typography-ui-tertiary);
 }
 
-/* A narrow window, or half a screen beside the open sidebar: the counts say it, the name is the button's still. */
-@media (width < 60rem) {
-	:root:has([data-coding-rail-collapse][aria-expanded="true"]) .framed:has(.counts) .name {
-		display: none;
-	}
+.branch svg {
+	flex: none;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
 }
