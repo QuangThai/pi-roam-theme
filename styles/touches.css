@@ -221,44 +221,6 @@ body * {
 	-webkit-font-smoothing: antialiased;
 }
 
-/*
- * What the tree holds, told apart: first the sessions of no project, then the projects, each under a word of its own as
- * Pinned and Bots have theirs. The tree is Pi's and knows best which rows it shows (pinned ones it leaves out), so the
- * words stand before the first row of each, not over it. A session starts where its label does (Pi's own indent), so a
- * project's, under the project's name, are read as its.
- */
-[data-coding-places]
-	> [data-coding-level]
-	> ul
-	> [data-coding-item-of="session"]:not([data-coding-item-of="session"] ~ *),
-[data-coding-places] > [data-coding-level] > ul > [data-coding-item-of="place"]:not([data-coding-item-of="place"] ~ *) {
-	&::before {
-		display: flex;
-		align-items: center;
-		min-block-size: 1.75rem;
-		padding-inline: var(--rail-row-start);
-		color: var(--semantic-color-text-secondary);
-		font: var(--semantic-typography-ui-tertiary);
-		content: "Projects";
-	}
-
-	&[data-coding-item-of="session"]::before {
-		content: "Sessions";
-	}
-
-	&:lang(de)::before {
-		content: "Projekte";
-	}
-
-	&[data-coding-item-of="session"]:lang(de)::before {
-		content: "Sitzungen";
-	}
-
-	&:not(:first-child, [data-coding-item-of="session"]) {
-		margin-block-start: 0.75rem;
-	}
-}
-
 /* A session the first group shows (sidebar/needs-you.tsx) is there alone while it waits. */
 [data-coding-level] > ul > [data-coding-item-of="session"]:has(> div [data-quangthai-listed]) {
 	display: none;

@@ -1,0 +1,107 @@
+/* The words over the sidebar's groups (sidebar/rail-groups.tsx), each folding its own. */
+[data-quangthai-group] {
+	display: block;
+
+	& > button {
+		display: flex;
+		gap: 0.25rem;
+		align-items: center;
+		inline-size: 100%;
+		min-block-size: 1.75rem;
+		padding: 0 var(--rail-row-end) 0 var(--rail-row-start);
+		border: 0;
+		border-radius: 0.5rem;
+		background: none;
+		color: var(--semantic-color-text-secondary);
+		font: var(--semantic-typography-ui-tertiary);
+		text-align: start;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 0.125rem solid var(--semantic-color-focus-ring);
+			outline-offset: -0.125rem;
+		}
+	}
+
+	/* The arrow comes when it is wanted, and stays where something is folded away. */
+	& svg {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+		opacity: 0;
+	}
+
+	& > button:is(:focus-visible, [aria-expanded="false"]) svg {
+		opacity: 1;
+	}
+
+	& > [aria-expanded="false"] svg {
+		rotate: -90deg;
+	}
+
+	& > [aria-expanded="false"]:dir(rtl) svg {
+		rotate: 90deg;
+	}
+}
+
+@media (hover: hover) {
+	[data-quangthai-group] > button:hover {
+		color: var(--th-text);
+
+		& svg {
+			opacity: 1;
+		}
+	}
+}
+
+@media (hover: none) {
+	[data-quangthai-group] svg {
+		opacity: 1;
+	}
+}
+
+@media (width < 48rem) {
+	[data-quangthai-group] > button {
+		min-block-size: 2.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-quangthai-group] svg {
+		transition:
+			rotate 0.15s,
+			opacity 0.15s;
+	}
+}
+
+/* Pi's own word for Pinned still names its group; the button says it. */
+[data-quangthai-group="pinned"] ~ [data-coding-pinned-label] {
+	display: none;
+}
+
+[data-coding-places] > [data-coding-level] > ul > li:has(> [data-quangthai-group="projects"]):not(:first-child) {
+	margin-block-start: 0.75rem;
+}
+
+/*
+ * Folded: the word alone, and under it the session that is open, or nothing would tell where one is. An open session's
+ * project stays with it, without its others.
+ */
+[data-coding-pinned] [role="group"]:has(> [data-quangthai-group] > [aria-expanded="false"]) li:not(:has([data-active])),
+[data-coding-places]
+	> [data-coding-level]
+	> ul:has(> li > [data-quangthai-group="sessions"] > [aria-expanded="false"])
+	> [data-coding-item-of="session"]:not(:has([data-active], [data-quangthai-group])),
+[data-coding-places]
+	> [data-coding-level]
+	> ul:has(> li > [data-quangthai-group="projects"] > [aria-expanded="false"])
+	> [data-coding-item-of="place"]:not(:has([data-active], [data-quangthai-group])),
+[data-coding-places]
+	> [data-coding-level]
+	> ul:has(> li > [data-quangthai-group="projects"] > [aria-expanded="false"])
+	> [data-coding-item-of="place"]
+	li:not(:has([data-active])),
+[data-coding-places]
+	li:has(> [data-quangthai-group] > [aria-expanded="false"]):not(:has([data-active]))
+	> :not([data-quangthai-group]) {
+	display: none;
+}

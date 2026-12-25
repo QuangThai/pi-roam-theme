@@ -19,6 +19,7 @@ import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
 import { NeedsYou } from "./sidebar/needs-you.tsx";
+import { RailGroups } from "./sidebar/rail-groups.tsx";
 import { RailHead } from "./sidebar/rail-head.tsx";
 import { CodeFont, CodeSize, TerminalSize, TextSize } from "./settings/code-type.ts";
 import {
@@ -52,6 +53,7 @@ import "./styles/theme.css";
 import "./styles/touches.css";
 import "./styles/chat.css";
 import "./styles/rail-head.css";
+import "./styles/rail-groups.css";
 import "./styles/loading.css";
 import "./styles/markdown.css";
 import "./icons/icons.css";
@@ -143,6 +145,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ReadingPlace);
 	pageHold(self, BarWidth);
 	pageHold(self, WaitingSessions);
+	pageHold(self, RailGroups);
 	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
 	self.contribute(CodingRailSections, [
 		{ slot: "header", part: themePlugin.id("head"), order: 1, component: RailHead },

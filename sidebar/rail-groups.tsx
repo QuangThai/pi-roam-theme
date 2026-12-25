@@ -1,0 +1,78 @@
+// The words over the sidebar's groups (Pinned, the sessions of no project, the projects), each a button that folds its
+// group; which ones are folded is kept per person on this device. The tree is Pi's and knows best which rows it shows, so
+// a word stands in the first row of its group, before what Pi draws there, and moves along when another row comes first.
+// What a fold hides, and that the open session stays in sight, is in styles/rail-groups.css.
+
+import { bool } from "@earendil-works/pi-roam/v1";
+import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
+import { KeyboardArrowDownIcon, plugin, useMessages, usePageSlot } from "@earendil-works/pi-roam/v1/web";
+import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { messages } from "../messages.ts";
+import { watchFor } from "../page/watch.ts";
+import { useListed } from "./waiting-sessions.ts";
+
+const Folded = plugin("quangthai.theme").pageSlot<boolean>("sidebar-group", {
+	initial: false,
+	stored: { version: 1, schema: bool() },
+});
+
+const ROOT = "[data-coding-places] > [data-coding-level] > ul >";
+/** Where each group's word goes: a session the first group shows (needs-you.tsx) is not drawn here, nor would its word. */
+const PLACES = {
+	pinned: '[data-coding-pinned] > [role="group"]',
+	sessions: `${ROOT} [data-coding-item-of="session"]:not(:has([data-quangthai-listed]))`,
+	projects: `${ROOT} [data-coding-item-of="place"]`,
+} as const;
+type Group = keyof typeof PLACES;
+const GROUPS = Object.keys(PLACES) as Group[];
+
+export function RailGroups() {
+	const listed = useListed();
+	const [boxes, setBoxes] = useState<ReadonlyMap<Group, HTMLElement>>();
+	useLayoutEffect(() => {
+		const made = new Map(
+			GROUPS.map((group) => {
+				const box = document.createElement("span");
+				box.dataset.quangthaiGroup = group;
+				return [group, box];
+			}),
+		);
+		setBoxes(made);
+		return () => {
+			for (const box of made.values()) box.remove();
+		};
+	}, []);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a session listed in the first group leaves its own.
+	useLayoutEffect(() => {
+		if (boxes === undefined) return;
+		const place = () => {
+			for (const [group, box] of boxes) {
+				const at = document.querySelector(PLACES[group]);
+				if (at === null) box.remove();
+				else if (box.parentElement !== at) {
+					const focused = box.contains(document.activeElement);
+					at.prepend(box);
+					if (focused) box.querySelector("button")?.focus({ preventScroll: true });
+				}
+			}
+		};
+		place();
+		return watchFor("[data-coding-item-of], [data-coding-pinned]", place);
+	}, [boxes, listed]);
+	return boxes === undefined
+		? null
+		: [...boxes].map(([group, box]) => createPortal(<Fold group={group} />, box, group));
+}
+
+function Fold({ group }: { readonly group: Group }) {
+	const { t } = useMessages(messages);
+	const pinned = useMessages(codingMessages).t("pinned");
+	const [folded, setFolded] = usePageSlot(Folded, group);
+	return (
+		<button aria-expanded={!folded} onClick={() => setFolded(!folded)} type="button">
+			{group === "pinned" ? pinned : t(group)}
+			<KeyboardArrowDownIcon />
+		</button>
+	);
+}
