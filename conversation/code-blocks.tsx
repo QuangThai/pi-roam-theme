@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { AnswerFootWithFiles } from "./answer-files.tsx";
+import { RightColors } from "./code-colors.tsx";
 import { codesIn, languagesOf } from "./code-languages.ts";
 
 const BLOCK = "[data-transcript-markdown] [data-code-snippet]";
@@ -110,21 +111,27 @@ function nameOf(element: Element): string {
 	return `${row?.dataset.rowKey}#${row === null ? -1 : [...row.querySelectorAll(BLOCK)].indexOf(element)}`;
 }
 
+/** A block of an answer with its language known. */
+type NamedCode = { readonly block: Element; readonly code: string; readonly language: string };
+
 /** The row under an answer, which also names the languages of the code above it. */
 export function AnswerFootNamingCode(props: AnswerFootProps) {
 	const { markdown } = props.answer;
 	const mark = useRef<HTMLSpanElement>(null);
+	const [named, setNamed] = useState<readonly NamedCode[]>([]);
 	useLayoutEffect(() => {
 		const blocks = [...(mark.current?.closest("[data-transcript-answer]")?.querySelectorAll(BLOCK) ?? [])];
 		if (blocks.length === 0) return;
-		const languages = languagesOf(
-			blocks.map((block) => block.querySelector("code")?.textContent ?? ""),
-			codesIn(markdown),
-		);
+		const codes = blocks.map((block) => block.querySelector("code")?.textContent ?? "");
+		const languages = languagesOf(codes, codesIn(markdown));
+		const found: NamedCode[] = [];
 		for (const [at, block] of blocks.entries()) {
 			const language = languages[at];
-			if (language !== undefined) block.setAttribute(LANGUAGE, language);
+			if (language === undefined) continue;
+			block.setAttribute(LANGUAGE, language);
+			found.push({ block, code: codes[at] ?? "", language });
 		}
+		setNamed(found);
 		return () => {
 			for (const block of blocks) block.removeAttribute(LANGUAGE);
 		};
@@ -132,6 +139,9 @@ export function AnswerFootNamingCode(props: AnswerFootProps) {
 	return (
 		<>
 			<span hidden ref={mark} />
+			{named.map((each, at) => (
+				<RightColors {...each} key={`${at}\n${each.language}\n${each.code}`} />
+			))}
 			<AnswerFootWithFiles {...props} />
 		</>
 	);
