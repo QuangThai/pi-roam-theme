@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
-const ORIGIN = "http://127.0.0.1:8810";
+const ORIGIN = "http://127.0.0.1:8840";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "shots");
 const state = join(out, "signed-in.json");
@@ -31,7 +31,7 @@ try {
 		await page.waitForTimeout(2500);
 		if ((await page.locator("text=/Welcome|What do you want/").count()) === 0) {
 			const said = spawnSync(process.execPath, [join(root, "scripts", "lab.mjs"), "link"], { encoding: "utf8" });
-			const link = /http:\/\/127\.0\.0\.1:8810\/\S+/.exec(said.stdout + said.stderr)?.[0];
+			const link = /http:\/\/127\.0\.0\.1:8840\/\S+/.exec(said.stdout + said.stderr)?.[0];
 			if (link === undefined) throw new Error("theme-lab printed no link: is it running?");
 			await page.goto(link);
 			await page.waitForTimeout(4000);

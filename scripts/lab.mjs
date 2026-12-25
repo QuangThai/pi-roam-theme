@@ -11,7 +11,8 @@ import { nodeForPi } from "./pi-node.mjs";
 
 const verb = process.argv[2] ?? "status";
 const PI = verb === "deploy" ? (process.argv[3] ?? "default") : "theme-lab";
-const PORT = "8810";
+/** One nothing else listens on: another app that answers there while the lab is off, with a 401, signs its pages out. */
+const PORT = "8840";
 /** The folders the plugin is made of: a new one goes here too. */
 const FOLDERS = [
 	"conversation",

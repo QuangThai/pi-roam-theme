@@ -127,7 +127,7 @@ refuses without Developer Mode.
 
 ## Try it
 
-`theme-lab` is a Pi of its own (port 8810, its own data), so the Pi people work with is never touched.
+`theme-lab` is a Pi of its own (port 8840, its own data), so the Pi people work with is never touched.
 
 ```sh
 npm install --ignore-scripts
