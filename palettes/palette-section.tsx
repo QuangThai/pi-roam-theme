@@ -5,11 +5,12 @@
 import { ErrorLine, RowList, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages as chromeMessages, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { PreferenceChoice, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { type CSSProperties, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { messages } from "../messages.ts";
 import { DarkPalette, LightPalette } from "./choice.ts";
 import styles from "./palette-section.module.css";
 import { nameOf, PALETTE_IDS, PALETTES, type PaletteId, type Scheme } from "./seeds.ts";
+import { slide } from "./sliding-row.ts";
 
 const MODES = ["system", "light", "dark"] as const;
 
@@ -75,7 +76,7 @@ function Palettes({
 	const [pressed, setPressed] = useState<PaletteId>();
 	const [refusal, setRefusal] = useState<string>();
 	const pick = async (id: PaletteId) => {
-		picked.current = true;
+		touched.current = true;
 		setPressed(id);
 		setRefusal(undefined);
 		const answer = await action.overlap((ctx) => set(id, ctx));
@@ -84,22 +85,26 @@ function Palettes({
 	};
 	const chosen = pressed ?? saved;
 	const row = useRef<HTMLDivElement>(null);
-	const picked = useRef(false);
+	const touched = useRef(false);
+	const touch = () => {
+		touched.current = true;
+	};
 	// The one in use in the middle of its row, also when the server's answer comes after the first drawing. From the
-	// first press on the row is the reader's to move.
+	// first touch on, the row is the reader's to move.
 	useLayoutEffect(() => {
 		const box = row.current;
 		const card = box?.querySelector(`input[value="${saved}"]`)?.parentElement;
-		if (!box || !card || picked.current) return;
+		if (!box || !card || touched.current) return;
 		box.scrollLeft = card.offsetLeft - (box.clientWidth - card.offsetWidth) / 2;
 	}, [saved]);
+	useEffect(() => (row.current ? slide(row.current) : undefined), []);
 	return (
 		<fieldset className={styles.palettes} data-quangthai-scheme={scheme}>
 			<legend className={styles.title}>
 				{title}
 				{active ? <span className={styles.active}> – {t("activeMode")}</span> : null}
 			</legend>
-			<div className={styles.cards} ref={row}>
+			<div className={styles.cards} onPointerDown={touch} onWheel={touch} ref={row}>
 				{PALETTE_IDS.map((id) => (
 					<label className={styles.card} key={id}>
 						<input

@@ -353,6 +353,24 @@ it('says once what a row of the "@" list would say at both its ends', async () =
 	assert.deepEqual(page.errors, []);
 });
 
+it("slides a row of palettes under the wheel, and gives the wheel back at its end", async () => {
+	page.render(<PaletteSection />);
+	const row = (await page.screen.findByText("Dark mode")).closest("fieldset")?.querySelector("div") as HTMLElement;
+	Object.defineProperties(row, { scrollWidth: { value: 1000 }, clientWidth: { value: 400 } });
+	const wheel = (init: WheelEventInit) => {
+		const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+		row.dispatchEvent(event);
+		return event.defaultPrevented;
+	};
+	assert.equal(wheel({ deltaY: -100 }), false, "at its start");
+	assert.equal(wheel({ deltaX: 100 }), false, "a sideways swipe is the browser's");
+	assert.equal(wheel({ deltaY: 100, ctrlKey: true }), false, "zoom");
+	assert.equal(wheel({ deltaY: 5000 }), true);
+	await waitFor(() => assert.equal(row.scrollLeft, 600));
+	assert.equal(wheel({ deltaY: 100 }), false, "at its end");
+	assert.deepEqual(page.errors, []);
+});
+
 it("draws a card per palette, says which mode shows, and puts the palette pressed on the page's root", async () => {
 	const root = document.documentElement;
 	page.render(<PaletteSection />);
