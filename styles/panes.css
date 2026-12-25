@@ -531,3 +531,14 @@
 		}
 	}
 }
+
+/* The keys under a terminal on a touch screen are as quiet as a keyboard's; one held for the next key stands out. */
+[data-terminal-keys] [data-hierarchy][data-hierarchy] {
+	color: var(--th-text);
+	font-weight: 500;
+
+	&[aria-pressed="true"] {
+		background: var(--th-soft);
+		color: var(--semantic-color-text-link);
+	}
+}
