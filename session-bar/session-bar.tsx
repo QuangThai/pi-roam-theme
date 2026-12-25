@@ -22,6 +22,7 @@ import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } 
 import { messages } from "../messages.ts";
 import { Tip } from "../page/tip.tsx";
 import { type Repository, tell, useTold } from "./bar-store.ts";
+import { BarAdd } from "./session-add.tsx";
 import styles from "./session-bar.module.css";
 import { SessionNameBeside } from "./session-name.tsx";
 import { BarShare } from "./session-share.tsx";
@@ -84,6 +85,7 @@ export function SessionBar() {
 	return (
 		<>
 			<SessionNameBeside tabs={tabs} />
+			<BarAdd tabs={tabs} />
 			<PaneToggle
 				branch={branch}
 				lines={state?.lines}

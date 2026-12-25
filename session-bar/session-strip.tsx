@@ -19,6 +19,7 @@ import type { SessionTab, SessionTabs } from "@earendil-works/pi-roam/v1/web/cod
 import { PaneTabMenu } from "@earendil-works/pi-roam/v1/web/layout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { readableName } from "../conversation/slack-words.ts";
+import { canAdd } from "./session-add.tsx";
 import { BarShare } from "./session-share.tsx";
 import styles from "./session-strip.module.css";
 
@@ -26,13 +27,8 @@ export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
 	const { t, locale } = useMessages(codingMessages);
 	const [chat, ...views] = tabs.views;
 	const row = useRow(views, tabs.shown);
-	const addable =
-		tabs.entries.length > 0 ||
-		tabs.make !== undefined ||
-		tabs.things.kind === "failed" ||
-		(tabs.things.kind === "ready" && tabs.things.rows.length > 0);
 	if (chat === undefined) return null;
-	const add = addable ? <Add tabs={tabs} /> : null;
+	const add = canAdd(tabs) ? <Add tabs={tabs} /> : null;
 	if (views.length === 0)
 		return (
 			<>

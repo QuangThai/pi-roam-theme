@@ -1,19 +1,18 @@
 // A pane's open tab, kept where it can be seen: with more tabs than fit, one just opened stood past the bar's edge, its ×
-// with it. The bar scrolls to it when it opens and when the bar's room changes; not while someone scrolls it by hand.
+// with it. The bar scrolls to it when it opens and when the bar's room changes; not while someone scrolls it by hand. So
+// does the list of terminals, a row like it in a narrow pane (styles/panes.css).
 
 import { useEffect } from "react";
 import { watchFor } from "../page/watch.ts";
 
-const LIST = '[data-pane-tabs] [role="tablist"]';
+const LIST = '[data-pane-tabs] [role="tablist"], [data-terminals-list] > [role="tree"]';
+const OPEN = "[data-pane-tab][data-active], [data-terminals-item][data-current]";
 
 export function TabInView() {
 	useEffect(() => {
-		const show = (list: Element) =>
-			list
-				.querySelector(":scope > [data-pane-tab][data-active]")
-				?.scrollIntoView({ block: "nearest", inline: "nearest" });
+		const show = (list: Element) => list.querySelector(OPEN)?.scrollIntoView({ block: "nearest", inline: "nearest" });
 		const resized = new ResizeObserver((entries) => {
-			for (const { target } of entries) if (target.firstElementChild !== null) show(target.firstElementChild);
+			for (const { target } of entries) show(target);
 		});
 		const watched = new Set<Element>();
 		const find = () => {
@@ -31,7 +30,7 @@ export function TabInView() {
 		};
 		const watch = new MutationObserver((records) => {
 			for (const { target, type } of records)
-				if (type === "attributes" && target instanceof Element && target.matches("[data-pane-tab][data-active]"))
+				if (type === "attributes" && target instanceof Element && target.matches(OPEN))
 					if (target.parentElement !== null) show(target.parentElement);
 			// A tab added or moved, or a dragged one's line gone.
 			for (const { target, type } of records)
@@ -40,7 +39,7 @@ export function TabInView() {
 		find();
 		const stop = watchFor(LIST, find);
 		watch.observe(document.body, {
-			attributeFilter: ["data-active"],
+			attributeFilter: ["data-active", "data-current"],
 			attributes: true,
 			childList: true,
 			subtree: true,

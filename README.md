@@ -58,7 +58,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `session-bar.tsx` | Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop, and the session's branch under the composer's field. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
-| `session-name.tsx` | The project and the session, first in the top row. With views open beside the conversation it takes the row, so their tabs have one of their own under it. |
+| `session-name.tsx` | The project and the session, first in the top row. It takes the row, so the tabs of views open beside the conversation have one of their own under it. |
+| `session-add.tsx` | The + in the top bar while the conversation is alone; with views open each row of tabs ends in Pi's own. |
 | `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`), whichever view shows; in the tour it stays there. |
 | `session-strip.tsx` | A session's tabs on a phone, in place of Pi's strip (`SessionStripView`): none while the conversation is alone, its + then in the top bar. |
 
@@ -68,7 +69,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
 | `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
-| `tab-in-view.ts` | A pane's open tab, scrolled to where its × can be reached. |
+| `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |
 
 `sidebar/`
 

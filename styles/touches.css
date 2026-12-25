@@ -581,30 +581,16 @@ body * {
  * The session's name leads the row over its area (session-name.tsx); the tabs keep out of its place there. Its way is
  * the window's left edge to the area, over the sidebar's first row: nothing there takes a press. A pixel more than the
  * row's gap: a hair less, as widths are rounded, and the sidebar would leave the row for the name.
- * The conversation alone, it leaves its + the 200px Pi asks for tabs in this row. With views open beside it the name
- * takes all there is, so their tabs stand in the row under it, with room to be read (Pi's own way where a row is full).
+ * It takes all there is, so tabs of views open beside the conversation stand in the row under it, with room to be read
+ * (Pi's own way where a row is full).
  */
 [data-title-bar][data-top-bar="row"] > [data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
-	order: -1;
-	max-inline-size: min(44rem, 100vw - var(--quangthai-area-start, 0px) - var(--quangthai-controls, 12rem) - 19.5rem);
-	margin-inline: calc(var(--quangthai-area-start, 0px) + 1rem + 1px) auto;
-}
-
-[data-quangthai-views]
-	[data-title-bar][data-top-bar="row"]
-	> [data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
 	--th-name-room: calc(100vw - var(--quangthai-area-start, 0px) - var(--quangthai-controls, 12rem) - 6rem);
 
+	order: -1;
 	inline-size: var(--th-name-room);
 	max-inline-size: var(--th-name-room);
-}
-
-/* The narrowest window, its sidebar open: the controls leave no room for a word, and the sidebar says it. */
-@media (width < 58rem) {
-	:root:not([data-quangthai-views]):has([data-coding-rail-collapse][aria-expanded="true"])
-		[data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
-		display: none;
-	}
+	margin-inline: calc(var(--quangthai-area-start, 0px) + 1rem + 1px) auto;
 }
 
 /*
@@ -646,24 +632,12 @@ body * {
 }
 
 /*
- * Chat alone is no choice, and the row names the session already: its tab waits for a second one. The + stays. Where the
- * window is too narrow for the name, the tab is what the row says.
+ * Chat alone is no choice, and the row over it names the session already: its tabs wait for a second one. Their + is in
+ * the bar then (session-add.tsx).
  */
-@media (min-width: 58rem) {
-	[data-title-row="up"]
-		[data-pane-tabs][data-top-band]
-		[role="tablist"]
-		> [data-pane-tab^="transcript"]:not(:has(~ [data-pane-tab]), [data-pane-tab] ~ *) {
-		display: none;
-	}
-
-	/* The +, with nothing before it, stands with the row's other buttons. */
-	:root:not([data-quangthai-views])
-		[data-title-row="up"]
-		[data-pane-tabs][data-pane-tabs][data-top-band]
-		> [data-pane-group-end] {
-		margin-inline: auto 0;
-	}
+:root:not([data-quangthai-views]):has([data-title-bar] [data-quangthai-add])
+	[data-pane-tabs][data-top-band]:has([data-pane-tab^="transcript"]) {
+	display: none;
 }
 
 /* A phone's tabs in the same way. */

@@ -471,3 +471,63 @@
 		text-decoration: underline;
 	}
 }
+
+/*
+ * Terminals in a narrow pane: beside the list a terminal had too few columns to read. The list goes over it as a row of
+ * its terminals, scrolled to the open one (panes/tab-in-view.ts), and the terminal has the pane's whole width. A phone has
+ * a switcher.
+ */
+[data-terminals-pane]:not([data-narrow]) {
+	container: quangthai-terminals / inline-size;
+}
+
+@container quangthai-terminals (width < 40rem) {
+	/* The keyboard goes through them as they are seen, where the browser can. */
+	:has(> [data-terminals-list]) {
+		flex-direction: column-reverse;
+		/* biome-ignore lint/correctness/noUnknownProperty: newer than its list. */
+		reading-flow: flex-visual;
+	}
+
+	[data-terminals-splitter] {
+		display: none;
+	}
+
+	[data-terminals-list][data-terminals-list] {
+		flex-direction: row;
+		align-items: flex-start;
+		inline-size: auto;
+		max-inline-size: none;
+		padding: 0 0 0.375rem;
+
+		/* The empty view says so itself, with a button for the first one. */
+		&:has([data-terminals-none]) {
+			display: none;
+		}
+
+		& > :has([data-terminals-new]) {
+			order: 1;
+		}
+
+		& > [role="tree"] {
+			display: flex;
+			flex: 0 1 auto;
+			flex-direction: row;
+			gap: 0.125rem;
+			min-inline-size: 0;
+			padding: 0;
+			overflow: auto hidden;
+			scrollbar-width: none;
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+
+		& [data-terminals-item] {
+			flex: none;
+			inline-size: auto;
+			max-inline-size: 12rem;
+		}
+	}
+}

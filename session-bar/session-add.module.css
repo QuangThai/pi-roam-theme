@@ -1,0 +1,32 @@
+/* As the bar's other buttons (session-bar.module.css). */
+.add.add {
+	position: relative;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	min-inline-size: 0;
+	min-block-size: 0;
+	border-radius: 0.5rem;
+}
+
+/* As wide as Pi's own menu may be: a long name is cut. */
+.menu {
+	max-inline-size: min(20rem, var(--available-width));
+}
+
+/* Something of the session is behind the +: its colour and last step are every +'s (styles/panes.css). */
+.dot {
+	position: absolute;
+	inset-block-start: calc(50% - 0.375rem);
+	inset-inline-end: calc(50% - 0.375rem);
+	inline-size: 0.25rem;
+	block-size: 0.25rem;
+	border-radius: 999px;
+	pointer-events: none;
+}
+
+@media (forced-colors: active) {
+	.dot {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}
