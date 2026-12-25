@@ -6,6 +6,21 @@ follows each person's System, Light or Dark choice, and each person picks a pale
 twenty-one (settings, Themes): Ink, Tide, Moss, Ember, Clay, Rose, Dusk and Slate, and thirteen well-known ones: Dracula,
 Catppuccin, Tokyo Night, Gruvbox, Nord, Solarized, One, Rosé Pine, Everforest, Kanagawa, Ayu, GitHub and Night Owl. Turned off on the Plugins page, Pi looks as it did.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
+  <img alt="A conversation with its changes beside it, in Ink" src="docs/images/chat-light.png">
+</picture>
+
+## Themes
+
+![Six of the twenty-one palettes: Dracula, Tokyo Night, Gruvbox, Catppuccin Latte, Solarized and Rosé Pine Dawn](docs/images/palettes.png)
+
+![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)
+
+## On a phone
+
+![A conversation in dark and in light, and Themes](docs/images/phone.png)
+
 ## How it is made
 
 At the root: what Pi and npm look for there, and what every folder uses.
