@@ -537,12 +537,13 @@ body * {
 
 /*
  * The session's name leads the row over its area (session-name.tsx); the tabs keep out of its place there. Its way is
- * the window's left edge to the area, over the sidebar's first row: nothing there takes a press.
+ * the window's left edge to the area, over the sidebar's first row: nothing there takes a press. A pixel more than the
+ * row's gap: a hair less, as widths are rounded, and the sidebar would leave the row for the name.
  */
 [data-title-bar][data-top-bar="row"] > [data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
 	order: -1;
 	max-inline-size: clamp(10rem, 32vw, 34rem);
-	margin-inline: calc(var(--quangthai-area-start, 0px) + 1rem) auto;
+	margin-inline: calc(var(--quangthai-area-start, 0px) + 1rem + 1px) auto;
 }
 
 /* The narrowest window, its sidebar open: the controls leave no room for a word, and the sidebar says it. */
@@ -1243,7 +1244,8 @@ textarea[rows] {
 @media (forced-colors: active) {
 	[data-pane-tabs] [data-pane-tab][data-pane-tab][data-active],
 	[data-coding-strip] [data-coding-chip][data-coding-chip][data-active],
-	[data-quangthai-toggle][aria-pressed="true"] {
+	[data-quangthai-toggle][aria-pressed="true"],
+	[data-vcs-scope][data-pressed] {
 		outline: 2px solid Highlight;
 		outline-offset: -2px;
 	}

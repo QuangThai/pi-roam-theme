@@ -219,3 +219,8 @@ div:has(> [data-secrets-inventory]) {
 		}
 	}
 }
+
+/* A choice is read whole ("SF Mono", "14 px"): its description gives way. */
+[data-preference-choice][data-iconless][data-narrow] {
+	grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content);
+}

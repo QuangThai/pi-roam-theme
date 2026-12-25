@@ -84,3 +84,6 @@
 - An answer's code keeps its right colours on a slow phone and in Safari, where Pi cut a line's colouring short.
 - The theme's icon on the Plugins page. Wrap lines leaves the caret in the message being written.
 - `npm run check` asks Pi's own plugin check too, and `npm run test:page` runs the theme on Pi's page stand-ins.
+- A phone on its side, or half a screen, beside the open sidebar: Changes, Terminal and Share are icons, so the tabs stay in the top row.
+- With larger text the sidebar no longer drops a row when a view opens; on a phone a preference's choice is read whole.
+- In a high-contrast mode the open one of Uncommitted and Branch is told by a line; Changes says its counts aloud.

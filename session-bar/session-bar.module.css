@@ -94,3 +94,13 @@
 		display: none;
 	}
 }
+
+/*
+ * Narrower still beside the open sidebar, a phone on its side or half a screen: icons alone, or the tabs would take a
+ * second row from the conversation.
+ */
+@media (width < 60rem) {
+	:root:has([data-coding-rail-collapse][aria-expanded="true"]) .word {
+		display: none;
+	}
+}

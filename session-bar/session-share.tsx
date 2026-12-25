@@ -103,7 +103,7 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 			) : (
 				<ShareIcon />
 			)}
-			{words === undefined ? null : <span className={styles.words}>{words}</span>}
+			{words === undefined ? null : <span className={inBar ? bar.word : styles.words}>{words}</span>}
 		</Button>
 	);
 	const item = <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem>;

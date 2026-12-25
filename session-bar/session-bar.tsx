@@ -75,9 +75,9 @@ export function SessionBar() {
 					</span>
 				</TitleBarItem>
 			)}
-			<PaneToggle part={CHANGES} tabs={tabs} title={vcs.t("title")}>
+			<PaneToggle lines={state?.lines} part={CHANGES} tabs={tabs} title={vcs.t("title")}>
 				<ChangesIcon />
-				<span>{vcs.t("title")}</span>
+				<span className={styles.word}>{vcs.t("title")}</span>
 				{state === undefined || state.lines.added + state.lines.removed === 0 ? null : (
 					<span className={styles.counts}>
 						{state.lines.added > 0 ? <span className={styles.added}>+{state.lines.added}</span> : null}
@@ -87,7 +87,7 @@ export function SessionBar() {
 			</PaneToggle>
 			<PaneToggle part={TERMINAL} tabs={tabs} title={t("terminal")}>
 				<TerminalIcon />
-				<span>{t("terminal")}</span>
+				<span className={styles.word}>{t("terminal")}</span>
 			</PaneToggle>
 			<SharePlace tabs={tabs} />
 		</>
@@ -117,7 +117,7 @@ function ShareToCome({ words }: { readonly words: string | undefined }) {
 		<TitleBarItem id="quangthai.theme.share-to-come">
 			<span aria-hidden="true" className={`${styles.toggle} ${styles.still}`} data-quangthai-share-to-come="">
 				<ShareIcon />
-				{words === undefined ? null : <span>{words}</span>}
+				{words === undefined ? null : <span className={styles.word}>{words}</span>}
 			</span>
 		</TitleBarItem>
 	);
@@ -149,11 +149,14 @@ function PaneToggle({
 	part,
 	tabs,
 	title,
+	lines,
 	children,
 }: {
 	readonly part: string;
 	readonly tabs: SessionTabs;
 	readonly title: string;
+	/** What the button counts, said with its name. */
+	readonly lines?: Repository["lines"] | undefined;
 	readonly children: ReactNode;
 }) {
 	const open = tabs.views.find(({ kind, pane }) => kind === "part" && partOf(pane) === part);
@@ -166,7 +169,9 @@ function PaneToggle({
 	return (
 		<TitleBarItem id={`quangthai.theme.${part}`}>
 			<Button
-				aria-label={title}
+				aria-label={[title, lines?.added ? `+${lines.added}` : "", lines?.removed ? `−${lines.removed}` : ""]
+					.filter(Boolean)
+					.join(" ")}
 				aria-pressed={open !== undefined}
 				className={styles.toggle}
 				data-quangthai-toggle={part}
