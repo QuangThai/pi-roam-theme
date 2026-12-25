@@ -41,6 +41,7 @@ const ENDINGS = [
 	["graphql", "graphql gql"],
 	["prisma", "prisma"],
 	["terraform", "tf"],
+	["diff", "diff patch"],
 	["lang-javascript-test-duo", "test.js spec.js test.mjs"],
 	["lang-typescript-test-duo", "test.ts spec.ts test.tsx spec.tsx"],
 ];
@@ -66,6 +67,12 @@ const OWN = {
 		dark: "#a99bf5",
 		draw: (ink) =>
 			`<path fill="${ink}" d="${SQUIRCLE}" opacity=".2"/><path fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" d="M3 11.2V7h1.1a1.35 1.35 0 0 1 0 2.7H3M6.9 4.8v4.9M6.9 8.1c0-1.5 2.1-1.5 2.1 0v1.6M10.9 11.2V7H12a1.35 1.35 0 0 1 0 2.7h-1.1"/>`,
+	},
+	diff: {
+		light: "#1a7f45",
+		dark: "#5fce8a",
+		draw: (ink) =>
+			`<path fill="none" stroke="${ink}" stroke-width="1.500" stroke-linecap="round" d="M8 2v8M4 6h8M4 13.500h8"/>`,
 	},
 	database: {
 		light: "#1a85d4",

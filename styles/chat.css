@@ -54,6 +54,30 @@
 	justify-content: center;
 }
 
+/*
+ * A file named in an answer is a link among its words, as in T3 Code: its icon and its name, underlined, in no box. In a
+ * question and in the composer it stays a label, a thing attached.
+ */
+[data-transcript-answer] [data-text-context="prose"] [data-mention-open="pi.files.file"] [data-chip-kind="mention"] {
+	padding: 0;
+	border-radius: 0.25rem;
+	background: none;
+	box-shadow: none;
+	color: var(--th-link);
+}
+
+[data-transcript-answer] [data-mention-open="pi.files.file"] [data-file-chip="name"] {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+[data-transcript-answer] [data-mention-open="pi.files.file"]:hover [data-file-chip="name"] {
+	text-decoration-color: currentcolor;
+}
+
 /* What was asked is set as what was answered. */
 [data-transcript-user] > div:first-child {
 	line-height: var(--semantic-typography-prose-primary-line-height);

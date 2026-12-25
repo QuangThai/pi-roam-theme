@@ -694,6 +694,24 @@
 }
 
 :is(
+		[data-files-entry$=".diff" i],
+		[data-pane-tab$=".diff" i],
+		[data-vcs-tree-file$=".diff" i],
+		[data-vcs-file$=".diff" i],
+		[data-quangthai-file$=".diff" i],
+		[data-quangthai-chip$=".diff" i],
+		[data-files-entry$=".patch" i],
+		[data-pane-tab$=".patch" i],
+		[data-vcs-tree-file$=".patch" i],
+		[data-vcs-file$=".patch" i],
+		[data-quangthai-file$=".patch" i],
+		[data-quangthai-chip$=".patch" i]
+	) {
+	--th-file-x: -32px;
+	--th-file-y: -64px;
+}
+
+:is(
 		[data-files-entry$=".test.js" i],
 		[data-pane-tab$=".test.js" i],
 		[data-vcs-tree-file$=".test.js" i],
@@ -713,7 +731,7 @@
 		[data-quangthai-file$=".test.mjs" i],
 		[data-quangthai-chip$=".test.mjs" i]
 	) {
-	--th-file-x: -32px;
+	--th-file-x: -48px;
 	--th-file-y: -64px;
 }
 
@@ -743,7 +761,7 @@
 		[data-quangthai-file$=".spec.tsx" i],
 		[data-quangthai-chip$=".spec.tsx" i]
 	) {
-	--th-file-x: -48px;
+	--th-file-x: -64px;
 	--th-file-y: -64px;
 }
 
@@ -782,7 +800,7 @@
 		[data-quangthai-chip=".npmrc" i],
 		[data-quangthai-chip$="/.npmrc" i]
 	) {
-	--th-file-x: -64px;
+	--th-file-x: -80px;
 	--th-file-y: -64px;
 }
 
@@ -821,7 +839,7 @@
 		[data-quangthai-chip=".gitmodules" i],
 		[data-quangthai-chip$="/.gitmodules" i]
 	) {
-	--th-file-x: -80px;
+	--th-file-x: -96px;
 	--th-file-y: -64px;
 }
 
@@ -893,7 +911,7 @@
 		[data-quangthai-chip="compose.yaml" i],
 		[data-quangthai-chip$="/compose.yaml" i]
 	) {
-	--th-file-x: -96px;
+	--th-file-x: -112px;
 	--th-file-y: -64px;
 }
 
@@ -910,8 +928,8 @@
 		[data-quangthai-chip="biome.json" i],
 		[data-quangthai-chip$="/biome.json" i]
 	) {
-	--th-file-x: -112px;
-	--th-file-y: -64px;
+	--th-file-x: 0px;
+	--th-file-y: -80px;
 }
 
 :is(
@@ -927,7 +945,7 @@
 		[data-quangthai-chip="AGENTS.md" i],
 		[data-quangthai-chip$="/AGENTS.md" i]
 	) {
-	--th-file-x: 0px;
+	--th-file-x: -16px;
 	--th-file-y: -80px;
 }
 
@@ -944,7 +962,7 @@
 		[data-quangthai-chip="CLAUDE.md" i],
 		[data-quangthai-chip$="/CLAUDE.md" i]
 	) {
-	--th-file-x: -16px;
+	--th-file-x: -32px;
 	--th-file-y: -80px;
 }
 
@@ -972,7 +990,7 @@
 		[data-quangthai-chip="vite.config.ts" i],
 		[data-quangthai-chip$="/vite.config.ts" i]
 	) {
-	--th-file-x: -32px;
+	--th-file-x: -48px;
 	--th-file-y: -80px;
 }
 
@@ -1000,7 +1018,7 @@
 		[data-quangthai-chip="tailwind.config.ts" i],
 		[data-quangthai-chip$="/tailwind.config.ts" i]
 	) {
-	--th-file-x: -48px;
+	--th-file-x: -64px;
 	--th-file-y: -80px;
 }
 
@@ -1017,7 +1035,7 @@
 		[data-quangthai-chip="pnpm-lock.yaml" i],
 		[data-quangthai-chip$="/pnpm-lock.yaml" i]
 	) {
-	--th-file-x: -64px;
+	--th-file-x: -80px;
 	--th-file-y: -80px;
 }
 
