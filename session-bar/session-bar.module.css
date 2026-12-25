@@ -83,6 +83,11 @@
 	color: var(--semantic-color-text-negative);
 }
 
+/* A place kept, not a button yet. */
+.still.still {
+	pointer-events: none;
+}
+
 /* A narrow window keeps its room for the tabs: the branch goes first, it is in Changes too. */
 @media (width < 72rem) {
 	.branch {

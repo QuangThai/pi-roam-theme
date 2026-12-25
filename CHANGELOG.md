@@ -66,4 +66,5 @@
 - Attach, Send, the model and the +: 40px or more for a finger. The phone's composer is one line until there is more to say; how full the context is shows there once it warns.
 - Row sheets (a key, a member's role) of the dialogs' make; a list of models inside its card, not a second card; the vault's table without a sideways scroll.
 - Focus rings drawn whole in Changes, tabs, titles and switches; stronger edges when the system asks for more contrast.
+- From session to session nothing jumps: the composer's card and the top bar stay in place, the placeholders stand at the conversation's end and only once a load takes a moment, and a session's changes show at once on the way back.
 - Changes has one sign everywhere; its refresh is within reach in the narrowest pane, and phones keep a file's name before its folder.

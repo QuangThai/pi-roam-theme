@@ -1,0 +1,108 @@
+/*
+ * A conversation while it loads, as one session follows another: the composer's card stands where it will be, the
+ * placeholders above it at the end of the conversation, where it opens. A quick load shows none of them: they come in
+ * softly after a moment. As touches.css, it names Pi's data attributes and plain HTML elements.
+ */
+
+/* The dock is empty until the conversation is known, and a moment later gets its composer. */
+:is([data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-main-foot]:not(:has([data-composer]))::before {
+	--th-composer: 7rem;
+
+	box-sizing: border-box;
+	block-size: var(--th-composer);
+	border: 1px solid var(--th-edge);
+	border-radius: 1rem;
+	background: var(--th-surface);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+	content: "";
+}
+
+/* Where none comes (a reader who may not write) its place closes again. */
+:is([data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-main-foot]:not(:empty, :has([data-composer]))::before {
+	animation: quangthai-no-composer 1ms 1.5s forwards;
+}
+
+@keyframes quangthai-no-composer {
+	to {
+		display: none;
+	}
+}
+
+@media (width < 48rem) {
+	[data-coding-strip-body="transcript"] [data-main-foot]:not(:has([data-composer]))::before {
+		--th-composer: 6rem;
+	}
+}
+
+/* The room above it whole, the placeholders at its end and thinning out towards its top. */
+div:has(> div > [data-transcript-loading]) {
+	flex: 1;
+	min-block-size: 0;
+	overflow: hidden;
+	mask: linear-gradient(transparent, #000 60%);
+}
+
+div:has(> [data-transcript-loading]) {
+	block-size: 100%;
+}
+
+[data-transcript-loading][data-transcript-loading] {
+	justify-content: flex-end;
+	gap: 1.5rem;
+	block-size: 100%;
+	padding-block: 0 2.75rem;
+	animation: quangthai-loading 0.3s 0.15s backwards;
+
+	/* Questions: a bubble of its colour and no bar inside, each of another length. */
+	& > article > div {
+		inline-size: 45%;
+		block-size: 2.25rem;
+		border-radius: 1rem;
+	}
+
+	& > article:nth-of-type(2) > div {
+		inline-size: 28%;
+	}
+
+	& > article:nth-of-type(3) > div {
+		inline-size: 36%;
+	}
+
+	& > article span {
+		visibility: hidden;
+	}
+
+	& > article:not(:first-child) {
+		margin-block-start: 1.25rem;
+	}
+
+	/* Answers: lines of words, not blocks, none as long as the next. */
+	& p > span > span > span {
+		block-size: 0.5rem;
+		border-radius: 999px;
+	}
+
+	& p > span > span:nth-child(1) {
+		inline-size: 94%;
+	}
+
+	& p > span > span:nth-child(2) {
+		inline-size: 86%;
+	}
+
+	& p > span > span:nth-child(3) {
+		inline-size: 91%;
+	}
+
+	& p > span > span:last-child {
+		inline-size: 52%;
+	}
+}
+
+@keyframes quangthai-loading {
+	from {
+		opacity: 0;
+	}
+}

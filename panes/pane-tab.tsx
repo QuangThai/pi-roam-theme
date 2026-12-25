@@ -20,9 +20,12 @@ import { messages as layoutMessages, type PaneId, type PaneTabProps } from "@ear
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import type { ReactNode } from "react";
 import { messages } from "../messages.ts";
+import { SessionBar } from "../session-bar/session-bar.tsx";
 import styles from "./pane-tab.module.css";
 
 const MIDDLE = 1;
+/** The pane of a session's conversation. */
+const CONVERSATION = "transcript";
 
 export function PaneTabWithMenu(props: PaneTabProps) {
 	const { tab, tabs, actions } = props;
@@ -32,6 +35,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 	return (
 		// Chat alone has nothing to offer: no menu of grey words.
 		<ContextMenu.Root disabled={!tabs.some((one) => one.closable)} popup={popup}>
+			{pane === CONVERSATION ? <SessionBar /> : null}
 			<ContextMenu.Trigger
 				render={
 					<span

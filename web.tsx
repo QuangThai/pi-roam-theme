@@ -32,7 +32,7 @@ import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
 import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
 import { SearchKey } from "./sidebar/search-key.tsx";
-import { SessionBar } from "./session-bar/session-bar.tsx";
+import { SessionRepository } from "./session-bar/session-bar.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { TabInView } from "./panes/tab-in-view.ts";
@@ -42,6 +42,7 @@ import "./fonts/fonts.css";
 import "./styles/theme.css";
 import "./styles/touches.css";
 import "./styles/chat.css";
+import "./styles/loading.css";
 import "./styles/markdown.css";
 import "./icons/icons.css";
 import "./icons/file-icons.css";
@@ -79,7 +80,7 @@ export default defineFacet((_host, self) => {
 		componentOf(SessionHere, SessionShare, { replaces: true }),
 		componentOf(SessionStripView, SessionStrip, { replaces: true }),
 	]);
-	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionBar });
+	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionRepository });
 	pageHold(self, CodeTypeHold);
 	preferenceView(self, {
 		preference: TextSize,

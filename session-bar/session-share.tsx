@@ -21,9 +21,11 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo } from "react";
+import { lastShare, tell } from "./bar-store.ts";
 import bar from "./session-bar.module.css";
 import styles from "./session-share.module.css";
+import { ShareIcon } from "./share-icon.tsx";
 
 /** At most this many names in the label; the rest are "N more". */
 const NAMED = 2;
@@ -35,7 +37,8 @@ const SHEET = "share";
 export function SessionShare({ session }: { readonly session: SessionId }) {
 	const { t, locale } = useMessages(codingMessages);
 	const narrow = useNarrowViewport();
-	const inBar = useSessionTabs() !== undefined;
+	const area = useSessionTabs()?.area;
+	const inBar = area !== undefined;
 	const me = useMe();
 	const reader = me?.kind === "person" ? me.person : undefined;
 	const presence = useHeld(SessionPresence, { session }, PRESENCE);
@@ -53,6 +56,13 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 		.map((row) => row.name);
 	const rest = others - named.length;
 	const invites = alone && here !== undefined && access?.shares === true;
+	// Until who is here and who may enter is known: as the session before, not gone and back.
+	const shown = here === undefined || access === undefined ? inBar && lastShare.shown : !alone || invites;
+	useLayoutEffect(() => {
+		if (area === undefined) return;
+		lastShare.shown = shown;
+		tell(area, { share: true });
+	}, [area, shown]);
 	const label = [
 		...(access?.private ? [t("accessPrivate")] : []),
 		...(others > 0 ? [t("hereNamed", names.format(rest > 0 ? [...named, t("hereMore", rest)] : named), others)] : []),
@@ -74,7 +84,7 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 							: undefined;
 	const button = (
 		<Button
-			aria-label={label}
+			aria-label={label === "" ? t("hereShare") : label}
 			className={inBar ? bar.toggle : styles.dock}
 			data-coding-here={String(others)}
 			data-coding-here-share={invites ? "" : undefined}
@@ -96,7 +106,7 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 	);
 	return (
 		<>
-			{alone && !invites ? null : inBar ? <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem> : button}
+			{!shown ? null : inBar ? <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem> : button}
 			{sheet.isOpen(SHEET) ? (
 				<SheetFrame onClose={sheet.close} title={t("hereShare")}>
 					<ShareSheet reader={reader} session={session} />
@@ -139,21 +149,3 @@ function useAccess(session: SessionId, reader: PersonId | undefined) {
 /** As Pi counts them: not who has access from above, nor owners, agents and the reader. */
 const grantedHere = ({ from, owner, party }: ShareRow, reader: PersonId | undefined): boolean =>
 	from === null && !owner && (party.kind === "group" || (party.kind === "person" && party.person !== reader));
-
-/** Lucide's user-plus (icons/icons-LICENSE.txt). */
-const ShareIcon = () => (
-	<svg
-		aria-hidden="true"
-		fill="none"
-		stroke="currentColor"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-		strokeWidth="2"
-		viewBox="0 0 24 24"
-	>
-		<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-		<circle cx="9" cy="7" r="4" />
-		<path d="M19 8v6" />
-		<path d="M22 11h-6" />
-	</svg>
-);

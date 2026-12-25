@@ -1,9 +1,11 @@
-// A session's controls in the window's top bar: its branch, Changes with what is not committed yet, and Terminal. They
-// are declared in the main conversation's composer, the one place a plugin gets inside a session, and shown in the bar
-// through Pi's own `TitleBarItem`. Not on a phone, whose bar is the title's: its + opens the same views.
+// A session's controls in the window's top bar: its branch, Changes with what is not committed yet, and Terminal, shown
+// there through Pi's own `TitleBarItem`. They are declared in the tab of its conversation, which stands while that still
+// loads; what is not committed is read in the composer, the one place that knows the session, and told to them
+// (bar-store.ts). Not on a phone, whose bar is the title's: its + opens the same views.
 
 import { Button } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
+import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
 import type { ConversationKey, Location } from "@earendil-works/pi-roam/v1/harness";
 import { type Stack, Vcs, messages as vcsMessages } from "@earendil-works/pi-roam/v1/vcs";
 import {
@@ -18,38 +20,49 @@ import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { useConversationLocation, useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
-import type { Lines } from "../conversation/turn-files.ts";
+import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { messages } from "../messages.ts";
+import { lastShare, type Repository, tell, useTold } from "./bar-store.ts";
 import styles from "./session-bar.module.css";
+import { ShareIcon } from "./share-icon.tsx";
 
 /** Pi's own side views, by the parts their plugins contribute. */
 const CHANGES = "pi.vcs.changes";
 const TERMINAL = "pi.terminals.pane";
 
-/** The controls, for the composer of a session's main conversation; nothing in any other. */
-export function SessionBar({ where: { session, conversation } }: ComposerButtonProps) {
+/** What the controls say of the repository, for the composer of a session's main conversation; nothing in any other. */
+export function SessionRepository({ where: { session, conversation } }: ComposerButtonProps) {
 	const narrow = useNarrowViewport();
 	return narrow || session === undefined || conversation === undefined ? null : (
-		<MainSessionBar conversation={conversation} session={session} />
+		<MainRepository conversation={conversation} session={session} />
 	);
 }
 
-function MainSessionBar({
+function MainRepository({
 	session,
 	conversation,
 }: {
 	readonly session: SessionId;
 	readonly conversation: ConversationKey;
 }) {
-	const { t } = useMessages(messages);
-	const vcs = useMessages(vcsMessages);
-	const tabs = useSessionTabs();
+	const area = useSessionTabs()?.area;
 	// The main conversation's place; a subagent's composer has another key.
 	const place = useConversationLocation(session, undefined);
 	const main = place.kind === "ready" && place.key === conversation;
-	const state = useRepository(session, conversation, main ? place.chosen : null);
-	if (!main || tabs === undefined) return null;
+	const repository = useRepository(session, conversation, main ? place.chosen : null);
+	useLayoutEffect(() => {
+		if (main && area !== undefined) tell(area, { repository });
+	}, [main, area, repository]);
+	return null;
+}
+
+/** The controls, for the tab of a session's conversation (panes/pane-tab.tsx); nothing where no session's tabs are. */
+export function SessionBar() {
+	const { t } = useMessages(messages);
+	const vcs = useMessages(vcsMessages);
+	const tabs = useSessionTabs();
+	const { repository: state, share } = useTold(tabs?.area);
+	if (tabs === undefined) return null;
 	return (
 		<>
 			{state === undefined ? null : (
@@ -74,7 +87,21 @@ function MainSessionBar({
 				<TerminalIcon />
 				<span>{t("terminal")}</span>
 			</PaneToggle>
+			{share !== true && lastShare.shown ? <ShareToCome /> : null}
 		</>
+	);
+}
+
+/** Share's place kept until the session's own is there (session-share.tsx): its look, nothing to press yet. */
+function ShareToCome() {
+	const { t } = useMessages(codingMessages);
+	return (
+		<TitleBarItem id="quangthai.theme.share-to-come">
+			<span aria-hidden="true" className={`${styles.toggle} ${styles.still}`}>
+				<ShareIcon />
+				<span>{t("hereShare")}</span>
+			</span>
+		</TitleBarItem>
 	);
 }
 
@@ -140,8 +167,8 @@ function PaneToggle({
 /** The side entry a pane shows: a pane's id is `side:<part>`, then its piece of the address. */
 const partOf = (pane: string): string | undefined => /^side:([^/]+)/.exec(pane)?.[1];
 
-/** A repository as the bar tells it: its branch (`""`: none) and the lines not committed yet. */
-type Repository = { readonly branch: string; readonly lines: Lines };
+/** The repositories read in this page, by session and folder: shown at once on the way back, then read again. */
+const known = new Map<string, Repository | undefined>();
 
 const COMMENTLESS = [] as const;
 const CONVERSATIONS = ["conversations"] as const;
@@ -158,7 +185,7 @@ function useRepository(session: SessionId, conversation: ConversationKey, at: Lo
 	const busy = rows?.find((row) => row.conversation === conversation)?.run.kind === "busy";
 	const machine = at?.machine;
 	const folder = at?.folder;
-	const key = `${machine} ${folder}`;
+	const key = `${session} ${machine} ${folder}`;
 	const [read, setRead] = useState<{ readonly key: string; readonly repository: Repository | undefined }>();
 	const [visits, setVisits] = useState(0);
 	const action = useAction();
@@ -192,13 +219,15 @@ function useRepository(session: SessionId, conversation: ConversationKey, at: Lo
 		let here = true;
 		void ask().then((result) => {
 			// A read that failed keeps what was shown.
-			if (here && result?.kind === "done") setRead({ key, repository: result.value });
+			if (!here || result?.kind !== "done") return;
+			known.set(key, result.value);
+			setRead({ key, repository: result.value });
 		});
 		return () => {
 			here = false;
 		};
 	}, [review, key, busy, visits]);
-	return read?.key === key ? read.repository : undefined;
+	return read?.key === key ? read.repository : known.get(key);
 }
 
 const workingOf = (stack: Stack) => stack.revisions.find(({ kind }) => kind === "working")?.revision;
