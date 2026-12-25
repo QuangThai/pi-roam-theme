@@ -70,6 +70,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
 | `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
+| `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
 | `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |
 
 `sidebar/`
@@ -88,7 +89,6 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `terminal-palette.ts`, `terminal-colors.ts` | The terminal's 16 colours, and text no lighter or darker than can be read (4.5:1) on its own background, whatever a program or a prompt picks. |
-| `terminal-keys.ts` | Enter and Space on a terminal of the list show it, as a press does. |
 
 `settings/`
 

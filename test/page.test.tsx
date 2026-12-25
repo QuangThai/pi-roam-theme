@@ -199,12 +199,12 @@ it("says a Slack thread's name in a sentence of Pi's, and a request to an agent 
 	assert.deepEqual(page.errors, []);
 });
 
-it("shows a terminal of the list by Enter and Space, and leaves alone the × in it and a key Pi answers", async () => {
+it("opens a terminal of the list and a file by Enter and Space, and leaves alone the × in a row and a key Pi answers", async () => {
 	const shown: string[] = [];
-	const row = (name: string, answers = false) => (
+	const row = (name: string, answers = false, file = false) => (
 		<div
 			aria-label={name}
-			data-terminals-item={name}
+			data-terminals-item={file ? undefined : name}
 			onClick={() => shown.push(name)}
 			onKeyDown={(event) => answers && event.preventDefault()}
 			role="treeitem"
@@ -214,10 +214,13 @@ it("shows a terminal of the list by Enter and Space, and leaves alone the × in 
 		</div>
 	);
 	page.render(
-		<div role="tree">
-			{row("one")}
-			{row("two", true)}
-		</div>,
+		<>
+			<div role="tree">
+				{row("one")}
+				{row("two", true)}
+			</div>
+			<div data-files-rows="">{row("file", false, true)}</div>
+		</>,
 	);
 	(await page.screen.findByRole("treeitem", { name: "one" })).focus();
 	await page.user.keyboard("{Enter}");
@@ -229,5 +232,9 @@ it("shows a terminal of the list by Enter and Space, and leaves alone the × in 
 	page.screen.getByRole("treeitem", { name: "two" }).focus();
 	await page.user.keyboard("{Enter}");
 	assert.deepEqual(shown, ["one", "one"]);
+	page.screen.getByRole("treeitem", { name: "file" }).focus();
+	await page.user.keyboard("{Enter}");
+	await page.user.keyboard(" ");
+	assert.deepEqual(shown, ["one", "one", "file", "file"]);
 	assert.deepEqual(page.errors, []);
 });

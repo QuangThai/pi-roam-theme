@@ -46,9 +46,9 @@ import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
 import { BarWidth } from "./settings/bar-width.ts";
+import { ListKeys } from "./panes/list-keys.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
-import { TerminalKeys } from "./terminal/terminal-keys.ts";
 import { WaitingSessions } from "./sidebar/waiting.tsx";
 import "./fonts/fonts.css";
 import "./styles/theme.css";
@@ -137,7 +137,7 @@ export default defineFacet((_host, self) => {
 		component: TerminalSizePicker,
 	});
 	pageHold(self, TerminalColors);
-	pageHold(self, TerminalKeys);
+	pageHold(self, ListKeys);
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
