@@ -12,6 +12,8 @@ type Told = {
 	readonly repository?: Repository | undefined;
 	/** Whether Share draws itself, so no stand-in for it is needed. */
 	readonly share?: boolean;
+	/** Where Share is declared, among the bar's other controls: the bar shows them, and Tab walks them, in tree order. */
+	readonly sharePlace?: Element | null;
 };
 
 /** By the area of the session they are of. */

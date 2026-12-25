@@ -294,18 +294,13 @@
 			order: 1;
 		}
 
-		& [data-title-bar-item]:has(> :is([data-coding-here], [data-quangthai-share-to-come])) {
+		& [data-title-bar-item]:has(> :is([data-coding-here], [data-quangthai-share-to-come], [data-coding-add])) {
 			order: 2;
 			margin-inline-end: -0.25rem;
 		}
 
-		& [data-title-bar-item]:has(> [data-coding-add]) {
-			order: 3;
-			margin-inline-end: -0.25rem;
-		}
-
 		& > [data-title-bar-slot="end"] {
-			order: 4;
+			order: 3;
 		}
 
 		& [data-title-bar-title][data-title-bar-title] h1 {

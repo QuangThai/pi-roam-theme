@@ -20,7 +20,7 @@ import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { useConversationLocation, useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { messages } from "../messages.ts";
 import { lastShare, type Repository, tell, useTold } from "./bar-store.ts";
 import styles from "./session-bar.module.css";
@@ -87,22 +87,35 @@ export function SessionBar() {
 				<TerminalIcon />
 				<span>{t("terminal")}</span>
 			</PaneToggle>
-			<ShareToCome tabs={tabs} />
+			<SharePlace tabs={tabs} />
 		</>
 	);
 }
 
-/** Share's place kept until the session's own is there (session-share.tsx): its look, nothing to press yet. */
-export function ShareToCome({ tabs }: { readonly tabs: SessionTabs }) {
+/**
+ * Share's place among the controls. The session's own is declared here from where Pi has it, above the composer
+ * (session-share.tsx); until that is there its look stands in for it, nothing to press yet.
+ */
+export function SharePlace({ tabs }: { readonly tabs: SessionTabs }) {
 	const { t } = useMessages(codingMessages);
 	const narrow = useNarrowViewport();
 	const { share } = useTold(tabs.area);
-	if (share === true || !lastShare.shown) return null;
+	const { area } = tabs;
+	const place = useCallback((sharePlace: Element | null) => tell(area, { sharePlace }), [area]);
+	return (
+		<>
+			<span hidden ref={place} />
+			{share === true || !lastShare.shown ? null : <ShareToCome words={narrow ? undefined : t("hereShare")} />}
+		</>
+	);
+}
+
+function ShareToCome({ words }: { readonly words: string | undefined }) {
 	return (
 		<TitleBarItem id="quangthai.theme.share-to-come">
 			<span aria-hidden="true" className={`${styles.toggle} ${styles.still}`} data-quangthai-share-to-come="">
 				<ShareIcon />
-				{narrow ? null : <span>{t("hereShare")}</span>}
+				{words === undefined ? null : <span>{words}</span>}
 			</span>
 		</TitleBarItem>
 	);

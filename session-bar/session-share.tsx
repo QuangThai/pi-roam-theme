@@ -22,7 +22,8 @@ import {
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { useLayoutEffect, useMemo } from "react";
-import { lastShare, tell } from "./bar-store.ts";
+import { createPortal } from "react-dom";
+import { lastShare, tell, useTold } from "./bar-store.ts";
 import bar from "./session-bar.module.css";
 import styles from "./session-share.module.css";
 import { ShareIcon } from "./share-icon.tsx";
@@ -38,6 +39,7 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 	const { t, locale } = useMessages(codingMessages);
 	const narrow = useNarrowViewport();
 	const area = useSessionTabs()?.area;
+	const { sharePlace } = useTold(area);
 	const inBar = area !== undefined;
 	const me = useMe();
 	const reader = me?.kind === "person" ? me.person : undefined;
@@ -104,9 +106,10 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 			{words === undefined ? null : <span className={styles.words}>{words}</span>}
 		</Button>
 	);
+	const item = <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem>;
 	return (
 		<>
-			{!shown ? null : inBar ? <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem> : button}
+			{!shown ? null : !inBar ? button : sharePlace ? createPortal(item, sharePlace) : item}
 			{sheet.isOpen(SHEET) ? (
 				<SheetFrame onClose={sheet.close} title={t("hereShare")}>
 					<ShareSheet reader={reader} session={session} />

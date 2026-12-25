@@ -1033,11 +1033,6 @@ main:has(h1):not(:has(a, button, input, textarea, svg, img, iframe)) {
 	display: none;
 }
 
-/* Share stands last in the top bar, after what the session shows. */
-[data-title-bar] div:has(> [data-coding-here]) {
-	order: 1;
-}
-
 /* A row of Share keeps its role whole: a long name gives way. */
 [data-things-share-row] > :last-child {
 	min-inline-size: max-content;
