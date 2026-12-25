@@ -69,3 +69,4 @@
 - From session to session nothing jumps: the composer's card and the top bar stay in place, the placeholders stand at the conversation's end and only once a load takes a moment, and a session's changes show at once on the way back. On a phone Share is there from the first moment too.
 - Changes has one sign everywhere; its refresh is within reach in the narrowest pane, and phones keep a file's name before its folder.
 - Tab walks the top bar in the order it is seen, on a phone too: Share, then the +.
+- So does the head of Changes, in Chrome and Edge: Uncommitted and Branch, then the tools.

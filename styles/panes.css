@@ -230,6 +230,29 @@
 }
 
 /*
+ * What is compared stands before the tools on their row, but after them on the page: Tab takes them as they are seen
+ * (Chrome and Edge from 137 on; elsewhere the tools come first). In the narrowest pane the tools are the row above.
+ */
+[data-vcs-pane]:has(> div > [data-vcs-scope]) {
+	/* biome-ignore lint/correctness/noUnknownProperty: newer than Biome's list. */
+	reading-flow: source-order;
+
+	& > div:has(> [data-vcs-scope]) {
+		/* biome-ignore lint/correctness/noUnknownProperty: newer than Biome's list. */
+		reading-order: -1;
+	}
+
+	@media (min-width: 48rem) {
+		@container (width < 13.5rem) {
+			& > div:has(> [data-vcs-scope]) {
+				/* biome-ignore lint/correctness/noUnknownProperty: newer than Biome's list. */
+				reading-order: 0;
+			}
+		}
+	}
+}
+
+/*
  * Changes on a desktop: what is compared and the tools on one row. The branch is in the top bar already; it and what it
  * is compared with show under the row on Branch, where they matter.
  */
