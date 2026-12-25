@@ -1,0 +1,144 @@
+.strip {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	isolation: isolate;
+}
+
+.strip .list {
+	gap: 0;
+	min-inline-size: 0;
+	border-block-end: 0;
+}
+
+.views {
+	--fade: 1.5rem;
+
+	display: flex;
+	min-inline-size: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--fade);
+	scrollbar-width: none;
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		#000 var(--start, 0px),
+		#000 calc(100% - var(--end, 0px)),
+		transparent
+	);
+}
+
+.views::-webkit-scrollbar {
+	display: none;
+}
+
+.views[data-fade-start] {
+	--start: var(--fade);
+}
+
+.views[data-fade-end] {
+	--end: var(--fade);
+}
+
+.tab {
+	position: relative;
+	display: flex;
+	flex: none;
+	block-size: 2.25rem;
+	color: var(--semantic-color-text-secondary);
+}
+
+.views .tab {
+	max-inline-size: 12rem;
+}
+
+.tab[data-active] {
+	color: var(--semantic-color-text-primary);
+}
+
+.tab .button {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 0.5rem;
+	min-inline-size: 0;
+	margin-inline: 0;
+	padding: 0 0.5rem;
+	color: inherit;
+	font: var(--semantic-typography-ui-secondary);
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tab .button:not(:last-child) {
+	padding-inline-end: 0;
+}
+
+.tab .button::after {
+	content: none;
+}
+
+.tab .button:focus-visible {
+	border-radius: 0.5rem;
+	outline: 0.125rem solid var(--semantic-color-focus-ring);
+	outline-offset: -0.125rem;
+}
+
+.title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab[data-coding-pending] .title {
+	font-style: italic;
+}
+
+.tab .close {
+	align-self: center;
+	min-inline-size: 2.25rem;
+	min-block-size: 2.25rem;
+}
+
+.unseen,
+.dot {
+	flex: none;
+	inline-size: 0.375rem;
+	block-size: 0.375rem;
+	border-radius: 999px;
+	background: var(--semantic-color-icon-information);
+}
+
+.dot {
+	position: absolute;
+	inset-block-start: calc(50% - 0.375rem);
+	inset-inline-end: calc(50% - 0.375rem);
+	inline-size: 0.25rem;
+	block-size: 0.25rem;
+	pointer-events: none;
+}
+
+.heard {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.choices {
+	max-block-size: min(60dvh, 36rem);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+@media (forced-colors: active) {
+	.unseen,
+	.dot {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}

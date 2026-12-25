@@ -14,6 +14,7 @@ const touches = [
 	"styles/settings.css",
 	"icons/file-icons.css",
 	"styles/requests.css",
+	"styles/phone.css",
 ]
 	.map((name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8"))
 	.join("\n");
@@ -110,8 +111,10 @@ test("the touches name only attributes this Pi Roam draws", () => {
 	// Set on the page by Pi's own script, not in a component.
 	names.delete("data-color-scheme");
 	assert.ok(names.size > 0);
+	// Pi writes some on an element of its own making: `dataset.titleBarItem`.
+	const written = (name) => `dataset.${name.slice(5).replace(/-(.)/g, (_, letter) => letter.toUpperCase())} =`;
 	assert.deepEqual(
-		[...names].filter((name) => !code.includes(name)),
+		[...names].filter((name) => !code.includes(name) && !code.includes(written(name))),
 		[],
 	);
 	assert.doesNotMatch(touches, /_module|module_|chord_/, "a generated class name");

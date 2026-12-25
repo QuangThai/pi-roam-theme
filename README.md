@@ -10,7 +10,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces two parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, and a pane's tab (`PaneTab`). It stores nothing but those two choices and sends nothing out. |
+| `web.tsx` | Loads everything below. It replaces four parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores nothing but those two choices and sends nothing out. |
 | `server.ts` | Keeps the four settings of `settings/`. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 
@@ -25,6 +25,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `panes.css` | What opens beside a conversation: Changes, files, steps, documents, boards. |
 | `settings.css` | Every settings list as a rounded card. |
 | `requests.css` | What an agent asks for: its card, its sheet and the Inbox. |
+| `phone.css` | What only a phone has: its top bar, sizes for a finger, menus from the bottom, Changes in one column. |
 
 `icons/`
 
@@ -52,7 +53,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `session-bar.tsx` | A session's branch, Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
-| `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`); on a phone and in the tour it stays there. |
+| `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`); in the tour it stays there. |
+| `session-strip.tsx` | A session's tabs on a phone, in place of Pi's strip (`SessionStripView`): none while the conversation is alone, its + then in the top bar. |
 
 `panes/`
 

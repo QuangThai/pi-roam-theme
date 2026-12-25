@@ -1,0 +1,280 @@
+/*
+ * A phone alone (Pi's own line: under 48rem). As touches.css, it names Pi's data attributes and plain HTML elements
+ * inside them. A finger gets 40px or more; what is drawn stays the size it has elsewhere.
+ */
+@media (width < 48rem) {
+	/* No row of tabs over the conversation (session-strip.tsx): it meets the bar. */
+	[data-coding-session]:has(> [data-coding-area] > [data-coding-strip-form]) {
+		padding-block-start: 0;
+	}
+
+	[data-coding-strip] > [data-coding-add][data-icon-button] {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+	}
+
+	/* Back to the end: a round button at the side, off the middle of the words. */
+	[data-transcript-to-end][data-transcript-to-end] {
+		margin-inline: auto 0.75rem;
+
+		& > [data-icon-button] {
+			inline-size: 2.5rem;
+			block-size: 2.5rem;
+			border-radius: 999px;
+			box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+		}
+	}
+
+	/* The composer: one line until there is more to say, its buttons a finger's. */
+	[data-main-foot] [data-composer] [data-composer-field] [role="textbox"] {
+		min-block-size: round(up, calc(1lh + 0.75rem), 1px);
+	}
+
+	[data-composer] :is([data-composer-attach], [data-composer-send], [data-composer-stop])[data-icon-button] {
+		inline-size: 2.25rem;
+		block-size: 2.25rem;
+
+		&::before {
+			inline-size: 100%;
+			block-size: 100%;
+		}
+
+		&::after {
+			position: absolute;
+			inset: -0.25rem;
+			content: "";
+		}
+	}
+
+	[data-composer] [data-composer-footer][data-composer-footer] {
+		min-block-size: 2.25rem;
+		margin-block-start: -2.75rem;
+		margin-inline: 3rem 3.25rem;
+	}
+
+	[data-composer-footer] :is([data-providers-picker], [data-figure], [data-sessions-location])::after {
+		position: absolute;
+		inset: -0.5rem 0;
+		content: "";
+	}
+
+	/* How full the context is, in a bar too short to read here: it shows once it warns. */
+	[data-composer-footer] [data-figure="context"]:has([role="meter"][data-semantic="neutral"]) {
+		display: none;
+	}
+
+	/* The models and the thinking levels rise from the bottom, as every other menu here does. */
+	:is([data-providers-models], [data-providers-levels])[data-open] {
+		inline-size: 100%;
+		max-inline-size: none;
+		max-block-size: min(70dvh, 32rem);
+		padding-block-end: env(safe-area-inset-bottom, 0px);
+		border-inline: 0;
+		border-block-end: 0;
+		border-radius: 1rem 1rem 0 0;
+		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
+
+		& [role="option"] {
+			align-items: center;
+			min-block-size: 2.75rem;
+			padding-inline: 0.75rem;
+		}
+	}
+
+	[data-providers-levels] [role="option"] > :has(> [data-providers-check]) {
+		align-self: center;
+	}
+
+	[role="presentation"]:has(> :is([data-providers-models], [data-providers-levels])[data-open]) {
+		/* biome-ignore-start lint/complexity/noImportantStyles: the place is written on the element itself. */
+		position: fixed !important;
+		inset: auto 0 0 !important;
+		inline-size: 100% !important;
+		max-inline-size: none !important;
+		transform: none !important;
+		/* biome-ignore-end lint/complexity/noImportantStyles: as above. */
+	}
+
+	/* Every sheet has one head: its name in 18px, a × at its end. */
+	[role="dialog"][data-sheet-frame="drawer"] > div:first-child :is(h2, h3),
+	[role="dialog"][data-things-row-sheet] h2 {
+		font-size: 1.125rem;
+		line-height: 1.5rem;
+	}
+
+	[role="dialog"][data-sheet-frame="drawer"] [data-sheet-close]:not([data-icon-button]) {
+		position: relative;
+		justify-content: center;
+		inline-size: 2.75rem;
+		min-inline-size: 0;
+		block-size: 2.75rem;
+		margin-inline-end: -0.75rem;
+		padding: 0;
+		overflow: clip;
+		color: var(--th-muted);
+		font-size: 0;
+
+		&::after {
+			inline-size: 0.6875rem;
+			block-size: 0.6875rem;
+			background:
+				linear-gradient(45deg, transparent 45.5%, currentColor 45.5% 54.5%, transparent 54.5%),
+				linear-gradient(-45deg, transparent 45.5%, currentColor 45.5% 54.5%, transparent 54.5%);
+			content: "";
+		}
+	}
+
+	/* A command's ⋯ holds "Change keys…" alone, for a keyboard; "Change keys…" is in the list too. */
+	[data-command-menu] [data-command-more][data-icon-button] {
+		display: none;
+	}
+
+	/* Files stand on the conversation's edges. */
+	[data-files-rows][data-files-rows] {
+		padding-inline: 0.375rem;
+	}
+
+	/* Changes: the scopes and Refresh on one row, the branch only on Branch, one column unless two were chosen. */
+	[data-vcs-pane] {
+		position: relative;
+	}
+
+	[data-vcs-pane] > div:has(> [data-vcs-scope]) {
+		position: absolute;
+		inset-block-start: 0.5rem;
+		inset-inline-start: 0.75rem;
+	}
+
+	[data-vcs-scope][data-vcs-scope] {
+		block-size: 1.75rem;
+		font-size: 0.875rem;
+	}
+
+	[data-vcs-pane]:has(> div > [data-vcs-scope]) > header > div:has(> [data-vcs-branch]) {
+		flex-wrap: wrap;
+	}
+
+	[data-vcs-pane]:has(> div > [data-vcs-scope]) > header > div > div:has([data-vcs-refresh]) {
+		flex: 1 0 100%;
+		justify-content: flex-end;
+		order: -1;
+		min-block-size: 3rem;
+		padding-inline-end: 0;
+	}
+
+	[data-vcs-pane] [role="group"]:has(> [data-vcs-layout="unified"][data-pressed]) {
+		display: none;
+	}
+
+	[data-vcs-pane]:has([data-vcs-scope="uncommitted"][aria-pressed="true"]) > header {
+		& > div:has(> [data-vcs-branch]) > :not(div),
+		& > div:has(> [data-vcs-branch]) + p {
+			display: none;
+		}
+	}
+
+	/* A file's head is one line; All lines stands on the line of the hunk under it. */
+	[data-vcs-file] > header[class] {
+		position: relative;
+		flex-wrap: nowrap;
+		padding-inline-end: 0.75rem;
+
+		& label {
+			font-size: 0.75rem;
+			line-height: 1rem;
+		}
+
+		& [data-vcs-whole][data-vcs-whole] {
+			position: absolute;
+			z-index: 1;
+			inset-block-start: calc(100% + 1px);
+			inset-inline-end: 0.25rem;
+			min-block-size: 1.5rem;
+			font-size: 0.75rem;
+
+			&::after {
+				inset: -0.5rem 0;
+			}
+		}
+	}
+
+	/*
+	 * The bar: the place in small letters over the session's name, so the name has the whole width. The row and its items
+	 * are laid out as the bar's own (`contents`), which lets Share and the + stand after the title: Pi keeps every item before it.
+	 */
+	[data-title-bar][data-standalone-phone-bar] {
+		& > [data-title-bar-slot="items"]:has(> div > div > :is([data-coding-here], [data-coding-add])) {
+			display: contents;
+		}
+
+		& > [data-title-bar-slot="title"] {
+			order: 1;
+		}
+
+		& [data-title-bar-item]:has(> [data-coding-here]) {
+			order: 2;
+			margin-inline-end: -0.25rem;
+		}
+
+		& [data-title-bar-item]:has(> [data-coding-add]) {
+			order: 3;
+			margin-inline-end: -0.25rem;
+		}
+
+		& > [data-title-bar-slot="end"] {
+			order: 4;
+		}
+
+		& [data-title-bar-title][data-title-bar-title]:has(> [data-title-bar-subtitle]) {
+			display: grid;
+			grid-template: auto auto / auto minmax(0, 1fr);
+			align-content: center;
+			gap: 0;
+
+			& > [data-title-bar-subtitle] {
+				display: block;
+				grid-area: 1 / 1 / 2 / 3;
+				justify-self: start;
+				max-inline-size: 100%;
+				color: var(--th-muted);
+				font-size: 0.75rem;
+				line-height: 1rem;
+			}
+
+			& > :has(> h1) {
+				grid-area: 2 / 2;
+				block-size: 1.375rem;
+
+				&::before {
+					display: none;
+				}
+			}
+
+			& h1 {
+				font-size: 1rem;
+				line-height: 1.375rem;
+			}
+
+			& [data-coding-title-mark] {
+				grid-area: 2 / 1;
+				margin-inline-end: 0.375rem;
+			}
+		}
+
+		& [data-coding-add][data-icon-button] {
+			inline-size: 2.5rem;
+			block-size: 2.75rem;
+		}
+
+		& [data-coding-here][data-coding-here] {
+			min-inline-size: 2.5rem;
+			min-block-size: 2.75rem;
+			justify-content: center;
+
+			& svg {
+				inline-size: 1rem;
+				block-size: 1rem;
+			}
+		}
+	}
+}

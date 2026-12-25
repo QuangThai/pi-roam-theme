@@ -7,7 +7,12 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
-import { CodingRailRows, CodingRailSections, SessionHere } from "@earendil-works/pi-roam/v1/web/coding";
+import {
+	CodingRailRows,
+	CodingRailSections,
+	SessionHere,
+	SessionStripView,
+} from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -29,6 +34,7 @@ import { themePlugin } from "./plugin.ts";
 import { SearchKey } from "./sidebar/search-key.tsx";
 import { SessionBar } from "./session-bar/session-bar.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
+import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
 import { WaitingSessions } from "./sidebar/waiting.tsx";
@@ -42,6 +48,7 @@ import "./icons/file-icons.css";
 import "./styles/panes.css";
 import "./styles/settings.css";
 import "./styles/requests.css";
+import "./styles/phone.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
@@ -62,6 +69,7 @@ export default defineFacet((_host, self) => {
 		componentOf(AnswerFoot, AnswerFootNamingCode, { replaces: true }),
 		componentOf(PaneTab, PaneTabWithMenu, { replaces: true }),
 		componentOf(SessionHere, SessionShare, { replaces: true }),
+		componentOf(SessionStripView, SessionStrip, { replaces: true }),
 	]);
 	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionBar });
 	pageHold(self, CodeTypeHold);

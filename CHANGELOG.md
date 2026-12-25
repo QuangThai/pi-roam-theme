@@ -61,3 +61,6 @@
 - A row reached by the keyboard never stops under New and Search or under the foot.
 - A narrow composer keeps the model's name whole and lets the figures go first.
 - Copy and Quote under an answer are no longer faded on touch screens; a shortened file name in Changes no longer runs under its counts; the Inbox's card and Search's keys end where the rest of theirs do; the list of models has the theme's scrollbar.
+- On a phone the row of tabs shows once something is open beside the conversation; until then its + is in the top bar, with Share. The session's name has the bar's width, its project in small letters over it.
+- On a phone Changes starts two rows sooner, with a file's head on one line; models and thinking levels rise from the bottom; every sheet has the same title and ×.
+- Attach, Send, the model and the +: 40px or more for a finger. The phone's composer is one line until there is more to say; how full the context is shows there once it warns.

@@ -1,6 +1,6 @@
 // Share, and who else is in the session, in the window's top bar beside Changes and Terminal, in place of Pi's button
-// over the conversation's last lines. On a phone, whose bar is the title's, and where no session's tabs are (the tour),
-// it stays above the composer. What it says and counts, and the sheet it opens, are as Pi's own.
+// over the conversation's last lines; on a phone its glyph alone, after the title (styles/phone.css). Where no session's
+// tabs are (the tour) it stays above the composer. What it says and counts, and the sheet it opens, are as Pi's own.
 
 import { Button } from "@earendil-works/elanor-react";
 import type { PersonId, SessionId, ShareRow } from "@earendil-works/pi-roam/v1";
@@ -35,7 +35,7 @@ const SHEET = "share";
 export function SessionShare({ session }: { readonly session: SessionId }) {
 	const { t, locale } = useMessages(codingMessages);
 	const narrow = useNarrowViewport();
-	const inBar = useSessionTabs() !== undefined && !narrow;
+	const inBar = useSessionTabs() !== undefined;
 	const me = useMe();
 	const reader = me?.kind === "person" ? me.person : undefined;
 	const presence = useHeld(SessionPresence, { session }, PRESENCE);
@@ -59,17 +59,19 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 		...(granted > 0 ? [t("accessShared", granted)] : []),
 		...(invites ? [t("hereShareSession")] : []),
 	].join(" · ");
-	// Above the composer it says nothing in words while nobody else is in: there the glyph is enough.
+	// On a phone the title has the room, and above the composer nothing is said while nobody else is in: the glyph is enough.
 	const words =
-		others > NAMED
-			? `${named[0]} ${t("hereRest", others - 1)}`
-			: others > 0
-				? names.format(named)
-				: granted > 0
-					? t("accessCount", granted)
-					: inBar
-						? t("hereShare")
-						: undefined;
+		inBar && narrow
+			? undefined
+			: others > NAMED
+				? `${named[0]} ${t("hereRest", others - 1)}`
+				: others > 0
+					? names.format(named)
+					: granted > 0
+						? t("accessCount", granted)
+						: inBar
+							? t("hereShare")
+							: undefined;
 	const button = (
 		<Button
 			aria-label={label}
