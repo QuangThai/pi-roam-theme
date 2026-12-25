@@ -448,6 +448,13 @@
 			display: none;
 		}
 	}
+
+	/* A box of its own: in one line with the long word, Chromium leaves it in small letters when a pane gets narrow. */
+	@container quangthai-composer (width < 17.5rem) {
+		[data-composer-footer] [data-providers-thinking] span > span:last-child:not(:first-child) {
+			display: inline-block;
+		}
+	}
 }
 
 /*
