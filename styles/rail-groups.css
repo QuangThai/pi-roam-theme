@@ -23,15 +23,13 @@
 		}
 	}
 
-	/* The arrow comes when it is wanted, and stays where something is folded away. */
+	/* Every arrow of the sidebar is in one column at its end. */
 	& svg {
+		flex: none;
 		inline-size: 0.875rem;
 		block-size: 0.875rem;
-		opacity: 0;
-	}
-
-	& > button:is(:focus-visible, [aria-expanded="false"]) svg {
-		opacity: 1;
+		margin-inline-start: auto;
+		color: var(--th-muted);
 	}
 
 	& > [aria-expanded="false"] svg {
@@ -45,18 +43,13 @@
 
 @media (hover: hover) {
 	[data-quangthai-group] > button:hover {
+		background: var(--th-soft);
 		color: var(--th-text);
-
-		& svg {
-			opacity: 1;
-		}
 	}
 }
 
-@media (hover: none) {
-	[data-quangthai-group] svg {
-		opacity: 1;
-	}
+[data-quangthai-group] > button:active {
+	background: var(--th-press);
 }
 
 @media (width < 48rem) {
@@ -67,9 +60,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	[data-quangthai-group] svg {
-		transition:
-			rotate 0.15s,
-			opacity 0.15s;
+		transition: rotate 0.15s;
 	}
 }
 
@@ -125,19 +116,14 @@
 		display: none;
 	}
 
+	& > :last-child {
+		margin-inline-start: auto;
+	}
+
 	& > :last-child > [aria-hidden] {
 		inline-size: 0.875rem;
 		block-size: 0.875rem;
-		color: inherit;
-	}
-
-	& svg {
-		color: inherit;
-		opacity: 0;
-	}
-
-	&:is(:focus-visible, [aria-expanded="false"]) svg {
-		opacity: 1;
+		color: var(--th-muted);
 	}
 
 	&:focus-visible {
@@ -147,18 +133,13 @@
 
 	@media (hover: hover) {
 		&:hover {
+			background: var(--th-soft);
 			color: var(--th-text);
-
-			& svg {
-				opacity: 1;
-			}
 		}
 	}
 
-	@media (hover: none) {
-		& svg {
-			opacity: 1;
-		}
+	&:active {
+		background: var(--th-press);
 	}
 
 	@media (width < 48rem) {
@@ -168,4 +149,43 @@
 
 [data-coding-archive] > :is([data-coding-archived], div) > * {
 	--rail-depth: 0;
+}
+
+/*
+ * A project folds by an arrow in the same column, always there, and keeps its folder: Pi draws the arrow over the folder
+ * while the row is pointed at. Both are its one fold button, whose arrow is laid out in the row, past the row's ⋯.
+ */
+[data-coding-rail] [data-coding-item-of="place"] > div:has(> [data-coding-fold]) {
+	padding-inline-end: calc(var(--rail-row-end) + 1.25rem);
+}
+
+[data-coding-rail] [data-coding-item-of="place"] > div > [data-coding-fold][data-coding-fold][data-coding-fold] {
+	position: static;
+
+	/* Any scale, 1 too, would lay the arrow out in the button; the press's own shrink would move it there. */
+	scale: none;
+
+	& > :first-child:not(:last-child) {
+		display: inline-flex;
+	}
+
+	& > [aria-hidden]:last-child {
+		position: absolute;
+		z-index: 1;
+		inset-block-start: calc(50% - 0.4375rem);
+		inset-inline-end: var(--rail-row-end);
+		display: inline-flex;
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+		color: var(--th-muted);
+	}
+
+	/* Where it is pressed: the row's end, not the arrow's few pixels. */
+	&::after {
+		position: absolute;
+		z-index: 1;
+		inset: 0 0 0 auto;
+		inline-size: calc(var(--rail-row-end) + 1.25rem);
+		content: "";
+	}
 }
