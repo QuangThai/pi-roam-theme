@@ -239,7 +239,8 @@ function useRepository(
 	}, []);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a turn's end and a visit are each a new read.
 	useEffect(() => {
-		if (review === undefined || busy) return;
+		// Its first turn is not waited for: until it is read, no one knows whether there is a repository at all.
+		if (review === undefined || (busy && known.has(key))) return;
 		let here = true;
 		void ask().then((result) => {
 			// A read that failed keeps what was shown.
