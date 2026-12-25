@@ -104,3 +104,6 @@
 - Themes in a person's settings: twenty-one palettes, eight of the theme's own and thirteen well-known (Dracula, Catppuccin, Tokyo Night, Gruvbox, Nord and others), each light and dark, one picked for light and one for dark out of a row that slides sideways under the wheel, a drag or a finger; the page takes each palette the row comes to. Code and open terminals take their colours too, and a page starts in them.
 - The browser's bar on a phone takes the palette's colour. A conversation prints alone, over the paper's whole width and in light colours. The times in the sidebar and the composer's model can be read in every palette.
 - A file named in an answer is a link among its words, its icon before it, in no box; .diff and .patch files have an icon.
+- Pictures sent with a message show above its words, 160px high, and open in Pi's viewer.
+- The list of models starts with the four last used on this device; a provider's name is on each row only where there are several.
+- A session named after a message that starts with a file has a space after the file's name.

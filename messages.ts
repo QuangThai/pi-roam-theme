@@ -38,6 +38,8 @@ export const messages = themePlugin.messages({
 		goHome: "Go to the home page",
 		tryAgain: "Try again",
 		changeModel: "Change model",
+		recentModels: "Recently used",
+		showPicture: (name: string) => `Show ${name}`,
 	},
 	de: {
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
@@ -76,5 +78,7 @@ export const messages = themePlugin.messages({
 		goHome: "Zur Startseite",
 		tryAgain: "Erneut versuchen",
 		changeModel: "Modell wechseln",
+		recentModels: "Zuletzt verwendet",
+		showPicture: (name: string) => `${name} anzeigen`,
 	},
 });

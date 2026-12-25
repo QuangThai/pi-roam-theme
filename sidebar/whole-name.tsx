@@ -5,6 +5,7 @@
 import { Tooltip } from "@earendil-works/elanor-react";
 import { useEffect, useState } from "react";
 import { cutName } from "../session-bar/cut-name.ts";
+import { givenName } from "../session-bar/cut-names.ts";
 
 const NAME = "[data-coding-sidebar] :is([data-coding-row-name], [data-coding-archived-name])";
 /** What is pointed at or focused for a name: its link, or an archived row's button. */
@@ -96,5 +97,5 @@ function rowAt(target: EventTarget | null): Element | undefined {
 /** The name of `row`, where it is cut. */
 function cutIn(row: Element): string | undefined {
 	const name = row.querySelector(NAME);
-	return name && name.scrollWidth > name.clientWidth ? cutName(name.textContent) : undefined;
+	return name && name.scrollWidth > name.clientWidth ? cutName(givenName(name)) : undefined;
 }

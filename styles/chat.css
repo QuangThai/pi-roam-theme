@@ -799,3 +799,37 @@
 [data-quangthai-out][data-quangthai-out][data-quangthai-out] {
 	display: none;
 }
+
+/* A picture sent shows above the words (conversation/sent-pictures.tsx): its chip is there for a press alone. */
+[data-mention-look][data-quangthai-pictured] {
+	position: absolute;
+	visibility: hidden;
+}
+
+[data-quangthai-pictures-alone] {
+	display: none;
+}
+
+/* The models last used, first in the list (conversation/recent-models.ts); Pi lights its own rows by an attribute. */
+[data-quangthai-recent] {
+	margin-block-end: 0.25rem;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+@media (hover: hover) {
+	[data-quangthai-recent] [data-providers-model]:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+[data-quangthai-one-provider] [data-providers-model] > span:first-of-type:not(:last-child) {
+	display: none;
+}
+
+/* Beside the model in the composer the provider's name cut the model's own short; the list has it. */
+[data-composer-footer] [data-providers-name] + span {
+	display: none;
+}

@@ -64,6 +64,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `failed-count.ts` | "1 failed" held at the end of a run's line, where a narrow page cut it off. |
 | `open-at-end.ts`, `reading-place.ts` | A conversation opens at its end in Safari too, and a reload comes back to the line it was left at. |
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
+| `sent-pictures.tsx`, `sent-pictures.ts` | The pictures sent with a message, above its words; a press opens Pi's viewer. One that can't be had stays Pi's chip. |
+| `recent-models.ts`, `used-last.ts` | The models last used, first in the picker's list, and the provider's name left off its rows where there is only one. |
 | `failure-ways.tsx`, `said-again.ts` | Try again and Change model on the failure a conversation ends with: the reader's own last message sent once more, its mentions with it, and the composer's list of models. |
 
 `session-bar/`
@@ -71,7 +73,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `not-open-word.ts` | What the dot on a + is about: "In this session, not open" over those things in its menu. |
-| `cut-name.ts`, `cut-names.ts` | "…" after a session's name Pi cut at 100 characters, in the top bar and in Search. |
+| `cut-name.ts`, `cut-names.ts` | A session's name as it is read: "…" where Pi cut it at 100 characters, in the top bar and in Search, and a space after a file it starts with, in the sidebar too. |
 | `session-bar.tsx` | Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop, and the session's branch under the composer's field. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
 | `session-name.tsx` | The project and the session, first in the top row. It takes the row, so the tabs of views open beside the conversation have one of their own under it. |
 | `session-add.tsx` | The + in the top bar while the conversation is alone; with views open each row of tabs ends in Pi's own. |

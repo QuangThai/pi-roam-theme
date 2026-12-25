@@ -46,6 +46,8 @@ import { NotOpenWord } from "./session-bar/not-open-word.ts";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
+import { SentPictures } from "./conversation/sent-pictures.tsx";
+import { RecentModels } from "./conversation/recent-models.ts";
 import { SaidTwice } from "./conversation/said-twice.ts";
 import { SlackFilter } from "./conversation/slack-filter.tsx";
 import { SlackMessages } from "./conversation/slack-messages.ts";
@@ -185,6 +187,8 @@ export default defineFacet((_host, self) => {
 	pageHold(self, CutNames);
 	pageHold(self, NotOpenWord);
 	pageHold(self, SaidTwice);
+	pageHold(self, RecentModels);
+	pageHold(self, SentPictures);
 	pageHold(self, WayHome);
 	pageHold(self, TabTitle);
 	pageHold(self, OnPaper);

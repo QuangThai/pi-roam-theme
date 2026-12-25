@@ -1,0 +1,43 @@
+/* Before the words, though it comes after them on the page: the bubble is Pi's. */
+.pictures {
+	display: flex;
+	flex-wrap: wrap;
+	order: -1;
+	gap: 0.5rem;
+	margin-block: 0.25rem 0.5rem;
+
+	&:empty {
+		display: none;
+	}
+}
+
+/* One height, there before the picture is: what is loaded moves nothing under it. */
+.picture {
+	display: block;
+	box-sizing: border-box;
+	block-size: 10rem;
+	min-inline-size: 4rem;
+	max-inline-size: 100%;
+	padding: 0;
+	overflow: clip;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: 0.5rem;
+	background: var(--semantic-color-background-canvas);
+	cursor: zoom-in;
+
+	&:focus-visible {
+		outline: 2px solid var(--semantic-color-focus-halo);
+		outline-offset: 2px;
+	}
+
+	& > img {
+		display: block;
+		block-size: 100%;
+		max-inline-size: 100%;
+		object-fit: scale-down;
+	}
+
+	&[data-quangthai-picture="coming"] {
+		inline-size: 10rem;
+	}
+}
