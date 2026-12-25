@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readableName, slackMessage } from "../conversation/slack-words.ts";
+import { readableName, readableWords, slackMessage, slackRequest } from "../conversation/slack-words.ts";
 
 const HEAD = "[Slack #dev-team1, thread 1798084836.049499: ";
 
@@ -23,4 +23,29 @@ test("several keep their writers, without the ids", () => {
 test("other words are nobody's to change", () => {
 	assert.equal(slackMessage("Ann (<@U0A1H3>): hi"), undefined);
 	assert.equal(slackMessage("[Slack #dev: a note]"), undefined);
+});
+
+test("a name within a sentence is readable, the sentence kept", () => {
+	assert.match(
+		readableWords("Nachricht an slack-1798084836-049499…", "de"),
+		/^Nachricht an Slack · 2\d\. Dez\.? \d\d:\d\d…$/,
+	);
+	assert.equal(readableWords("Archive slack-events.ts", "en"), "Archive slack-events.ts");
+});
+
+test("what the plugin asks an agent about a thread is known by its first words", () => {
+	const of = "the Slack thread 1798084836.049499 of #dev.team";
+	const thread = { channel: "dev.team", seconds: "1798084836" };
+	assert.deepEqual(
+		slackRequest(`Someone mentions you again in ${of}. It gets a subagent of its own, forked from this conversation`),
+		{ asks: "start", ...thread },
+	);
+	assert.deepEqual(
+		slackRequest(`From now on you answer in ${of}, the channel you know, bridged by the Slack plugin`),
+		{
+			asks: "answer",
+			...thread,
+		},
+	);
+	assert.equal(slackRequest(`Look at ${of}.`), undefined);
 });

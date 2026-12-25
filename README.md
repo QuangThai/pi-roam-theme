@@ -45,7 +45,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `answer-files.tsx`, `turn-files.ts`, `turn-history.ts` | The files an answer changed, as a card under it, read from the conversation's record of `edit` and `write` calls. Files a shell command changed aren't recorded, so they aren't listed; a written file has no line counts. |
-| `slack-messages.ts`, `slack-names.ts`, `slack-words.ts` | What pi-roam-slack writes for its agent, shown for a person: a thread's subagent named by when the thread started, a message's first line as `#channel · 1 message`, writers without their ids. The agent and the plugin keep theirs. |
+| `slack-messages.ts`, `slack-names.ts`, `slack-words.ts` | What pi-roam-slack writes for its agent, shown for a person: a thread's subagent named by when the thread started, in any language, a message's first line as `#channel · 1 message`, writers without their ids, what it asks an agent about a thread in one sentence with its own words behind Show details. The agent and the plugin keep theirs. |
+| `slack-filter.tsx` | The filter of the subagents' list, by the names shown ("Dec 24"), while a Slack thread is in it. |
 | `card-room.ts` | The height that card had, kept for the tab, so a reload or Back doesn't move what is read. |
 | `code-blocks.tsx`, `code-languages.ts` | The head of a block of code: its language, read from a finished answer's Markdown (one still being written, or a note between steps, shows none), and Wrap lines beside Pi's Copy. |
 | `code-colors.tsx`, `code-repairs.ts` | An answer's code in its right colours on a slow page. Shiki gives a line half a second and Pi keeps what came of it; the block is coloured again through `useCodeColors` and what differs drawn over with CSS custom highlights, as Pi draws a document's comments. |

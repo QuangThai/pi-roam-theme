@@ -174,3 +174,27 @@ it("counts the failed sessions each group hides: a mark that turns, a folded pro
 	await page.screen.findByText("1 1 1");
 	assert.deepEqual(page.errors, []);
 });
+
+it("says a Slack thread's name in a sentence of Pi's, and a request to an agent in one, its words a press away", async () => {
+	const name = "slack-1798084836-049499";
+	const asked =
+		"Someone mentions you again in the Slack thread 1798084836.049499 of #dev. It gets a subagent of its own.";
+	page.render(
+		<>
+			<span>
+				Messaged <bdi>{name}</bdi>
+			</span>
+			<button aria-label={`Archive ${name}`} type="button" />
+			<div data-transcript-user="plugin">
+				<p>{asked}</p>
+			</div>
+		</>,
+	);
+	await page.screen.findByRole("button", { name: /^Archive Slack · Dec \d+ \d\d:\d\d$/ });
+	assert.match(document.querySelector("bdi")?.getAttribute("data-quangthai-name") ?? "", /^Slack · Dec/);
+	const raw = page.screen.getByText(asked);
+	assert.ok(raw.hasAttribute("data-quangthai-slack-raw"));
+	await page.user.click(page.screen.getByRole("button", { name: "Show details" }));
+	assert.ok(!raw.hasAttribute("data-quangthai-slack-raw"));
+	assert.deepEqual(page.errors, []);
+});

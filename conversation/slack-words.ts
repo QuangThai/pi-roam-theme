@@ -5,14 +5,26 @@
 /** A thread's subagent is named `slack-<seconds>-<fraction>`. */
 const NAME = /^slack-(\d{9,10})-\d{6}$/;
 
+/** The same name within a sentence of Pi's ("Archive slack-…"). */
+const NAMED = /\bslack-\d{9,10}-\d{6}\b/g;
+
 /** `name` as a person reads it: a Slack thread's by when it started, any other as it is. */
 export function readableName(name: string, locale: string | undefined): string {
 	const seconds = NAME.exec(name)?.[1];
 	if (seconds === undefined) return name;
-	const started = new Date(Number(seconds) * 1000);
-	const day = started.toLocaleDateString(locale, { day: "numeric", month: "short" });
-	const time = started.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-	return `Slack · ${day} ${time}`;
+	return `Slack · ${started(seconds, locale)}`;
+}
+
+/** `words` with every Slack thread's name in them readable. */
+export const readableWords = (words: string, locale: string | undefined): string =>
+	words.replace(NAMED, (name) => readableName(name, locale));
+
+/** When a thread started, from its first message's timestamp. */
+export function started(seconds: string, locale: string | undefined): string {
+	const at = new Date(Number(seconds) * 1000);
+	const day = at.toLocaleDateString(locale, { day: "numeric", month: "short" });
+	const time = at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+	return `${day} ${time}`;
 }
 
 /** The first line: `[Slack #channel, thread 1798084836.049499: 2 messages of the thread since …; the last one mentions you]`. */
@@ -34,6 +46,21 @@ export function slackMessage(text: string): SlackMessage | undefined {
 	if (head === null) return undefined;
 	const [whole, channel = "", count] = head;
 	return { channel, count: Number(count), text: withoutIds(text.slice(whole.length), Number(count) === 1) };
+}
+
+/** What the plugin asks an agent about thread `seconds` of `channel`: to start its subagent, or, as that one, to answer there. */
+export type SlackRequest = { readonly asks: "start" | "answer"; readonly channel: string; readonly seconds: string };
+
+const START =
+	/^Someone mentions you again in the Slack thread (\d+)\.\d+ of #([^\n]+?)\. It gets a subagent of its own\b/;
+const ANSWER = /^From now on you answer in the Slack thread (\d+)\.\d+ of #([^\n]+?), the channel you know\b/;
+
+/** `text` read as such a request, a page of words for the agent alone; `undefined` for any other. */
+export function slackRequest(text: string): SlackRequest | undefined {
+	const start = START.exec(text);
+	const [, seconds, channel] = start ?? ANSWER.exec(text) ?? [];
+	if (seconds === undefined || channel === undefined) return undefined;
+	return { asks: start === null ? "answer" : "start", channel, seconds };
 }
 
 /** The writers' ids taken out of `text`; the first writer whole where `alone`. */

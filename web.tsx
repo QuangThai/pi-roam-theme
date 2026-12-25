@@ -38,6 +38,7 @@ import { SessionBranch, SessionRepository } from "./session-bar/session-bar.tsx"
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
+import { SlackFilter } from "./conversation/slack-filter.tsx";
 import { SlackMessages } from "./conversation/slack-messages.ts";
 import { SlackNames } from "./conversation/slack-names.ts";
 import { readableName } from "./conversation/slack-words.ts";
@@ -140,6 +141,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, TabInView);
 	pageHold(self, SlackMessages);
 	pageHold(self, SlackNames);
+	pageHold(self, SlackFilter);
 	pageHold(self, FailedCount);
 	pageHold(self, OpenAtEnd);
 	pageHold(self, ReadingPlace);

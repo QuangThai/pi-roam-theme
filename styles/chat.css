@@ -716,7 +716,8 @@
  * A Slack thread's subagent by when the thread started (slack-names.ts), in the size of the name it stands for. A
  * card's name draws the card's focus ring there: the card itself has it then.
  */
-[data-quangthai-name][data-quangthai-name] {
+[data-quangthai-name][data-quangthai-name],
+[role="presentation"] > [data-side][data-quangthai-name][data-quangthai-name] {
 	font-size: 0;
 	line-height: var(--quangthai-name-line);
 
@@ -736,4 +737,12 @@
 		outline: 2px solid var(--semantic-color-focus-ring);
 		outline-offset: 2px;
 	}
+}
+
+/* The subagents' filter by the names shown (slack-filter.tsx), in place of Pi's; Archive all would take the hidden too. */
+[data-quangthai-filter] > :has([data-subagents-filter]),
+[data-quangthai-filter] > [data-subagents-filter],
+[data-quangthai-filtering] [data-subagents-archive-done],
+[data-quangthai-out][data-quangthai-out][data-quangthai-out] {
+	display: none;
 }
