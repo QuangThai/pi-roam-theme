@@ -194,6 +194,29 @@
 }
 
 /*
+ * The conversation's air at its sides. Pi gives a pane up to 42rem wide a phone's 12px, so a conversation beside another
+ * view, or a subagent's, stood against the pane's edge: here it follows the pane's own width up to Pi's wide 32px.
+ * The column is the rows' and the dock's (transcript/column.module.css), the nearest container the pane.
+ */
+@media (min-width: 48rem) {
+	:is([data-transcript-scroller] > [data-selectable], div:has(> [data-main-foot])) {
+		--transcript-column-padding: 1rem;
+	}
+
+	@container (inline-size > 24rem) {
+		:is([data-transcript-scroller] > [data-selectable], div:has(> [data-main-foot])) {
+			--transcript-column-padding: 1.5rem;
+		}
+	}
+
+	@container (inline-size > 34rem) {
+		:is([data-transcript-scroller] > [data-selectable], div:has(> [data-main-foot])) {
+			--transcript-column-padding: 2rem;
+		}
+	}
+}
+
+/*
  * And on its middle: the rows are centred in what a scrollbar leaves, the composer in the whole pane. The bar keeps its
  * room, at both sides where there is room for the column, its padding and two bars (46 + 4 + 1.25rem). In a narrower pane
  * the composer moves with the rows: it gives up a bar's width at its end, less what the column's own margins give.
