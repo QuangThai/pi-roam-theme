@@ -11,15 +11,15 @@
 		min-block-size: 2.5rem;
 	}
 
-	/* New and Search above the list, a size taller each. */
+	/* The first row and New above the list, New a size taller. */
 	[data-coding-sidebar] [data-coding-rail-scroll] {
 		scroll-padding-block-start: 6.625rem;
 	}
 
 	:is(
 			[data-icon-button],
-			[data-coding-rail-collapse],
-			[data-coding-pi-mark],
+			[data-quangthai-collapse],
+			[data-quangthai-home],
 			[data-sessions-location],
 			[data-quangthai-toggle],
 			[data-coding-here],
@@ -37,7 +37,6 @@
 			[data-coding-new-more],
 			[data-coding-fold],
 			[data-sessions-location],
-			[data-coding-pi-mark],
 			[data-vcs-file] > header > button
 		) {
 		--finger: -0.5rem;
@@ -68,7 +67,7 @@
 		--finger: -0.5rem -0.25rem -0.5rem -0.5rem;
 	}
 
-	:is([data-coding-rail-collapse], [data-coding-pi-mark], [data-vcs-open-file], [data-vcs-file] > header label) {
+	:is([data-vcs-open-file], [data-vcs-file] > header label) {
 		position: relative;
 	}
 

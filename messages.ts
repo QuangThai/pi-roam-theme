@@ -3,7 +3,6 @@ import { themePlugin } from "./plugin.ts";
 /** The texts people read. */
 export const messages = themePlugin.messages({
 	en: {
-		bots: "Bots",
 		changedFiles: (count: number) => (count === 1 ? "1 file changed" : `${count} files changed`),
 		openChanges: "View changes",
 		terminal: "Terminal",
@@ -24,7 +23,6 @@ export const messages = themePlugin.messages({
 		showAll: (count: number) => `Show all ${count} files`,
 	},
 	de: {
-		bots: "Bots",
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
 		openChanges: "Änderungen ansehen",
 		terminal: "Terminal",

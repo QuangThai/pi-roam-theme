@@ -1,0 +1,28 @@
+.group:not(:has([data-quangthai-needs-you-row])) {
+	display: none;
+}
+
+.group [role="group"] {
+	gap: 0;
+	padding-block: 0;
+}
+
+/* The one label that asks for something: in the colour of the word it stands for. */
+.label {
+	display: flex;
+	gap: 0.375rem;
+	align-items: center;
+	min-block-size: 1.75rem;
+	padding-block: 0;
+	padding-inline: var(--rail-row-start);
+	color: var(--th-amber);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.label::before {
+	inline-size: 0.375rem;
+	block-size: 0.375rem;
+	border-radius: 50%;
+	background: currentColor;
+	content: "";
+}

@@ -1,5 +1,4 @@
-// What the window's top row says of the session: its project and its name, first in the row, where the sidebar doesn't
-// say it or a view beside the conversation takes the tabs down from the row and leaves it empty. Shown through Pi's own
+// What the window's top row says of the session: its project and its name, first in the row, whatever stands beside it. Shown through Pi's own
 // title, whose place the tabs keep out of; Pi has it between Share and the account, and only without the sidebar.
 
 import { Pi, type SessionId } from "@earendil-works/pi-roam/v1";
@@ -18,17 +17,15 @@ export function ScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
 	return shows.kind === "session" && !narrow ? <SessionName session={shows.session} /> : <BuiltIn shows={shows} />;
 }
 
-/** The session's name while its conversation shares the area's width with a view beside it. */
+/** The session's name beside the open sidebar, where Pi gives no title. */
 export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
 	const { area } = tabs;
 	const row = useTitleRow();
 	const [mark, setMark] = useState<HTMLElement | null>(null);
 	const [session, setSession] = useState<SessionId>();
-	const [beside, setBeside] = useState(false);
 	useLayoutEffect(() => {
 		const whole = area.current;
-		const group = mark?.closest("[data-pane-group]") ?? null;
-		if (whole === null || mark === null || group === null) return;
+		if (whole === null || mark === null) return;
 		setSession(whole.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession as SessionId | undefined);
 		const root = document.documentElement;
 		const measure = () => {
@@ -40,18 +37,16 @@ export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
 				// The row looks again when a place in it comes or goes, not when one moves: this one is no place at all.
 				row?.take(mark)();
 			}
-			setBeside(group.getBoundingClientRect().width < width - 1);
 		};
 		const sized = new ResizeObserver(measure);
 		sized.observe(whole);
-		sized.observe(group);
 		measure();
 		return () => sized.disconnect();
 	}, [area, mark, row]);
 	return (
 		<>
 			<span hidden ref={setMark} />
-			{beside && session !== undefined ? <SessionName session={session} /> : null}
+			{session !== undefined ? <SessionName session={session} /> : null}
 		</>
 	);
 }

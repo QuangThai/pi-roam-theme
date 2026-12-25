@@ -1,19 +1,10 @@
-.branch,
-.toggle {
-	display: inline-flex;
-	align-items: center;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-tertiary);
-}
-
-.branch {
-	gap: 0.375rem;
-	margin-inline-end: 0.25rem;
-}
-
-.branch svg,
 .toggle svg {
 	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.framed svg {
 	inline-size: 0.875rem;
 	block-size: 0.875rem;
 }
@@ -25,8 +16,10 @@
 	white-space: nowrap;
 }
 
-/* Words with an icon, no boxes: only the one that is open has a ground, as the tabs beside them. */
+/* The branch and what changed on it are one button, with an edge as they are several words; the others an icon each. */
 .toggle.toggle {
+	display: inline-flex;
+	align-items: center;
 	min-block-size: 1.75rem;
 	column-gap: 0.375rem;
 	padding-inline: 0.5rem;
@@ -34,6 +27,16 @@
 	border-radius: 0.5rem;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-tertiary);
+}
+
+.toggle.framed {
+	border-color: var(--th-open-edge);
+}
+
+.toggle.bare {
+	justify-content: center;
+	inline-size: 1.75rem;
+	padding-inline: 0;
 }
 
 .toggle.toggle:is(:hover, [aria-pressed="true"]) {
@@ -88,19 +91,9 @@
 	pointer-events: none;
 }
 
-/* A narrow window keeps its room for the tabs: the branch goes first, it is in Changes too. */
-@media (width < 72rem) {
-	.branch {
-		display: none;
-	}
-}
-
-/*
- * Narrower still beside the open sidebar, a phone on its side or half a screen: icons alone, or the tabs would take a
- * second row from the conversation.
- */
+/* A narrow window, or half a screen beside the open sidebar: the counts say it, the name is the button's still. */
 @media (width < 60rem) {
-	:root:has([data-coding-rail-collapse][aria-expanded="true"]) .word {
+	:root:has([data-coding-rail-collapse][aria-expanded="true"]) .framed:has(.counts) .name {
 		display: none;
 	}
 }

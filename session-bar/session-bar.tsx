@@ -1,11 +1,10 @@
-// A session's controls in the window's top bar: its branch, Changes with what is not committed yet, and Terminal, shown
+// A session's controls in the window's top bar: Changes, named by its branch with what is not committed yet, and Terminal, shown
 // there through Pi's own `TitleBarItem`. They are declared in the tab of its conversation, which stands while that still
 // loads; what is not committed is read in the composer, the one place that knows the session, and told to them
 // (bar-store.ts). Not on a phone, whose bar is the title's: its + opens the same views.
 
 import { Button } from "@earendil-works/elanor-react";
 import type { SessionId } from "@earendil-works/pi-roam/v1";
-import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
 import type { ConversationKey, Location } from "@earendil-works/pi-roam/v1/harness";
 import { type Stack, Vcs, messages as vcsMessages } from "@earendil-works/pi-roam/v1/vcs";
 import {
@@ -64,20 +63,13 @@ export function SessionBar() {
 	const tabs = useSessionTabs();
 	const { repository: state } = useTold(tabs?.area);
 	if (tabs === undefined) return null;
+	const branch = state === undefined ? undefined : state.branch === "" ? vcs.t("detached") : state.branch;
 	return (
 		<>
 			<SessionNameBeside tabs={tabs} />
-			{state === undefined ? null : (
-				<TitleBarItem id="quangthai.theme.branch">
-					<span className={styles.branch} data-quangthai-branch="" title={state.branch}>
-						<CallSplitIcon />
-						<span className={styles.name}>{state.branch === "" ? vcs.t("detached") : state.branch}</span>
-					</span>
-				</TitleBarItem>
-			)}
-			<PaneToggle lines={state?.lines} part={CHANGES} tabs={tabs} title={vcs.t("title")}>
-				<ChangesIcon />
-				<span className={styles.word}>{vcs.t("title")}</span>
+			<PaneToggle branch={branch} framed lines={state?.lines} part={CHANGES} tabs={tabs} title={vcs.t("title")}>
+				{branch === undefined ? <ChangesIcon /> : <CallSplitIcon />}
+				<span className={styles.name}>{branch ?? vcs.t("title")}</span>
 				{state === undefined || state.lines.added + state.lines.removed === 0 ? null : (
 					<span className={styles.counts}>
 						{state.lines.added > 0 ? <span className={styles.added}>+{state.lines.added}</span> : null}
@@ -87,7 +79,6 @@ export function SessionBar() {
 			</PaneToggle>
 			<PaneToggle part={TERMINAL} tabs={tabs} title={t("terminal")}>
 				<TerminalIcon />
-				<span className={styles.word}>{t("terminal")}</span>
 			</PaneToggle>
 			<SharePlace tabs={tabs} />
 		</>
@@ -99,25 +90,26 @@ export function SessionBar() {
  * (session-share.tsx); until that is there its look stands in for it, nothing to press yet.
  */
 export function SharePlace({ tabs }: { readonly tabs: SessionTabs }) {
-	const { t } = useMessages(codingMessages);
-	const narrow = useNarrowViewport();
 	const { share } = useTold(tabs.area);
 	const { area } = tabs;
 	const place = useCallback((sharePlace: Element | null) => tell(area, { sharePlace }), [area]);
 	return (
 		<>
 			<span hidden ref={place} />
-			{share === true || !lastShare.shown ? null : <ShareToCome words={narrow ? undefined : t("hereShare")} />}
+			{share === true || !lastShare.shown ? null : <ShareToCome />}
 		</>
 	);
 }
 
-function ShareToCome({ words }: { readonly words: string | undefined }) {
+function ShareToCome() {
 	return (
 		<TitleBarItem id="quangthai.theme.share-to-come">
-			<span aria-hidden="true" className={`${styles.toggle} ${styles.still}`} data-quangthai-share-to-come="">
+			<span
+				aria-hidden="true"
+				className={`${styles.toggle} ${styles.bare} ${styles.still}`}
+				data-quangthai-share-to-come=""
+			>
 				<ShareIcon />
-				{words === undefined ? null : <span className={styles.word}>{words}</span>}
 			</span>
 		</TitleBarItem>
 	);
@@ -149,14 +141,20 @@ function PaneToggle({
 	part,
 	tabs,
 	title,
+	branch,
 	lines,
+	framed = false,
 	children,
 }: {
 	readonly part: string;
 	readonly tabs: SessionTabs;
 	readonly title: string;
+	/** The branch it stands for, said with its name. */
+	readonly branch?: string | undefined;
 	/** What the button counts, said with its name. */
 	readonly lines?: Repository["lines"] | undefined;
+	/** An edge around it: it holds several words. */
+	readonly framed?: boolean;
 	readonly children: ReactNode;
 }) {
 	const open = tabs.views.find(({ kind, pane }) => kind === "part" && partOf(pane) === part);
@@ -169,17 +167,22 @@ function PaneToggle({
 	return (
 		<TitleBarItem id={`quangthai.theme.${part}`}>
 			<Button
-				aria-label={[title, lines?.added ? `+${lines.added}` : "", lines?.removed ? `−${lines.removed}` : ""]
+				aria-label={[
+					title,
+					branch,
+					lines?.added ? `+${lines.added}` : "",
+					lines?.removed ? `−${lines.removed}` : "",
+				]
 					.filter(Boolean)
 					.join(" ")}
 				aria-pressed={open !== undefined}
-				className={styles.toggle}
+				className={`${styles.toggle} ${framed ? styles.framed : styles.bare}`}
 				data-quangthai-toggle={part}
 				density="compact"
 				hierarchy="tertiary"
 				onClick={press}
 				semantic="neutral"
-				title={title}
+				title={branch === undefined ? title : `${title} · ${branch}`}
 			>
 				{children}
 			</Button>

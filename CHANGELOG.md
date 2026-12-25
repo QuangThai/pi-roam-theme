@@ -3,7 +3,7 @@
 ## [0.1.0] - unreleased
 
 - Colours, type, corners and control sizes, in light and dark.
-- The sidebar: a Bots group, sessions of no project and projects each under a label, New as a button, places above their sessions in weight.
+- The sidebar: Pi's mark, Search and Collapse in its first row, a group of sessions that need you, sessions of no project and projects each under a label, New as a button, places above their sessions in weight.
 - Inter and JetBrains Mono, 16px icons, one type and spacing scale; messages, Markdown and the composer drawn anew.
 - Lucide's icons; settings lists as cards.
 - Changes, terminals, error notices and attached files in the same look.
@@ -13,7 +13,7 @@
 - A session's status in a word in the sidebar: Working, Unread, Failed.
 - A failure told once and in a sentence, a folded project's status, file icons on files named in messages.
 - Terminal colours of the theme's own, readable in light and dark, prompts included.
-- The branch, Changes and Terminal in a session's top bar.
+- A session's project and name in the top bar, always; its branch and changes in one button, Terminal, Share and the account as icons.
 - Code font and Terminal text size in a person's settings; terminals at 12px, Changes and tool output at 13px.
 - Icon buttons light up whole, 28px in bars and 24px in rows, instead of only behind their icon.
 - Menus at least 176px wide; dialogs of one make: 16px titles, 24px of room, 16px corners, their buttons at the end.

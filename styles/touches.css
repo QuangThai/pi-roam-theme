@@ -83,7 +83,7 @@ body * {
 	}
 }
 
-/* New is the first row, told by the text's colour and a weight; the frame below is the open session's. */
+/* New leads the sidebar, a button of its own (rail-head.css). */
 [data-coding-rail-actions] [data-coding-new][data-coding-new] {
 	color: var(--th-text);
 	font-weight: 500;
@@ -168,7 +168,7 @@ body * {
 
 /* A row pointed at and the open one next to it stay two shapes. */
 [data-coding-rail] ul:has(> li > div > [data-coding-row]),
-[data-coding-rail] ul:has(> [data-quangthai-bot]),
+[data-coding-rail] ul:has(> [data-quangthai-needs-you-row]),
 [data-coding-archive] ul {
 	gap: 0.125rem;
 }
@@ -254,9 +254,14 @@ body * {
 		content: "Sitzungen";
 	}
 
-	&:not(:first-child) {
+	&:not(:first-child, [data-coding-item-of="session"]) {
 		margin-block-start: 0.75rem;
 	}
+}
+
+/* A session the first group shows (sidebar/needs-you.tsx) is there alone while it waits. */
+[data-coding-level] > ul > [data-coding-item-of="session"]:has(> div [data-quangthai-listed]) {
+	display: none;
 }
 
 /* An open project ends before the next one starts, and the last one before Archive. */
@@ -576,33 +581,79 @@ body * {
  * The session's name leads the row over its area (session-name.tsx); the tabs keep out of its place there. Its way is
  * the window's left edge to the area, over the sidebar's first row: nothing there takes a press. A pixel more than the
  * row's gap: a hair less, as widths are rounded, and the sidebar would leave the row for the name.
+ * It leaves the tabs the 200px Pi asks for them beside the controls, or they would take a row of their own.
  */
 [data-title-bar][data-top-bar="row"] > [data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
 	order: -1;
-	max-inline-size: clamp(10rem, 32vw, 34rem);
+	max-inline-size: min(clamp(10rem, 32vw, 34rem), 100vw - var(--quangthai-area-start, 0px) - 31rem);
 	margin-inline: calc(var(--quangthai-area-start, 0px) + 1rem + 1px) auto;
 }
 
 /* The narrowest window, its sidebar open: the controls leave no room for a word, and the sidebar says it. */
-@media (width < 54rem) {
+@media (width < 58rem) {
 	:root:has([data-coding-rail-collapse][aria-expanded="true"])
 		[data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
 		display: none;
 	}
 }
 
-/* The account in the bar is a name, not a call to act. */
-[data-title-bar] [data-account] {
-	min-block-size: 1.75rem;
-	padding-inline: 0.5rem;
-	margin-inline-end: -0.25rem;
-	border-radius: 0.5rem;
-	color: var(--th-muted);
-	font-size: 0.75rem;
+/*
+ * The account in the bar is its first letter in a circle, as on a phone. The name stays the link's text, of no size but
+ * for that letter; what it is called is said by its label.
+ */
+@media (min-width: 48rem) {
+	[data-title-bar] [data-account] {
+		justify-content: center;
+		inline-size: 1.75rem;
+		min-inline-size: 0;
+		block-size: 1.75rem;
+		min-block-size: 0;
+		margin-inline-end: -0.25rem;
+		padding: 0;
+		border-radius: 50%;
+		background: var(--th-soft);
+		color: var(--th-text);
+
+		& * {
+			overflow: visible;
+			font-size: 0;
+			line-height: 0;
+			text-transform: uppercase;
+		}
+
+		& :not(:has(*))::first-letter {
+			/* The middle of a capital on the middle of the circle: the line it stands on has no height. */
+			font-size: 0.75rem;
+			font-weight: 500;
+			line-height: 0;
+			vertical-align: -0.36em;
+		}
+
+		&:hover {
+			background: var(--th-soft-hover);
+		}
+	}
 }
 
-[data-title-bar] [data-account]:hover {
-	color: var(--th-text);
+/*
+ * Chat alone is no choice, and the row names the session already: its tab waits for a second one. The + stays. Where the
+ * window is too narrow for the name, the tab is what the row says.
+ */
+@media (min-width: 58rem) {
+	[data-title-row="up"]
+		[data-pane-tabs][data-top-band]
+		[role="tablist"]
+		> [data-pane-tab^="transcript"]:not(:has(~ [data-pane-tab]), [data-pane-tab] ~ *) {
+		display: none;
+	}
+
+	[data-title-row="up"]
+		[data-pane-tabs][data-top-band]:has(
+			> [role="tablist"] > [data-pane-tab^="transcript"]:not(:has(~ [data-pane-tab]), [data-pane-tab] ~ *)
+		)
+		> [data-pane-group-end] {
+		margin-inline-start: -0.5rem;
+	}
 }
 
 /* A phone's tabs in the same way. */
@@ -1181,17 +1232,6 @@ main:has(h1):not(:has(a, button, input, textarea, svg, img, iframe)) {
 
 textarea[rows] {
 	padding: 0.5rem 0.75rem;
-}
-
-/* The key of Search at its row's end, where a session has its time (sidebar/search-key.tsx). */
-@media (min-width: 48rem) and (hover: hover) {
-	[data-coding-rail-actions] [data-command-menu-button]::after {
-		margin-inline-start: auto;
-		color: var(--th-muted);
-		font-size: 0.75rem;
-		font-weight: 400;
-		content: var(--th-search-key, "");
-	}
 }
 
 /* The home page's defaults, the thinking level with its capital as everywhere else. */

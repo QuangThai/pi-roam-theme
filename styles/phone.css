@@ -164,15 +164,6 @@
 		flex: none;
 	}
 
-	[data-quangthai-bot] > div > span:last-child {
-		min-inline-size: 0;
-
-		& > span:first-child {
-			flex: 0 1 auto;
-			min-inline-size: 0;
-		}
-	}
-
 	[data-suggestions] [data-suggestion] {
 		align-items: center;
 		min-block-size: 2.75rem;

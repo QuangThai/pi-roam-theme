@@ -81,20 +81,18 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 					? names.format(named)
 					: granted > 0
 						? t("accessCount", granted)
-						: inBar
-							? t("hereShare")
-							: undefined;
+						: undefined;
 	const button = (
 		<Button
 			aria-label={label === "" ? t("hereShare") : label}
-			className={inBar ? bar.toggle : styles.dock}
+			className={inBar ? `${bar.toggle} ${words === undefined ? bar.bare : ""}` : styles.dock}
 			data-coding-here={String(others)}
 			data-coding-here-share={invites ? "" : undefined}
 			density="compact"
 			hierarchy="tertiary"
 			onClick={() => sheet.open(SHEET)}
 			semantic="neutral"
-			title={label}
+			title={label === "" ? t("hereShare") : label}
 		>
 			{others > 0 ? (
 				<span aria-hidden="true" className={styles.live} />
@@ -103,7 +101,7 @@ export function SessionShare({ session }: { readonly session: SessionId }) {
 			) : (
 				<ShareIcon />
 			)}
-			{words === undefined ? null : <span className={inBar ? bar.word : styles.words}>{words}</span>}
+			{words === undefined ? null : <span className={inBar ? bar.name : styles.words}>{words}</span>}
 		</Button>
 	);
 	const item = <TitleBarItem id="quangthai.theme.share">{button}</TitleBarItem>;

@@ -56,8 +56,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `session-bar.tsx` | A session's branch, Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
-| `session-name.tsx` | The project and the session, first in the top row, where the sidebar doesn't say it or a view beside the conversation leaves the row empty. |
+| `session-bar.tsx` | Changes, named by the session's branch (with the lines not committed yet), and Terminal in the top bar, on a desktop. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
+| `session-name.tsx` | The project and the session, first in the top row. |
 | `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`); in the tour it stays there. |
 | `session-strip.tsx` | A session's tabs on a phone, in place of Pi's strip (`SessionStripView`): none while the conversation is alone, its + then in the top bar. |
 
@@ -73,9 +73,9 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `bots.tsx` | The sidebar's Bots group (any thing whose kind is named `<plugin>.bot`, in Pi or a place right below it). |
+| `rail-head.tsx` | The sidebar's first row on a desktop: Pi's mark, Search and Collapse, New under them (look: `styles/rail-head.css`). |
+| `needs-you.tsx` | The sidebar's first group: sessions waiting for an answer of the reader's, from any project. Not drawn while there is none. |
 | `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
-| `search-key.tsx` | The key of Search (Ctrl+K, or the person's own) at the end of its row. |
 | `waiting.tsx`, `waiting-sessions.ts` | "Needs you" on the sidebar's sessions with a request the reader can answer, read from the Inbox (its newest 100). |
 
 `terminal/`

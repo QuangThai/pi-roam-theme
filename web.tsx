@@ -1,6 +1,6 @@
 // The theme on the page: its colours, type and corners through Pi Roam's design tokens (styles/theme.css), what tokens
-// can't say (styles/touches.css for the frame, styles/chat.css for the conversation), two groups of the sidebar
-// (sidebar/bots.tsx), and the files an answer changed above the row under it, Pi's own row kept
+// can't say (styles/touches.css for the frame, styles/chat.css for the conversation), the sidebar's first row and
+// first group (sidebar/rail-head.tsx, sidebar/needs-you.tsx), and the files an answer changed above the row under it, Pi's own row kept
 // (conversation/answer-files.tsx). Turning the plugin off brings Pi's own look back whole.
 
 // biome-ignore assist/source/organizeImports: the order of these imports is the order of the built stylesheet.
@@ -18,7 +18,8 @@ import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
-import { Bots } from "./sidebar/bots.tsx";
+import { NeedsYou } from "./sidebar/needs-you.tsx";
+import { RailHead } from "./sidebar/rail-head.tsx";
 import { CodeFont, CodeSize, TerminalSize, TextSize } from "./settings/code-type.ts";
 import {
 	CodeFontPicker,
@@ -32,7 +33,6 @@ import { messages } from "./messages.ts";
 import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
 import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
-import { SearchKey } from "./sidebar/search-key.tsx";
 import { SessionRepository } from "./session-bar/session-bar.tsx";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
@@ -48,6 +48,7 @@ import "./fonts/fonts.css";
 import "./styles/theme.css";
 import "./styles/touches.css";
 import "./styles/chat.css";
+import "./styles/rail-head.css";
 import "./styles/loading.css";
 import "./styles/markdown.css";
 import "./icons/icons.css";
@@ -119,8 +120,10 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ReadingPlace);
 	pageHold(self, BarWidth);
 	pageHold(self, WaitingSessions);
-	pageHold(self, SearchKey);
 	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
-	// After Pinned (10), before the places (50).
-	self.contribute(CodingRailSections, [{ slot: "body", part: themePlugin.id("bots"), order: 20, component: Bots }]);
+	self.contribute(CodingRailSections, [
+		{ slot: "header", part: themePlugin.id("head"), order: 1, component: RailHead },
+		// Before Pinned (10).
+		{ slot: "body", part: themePlugin.id("needs-you"), order: 5, component: NeedsYou },
+	]);
 });
