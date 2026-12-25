@@ -37,6 +37,9 @@ import { SessionBranch, SessionRepository } from "./session-bar/session-bar.tsx"
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
+import { SlackMessages } from "./conversation/slack-messages.ts";
+import { SlackNames } from "./conversation/slack-names.ts";
+import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
@@ -71,7 +74,24 @@ export default defineFacet((_host, self) => {
 			locale: "en",
 			override: true,
 			messages: {
+				placeholderTo: (name: string) => `Message ${readableName(name, "en")}…`,
 				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
+			},
+		},
+		// A Slack thread's subagent by when the thread started, where Pi names what an agent did with it.
+		{
+			namespace: "pi.subagents",
+			locale: "en",
+			override: true,
+			messages: {
+				spawned: (name: string) => `Started subagent ${readableName(name, "en")}`,
+				spawning: (name: string) => `Starting subagent ${readableName(name, "en")}`,
+				messaged: (name: string) => `Messaged ${readableName(name, "en")}`,
+				readAnswer: (name: string) => `Read ${readableName(name, "en")}'s answer`,
+				updated: (name: string) => `Updated ${readableName(name, "en")}`,
+				stoppedAgent: (name: string) => `Stopped ${readableName(name, "en")}`,
+				archivedAgent: (name: string) => `Archived ${readableName(name, "en")}`,
+				openAgent: (name: string) => `Open ${readableName(name, "en")}'s transcript`,
 			},
 		},
 	]);
@@ -116,6 +136,8 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
+	pageHold(self, SlackMessages);
+	pageHold(self, SlackNames);
 	pageHold(self, FailedCount);
 	pageHold(self, OpenAtEnd);
 	pageHold(self, ReadingPlace);

@@ -19,6 +19,7 @@ import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { messages as layoutMessages, type PaneId, type PaneTabProps } from "@earendil-works/pi-roam/v1/web/layout";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import type { ReactNode } from "react";
+import { readableName } from "../conversation/slack-words.ts";
 import { messages } from "../messages.ts";
 import { SessionBar } from "../session-bar/session-bar.tsx";
 import styles from "./pane-tab.module.css";
@@ -32,15 +33,16 @@ const SHORT = 8;
 
 export function PaneTabWithMenu(props: PaneTabProps) {
 	const { tab, tabs, actions } = props;
-	const { t } = useMessages(layoutMessages);
+	const { t, locale } = useMessages(layoutMessages);
 	const popup = usePopup();
 	const { pane, icon: Icon } = tab;
+	const title = readableName(tab.title, locale);
 	const parts = nameParts(
-		tab.title,
-		tabs.map((one) => one.title),
+		title,
+		tabs.map((one) => readableName(one.title, locale)),
 	);
 	// A file says where it is: two of one name are told apart by it.
-	const whole = spotOf(pane)?.path ?? (tab.title.length > SHORT ? tab.title : undefined);
+	const whole = spotOf(pane)?.path ?? (title.length > SHORT ? title : undefined);
 	return (
 		// Chat alone has nothing to offer: no menu of grey words.
 		<ContextMenu.Root disabled={!tabs.some((one) => one.closable)} popup={popup}>
@@ -75,7 +77,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 					)}
 					<span className={styles.title} data-pane-title="">
 						{parts === undefined ? (
-							tab.title
+							title
 						) : (
 							<>
 								<span aria-hidden="true" className={styles.shared} data-quangthai-shared="">
@@ -84,7 +86,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 								<span aria-hidden="true" className={styles.own}>
 									{parts[1]}
 								</span>
-								<span className={styles.heard}>{tab.title}</span>
+								<span className={styles.heard}>{title}</span>
 							</>
 						)}
 					</span>
@@ -95,7 +97,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 						{tab.unseen ? <span aria-hidden="true" className={styles.unseen} data-pane-unseen={pane} /> : null}
 						{tab.closable ? (
 							<IconButton
-								aria-label={t("close", tab.title)}
+								aria-label={t("close", title)}
 								className={styles.close}
 								data-pane-close={pane}
 								onClick={() => actions.close([pane])}

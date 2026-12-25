@@ -699,3 +699,34 @@
 	inline-size: 1.5rem;
 	block-size: 1.5rem;
 }
+
+/* A message from Slack is read in this theme's words (slack-messages.ts); Pi's paragraph waits under them. */
+[data-quangthai-slack-raw] {
+	display: none;
+}
+
+/*
+ * A Slack thread's subagent by when the thread started (slack-names.ts), in the size of the name it stands for. A
+ * card's name draws the card's focus ring there: the card itself has it then.
+ */
+[data-quangthai-name][data-quangthai-name] {
+	font-size: 0;
+	line-height: var(--quangthai-name-line);
+
+	&::before {
+		content: attr(data-quangthai-name);
+		font-size: var(--quangthai-name-size);
+	}
+}
+
+[data-subagent-card] {
+	& > [data-quangthai-name][data-quangthai-name][data-quangthai-name]::before {
+		position: static;
+		outline: none;
+	}
+
+	&:has(> [data-quangthai-name]:focus-visible) {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: 2px;
+	}
+}

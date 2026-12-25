@@ -18,11 +18,12 @@ import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { SessionTab, SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTabMenu } from "@earendil-works/pi-roam/v1/web/layout";
 import { useLayoutEffect, useRef, useState } from "react";
+import { readableName } from "../conversation/slack-words.ts";
 import { BarShare } from "./session-share.tsx";
 import styles from "./session-strip.module.css";
 
 export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
-	const { t } = useMessages(codingMessages);
+	const { t, locale } = useMessages(codingMessages);
 	const [chat, ...views] = tabs.views;
 	const row = useRow(views, tabs.shown);
 	const addable =
@@ -58,14 +59,15 @@ export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
 					else tabs.show(pane);
 				}}
 				shown={tabs.shown}
-				tabs={tabs.views}
+				tabs={tabs.views.map((view) => ({ ...view, title: readableName(view.title, locale) }))}
 			/>
 		</div>
 	);
 }
 
 function Tab({ tab, tabs }: { readonly tab: SessionTab; readonly tabs: SessionTabs }) {
-	const { t } = useMessages(codingMessages);
+	const { t, locale } = useMessages(codingMessages);
+	const title = readableName(tab.title, locale);
 	return (
 		<span
 			className={styles.tab}
@@ -80,10 +82,10 @@ function Tab({ tab, tabs }: { readonly tab: SessionTab; readonly tabs: SessionTa
 					else tabs.show(tab.pane);
 				}}
 				onDoubleClick={() => tabs.keep(tab.pane)}
-				title={tab.title}
+				title={title}
 				value={tab.pane}
 			>
-				<span className={styles.title}>{tab.title}</span>
+				<span className={styles.title}>{title}</span>
 				{tab.unseen ? (
 					<>
 						<span className={styles.heard}>, {t("unseen")}</span>
@@ -93,7 +95,7 @@ function Tab({ tab, tabs }: { readonly tab: SessionTab; readonly tabs: SessionTa
 			</Tabs.Tab>
 			{tab.shown && tab.closable ? (
 				<IconButton
-					aria-label={t("closeView", tab.title)}
+					aria-label={t("closeView", title)}
 					className={styles.close}
 					data-coding-chip-close={tab.pane}
 					onClick={(event) => {
