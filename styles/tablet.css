@@ -53,6 +53,13 @@
 		--finger: -0.375rem 0;
 	}
 
+	/* The model, the thinking level and the figures, inside their border. */
+	[data-composer-footer][data-composer-footer] :is([data-providers-picker], [data-figure])::after {
+		position: absolute;
+		inset: -0.4375rem 0;
+		content: "";
+	}
+
 	[data-vcs-open-file] {
 		--finger: -0.25rem 0;
 	}

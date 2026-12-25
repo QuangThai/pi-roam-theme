@@ -366,12 +366,10 @@
 	}
 
 	& > span:last-child {
-		display: -webkit-box;
 		flex: 0 1 auto;
+		overflow: visible;
 		overflow-wrap: anywhere;
 		white-space: normal;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 4;
 	}
 }
 

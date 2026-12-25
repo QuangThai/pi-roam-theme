@@ -259,6 +259,11 @@
 		flex-wrap: nowrap;
 		padding-inline-end: 0.75rem;
 
+		/* A name on many lines keeps off the card's edge. */
+		& [data-vcs-open-file] > span:last-child {
+			padding-block: 0.5rem;
+		}
+
 		& label {
 			font-size: 0.75rem;
 			line-height: 1rem;

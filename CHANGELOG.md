@@ -30,6 +30,7 @@
 - With a view beside the conversation, the top row names the project and the session where it stood empty; without the sidebar too, first in the row instead of between Share and the account.
 - Tabs keep their names longer: a tab that isn't open leaves its ×'s room to the name, and the open one is cut last.
 - On a tablet, and a phone on its side, what is pressed takes about 40px; the sidebar's rows and the tabs are taller there.
+- In Changes a file's name is whole however long; on a tablet the model, the thinking level and the figures under the composer take 40px of a finger.
 - German keeps Pi's words in the conversation: the theme's one word had put the rest back to English.
 - A file's name in Changes is read whole on a phone; in a narrow pane a file's head is one or two lines and Refresh stands beside the scopes.
 - One line height for questions, answers and tables; file names no longer push lines apart.
