@@ -82,6 +82,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `rail-head.tsx` | The sidebar's first row on a desktop: Pi's mark, Search and Collapse, New under them (look: `styles/rail-head.css`). |
 | `needs-you.tsx` | The sidebar's first group: sessions waiting for an answer of the reader's, from any project. Not drawn while there is none. |
+| `archive-foot.ts` | Archive at the sidebar's end, over the foot, and the list ending where it starts. |
 | `rail-groups.tsx` | Pinned, Sessions and Projects over their groups, each folding its own; the open session stays in sight (look, and Pi's Archive in the same way: `styles/rail-groups.css`). |
 | `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
 | `failed-sessions.ts` | How many failed sessions a folded group hides, for its word to say. |

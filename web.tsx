@@ -18,6 +18,7 @@ import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
+import { ArchiveFoot } from "./sidebar/archive-foot.ts";
 import { NeedsYou } from "./sidebar/needs-you.tsx";
 import { RailGroups } from "./sidebar/rail-groups.tsx";
 import { RailHead } from "./sidebar/rail-head.tsx";
@@ -165,6 +166,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, BarWidth);
 	pageHold(self, WaitingSessions);
 	pageHold(self, RailGroups);
+	pageHold(self, ArchiveFoot);
 	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
 	self.contribute(CodingRailSections, [
 		{ slot: "header", part: themePlugin.id("head"), order: 1, component: RailHead },

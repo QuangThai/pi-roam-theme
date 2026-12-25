@@ -171,6 +171,67 @@
 }
 
 /*
+ * It stands at the sidebar's end, over the foot, and the list ends above it (sidebar/archive-foot.ts says how tall it is).
+ * Nothing between it and the box around the list is positioned, so it is laid out in that box and doesn't scroll.
+ * Open, it takes up to half of the room and scrolls by itself, its word staying.
+ */
+[data-coding-rail-scroll]:has([data-coding-level] > [data-coding-archive]),
+[data-coding-rail-scroll]:has([data-coding-level] > [data-coding-archive]) ~ [data-orientation="vertical"] {
+	margin-block-end: var(--quangthai-archive, 2rem);
+}
+
+[data-coding-rail-scroll] [data-coding-level][data-coding-level] > [data-coding-archive] {
+	position: absolute;
+	z-index: 2;
+	inset: auto 0 var(--quangthai-archive-end, 0);
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-block-size: 50%;
+	margin: 0;
+	padding: 0.125rem 0.5rem;
+
+	& > :first-child {
+		flex: none;
+	}
+
+	& > :not(:first-child) {
+		min-block-size: 0;
+		margin-block-start: 0.125rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	/* Its scrollbar at the sidebar's edge, as the list's, and the times where theirs are. */
+	@media (hover: hover) and (pointer: fine) {
+		& > :not(:first-child) {
+			--rail-row-end: calc(1.125rem - var(--quangthai-bar, 0.625rem));
+
+			margin-inline-end: -0.5rem;
+			scrollbar-gutter: stable;
+		}
+	}
+
+	/* The list fades out above it, as it does above a foot alone. */
+	&::before {
+		position: absolute;
+		inset: auto 0 100%;
+		block-size: 1.25rem;
+		background: linear-gradient(transparent, var(--quangthai-ground, var(--th-rail)));
+		content: "";
+		pointer-events: none;
+	}
+}
+
+[data-coding-drawer] {
+	--quangthai-ground: var(--th-surface);
+}
+
+[data-coding-sidebar]:has([data-coding-level] > [data-coding-archive]) [data-coding-rail-foot]::before {
+	display: none;
+}
+
+/*
  * A project folds by an arrow in the same column, always there, and keeps its folder: Pi draws the arrow over the folder
  * while the row is pointed at. Both are its one fold button, whose arrow is laid out in the row, past the row's ⋯.
  */

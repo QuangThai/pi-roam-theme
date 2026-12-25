@@ -95,3 +95,4 @@
 - Enter and Space on a terminal in the list, or on a file in Files, open it, as a press does.
 - An opened file has Wrap lines at its foot, remembered for the next one; a page and a PDF take the pane's whole height.
 - An opened file says "JSON · 169 bytes" at its foot, in English; a session's name Pi cut ends in "…" in the top bar and in Search; Text size speaks of Ctrl only where there is one.
+- Archive stands at the sidebar's end, over Inbox, wherever the list is scrolled to; open, it scrolls by itself in at most half of the height.
