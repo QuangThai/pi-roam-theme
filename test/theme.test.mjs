@@ -103,7 +103,7 @@ test("the touches name only attributes this Pi Roam draws", () => {
 		.join("\n");
 	const names = new Set([...touches.matchAll(/\[(data-[a-z-]+)/g)].map((m) => m[1]));
 	// This theme's own, drawn by its parts.
-	const mine = globSync(["*.tsx", "!(node_modules|shots)/*.tsx"], {
+	const mine = globSync(["*.{ts,tsx}", "!(node_modules|shots)/*.{ts,tsx}"], {
 		cwd: fileURLToPath(new URL("..", import.meta.url)),
 	})
 		.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"))

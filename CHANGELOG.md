@@ -80,3 +80,4 @@
 - In Safari a conversation opens at its end each time; in Firefox the files in Changes and the composer stand on the edges of what is around them.
 - A reload or Back in the middle of a conversation comes back to the line it was left at: the cards of changed files have their place from the start.
 - In the narrowest pane the open tab leaves its icon out, so its × is whole.
+- On a phone a run's line keeps "1 failed" and cuts the words before it; a block of code says "code" until its language is known. In Safari and Firefox a long run's line no longer leaves the page.

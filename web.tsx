@@ -37,6 +37,7 @@ import { SessionRepository } from "./session-bar/session-bar.tsx";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
+import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
 import { BarWidth } from "./settings/bar-width.ts";
@@ -113,6 +114,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
+	pageHold(self, FailedCount);
 	pageHold(self, OpenAtEnd);
 	pageHold(self, ReadingPlace);
 	pageHold(self, BarWidth);

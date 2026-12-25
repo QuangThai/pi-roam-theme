@@ -546,6 +546,11 @@
 	}
 }
 
+/* Its column is the page's: by its words' own width, Safari and Firefox ran a long line off a phone. */
+:has(> [data-transcript-activity]) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
 [data-transcript-activity] {
 	inline-size: fit-content;
 	max-inline-size: 100%;
@@ -567,6 +572,22 @@
 [data-transcript-activity] > span:not([data-transcript-working]) > span > [aria-hidden="true"] {
 	inline-size: 0;
 	min-inline-size: 100%;
+}
+
+/* What failed keeps its place at the end of a line too long for the page; the words before it are cut (failed-count.ts). */
+[data-transcript-activity] [data-semantic="neutral"] > [data-semantic="negative"] {
+	display: inline-block;
+	white-space: pre;
+}
+
+[data-transcript-activity] [data-quangthai-failed]:has(> [data-semantic="negative"]) {
+	position: relative;
+	padding-inline-end: var(--quangthai-failed);
+
+	& > [data-semantic="negative"] {
+		position: absolute;
+		inset-inline-end: 0;
+	}
 }
 
 [data-transcript-activity] > [aria-hidden] {

@@ -133,6 +133,11 @@
 	user-select: none;
 }
 
+/* Its language is known once the answer is whole; until then, and where it names none, it says what it is. */
+[data-transcript-markdown] [data-code-snippet]:not([data-quangthai-language])::before {
+	content: "code";
+}
+
 [data-transcript-markdown] [data-code-snippet] > span:last-child {
 	--semantic-dimension-size-icon: 0.75rem;
 
