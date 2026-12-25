@@ -140,3 +140,13 @@ holds the tests.
 
 Rules that keep it alive across Pi's updates: tokens first; then Pi's documented extension points
 (`docs/ui-extension-points.md` in Pi Roam); a selector last, on a `data-` attribute, never on a generated class name.
+
+## Fast
+
+A letter typed, a session opened and a menu each make the browser work out styles again: of some fifty elements, or of
+the whole page, as the selectors say. Three kinds made it the whole page, and are not to come back (`test/theme.test.mjs`):
+
+- `:root:has(…)`, `main:has(…)`, and a bare `:has(…)` with something after it (`:has(> a) b`): any change below them counts.
+  A part of the theme puts an attribute on the root instead, or the rule starts at what it styles.
+- `:is([a], [b], …)` as a whole selector: tried on every element. A plain list is kept by attribute.
+- `::highlight(…)` on any element: of `code` alone.

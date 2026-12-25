@@ -115,3 +115,5 @@
 - Terminals that ended close all at once. The tabs of documents, boards and widgets have their icon, and a board's tools go into a second row where one is too narrow.
 - Messages found in one session stand under its name once. Archive opening leaves the open session in sight. Keyboard shortcuts start with those used daily, in browsers where the Tab key follows (Chrome, Edge).
 - Share says plainly what a session's agent may do to others, and which row is an agent. The dialog for a new thing isn't titled with a whole message.
+- Faster: working out styles took 22ms for each letter typed and takes 2, 306ms for each session opened and takes 70, and 78ms for a menu opened and closed and takes 43.
+- The title of Move cuts a session's long name short.

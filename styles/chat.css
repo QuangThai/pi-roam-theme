@@ -458,15 +458,18 @@
 @container quangthai-composer (min-width: 38rem) {
 	[data-composer-footer][data-composer-footer] > :has(> [data-quangthai-branch]) {
 		display: flex;
-		flex: 0 1 auto;
+		/* All the room between, so it ends where the last begins: no rule for what follows it (docs, "Fast"). */
+		flex: 1 1 auto;
 		order: 1;
-		margin-inline-start: auto;
-		pointer-events: auto;
+		justify-content: flex-end;
+	}
 
-		& ~ :last-child {
-			order: 2;
-			margin-inline-start: 0;
-		}
+	[data-composer-footer][data-composer-footer] > :last-child {
+		order: 2;
+	}
+
+	[data-composer-footer] [data-quangthai-branch] {
+		pointer-events: auto;
 	}
 }
 

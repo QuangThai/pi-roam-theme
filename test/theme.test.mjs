@@ -160,6 +160,8 @@ test("the touches name only attributes this Pi Roam draws", () => {
 	for (const name of names) if (name.startsWith("data-quangthai-") && mine.includes(name)) names.delete(name);
 	// Set on the page by Pi's own script, not in a component.
 	names.delete("data-color-scheme");
+	// Set on the page by its server (`dist/main.js`), not in a component.
+	names.delete("data-pi-roam-signed-out");
 	assert.ok(names.size > 0);
 	// Pi writes some on an element of its own making: `dataset.titleBarItem`.
 	const written = (name) => `dataset.${name.slice(5).replace(/-(.)/g, (_, letter) => letter.toUpperCase())} =`;
@@ -264,4 +266,13 @@ test("words are 12 or 14px, never the step between: 13px is code's alone", () =>
 	const markdown = readFileSync(join(root, "styles/markdown.css"), "utf8");
 	const inline = /:not\(pre\) > code \{([^}]+)\}/.exec(markdown)[1];
 	assert.match(inline, /font-size: 0\.85em;/, "code among words follows its sentence");
+});
+
+test("no selector makes every change on the page count for all of it (docs/how-it-is-made.md, Fast)", () => {
+	const root = fileURLToPath(new URL("..", import.meta.url));
+	for (const file of globSync("{styles,icons}/*.css", { cwd: root }).filter((name) => !name.endsWith("print.css"))) {
+		const css = readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+		assert.doesNotMatch(css, /(?:^|[\s,}])(?::root|html|body|main)(?::not\([^)]*\)|\[[^\]]*\])*:has\(/, file);
+		assert.doesNotMatch(css, /(?:^|[\s,}])::highlight\(/, file);
+	}
 });

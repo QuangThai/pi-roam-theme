@@ -142,7 +142,8 @@ const whole = (file) => [
 ];
 function rule(name, tests) {
 	const at = drawings.indexOf(name);
-	return `:is(${tests.join(", ")}) {\n\t--th-file-x: ${-16 * (at % across)}px;\n\t--th-file-y: ${-16 * Math.floor(at / across)}px;\n}`;
+	// A plain list, not `:is(…)`: a browser keeps a selector by its attribute and tries it only on an element that has it.
+	return `${tests.join(",\n")} {\n\t--th-file-x: ${-16 * (at % across)}px;\n\t--th-file-y: ${-16 * Math.floor(at / across)}px;\n}`;
 }
 const rules = [
 	...ENDINGS.map(([name, ends]) => rule(name, ends.split(" ").flatMap(ending))),

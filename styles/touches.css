@@ -600,7 +600,7 @@ body * {
  * Chat alone is no choice, and the row over it names the session already: its tabs wait for a second one. Their + is in
  * the bar then (session-add.tsx).
  */
-:root:not([data-quangthai-views]):has([data-title-bar] [data-quangthai-add])
+:root[data-quangthai-bar-add]:not([data-quangthai-views])
 	[data-pane-tabs][data-top-band]:has([data-pane-tab^="transcript"]) {
 	display: none;
 }
@@ -1090,8 +1090,8 @@ li[data-quangthai-not-open] {
 	}
 }
 
-/* A page with nothing but words (signed out): in the middle, not in its corner. */
-main:has(h1):not(:has(a, button, input, textarea, svg, img, iframe)) {
+/* Signed out, a page with nothing but words: in the middle, not in its corner. */
+[data-pi-roam-signed-out] main {
 	display: grid;
 	place-content: center;
 	min-block-size: 100dvh;
@@ -1160,7 +1160,7 @@ main:has(h1):not(:has(a, button, input, textarea, svg, img, iframe)) {
 }
 
 /* A project tells its sessions' status only while they are folded away. */
-[data-coding-rail] :has(> [data-coding-fold][aria-expanded="true"]) [data-quangthai-place-status] {
+[data-coding-rail] [data-coding-fold][aria-expanded="true"] ~ * [data-quangthai-place-status] {
 	display: none;
 }
 
@@ -1300,13 +1300,14 @@ textarea[rows] {
 	}
 
 	/* The values of a preference, in a menu of a menu's width, under the value they change. */
-	:root:has([role="dialog"] [data-me-section]) [role="menu"]:has([role="menuitemradio"]) {
+	[role="menu"][role="menu"]:has([role="menuitemradio"]:not([data-files-viewer])) {
 		min-inline-size: 12rem;
 	}
 }
 
 /* Nothing here, or not for this reader: one column, its icon, title and words on one middle. */
-:is([data-things-not-available], [data-note="notFound"]) > div:last-child {
+[data-things-not-available] > div:last-child,
+[data-note="notFound"] > div:last-child {
 	justify-items: center;
 	text-align: center;
 }

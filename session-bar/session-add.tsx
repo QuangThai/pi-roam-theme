@@ -7,6 +7,7 @@ import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
 import { AddIcon, Menu, useKindIcon, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem, useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
+import { useLayoutEffect } from "react";
 import { Tip } from "../page/tip.tsx";
 import styles from "./session-add.module.css";
 
@@ -29,7 +30,14 @@ export function BarAdd({ tabs }: { readonly tabs: SessionTabs }) {
 	);
 }
 
+/** On the page's root while the + is in the bar: the conversation's own row of tabs is not shown then. */
+const IN_BAR = "data-quangthai-bar-add";
+
 function Add({ tabs }: { readonly tabs: SessionTabs }) {
+	useLayoutEffect(() => {
+		document.documentElement.setAttribute(IN_BAR, "");
+		return () => document.documentElement.removeAttribute(IN_BAR);
+	}, []);
 	const { t } = useMessages(codingMessages);
 	const popup = usePopup();
 	const unopened = tabs.things.kind === "ready" && tabs.things.rows.length > 0;

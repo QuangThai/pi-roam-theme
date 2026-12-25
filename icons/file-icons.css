@@ -15,1026 +15,936 @@
 	--th-file-dark: -96px;
 }
 
-:is(
-		[data-files-entry$=".js" i],
-		[data-pane-tab$=".js" i],
-		[data-vcs-tree-file$=".js" i],
-		[data-vcs-file$=".js" i],
-		[data-quangthai-file$=".js" i],
-		[data-quangthai-chip$=".js" i],
-		[data-files-entry$=".mjs" i],
-		[data-pane-tab$=".mjs" i],
-		[data-vcs-tree-file$=".mjs" i],
-		[data-vcs-file$=".mjs" i],
-		[data-quangthai-file$=".mjs" i],
-		[data-quangthai-chip$=".mjs" i],
-		[data-files-entry$=".cjs" i],
-		[data-pane-tab$=".cjs" i],
-		[data-vcs-tree-file$=".cjs" i],
-		[data-vcs-file$=".cjs" i],
-		[data-quangthai-file$=".cjs" i],
-		[data-quangthai-chip$=".cjs" i]
-	) {
+[data-files-entry$=".js" i],
+[data-pane-tab$=".js" i],
+[data-vcs-tree-file$=".js" i],
+[data-vcs-file$=".js" i],
+[data-quangthai-file$=".js" i],
+[data-quangthai-chip$=".js" i],
+[data-files-entry$=".mjs" i],
+[data-pane-tab$=".mjs" i],
+[data-vcs-tree-file$=".mjs" i],
+[data-vcs-file$=".mjs" i],
+[data-quangthai-file$=".mjs" i],
+[data-quangthai-chip$=".mjs" i],
+[data-files-entry$=".cjs" i],
+[data-pane-tab$=".cjs" i],
+[data-vcs-tree-file$=".cjs" i],
+[data-vcs-file$=".cjs" i],
+[data-quangthai-file$=".cjs" i],
+[data-quangthai-chip$=".cjs" i] {
 	--th-file-x: -16px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".ts" i],
-		[data-pane-tab$=".ts" i],
-		[data-vcs-tree-file$=".ts" i],
-		[data-vcs-file$=".ts" i],
-		[data-quangthai-file$=".ts" i],
-		[data-quangthai-chip$=".ts" i],
-		[data-files-entry$=".mts" i],
-		[data-pane-tab$=".mts" i],
-		[data-vcs-tree-file$=".mts" i],
-		[data-vcs-file$=".mts" i],
-		[data-quangthai-file$=".mts" i],
-		[data-quangthai-chip$=".mts" i],
-		[data-files-entry$=".cts" i],
-		[data-pane-tab$=".cts" i],
-		[data-vcs-tree-file$=".cts" i],
-		[data-vcs-file$=".cts" i],
-		[data-quangthai-file$=".cts" i],
-		[data-quangthai-chip$=".cts" i]
-	) {
+[data-files-entry$=".ts" i],
+[data-pane-tab$=".ts" i],
+[data-vcs-tree-file$=".ts" i],
+[data-vcs-file$=".ts" i],
+[data-quangthai-file$=".ts" i],
+[data-quangthai-chip$=".ts" i],
+[data-files-entry$=".mts" i],
+[data-pane-tab$=".mts" i],
+[data-vcs-tree-file$=".mts" i],
+[data-vcs-file$=".mts" i],
+[data-quangthai-file$=".mts" i],
+[data-quangthai-chip$=".mts" i],
+[data-files-entry$=".cts" i],
+[data-pane-tab$=".cts" i],
+[data-vcs-tree-file$=".cts" i],
+[data-vcs-file$=".cts" i],
+[data-quangthai-file$=".cts" i],
+[data-quangthai-chip$=".cts" i] {
 	--th-file-x: -32px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".jsx" i],
-		[data-pane-tab$=".jsx" i],
-		[data-vcs-tree-file$=".jsx" i],
-		[data-vcs-file$=".jsx" i],
-		[data-quangthai-file$=".jsx" i],
-		[data-quangthai-chip$=".jsx" i],
-		[data-files-entry$=".tsx" i],
-		[data-pane-tab$=".tsx" i],
-		[data-vcs-tree-file$=".tsx" i],
-		[data-vcs-file$=".tsx" i],
-		[data-quangthai-file$=".tsx" i],
-		[data-quangthai-chip$=".tsx" i]
-	) {
+[data-files-entry$=".jsx" i],
+[data-pane-tab$=".jsx" i],
+[data-vcs-tree-file$=".jsx" i],
+[data-vcs-file$=".jsx" i],
+[data-quangthai-file$=".jsx" i],
+[data-quangthai-chip$=".jsx" i],
+[data-files-entry$=".tsx" i],
+[data-pane-tab$=".tsx" i],
+[data-vcs-tree-file$=".tsx" i],
+[data-vcs-file$=".tsx" i],
+[data-quangthai-file$=".tsx" i],
+[data-quangthai-chip$=".tsx" i] {
 	--th-file-x: -48px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".md" i],
-		[data-pane-tab$=".md" i],
-		[data-vcs-tree-file$=".md" i],
-		[data-vcs-file$=".md" i],
-		[data-quangthai-file$=".md" i],
-		[data-quangthai-chip$=".md" i],
-		[data-files-entry$=".mdx" i],
-		[data-pane-tab$=".mdx" i],
-		[data-vcs-tree-file$=".mdx" i],
-		[data-vcs-file$=".mdx" i],
-		[data-quangthai-file$=".mdx" i],
-		[data-quangthai-chip$=".mdx" i],
-		[data-files-entry$=".markdown" i],
-		[data-pane-tab$=".markdown" i],
-		[data-vcs-tree-file$=".markdown" i],
-		[data-vcs-file$=".markdown" i],
-		[data-quangthai-file$=".markdown" i],
-		[data-quangthai-chip$=".markdown" i]
-	) {
+[data-files-entry$=".md" i],
+[data-pane-tab$=".md" i],
+[data-vcs-tree-file$=".md" i],
+[data-vcs-file$=".md" i],
+[data-quangthai-file$=".md" i],
+[data-quangthai-chip$=".md" i],
+[data-files-entry$=".mdx" i],
+[data-pane-tab$=".mdx" i],
+[data-vcs-tree-file$=".mdx" i],
+[data-vcs-file$=".mdx" i],
+[data-quangthai-file$=".mdx" i],
+[data-quangthai-chip$=".mdx" i],
+[data-files-entry$=".markdown" i],
+[data-pane-tab$=".markdown" i],
+[data-vcs-tree-file$=".markdown" i],
+[data-vcs-file$=".markdown" i],
+[data-quangthai-file$=".markdown" i],
+[data-quangthai-chip$=".markdown" i] {
 	--th-file-x: -64px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".json" i],
-		[data-pane-tab$=".json" i],
-		[data-vcs-tree-file$=".json" i],
-		[data-vcs-file$=".json" i],
-		[data-quangthai-file$=".json" i],
-		[data-quangthai-chip$=".json" i],
-		[data-files-entry$=".jsonc" i],
-		[data-pane-tab$=".jsonc" i],
-		[data-vcs-tree-file$=".jsonc" i],
-		[data-vcs-file$=".jsonc" i],
-		[data-quangthai-file$=".jsonc" i],
-		[data-quangthai-chip$=".jsonc" i],
-		[data-files-entry$=".json5" i],
-		[data-pane-tab$=".json5" i],
-		[data-vcs-tree-file$=".json5" i],
-		[data-vcs-file$=".json5" i],
-		[data-quangthai-file$=".json5" i],
-		[data-quangthai-chip$=".json5" i]
-	) {
+[data-files-entry$=".json" i],
+[data-pane-tab$=".json" i],
+[data-vcs-tree-file$=".json" i],
+[data-vcs-file$=".json" i],
+[data-quangthai-file$=".json" i],
+[data-quangthai-chip$=".json" i],
+[data-files-entry$=".jsonc" i],
+[data-pane-tab$=".jsonc" i],
+[data-vcs-tree-file$=".jsonc" i],
+[data-vcs-file$=".jsonc" i],
+[data-quangthai-file$=".jsonc" i],
+[data-quangthai-chip$=".jsonc" i],
+[data-files-entry$=".json5" i],
+[data-pane-tab$=".json5" i],
+[data-vcs-tree-file$=".json5" i],
+[data-vcs-file$=".json5" i],
+[data-quangthai-file$=".json5" i],
+[data-quangthai-chip$=".json5" i] {
 	--th-file-x: -80px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".html" i],
-		[data-pane-tab$=".html" i],
-		[data-vcs-tree-file$=".html" i],
-		[data-vcs-file$=".html" i],
-		[data-quangthai-file$=".html" i],
-		[data-quangthai-chip$=".html" i],
-		[data-files-entry$=".htm" i],
-		[data-pane-tab$=".htm" i],
-		[data-vcs-tree-file$=".htm" i],
-		[data-vcs-file$=".htm" i],
-		[data-quangthai-file$=".htm" i],
-		[data-quangthai-chip$=".htm" i]
-	) {
+[data-files-entry$=".html" i],
+[data-pane-tab$=".html" i],
+[data-vcs-tree-file$=".html" i],
+[data-vcs-file$=".html" i],
+[data-quangthai-file$=".html" i],
+[data-quangthai-chip$=".html" i],
+[data-files-entry$=".htm" i],
+[data-pane-tab$=".htm" i],
+[data-vcs-tree-file$=".htm" i],
+[data-vcs-file$=".htm" i],
+[data-quangthai-file$=".htm" i],
+[data-quangthai-chip$=".htm" i] {
 	--th-file-x: -96px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".css" i],
-		[data-pane-tab$=".css" i],
-		[data-vcs-tree-file$=".css" i],
-		[data-vcs-file$=".css" i],
-		[data-quangthai-file$=".css" i],
-		[data-quangthai-chip$=".css" i]
-	) {
+[data-files-entry$=".css" i],
+[data-pane-tab$=".css" i],
+[data-vcs-tree-file$=".css" i],
+[data-vcs-file$=".css" i],
+[data-quangthai-file$=".css" i],
+[data-quangthai-chip$=".css" i] {
 	--th-file-x: -112px;
 	--th-file-y: 0px;
 }
 
-:is(
-		[data-files-entry$=".scss" i],
-		[data-pane-tab$=".scss" i],
-		[data-vcs-tree-file$=".scss" i],
-		[data-vcs-file$=".scss" i],
-		[data-quangthai-file$=".scss" i],
-		[data-quangthai-chip$=".scss" i],
-		[data-files-entry$=".sass" i],
-		[data-pane-tab$=".sass" i],
-		[data-vcs-tree-file$=".sass" i],
-		[data-vcs-file$=".sass" i],
-		[data-quangthai-file$=".sass" i],
-		[data-quangthai-chip$=".sass" i]
-	) {
+[data-files-entry$=".scss" i],
+[data-pane-tab$=".scss" i],
+[data-vcs-tree-file$=".scss" i],
+[data-vcs-file$=".scss" i],
+[data-quangthai-file$=".scss" i],
+[data-quangthai-chip$=".scss" i],
+[data-files-entry$=".sass" i],
+[data-pane-tab$=".sass" i],
+[data-vcs-tree-file$=".sass" i],
+[data-vcs-file$=".sass" i],
+[data-quangthai-file$=".sass" i],
+[data-quangthai-chip$=".sass" i] {
 	--th-file-x: 0px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".php" i],
-		[data-pane-tab$=".php" i],
-		[data-vcs-tree-file$=".php" i],
-		[data-vcs-file$=".php" i],
-		[data-quangthai-file$=".php" i],
-		[data-quangthai-chip$=".php" i],
-		[data-files-entry$=".phtml" i],
-		[data-pane-tab$=".phtml" i],
-		[data-vcs-tree-file$=".phtml" i],
-		[data-vcs-file$=".phtml" i],
-		[data-quangthai-file$=".phtml" i],
-		[data-quangthai-chip$=".phtml" i]
-	) {
+[data-files-entry$=".php" i],
+[data-pane-tab$=".php" i],
+[data-vcs-tree-file$=".php" i],
+[data-vcs-file$=".php" i],
+[data-quangthai-file$=".php" i],
+[data-quangthai-chip$=".php" i],
+[data-files-entry$=".phtml" i],
+[data-pane-tab$=".phtml" i],
+[data-vcs-tree-file$=".phtml" i],
+[data-vcs-file$=".phtml" i],
+[data-quangthai-file$=".phtml" i],
+[data-quangthai-chip$=".phtml" i] {
 	--th-file-x: -16px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".sql" i],
-		[data-pane-tab$=".sql" i],
-		[data-vcs-tree-file$=".sql" i],
-		[data-vcs-file$=".sql" i],
-		[data-quangthai-file$=".sql" i],
-		[data-quangthai-chip$=".sql" i],
-		[data-files-entry$=".sqlite" i],
-		[data-pane-tab$=".sqlite" i],
-		[data-vcs-tree-file$=".sqlite" i],
-		[data-vcs-file$=".sqlite" i],
-		[data-quangthai-file$=".sqlite" i],
-		[data-quangthai-chip$=".sqlite" i],
-		[data-files-entry$=".db" i],
-		[data-pane-tab$=".db" i],
-		[data-vcs-tree-file$=".db" i],
-		[data-vcs-file$=".db" i],
-		[data-quangthai-file$=".db" i],
-		[data-quangthai-chip$=".db" i]
-	) {
+[data-files-entry$=".sql" i],
+[data-pane-tab$=".sql" i],
+[data-vcs-tree-file$=".sql" i],
+[data-vcs-file$=".sql" i],
+[data-quangthai-file$=".sql" i],
+[data-quangthai-chip$=".sql" i],
+[data-files-entry$=".sqlite" i],
+[data-pane-tab$=".sqlite" i],
+[data-vcs-tree-file$=".sqlite" i],
+[data-vcs-file$=".sqlite" i],
+[data-quangthai-file$=".sqlite" i],
+[data-quangthai-chip$=".sqlite" i],
+[data-files-entry$=".db" i],
+[data-pane-tab$=".db" i],
+[data-vcs-tree-file$=".db" i],
+[data-vcs-file$=".db" i],
+[data-quangthai-file$=".db" i],
+[data-quangthai-chip$=".db" i] {
 	--th-file-x: -32px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".csv" i],
-		[data-pane-tab$=".csv" i],
-		[data-vcs-tree-file$=".csv" i],
-		[data-vcs-file$=".csv" i],
-		[data-quangthai-file$=".csv" i],
-		[data-quangthai-chip$=".csv" i],
-		[data-files-entry$=".tsv" i],
-		[data-pane-tab$=".tsv" i],
-		[data-vcs-tree-file$=".tsv" i],
-		[data-vcs-file$=".tsv" i],
-		[data-quangthai-file$=".tsv" i],
-		[data-quangthai-chip$=".tsv" i],
-		[data-files-entry$=".xls" i],
-		[data-pane-tab$=".xls" i],
-		[data-vcs-tree-file$=".xls" i],
-		[data-vcs-file$=".xls" i],
-		[data-quangthai-file$=".xls" i],
-		[data-quangthai-chip$=".xls" i],
-		[data-files-entry$=".xlsx" i],
-		[data-pane-tab$=".xlsx" i],
-		[data-vcs-tree-file$=".xlsx" i],
-		[data-vcs-file$=".xlsx" i],
-		[data-quangthai-file$=".xlsx" i],
-		[data-quangthai-chip$=".xlsx" i]
-	) {
+[data-files-entry$=".csv" i],
+[data-pane-tab$=".csv" i],
+[data-vcs-tree-file$=".csv" i],
+[data-vcs-file$=".csv" i],
+[data-quangthai-file$=".csv" i],
+[data-quangthai-chip$=".csv" i],
+[data-files-entry$=".tsv" i],
+[data-pane-tab$=".tsv" i],
+[data-vcs-tree-file$=".tsv" i],
+[data-vcs-file$=".tsv" i],
+[data-quangthai-file$=".tsv" i],
+[data-quangthai-chip$=".tsv" i],
+[data-files-entry$=".xls" i],
+[data-pane-tab$=".xls" i],
+[data-vcs-tree-file$=".xls" i],
+[data-vcs-file$=".xls" i],
+[data-quangthai-file$=".xls" i],
+[data-quangthai-chip$=".xls" i],
+[data-files-entry$=".xlsx" i],
+[data-pane-tab$=".xlsx" i],
+[data-vcs-tree-file$=".xlsx" i],
+[data-vcs-file$=".xlsx" i],
+[data-quangthai-file$=".xlsx" i],
+[data-quangthai-chip$=".xlsx" i] {
 	--th-file-x: -48px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".yml" i],
-		[data-pane-tab$=".yml" i],
-		[data-vcs-tree-file$=".yml" i],
-		[data-vcs-file$=".yml" i],
-		[data-quangthai-file$=".yml" i],
-		[data-quangthai-chip$=".yml" i],
-		[data-files-entry$=".yaml" i],
-		[data-pane-tab$=".yaml" i],
-		[data-vcs-tree-file$=".yaml" i],
-		[data-vcs-file$=".yaml" i],
-		[data-quangthai-file$=".yaml" i],
-		[data-quangthai-chip$=".yaml" i]
-	) {
+[data-files-entry$=".yml" i],
+[data-pane-tab$=".yml" i],
+[data-vcs-tree-file$=".yml" i],
+[data-vcs-file$=".yml" i],
+[data-quangthai-file$=".yml" i],
+[data-quangthai-chip$=".yml" i],
+[data-files-entry$=".yaml" i],
+[data-pane-tab$=".yaml" i],
+[data-vcs-tree-file$=".yaml" i],
+[data-vcs-file$=".yaml" i],
+[data-quangthai-file$=".yaml" i],
+[data-quangthai-chip$=".yaml" i] {
 	--th-file-x: -64px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".txt" i],
-		[data-pane-tab$=".txt" i],
-		[data-vcs-tree-file$=".txt" i],
-		[data-vcs-file$=".txt" i],
-		[data-quangthai-file$=".txt" i],
-		[data-quangthai-chip$=".txt" i],
-		[data-files-entry$=".log" i],
-		[data-pane-tab$=".log" i],
-		[data-vcs-tree-file$=".log" i],
-		[data-vcs-file$=".log" i],
-		[data-quangthai-file$=".log" i],
-		[data-quangthai-chip$=".log" i],
-		[data-files-entry$=".pdf" i],
-		[data-pane-tab$=".pdf" i],
-		[data-vcs-tree-file$=".pdf" i],
-		[data-vcs-file$=".pdf" i],
-		[data-quangthai-file$=".pdf" i],
-		[data-quangthai-chip$=".pdf" i],
-		[data-files-entry$=".doc" i],
-		[data-pane-tab$=".doc" i],
-		[data-vcs-tree-file$=".doc" i],
-		[data-vcs-file$=".doc" i],
-		[data-quangthai-file$=".doc" i],
-		[data-quangthai-chip$=".doc" i],
-		[data-files-entry$=".docx" i],
-		[data-pane-tab$=".docx" i],
-		[data-vcs-tree-file$=".docx" i],
-		[data-vcs-file$=".docx" i],
-		[data-quangthai-file$=".docx" i],
-		[data-quangthai-chip$=".docx" i]
-	) {
+[data-files-entry$=".txt" i],
+[data-pane-tab$=".txt" i],
+[data-vcs-tree-file$=".txt" i],
+[data-vcs-file$=".txt" i],
+[data-quangthai-file$=".txt" i],
+[data-quangthai-chip$=".txt" i],
+[data-files-entry$=".log" i],
+[data-pane-tab$=".log" i],
+[data-vcs-tree-file$=".log" i],
+[data-vcs-file$=".log" i],
+[data-quangthai-file$=".log" i],
+[data-quangthai-chip$=".log" i],
+[data-files-entry$=".pdf" i],
+[data-pane-tab$=".pdf" i],
+[data-vcs-tree-file$=".pdf" i],
+[data-vcs-file$=".pdf" i],
+[data-quangthai-file$=".pdf" i],
+[data-quangthai-chip$=".pdf" i],
+[data-files-entry$=".doc" i],
+[data-pane-tab$=".doc" i],
+[data-vcs-tree-file$=".doc" i],
+[data-vcs-file$=".doc" i],
+[data-quangthai-file$=".doc" i],
+[data-quangthai-chip$=".doc" i],
+[data-files-entry$=".docx" i],
+[data-pane-tab$=".docx" i],
+[data-vcs-tree-file$=".docx" i],
+[data-vcs-file$=".docx" i],
+[data-quangthai-file$=".docx" i],
+[data-quangthai-chip$=".docx" i] {
 	--th-file-x: -80px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".png" i],
-		[data-pane-tab$=".png" i],
-		[data-vcs-tree-file$=".png" i],
-		[data-vcs-file$=".png" i],
-		[data-quangthai-file$=".png" i],
-		[data-quangthai-chip$=".png" i],
-		[data-files-entry$=".jpg" i],
-		[data-pane-tab$=".jpg" i],
-		[data-vcs-tree-file$=".jpg" i],
-		[data-vcs-file$=".jpg" i],
-		[data-quangthai-file$=".jpg" i],
-		[data-quangthai-chip$=".jpg" i],
-		[data-files-entry$=".jpeg" i],
-		[data-pane-tab$=".jpeg" i],
-		[data-vcs-tree-file$=".jpeg" i],
-		[data-vcs-file$=".jpeg" i],
-		[data-quangthai-file$=".jpeg" i],
-		[data-quangthai-chip$=".jpeg" i],
-		[data-files-entry$=".gif" i],
-		[data-pane-tab$=".gif" i],
-		[data-vcs-tree-file$=".gif" i],
-		[data-vcs-file$=".gif" i],
-		[data-quangthai-file$=".gif" i],
-		[data-quangthai-chip$=".gif" i],
-		[data-files-entry$=".webp" i],
-		[data-pane-tab$=".webp" i],
-		[data-vcs-tree-file$=".webp" i],
-		[data-vcs-file$=".webp" i],
-		[data-quangthai-file$=".webp" i],
-		[data-quangthai-chip$=".webp" i],
-		[data-files-entry$=".avif" i],
-		[data-pane-tab$=".avif" i],
-		[data-vcs-tree-file$=".avif" i],
-		[data-vcs-file$=".avif" i],
-		[data-quangthai-file$=".avif" i],
-		[data-quangthai-chip$=".avif" i],
-		[data-files-entry$=".bmp" i],
-		[data-pane-tab$=".bmp" i],
-		[data-vcs-tree-file$=".bmp" i],
-		[data-vcs-file$=".bmp" i],
-		[data-quangthai-file$=".bmp" i],
-		[data-quangthai-chip$=".bmp" i],
-		[data-files-entry$=".ico" i],
-		[data-pane-tab$=".ico" i],
-		[data-vcs-tree-file$=".ico" i],
-		[data-vcs-file$=".ico" i],
-		[data-quangthai-file$=".ico" i],
-		[data-quangthai-chip$=".ico" i]
-	) {
+[data-files-entry$=".png" i],
+[data-pane-tab$=".png" i],
+[data-vcs-tree-file$=".png" i],
+[data-vcs-file$=".png" i],
+[data-quangthai-file$=".png" i],
+[data-quangthai-chip$=".png" i],
+[data-files-entry$=".jpg" i],
+[data-pane-tab$=".jpg" i],
+[data-vcs-tree-file$=".jpg" i],
+[data-vcs-file$=".jpg" i],
+[data-quangthai-file$=".jpg" i],
+[data-quangthai-chip$=".jpg" i],
+[data-files-entry$=".jpeg" i],
+[data-pane-tab$=".jpeg" i],
+[data-vcs-tree-file$=".jpeg" i],
+[data-vcs-file$=".jpeg" i],
+[data-quangthai-file$=".jpeg" i],
+[data-quangthai-chip$=".jpeg" i],
+[data-files-entry$=".gif" i],
+[data-pane-tab$=".gif" i],
+[data-vcs-tree-file$=".gif" i],
+[data-vcs-file$=".gif" i],
+[data-quangthai-file$=".gif" i],
+[data-quangthai-chip$=".gif" i],
+[data-files-entry$=".webp" i],
+[data-pane-tab$=".webp" i],
+[data-vcs-tree-file$=".webp" i],
+[data-vcs-file$=".webp" i],
+[data-quangthai-file$=".webp" i],
+[data-quangthai-chip$=".webp" i],
+[data-files-entry$=".avif" i],
+[data-pane-tab$=".avif" i],
+[data-vcs-tree-file$=".avif" i],
+[data-vcs-file$=".avif" i],
+[data-quangthai-file$=".avif" i],
+[data-quangthai-chip$=".avif" i],
+[data-files-entry$=".bmp" i],
+[data-pane-tab$=".bmp" i],
+[data-vcs-tree-file$=".bmp" i],
+[data-vcs-file$=".bmp" i],
+[data-quangthai-file$=".bmp" i],
+[data-quangthai-chip$=".bmp" i],
+[data-files-entry$=".ico" i],
+[data-pane-tab$=".ico" i],
+[data-vcs-tree-file$=".ico" i],
+[data-vcs-file$=".ico" i],
+[data-quangthai-file$=".ico" i],
+[data-quangthai-chip$=".ico" i] {
 	--th-file-x: -96px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".svg" i],
-		[data-pane-tab$=".svg" i],
-		[data-vcs-tree-file$=".svg" i],
-		[data-vcs-file$=".svg" i],
-		[data-quangthai-file$=".svg" i],
-		[data-quangthai-chip$=".svg" i]
-	) {
+[data-files-entry$=".svg" i],
+[data-pane-tab$=".svg" i],
+[data-vcs-tree-file$=".svg" i],
+[data-vcs-file$=".svg" i],
+[data-quangthai-file$=".svg" i],
+[data-quangthai-chip$=".svg" i] {
 	--th-file-x: -112px;
 	--th-file-y: -16px;
 }
 
-:is(
-		[data-files-entry$=".zip" i],
-		[data-pane-tab$=".zip" i],
-		[data-vcs-tree-file$=".zip" i],
-		[data-vcs-file$=".zip" i],
-		[data-quangthai-file$=".zip" i],
-		[data-quangthai-chip$=".zip" i],
-		[data-files-entry$=".gz" i],
-		[data-pane-tab$=".gz" i],
-		[data-vcs-tree-file$=".gz" i],
-		[data-vcs-file$=".gz" i],
-		[data-quangthai-file$=".gz" i],
-		[data-quangthai-chip$=".gz" i],
-		[data-files-entry$=".tgz" i],
-		[data-pane-tab$=".tgz" i],
-		[data-vcs-tree-file$=".tgz" i],
-		[data-vcs-file$=".tgz" i],
-		[data-quangthai-file$=".tgz" i],
-		[data-quangthai-chip$=".tgz" i],
-		[data-files-entry$=".tar" i],
-		[data-pane-tab$=".tar" i],
-		[data-vcs-tree-file$=".tar" i],
-		[data-vcs-file$=".tar" i],
-		[data-quangthai-file$=".tar" i],
-		[data-quangthai-chip$=".tar" i],
-		[data-files-entry$=".rar" i],
-		[data-pane-tab$=".rar" i],
-		[data-vcs-tree-file$=".rar" i],
-		[data-vcs-file$=".rar" i],
-		[data-quangthai-file$=".rar" i],
-		[data-quangthai-chip$=".rar" i],
-		[data-files-entry$=".7z" i],
-		[data-pane-tab$=".7z" i],
-		[data-vcs-tree-file$=".7z" i],
-		[data-vcs-file$=".7z" i],
-		[data-quangthai-file$=".7z" i],
-		[data-quangthai-chip$=".7z" i]
-	) {
+[data-files-entry$=".zip" i],
+[data-pane-tab$=".zip" i],
+[data-vcs-tree-file$=".zip" i],
+[data-vcs-file$=".zip" i],
+[data-quangthai-file$=".zip" i],
+[data-quangthai-chip$=".zip" i],
+[data-files-entry$=".gz" i],
+[data-pane-tab$=".gz" i],
+[data-vcs-tree-file$=".gz" i],
+[data-vcs-file$=".gz" i],
+[data-quangthai-file$=".gz" i],
+[data-quangthai-chip$=".gz" i],
+[data-files-entry$=".tgz" i],
+[data-pane-tab$=".tgz" i],
+[data-vcs-tree-file$=".tgz" i],
+[data-vcs-file$=".tgz" i],
+[data-quangthai-file$=".tgz" i],
+[data-quangthai-chip$=".tgz" i],
+[data-files-entry$=".tar" i],
+[data-pane-tab$=".tar" i],
+[data-vcs-tree-file$=".tar" i],
+[data-vcs-file$=".tar" i],
+[data-quangthai-file$=".tar" i],
+[data-quangthai-chip$=".tar" i],
+[data-files-entry$=".rar" i],
+[data-pane-tab$=".rar" i],
+[data-vcs-tree-file$=".rar" i],
+[data-vcs-file$=".rar" i],
+[data-quangthai-file$=".rar" i],
+[data-quangthai-chip$=".rar" i],
+[data-files-entry$=".7z" i],
+[data-pane-tab$=".7z" i],
+[data-vcs-tree-file$=".7z" i],
+[data-vcs-file$=".7z" i],
+[data-quangthai-file$=".7z" i],
+[data-quangthai-chip$=".7z" i] {
 	--th-file-x: 0px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".woff" i],
-		[data-pane-tab$=".woff" i],
-		[data-vcs-tree-file$=".woff" i],
-		[data-vcs-file$=".woff" i],
-		[data-quangthai-file$=".woff" i],
-		[data-quangthai-chip$=".woff" i],
-		[data-files-entry$=".woff2" i],
-		[data-pane-tab$=".woff2" i],
-		[data-vcs-tree-file$=".woff2" i],
-		[data-vcs-file$=".woff2" i],
-		[data-quangthai-file$=".woff2" i],
-		[data-quangthai-chip$=".woff2" i],
-		[data-files-entry$=".ttf" i],
-		[data-pane-tab$=".ttf" i],
-		[data-vcs-tree-file$=".ttf" i],
-		[data-vcs-file$=".ttf" i],
-		[data-quangthai-file$=".ttf" i],
-		[data-quangthai-chip$=".ttf" i],
-		[data-files-entry$=".otf" i],
-		[data-pane-tab$=".otf" i],
-		[data-vcs-tree-file$=".otf" i],
-		[data-vcs-file$=".otf" i],
-		[data-quangthai-file$=".otf" i],
-		[data-quangthai-chip$=".otf" i]
-	) {
+[data-files-entry$=".woff" i],
+[data-pane-tab$=".woff" i],
+[data-vcs-tree-file$=".woff" i],
+[data-vcs-file$=".woff" i],
+[data-quangthai-file$=".woff" i],
+[data-quangthai-chip$=".woff" i],
+[data-files-entry$=".woff2" i],
+[data-pane-tab$=".woff2" i],
+[data-vcs-tree-file$=".woff2" i],
+[data-vcs-file$=".woff2" i],
+[data-quangthai-file$=".woff2" i],
+[data-quangthai-chip$=".woff2" i],
+[data-files-entry$=".ttf" i],
+[data-pane-tab$=".ttf" i],
+[data-vcs-tree-file$=".ttf" i],
+[data-vcs-file$=".ttf" i],
+[data-quangthai-file$=".ttf" i],
+[data-quangthai-chip$=".ttf" i],
+[data-files-entry$=".otf" i],
+[data-pane-tab$=".otf" i],
+[data-vcs-tree-file$=".otf" i],
+[data-vcs-file$=".otf" i],
+[data-quangthai-file$=".otf" i],
+[data-quangthai-chip$=".otf" i] {
 	--th-file-x: -16px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".sh" i],
-		[data-pane-tab$=".sh" i],
-		[data-vcs-tree-file$=".sh" i],
-		[data-vcs-file$=".sh" i],
-		[data-quangthai-file$=".sh" i],
-		[data-quangthai-chip$=".sh" i],
-		[data-files-entry$=".bash" i],
-		[data-pane-tab$=".bash" i],
-		[data-vcs-tree-file$=".bash" i],
-		[data-vcs-file$=".bash" i],
-		[data-quangthai-file$=".bash" i],
-		[data-quangthai-chip$=".bash" i],
-		[data-files-entry$=".zsh" i],
-		[data-pane-tab$=".zsh" i],
-		[data-vcs-tree-file$=".zsh" i],
-		[data-vcs-file$=".zsh" i],
-		[data-quangthai-file$=".zsh" i],
-		[data-quangthai-chip$=".zsh" i],
-		[data-files-entry$=".ps1" i],
-		[data-pane-tab$=".ps1" i],
-		[data-vcs-tree-file$=".ps1" i],
-		[data-vcs-file$=".ps1" i],
-		[data-quangthai-file$=".ps1" i],
-		[data-quangthai-chip$=".ps1" i],
-		[data-files-entry$=".bat" i],
-		[data-pane-tab$=".bat" i],
-		[data-vcs-tree-file$=".bat" i],
-		[data-vcs-file$=".bat" i],
-		[data-quangthai-file$=".bat" i],
-		[data-quangthai-chip$=".bat" i],
-		[data-files-entry$=".cmd" i],
-		[data-pane-tab$=".cmd" i],
-		[data-vcs-tree-file$=".cmd" i],
-		[data-vcs-file$=".cmd" i],
-		[data-quangthai-file$=".cmd" i],
-		[data-quangthai-chip$=".cmd" i]
-	) {
+[data-files-entry$=".sh" i],
+[data-pane-tab$=".sh" i],
+[data-vcs-tree-file$=".sh" i],
+[data-vcs-file$=".sh" i],
+[data-quangthai-file$=".sh" i],
+[data-quangthai-chip$=".sh" i],
+[data-files-entry$=".bash" i],
+[data-pane-tab$=".bash" i],
+[data-vcs-tree-file$=".bash" i],
+[data-vcs-file$=".bash" i],
+[data-quangthai-file$=".bash" i],
+[data-quangthai-chip$=".bash" i],
+[data-files-entry$=".zsh" i],
+[data-pane-tab$=".zsh" i],
+[data-vcs-tree-file$=".zsh" i],
+[data-vcs-file$=".zsh" i],
+[data-quangthai-file$=".zsh" i],
+[data-quangthai-chip$=".zsh" i],
+[data-files-entry$=".ps1" i],
+[data-pane-tab$=".ps1" i],
+[data-vcs-tree-file$=".ps1" i],
+[data-vcs-file$=".ps1" i],
+[data-quangthai-file$=".ps1" i],
+[data-quangthai-chip$=".ps1" i],
+[data-files-entry$=".bat" i],
+[data-pane-tab$=".bat" i],
+[data-vcs-tree-file$=".bat" i],
+[data-vcs-file$=".bat" i],
+[data-quangthai-file$=".bat" i],
+[data-quangthai-chip$=".bat" i],
+[data-files-entry$=".cmd" i],
+[data-pane-tab$=".cmd" i],
+[data-vcs-tree-file$=".cmd" i],
+[data-vcs-file$=".cmd" i],
+[data-quangthai-file$=".cmd" i],
+[data-quangthai-chip$=".cmd" i] {
 	--th-file-x: -32px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".py" i],
-		[data-pane-tab$=".py" i],
-		[data-vcs-tree-file$=".py" i],
-		[data-vcs-file$=".py" i],
-		[data-quangthai-file$=".py" i],
-		[data-quangthai-chip$=".py" i]
-	) {
+[data-files-entry$=".py" i],
+[data-pane-tab$=".py" i],
+[data-vcs-tree-file$=".py" i],
+[data-vcs-file$=".py" i],
+[data-quangthai-file$=".py" i],
+[data-quangthai-chip$=".py" i] {
 	--th-file-x: -48px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".go" i],
-		[data-pane-tab$=".go" i],
-		[data-vcs-tree-file$=".go" i],
-		[data-vcs-file$=".go" i],
-		[data-quangthai-file$=".go" i],
-		[data-quangthai-chip$=".go" i]
-	) {
+[data-files-entry$=".go" i],
+[data-pane-tab$=".go" i],
+[data-vcs-tree-file$=".go" i],
+[data-vcs-file$=".go" i],
+[data-quangthai-file$=".go" i],
+[data-quangthai-chip$=".go" i] {
 	--th-file-x: -64px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".rs" i],
-		[data-pane-tab$=".rs" i],
-		[data-vcs-tree-file$=".rs" i],
-		[data-vcs-file$=".rs" i],
-		[data-quangthai-file$=".rs" i],
-		[data-quangthai-chip$=".rs" i]
-	) {
+[data-files-entry$=".rs" i],
+[data-pane-tab$=".rs" i],
+[data-vcs-tree-file$=".rs" i],
+[data-vcs-file$=".rs" i],
+[data-quangthai-file$=".rs" i],
+[data-quangthai-chip$=".rs" i] {
 	--th-file-x: -80px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".rb" i],
-		[data-pane-tab$=".rb" i],
-		[data-vcs-tree-file$=".rb" i],
-		[data-vcs-file$=".rb" i],
-		[data-quangthai-file$=".rb" i],
-		[data-quangthai-chip$=".rb" i]
-	) {
+[data-files-entry$=".rb" i],
+[data-pane-tab$=".rb" i],
+[data-vcs-tree-file$=".rb" i],
+[data-vcs-file$=".rb" i],
+[data-quangthai-file$=".rb" i],
+[data-quangthai-chip$=".rb" i] {
 	--th-file-x: -96px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".swift" i],
-		[data-pane-tab$=".swift" i],
-		[data-vcs-tree-file$=".swift" i],
-		[data-vcs-file$=".swift" i],
-		[data-quangthai-file$=".swift" i],
-		[data-quangthai-chip$=".swift" i]
-	) {
+[data-files-entry$=".swift" i],
+[data-pane-tab$=".swift" i],
+[data-vcs-tree-file$=".swift" i],
+[data-vcs-file$=".swift" i],
+[data-quangthai-file$=".swift" i],
+[data-quangthai-chip$=".swift" i] {
 	--th-file-x: -112px;
 	--th-file-y: -32px;
 }
 
-:is(
-		[data-files-entry$=".kt" i],
-		[data-pane-tab$=".kt" i],
-		[data-vcs-tree-file$=".kt" i],
-		[data-vcs-file$=".kt" i],
-		[data-quangthai-file$=".kt" i],
-		[data-quangthai-chip$=".kt" i],
-		[data-files-entry$=".kts" i],
-		[data-pane-tab$=".kts" i],
-		[data-vcs-tree-file$=".kts" i],
-		[data-vcs-file$=".kts" i],
-		[data-quangthai-file$=".kts" i],
-		[data-quangthai-chip$=".kts" i]
-	) {
+[data-files-entry$=".kt" i],
+[data-pane-tab$=".kt" i],
+[data-vcs-tree-file$=".kt" i],
+[data-vcs-file$=".kt" i],
+[data-quangthai-file$=".kt" i],
+[data-quangthai-chip$=".kt" i],
+[data-files-entry$=".kts" i],
+[data-pane-tab$=".kts" i],
+[data-vcs-tree-file$=".kts" i],
+[data-vcs-file$=".kts" i],
+[data-quangthai-file$=".kts" i],
+[data-quangthai-chip$=".kts" i] {
 	--th-file-x: 0px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".c" i],
-		[data-pane-tab$=".c" i],
-		[data-vcs-tree-file$=".c" i],
-		[data-vcs-file$=".c" i],
-		[data-quangthai-file$=".c" i],
-		[data-quangthai-chip$=".c" i],
-		[data-files-entry$=".h" i],
-		[data-pane-tab$=".h" i],
-		[data-vcs-tree-file$=".h" i],
-		[data-vcs-file$=".h" i],
-		[data-quangthai-file$=".h" i],
-		[data-quangthai-chip$=".h" i]
-	) {
+[data-files-entry$=".c" i],
+[data-pane-tab$=".c" i],
+[data-vcs-tree-file$=".c" i],
+[data-vcs-file$=".c" i],
+[data-quangthai-file$=".c" i],
+[data-quangthai-chip$=".c" i],
+[data-files-entry$=".h" i],
+[data-pane-tab$=".h" i],
+[data-vcs-tree-file$=".h" i],
+[data-vcs-file$=".h" i],
+[data-quangthai-file$=".h" i],
+[data-quangthai-chip$=".h" i] {
 	--th-file-x: -16px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".cpp" i],
-		[data-pane-tab$=".cpp" i],
-		[data-vcs-tree-file$=".cpp" i],
-		[data-vcs-file$=".cpp" i],
-		[data-quangthai-file$=".cpp" i],
-		[data-quangthai-chip$=".cpp" i],
-		[data-files-entry$=".cc" i],
-		[data-pane-tab$=".cc" i],
-		[data-vcs-tree-file$=".cc" i],
-		[data-vcs-file$=".cc" i],
-		[data-quangthai-file$=".cc" i],
-		[data-quangthai-chip$=".cc" i],
-		[data-files-entry$=".hpp" i],
-		[data-pane-tab$=".hpp" i],
-		[data-vcs-tree-file$=".hpp" i],
-		[data-vcs-file$=".hpp" i],
-		[data-quangthai-file$=".hpp" i],
-		[data-quangthai-chip$=".hpp" i]
-	) {
+[data-files-entry$=".cpp" i],
+[data-pane-tab$=".cpp" i],
+[data-vcs-tree-file$=".cpp" i],
+[data-vcs-file$=".cpp" i],
+[data-quangthai-file$=".cpp" i],
+[data-quangthai-chip$=".cpp" i],
+[data-files-entry$=".cc" i],
+[data-pane-tab$=".cc" i],
+[data-vcs-tree-file$=".cc" i],
+[data-vcs-file$=".cc" i],
+[data-quangthai-file$=".cc" i],
+[data-quangthai-chip$=".cc" i],
+[data-files-entry$=".hpp" i],
+[data-pane-tab$=".hpp" i],
+[data-vcs-tree-file$=".hpp" i],
+[data-vcs-file$=".hpp" i],
+[data-quangthai-file$=".hpp" i],
+[data-quangthai-chip$=".hpp" i] {
 	--th-file-x: -32px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".cs" i],
-		[data-pane-tab$=".cs" i],
-		[data-vcs-tree-file$=".cs" i],
-		[data-vcs-file$=".cs" i],
-		[data-quangthai-file$=".cs" i],
-		[data-quangthai-chip$=".cs" i]
-	) {
+[data-files-entry$=".cs" i],
+[data-pane-tab$=".cs" i],
+[data-vcs-tree-file$=".cs" i],
+[data-vcs-file$=".cs" i],
+[data-quangthai-file$=".cs" i],
+[data-quangthai-chip$=".cs" i] {
 	--th-file-x: -48px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".vue" i],
-		[data-pane-tab$=".vue" i],
-		[data-vcs-tree-file$=".vue" i],
-		[data-vcs-file$=".vue" i],
-		[data-quangthai-file$=".vue" i],
-		[data-quangthai-chip$=".vue" i]
-	) {
+[data-files-entry$=".vue" i],
+[data-pane-tab$=".vue" i],
+[data-vcs-tree-file$=".vue" i],
+[data-vcs-file$=".vue" i],
+[data-quangthai-file$=".vue" i],
+[data-quangthai-chip$=".vue" i] {
 	--th-file-x: -64px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".svelte" i],
-		[data-pane-tab$=".svelte" i],
-		[data-vcs-tree-file$=".svelte" i],
-		[data-vcs-file$=".svelte" i],
-		[data-quangthai-file$=".svelte" i],
-		[data-quangthai-chip$=".svelte" i]
-	) {
+[data-files-entry$=".svelte" i],
+[data-pane-tab$=".svelte" i],
+[data-vcs-tree-file$=".svelte" i],
+[data-vcs-file$=".svelte" i],
+[data-quangthai-file$=".svelte" i],
+[data-quangthai-chip$=".svelte" i] {
 	--th-file-x: -80px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".astro" i],
-		[data-pane-tab$=".astro" i],
-		[data-vcs-tree-file$=".astro" i],
-		[data-vcs-file$=".astro" i],
-		[data-quangthai-file$=".astro" i],
-		[data-quangthai-chip$=".astro" i]
-	) {
+[data-files-entry$=".astro" i],
+[data-pane-tab$=".astro" i],
+[data-vcs-tree-file$=".astro" i],
+[data-vcs-file$=".astro" i],
+[data-quangthai-file$=".astro" i],
+[data-quangthai-chip$=".astro" i] {
 	--th-file-x: -96px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".graphql" i],
-		[data-pane-tab$=".graphql" i],
-		[data-vcs-tree-file$=".graphql" i],
-		[data-vcs-file$=".graphql" i],
-		[data-quangthai-file$=".graphql" i],
-		[data-quangthai-chip$=".graphql" i],
-		[data-files-entry$=".gql" i],
-		[data-pane-tab$=".gql" i],
-		[data-vcs-tree-file$=".gql" i],
-		[data-vcs-file$=".gql" i],
-		[data-quangthai-file$=".gql" i],
-		[data-quangthai-chip$=".gql" i]
-	) {
+[data-files-entry$=".graphql" i],
+[data-pane-tab$=".graphql" i],
+[data-vcs-tree-file$=".graphql" i],
+[data-vcs-file$=".graphql" i],
+[data-quangthai-file$=".graphql" i],
+[data-quangthai-chip$=".graphql" i],
+[data-files-entry$=".gql" i],
+[data-pane-tab$=".gql" i],
+[data-vcs-tree-file$=".gql" i],
+[data-vcs-file$=".gql" i],
+[data-quangthai-file$=".gql" i],
+[data-quangthai-chip$=".gql" i] {
 	--th-file-x: -112px;
 	--th-file-y: -48px;
 }
 
-:is(
-		[data-files-entry$=".prisma" i],
-		[data-pane-tab$=".prisma" i],
-		[data-vcs-tree-file$=".prisma" i],
-		[data-vcs-file$=".prisma" i],
-		[data-quangthai-file$=".prisma" i],
-		[data-quangthai-chip$=".prisma" i]
-	) {
+[data-files-entry$=".prisma" i],
+[data-pane-tab$=".prisma" i],
+[data-vcs-tree-file$=".prisma" i],
+[data-vcs-file$=".prisma" i],
+[data-quangthai-file$=".prisma" i],
+[data-quangthai-chip$=".prisma" i] {
 	--th-file-x: 0px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry$=".tf" i],
-		[data-pane-tab$=".tf" i],
-		[data-vcs-tree-file$=".tf" i],
-		[data-vcs-file$=".tf" i],
-		[data-quangthai-file$=".tf" i],
-		[data-quangthai-chip$=".tf" i]
-	) {
+[data-files-entry$=".tf" i],
+[data-pane-tab$=".tf" i],
+[data-vcs-tree-file$=".tf" i],
+[data-vcs-file$=".tf" i],
+[data-quangthai-file$=".tf" i],
+[data-quangthai-chip$=".tf" i] {
 	--th-file-x: -16px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry$=".diff" i],
-		[data-pane-tab$=".diff" i],
-		[data-vcs-tree-file$=".diff" i],
-		[data-vcs-file$=".diff" i],
-		[data-quangthai-file$=".diff" i],
-		[data-quangthai-chip$=".diff" i],
-		[data-files-entry$=".patch" i],
-		[data-pane-tab$=".patch" i],
-		[data-vcs-tree-file$=".patch" i],
-		[data-vcs-file$=".patch" i],
-		[data-quangthai-file$=".patch" i],
-		[data-quangthai-chip$=".patch" i]
-	) {
+[data-files-entry$=".diff" i],
+[data-pane-tab$=".diff" i],
+[data-vcs-tree-file$=".diff" i],
+[data-vcs-file$=".diff" i],
+[data-quangthai-file$=".diff" i],
+[data-quangthai-chip$=".diff" i],
+[data-files-entry$=".patch" i],
+[data-pane-tab$=".patch" i],
+[data-vcs-tree-file$=".patch" i],
+[data-vcs-file$=".patch" i],
+[data-quangthai-file$=".patch" i],
+[data-quangthai-chip$=".patch" i] {
 	--th-file-x: -32px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry$=".test.js" i],
-		[data-pane-tab$=".test.js" i],
-		[data-vcs-tree-file$=".test.js" i],
-		[data-vcs-file$=".test.js" i],
-		[data-quangthai-file$=".test.js" i],
-		[data-quangthai-chip$=".test.js" i],
-		[data-files-entry$=".spec.js" i],
-		[data-pane-tab$=".spec.js" i],
-		[data-vcs-tree-file$=".spec.js" i],
-		[data-vcs-file$=".spec.js" i],
-		[data-quangthai-file$=".spec.js" i],
-		[data-quangthai-chip$=".spec.js" i],
-		[data-files-entry$=".test.mjs" i],
-		[data-pane-tab$=".test.mjs" i],
-		[data-vcs-tree-file$=".test.mjs" i],
-		[data-vcs-file$=".test.mjs" i],
-		[data-quangthai-file$=".test.mjs" i],
-		[data-quangthai-chip$=".test.mjs" i]
-	) {
+[data-files-entry$=".test.js" i],
+[data-pane-tab$=".test.js" i],
+[data-vcs-tree-file$=".test.js" i],
+[data-vcs-file$=".test.js" i],
+[data-quangthai-file$=".test.js" i],
+[data-quangthai-chip$=".test.js" i],
+[data-files-entry$=".spec.js" i],
+[data-pane-tab$=".spec.js" i],
+[data-vcs-tree-file$=".spec.js" i],
+[data-vcs-file$=".spec.js" i],
+[data-quangthai-file$=".spec.js" i],
+[data-quangthai-chip$=".spec.js" i],
+[data-files-entry$=".test.mjs" i],
+[data-pane-tab$=".test.mjs" i],
+[data-vcs-tree-file$=".test.mjs" i],
+[data-vcs-file$=".test.mjs" i],
+[data-quangthai-file$=".test.mjs" i],
+[data-quangthai-chip$=".test.mjs" i] {
 	--th-file-x: -48px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry$=".test.ts" i],
-		[data-pane-tab$=".test.ts" i],
-		[data-vcs-tree-file$=".test.ts" i],
-		[data-vcs-file$=".test.ts" i],
-		[data-quangthai-file$=".test.ts" i],
-		[data-quangthai-chip$=".test.ts" i],
-		[data-files-entry$=".spec.ts" i],
-		[data-pane-tab$=".spec.ts" i],
-		[data-vcs-tree-file$=".spec.ts" i],
-		[data-vcs-file$=".spec.ts" i],
-		[data-quangthai-file$=".spec.ts" i],
-		[data-quangthai-chip$=".spec.ts" i],
-		[data-files-entry$=".test.tsx" i],
-		[data-pane-tab$=".test.tsx" i],
-		[data-vcs-tree-file$=".test.tsx" i],
-		[data-vcs-file$=".test.tsx" i],
-		[data-quangthai-file$=".test.tsx" i],
-		[data-quangthai-chip$=".test.tsx" i],
-		[data-files-entry$=".spec.tsx" i],
-		[data-pane-tab$=".spec.tsx" i],
-		[data-vcs-tree-file$=".spec.tsx" i],
-		[data-vcs-file$=".spec.tsx" i],
-		[data-quangthai-file$=".spec.tsx" i],
-		[data-quangthai-chip$=".spec.tsx" i]
-	) {
+[data-files-entry$=".test.ts" i],
+[data-pane-tab$=".test.ts" i],
+[data-vcs-tree-file$=".test.ts" i],
+[data-vcs-file$=".test.ts" i],
+[data-quangthai-file$=".test.ts" i],
+[data-quangthai-chip$=".test.ts" i],
+[data-files-entry$=".spec.ts" i],
+[data-pane-tab$=".spec.ts" i],
+[data-vcs-tree-file$=".spec.ts" i],
+[data-vcs-file$=".spec.ts" i],
+[data-quangthai-file$=".spec.ts" i],
+[data-quangthai-chip$=".spec.ts" i],
+[data-files-entry$=".test.tsx" i],
+[data-pane-tab$=".test.tsx" i],
+[data-vcs-tree-file$=".test.tsx" i],
+[data-vcs-file$=".test.tsx" i],
+[data-quangthai-file$=".test.tsx" i],
+[data-quangthai-chip$=".test.tsx" i],
+[data-files-entry$=".spec.tsx" i],
+[data-pane-tab$=".spec.tsx" i],
+[data-vcs-tree-file$=".spec.tsx" i],
+[data-vcs-file$=".spec.tsx" i],
+[data-quangthai-file$=".spec.tsx" i],
+[data-quangthai-chip$=".spec.tsx" i] {
 	--th-file-x: -64px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry="package.json" i],
-		[data-pane-tab="package.json" i],
-		[data-pane-tab$="/package.json" i],
-		[data-vcs-tree-file="package.json" i],
-		[data-vcs-tree-file$="/package.json" i],
-		[data-vcs-file="package.json" i],
-		[data-vcs-file$="/package.json" i],
-		[data-quangthai-file="package.json" i],
-		[data-quangthai-file$="/package.json" i],
-		[data-quangthai-chip="package.json" i],
-		[data-quangthai-chip$="/package.json" i],
-		[data-files-entry="package-lock.json" i],
-		[data-pane-tab="package-lock.json" i],
-		[data-pane-tab$="/package-lock.json" i],
-		[data-vcs-tree-file="package-lock.json" i],
-		[data-vcs-tree-file$="/package-lock.json" i],
-		[data-vcs-file="package-lock.json" i],
-		[data-vcs-file$="/package-lock.json" i],
-		[data-quangthai-file="package-lock.json" i],
-		[data-quangthai-file$="/package-lock.json" i],
-		[data-quangthai-chip="package-lock.json" i],
-		[data-quangthai-chip$="/package-lock.json" i],
-		[data-files-entry=".npmrc" i],
-		[data-pane-tab=".npmrc" i],
-		[data-pane-tab$="/.npmrc" i],
-		[data-vcs-tree-file=".npmrc" i],
-		[data-vcs-tree-file$="/.npmrc" i],
-		[data-vcs-file=".npmrc" i],
-		[data-vcs-file$="/.npmrc" i],
-		[data-quangthai-file=".npmrc" i],
-		[data-quangthai-file$="/.npmrc" i],
-		[data-quangthai-chip=".npmrc" i],
-		[data-quangthai-chip$="/.npmrc" i]
-	) {
+[data-files-entry="package.json" i],
+[data-pane-tab="package.json" i],
+[data-pane-tab$="/package.json" i],
+[data-vcs-tree-file="package.json" i],
+[data-vcs-tree-file$="/package.json" i],
+[data-vcs-file="package.json" i],
+[data-vcs-file$="/package.json" i],
+[data-quangthai-file="package.json" i],
+[data-quangthai-file$="/package.json" i],
+[data-quangthai-chip="package.json" i],
+[data-quangthai-chip$="/package.json" i],
+[data-files-entry="package-lock.json" i],
+[data-pane-tab="package-lock.json" i],
+[data-pane-tab$="/package-lock.json" i],
+[data-vcs-tree-file="package-lock.json" i],
+[data-vcs-tree-file$="/package-lock.json" i],
+[data-vcs-file="package-lock.json" i],
+[data-vcs-file$="/package-lock.json" i],
+[data-quangthai-file="package-lock.json" i],
+[data-quangthai-file$="/package-lock.json" i],
+[data-quangthai-chip="package-lock.json" i],
+[data-quangthai-chip$="/package-lock.json" i],
+[data-files-entry=".npmrc" i],
+[data-pane-tab=".npmrc" i],
+[data-pane-tab$="/.npmrc" i],
+[data-vcs-tree-file=".npmrc" i],
+[data-vcs-tree-file$="/.npmrc" i],
+[data-vcs-file=".npmrc" i],
+[data-vcs-file$="/.npmrc" i],
+[data-quangthai-file=".npmrc" i],
+[data-quangthai-file$="/.npmrc" i],
+[data-quangthai-chip=".npmrc" i],
+[data-quangthai-chip$="/.npmrc" i] {
 	--th-file-x: -80px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry=".gitignore" i],
-		[data-pane-tab=".gitignore" i],
-		[data-pane-tab$="/.gitignore" i],
-		[data-vcs-tree-file=".gitignore" i],
-		[data-vcs-tree-file$="/.gitignore" i],
-		[data-vcs-file=".gitignore" i],
-		[data-vcs-file$="/.gitignore" i],
-		[data-quangthai-file=".gitignore" i],
-		[data-quangthai-file$="/.gitignore" i],
-		[data-quangthai-chip=".gitignore" i],
-		[data-quangthai-chip$="/.gitignore" i],
-		[data-files-entry=".gitattributes" i],
-		[data-pane-tab=".gitattributes" i],
-		[data-pane-tab$="/.gitattributes" i],
-		[data-vcs-tree-file=".gitattributes" i],
-		[data-vcs-tree-file$="/.gitattributes" i],
-		[data-vcs-file=".gitattributes" i],
-		[data-vcs-file$="/.gitattributes" i],
-		[data-quangthai-file=".gitattributes" i],
-		[data-quangthai-file$="/.gitattributes" i],
-		[data-quangthai-chip=".gitattributes" i],
-		[data-quangthai-chip$="/.gitattributes" i],
-		[data-files-entry=".gitmodules" i],
-		[data-pane-tab=".gitmodules" i],
-		[data-pane-tab$="/.gitmodules" i],
-		[data-vcs-tree-file=".gitmodules" i],
-		[data-vcs-tree-file$="/.gitmodules" i],
-		[data-vcs-file=".gitmodules" i],
-		[data-vcs-file$="/.gitmodules" i],
-		[data-quangthai-file=".gitmodules" i],
-		[data-quangthai-file$="/.gitmodules" i],
-		[data-quangthai-chip=".gitmodules" i],
-		[data-quangthai-chip$="/.gitmodules" i]
-	) {
+[data-files-entry=".gitignore" i],
+[data-pane-tab=".gitignore" i],
+[data-pane-tab$="/.gitignore" i],
+[data-vcs-tree-file=".gitignore" i],
+[data-vcs-tree-file$="/.gitignore" i],
+[data-vcs-file=".gitignore" i],
+[data-vcs-file$="/.gitignore" i],
+[data-quangthai-file=".gitignore" i],
+[data-quangthai-file$="/.gitignore" i],
+[data-quangthai-chip=".gitignore" i],
+[data-quangthai-chip$="/.gitignore" i],
+[data-files-entry=".gitattributes" i],
+[data-pane-tab=".gitattributes" i],
+[data-pane-tab$="/.gitattributes" i],
+[data-vcs-tree-file=".gitattributes" i],
+[data-vcs-tree-file$="/.gitattributes" i],
+[data-vcs-file=".gitattributes" i],
+[data-vcs-file$="/.gitattributes" i],
+[data-quangthai-file=".gitattributes" i],
+[data-quangthai-file$="/.gitattributes" i],
+[data-quangthai-chip=".gitattributes" i],
+[data-quangthai-chip$="/.gitattributes" i],
+[data-files-entry=".gitmodules" i],
+[data-pane-tab=".gitmodules" i],
+[data-pane-tab$="/.gitmodules" i],
+[data-vcs-tree-file=".gitmodules" i],
+[data-vcs-tree-file$="/.gitmodules" i],
+[data-vcs-file=".gitmodules" i],
+[data-vcs-file$="/.gitmodules" i],
+[data-quangthai-file=".gitmodules" i],
+[data-quangthai-file$="/.gitmodules" i],
+[data-quangthai-chip=".gitmodules" i],
+[data-quangthai-chip$="/.gitmodules" i] {
 	--th-file-x: -96px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry="Dockerfile" i],
-		[data-pane-tab="Dockerfile" i],
-		[data-pane-tab$="/Dockerfile" i],
-		[data-vcs-tree-file="Dockerfile" i],
-		[data-vcs-tree-file$="/Dockerfile" i],
-		[data-vcs-file="Dockerfile" i],
-		[data-vcs-file$="/Dockerfile" i],
-		[data-quangthai-file="Dockerfile" i],
-		[data-quangthai-file$="/Dockerfile" i],
-		[data-quangthai-chip="Dockerfile" i],
-		[data-quangthai-chip$="/Dockerfile" i],
-		[data-files-entry=".dockerignore" i],
-		[data-pane-tab=".dockerignore" i],
-		[data-pane-tab$="/.dockerignore" i],
-		[data-vcs-tree-file=".dockerignore" i],
-		[data-vcs-tree-file$="/.dockerignore" i],
-		[data-vcs-file=".dockerignore" i],
-		[data-vcs-file$="/.dockerignore" i],
-		[data-quangthai-file=".dockerignore" i],
-		[data-quangthai-file$="/.dockerignore" i],
-		[data-quangthai-chip=".dockerignore" i],
-		[data-quangthai-chip$="/.dockerignore" i],
-		[data-files-entry="docker-compose.yml" i],
-		[data-pane-tab="docker-compose.yml" i],
-		[data-pane-tab$="/docker-compose.yml" i],
-		[data-vcs-tree-file="docker-compose.yml" i],
-		[data-vcs-tree-file$="/docker-compose.yml" i],
-		[data-vcs-file="docker-compose.yml" i],
-		[data-vcs-file$="/docker-compose.yml" i],
-		[data-quangthai-file="docker-compose.yml" i],
-		[data-quangthai-file$="/docker-compose.yml" i],
-		[data-quangthai-chip="docker-compose.yml" i],
-		[data-quangthai-chip$="/docker-compose.yml" i],
-		[data-files-entry="docker-compose.yaml" i],
-		[data-pane-tab="docker-compose.yaml" i],
-		[data-pane-tab$="/docker-compose.yaml" i],
-		[data-vcs-tree-file="docker-compose.yaml" i],
-		[data-vcs-tree-file$="/docker-compose.yaml" i],
-		[data-vcs-file="docker-compose.yaml" i],
-		[data-vcs-file$="/docker-compose.yaml" i],
-		[data-quangthai-file="docker-compose.yaml" i],
-		[data-quangthai-file$="/docker-compose.yaml" i],
-		[data-quangthai-chip="docker-compose.yaml" i],
-		[data-quangthai-chip$="/docker-compose.yaml" i],
-		[data-files-entry="compose.yml" i],
-		[data-pane-tab="compose.yml" i],
-		[data-pane-tab$="/compose.yml" i],
-		[data-vcs-tree-file="compose.yml" i],
-		[data-vcs-tree-file$="/compose.yml" i],
-		[data-vcs-file="compose.yml" i],
-		[data-vcs-file$="/compose.yml" i],
-		[data-quangthai-file="compose.yml" i],
-		[data-quangthai-file$="/compose.yml" i],
-		[data-quangthai-chip="compose.yml" i],
-		[data-quangthai-chip$="/compose.yml" i],
-		[data-files-entry="compose.yaml" i],
-		[data-pane-tab="compose.yaml" i],
-		[data-pane-tab$="/compose.yaml" i],
-		[data-vcs-tree-file="compose.yaml" i],
-		[data-vcs-tree-file$="/compose.yaml" i],
-		[data-vcs-file="compose.yaml" i],
-		[data-vcs-file$="/compose.yaml" i],
-		[data-quangthai-file="compose.yaml" i],
-		[data-quangthai-file$="/compose.yaml" i],
-		[data-quangthai-chip="compose.yaml" i],
-		[data-quangthai-chip$="/compose.yaml" i]
-	) {
+[data-files-entry="Dockerfile" i],
+[data-pane-tab="Dockerfile" i],
+[data-pane-tab$="/Dockerfile" i],
+[data-vcs-tree-file="Dockerfile" i],
+[data-vcs-tree-file$="/Dockerfile" i],
+[data-vcs-file="Dockerfile" i],
+[data-vcs-file$="/Dockerfile" i],
+[data-quangthai-file="Dockerfile" i],
+[data-quangthai-file$="/Dockerfile" i],
+[data-quangthai-chip="Dockerfile" i],
+[data-quangthai-chip$="/Dockerfile" i],
+[data-files-entry=".dockerignore" i],
+[data-pane-tab=".dockerignore" i],
+[data-pane-tab$="/.dockerignore" i],
+[data-vcs-tree-file=".dockerignore" i],
+[data-vcs-tree-file$="/.dockerignore" i],
+[data-vcs-file=".dockerignore" i],
+[data-vcs-file$="/.dockerignore" i],
+[data-quangthai-file=".dockerignore" i],
+[data-quangthai-file$="/.dockerignore" i],
+[data-quangthai-chip=".dockerignore" i],
+[data-quangthai-chip$="/.dockerignore" i],
+[data-files-entry="docker-compose.yml" i],
+[data-pane-tab="docker-compose.yml" i],
+[data-pane-tab$="/docker-compose.yml" i],
+[data-vcs-tree-file="docker-compose.yml" i],
+[data-vcs-tree-file$="/docker-compose.yml" i],
+[data-vcs-file="docker-compose.yml" i],
+[data-vcs-file$="/docker-compose.yml" i],
+[data-quangthai-file="docker-compose.yml" i],
+[data-quangthai-file$="/docker-compose.yml" i],
+[data-quangthai-chip="docker-compose.yml" i],
+[data-quangthai-chip$="/docker-compose.yml" i],
+[data-files-entry="docker-compose.yaml" i],
+[data-pane-tab="docker-compose.yaml" i],
+[data-pane-tab$="/docker-compose.yaml" i],
+[data-vcs-tree-file="docker-compose.yaml" i],
+[data-vcs-tree-file$="/docker-compose.yaml" i],
+[data-vcs-file="docker-compose.yaml" i],
+[data-vcs-file$="/docker-compose.yaml" i],
+[data-quangthai-file="docker-compose.yaml" i],
+[data-quangthai-file$="/docker-compose.yaml" i],
+[data-quangthai-chip="docker-compose.yaml" i],
+[data-quangthai-chip$="/docker-compose.yaml" i],
+[data-files-entry="compose.yml" i],
+[data-pane-tab="compose.yml" i],
+[data-pane-tab$="/compose.yml" i],
+[data-vcs-tree-file="compose.yml" i],
+[data-vcs-tree-file$="/compose.yml" i],
+[data-vcs-file="compose.yml" i],
+[data-vcs-file$="/compose.yml" i],
+[data-quangthai-file="compose.yml" i],
+[data-quangthai-file$="/compose.yml" i],
+[data-quangthai-chip="compose.yml" i],
+[data-quangthai-chip$="/compose.yml" i],
+[data-files-entry="compose.yaml" i],
+[data-pane-tab="compose.yaml" i],
+[data-pane-tab$="/compose.yaml" i],
+[data-vcs-tree-file="compose.yaml" i],
+[data-vcs-tree-file$="/compose.yaml" i],
+[data-vcs-file="compose.yaml" i],
+[data-vcs-file$="/compose.yaml" i],
+[data-quangthai-file="compose.yaml" i],
+[data-quangthai-file$="/compose.yaml" i],
+[data-quangthai-chip="compose.yaml" i],
+[data-quangthai-chip$="/compose.yaml" i] {
 	--th-file-x: -112px;
 	--th-file-y: -64px;
 }
 
-:is(
-		[data-files-entry="biome.json" i],
-		[data-pane-tab="biome.json" i],
-		[data-pane-tab$="/biome.json" i],
-		[data-vcs-tree-file="biome.json" i],
-		[data-vcs-tree-file$="/biome.json" i],
-		[data-vcs-file="biome.json" i],
-		[data-vcs-file$="/biome.json" i],
-		[data-quangthai-file="biome.json" i],
-		[data-quangthai-file$="/biome.json" i],
-		[data-quangthai-chip="biome.json" i],
-		[data-quangthai-chip$="/biome.json" i]
-	) {
+[data-files-entry="biome.json" i],
+[data-pane-tab="biome.json" i],
+[data-pane-tab$="/biome.json" i],
+[data-vcs-tree-file="biome.json" i],
+[data-vcs-tree-file$="/biome.json" i],
+[data-vcs-file="biome.json" i],
+[data-vcs-file$="/biome.json" i],
+[data-quangthai-file="biome.json" i],
+[data-quangthai-file$="/biome.json" i],
+[data-quangthai-chip="biome.json" i],
+[data-quangthai-chip$="/biome.json" i] {
 	--th-file-x: 0px;
 	--th-file-y: -80px;
 }
 
-:is(
-		[data-files-entry="AGENTS.md" i],
-		[data-pane-tab="AGENTS.md" i],
-		[data-pane-tab$="/AGENTS.md" i],
-		[data-vcs-tree-file="AGENTS.md" i],
-		[data-vcs-tree-file$="/AGENTS.md" i],
-		[data-vcs-file="AGENTS.md" i],
-		[data-vcs-file$="/AGENTS.md" i],
-		[data-quangthai-file="AGENTS.md" i],
-		[data-quangthai-file$="/AGENTS.md" i],
-		[data-quangthai-chip="AGENTS.md" i],
-		[data-quangthai-chip$="/AGENTS.md" i]
-	) {
+[data-files-entry="AGENTS.md" i],
+[data-pane-tab="AGENTS.md" i],
+[data-pane-tab$="/AGENTS.md" i],
+[data-vcs-tree-file="AGENTS.md" i],
+[data-vcs-tree-file$="/AGENTS.md" i],
+[data-vcs-file="AGENTS.md" i],
+[data-vcs-file$="/AGENTS.md" i],
+[data-quangthai-file="AGENTS.md" i],
+[data-quangthai-file$="/AGENTS.md" i],
+[data-quangthai-chip="AGENTS.md" i],
+[data-quangthai-chip$="/AGENTS.md" i] {
 	--th-file-x: -16px;
 	--th-file-y: -80px;
 }
 
-:is(
-		[data-files-entry="CLAUDE.md" i],
-		[data-pane-tab="CLAUDE.md" i],
-		[data-pane-tab$="/CLAUDE.md" i],
-		[data-vcs-tree-file="CLAUDE.md" i],
-		[data-vcs-tree-file$="/CLAUDE.md" i],
-		[data-vcs-file="CLAUDE.md" i],
-		[data-vcs-file$="/CLAUDE.md" i],
-		[data-quangthai-file="CLAUDE.md" i],
-		[data-quangthai-file$="/CLAUDE.md" i],
-		[data-quangthai-chip="CLAUDE.md" i],
-		[data-quangthai-chip$="/CLAUDE.md" i]
-	) {
+[data-files-entry="CLAUDE.md" i],
+[data-pane-tab="CLAUDE.md" i],
+[data-pane-tab$="/CLAUDE.md" i],
+[data-vcs-tree-file="CLAUDE.md" i],
+[data-vcs-tree-file$="/CLAUDE.md" i],
+[data-vcs-file="CLAUDE.md" i],
+[data-vcs-file$="/CLAUDE.md" i],
+[data-quangthai-file="CLAUDE.md" i],
+[data-quangthai-file$="/CLAUDE.md" i],
+[data-quangthai-chip="CLAUDE.md" i],
+[data-quangthai-chip$="/CLAUDE.md" i] {
 	--th-file-x: -32px;
 	--th-file-y: -80px;
 }
 
-:is(
-		[data-files-entry="vite.config.js" i],
-		[data-pane-tab="vite.config.js" i],
-		[data-pane-tab$="/vite.config.js" i],
-		[data-vcs-tree-file="vite.config.js" i],
-		[data-vcs-tree-file$="/vite.config.js" i],
-		[data-vcs-file="vite.config.js" i],
-		[data-vcs-file$="/vite.config.js" i],
-		[data-quangthai-file="vite.config.js" i],
-		[data-quangthai-file$="/vite.config.js" i],
-		[data-quangthai-chip="vite.config.js" i],
-		[data-quangthai-chip$="/vite.config.js" i],
-		[data-files-entry="vite.config.ts" i],
-		[data-pane-tab="vite.config.ts" i],
-		[data-pane-tab$="/vite.config.ts" i],
-		[data-vcs-tree-file="vite.config.ts" i],
-		[data-vcs-tree-file$="/vite.config.ts" i],
-		[data-vcs-file="vite.config.ts" i],
-		[data-vcs-file$="/vite.config.ts" i],
-		[data-quangthai-file="vite.config.ts" i],
-		[data-quangthai-file$="/vite.config.ts" i],
-		[data-quangthai-chip="vite.config.ts" i],
-		[data-quangthai-chip$="/vite.config.ts" i]
-	) {
+[data-files-entry="vite.config.js" i],
+[data-pane-tab="vite.config.js" i],
+[data-pane-tab$="/vite.config.js" i],
+[data-vcs-tree-file="vite.config.js" i],
+[data-vcs-tree-file$="/vite.config.js" i],
+[data-vcs-file="vite.config.js" i],
+[data-vcs-file$="/vite.config.js" i],
+[data-quangthai-file="vite.config.js" i],
+[data-quangthai-file$="/vite.config.js" i],
+[data-quangthai-chip="vite.config.js" i],
+[data-quangthai-chip$="/vite.config.js" i],
+[data-files-entry="vite.config.ts" i],
+[data-pane-tab="vite.config.ts" i],
+[data-pane-tab$="/vite.config.ts" i],
+[data-vcs-tree-file="vite.config.ts" i],
+[data-vcs-tree-file$="/vite.config.ts" i],
+[data-vcs-file="vite.config.ts" i],
+[data-vcs-file$="/vite.config.ts" i],
+[data-quangthai-file="vite.config.ts" i],
+[data-quangthai-file$="/vite.config.ts" i],
+[data-quangthai-chip="vite.config.ts" i],
+[data-quangthai-chip$="/vite.config.ts" i] {
 	--th-file-x: -48px;
 	--th-file-y: -80px;
 }
 
-:is(
-		[data-files-entry="tailwind.config.js" i],
-		[data-pane-tab="tailwind.config.js" i],
-		[data-pane-tab$="/tailwind.config.js" i],
-		[data-vcs-tree-file="tailwind.config.js" i],
-		[data-vcs-tree-file$="/tailwind.config.js" i],
-		[data-vcs-file="tailwind.config.js" i],
-		[data-vcs-file$="/tailwind.config.js" i],
-		[data-quangthai-file="tailwind.config.js" i],
-		[data-quangthai-file$="/tailwind.config.js" i],
-		[data-quangthai-chip="tailwind.config.js" i],
-		[data-quangthai-chip$="/tailwind.config.js" i],
-		[data-files-entry="tailwind.config.ts" i],
-		[data-pane-tab="tailwind.config.ts" i],
-		[data-pane-tab$="/tailwind.config.ts" i],
-		[data-vcs-tree-file="tailwind.config.ts" i],
-		[data-vcs-tree-file$="/tailwind.config.ts" i],
-		[data-vcs-file="tailwind.config.ts" i],
-		[data-vcs-file$="/tailwind.config.ts" i],
-		[data-quangthai-file="tailwind.config.ts" i],
-		[data-quangthai-file$="/tailwind.config.ts" i],
-		[data-quangthai-chip="tailwind.config.ts" i],
-		[data-quangthai-chip$="/tailwind.config.ts" i]
-	) {
+[data-files-entry="tailwind.config.js" i],
+[data-pane-tab="tailwind.config.js" i],
+[data-pane-tab$="/tailwind.config.js" i],
+[data-vcs-tree-file="tailwind.config.js" i],
+[data-vcs-tree-file$="/tailwind.config.js" i],
+[data-vcs-file="tailwind.config.js" i],
+[data-vcs-file$="/tailwind.config.js" i],
+[data-quangthai-file="tailwind.config.js" i],
+[data-quangthai-file$="/tailwind.config.js" i],
+[data-quangthai-chip="tailwind.config.js" i],
+[data-quangthai-chip$="/tailwind.config.js" i],
+[data-files-entry="tailwind.config.ts" i],
+[data-pane-tab="tailwind.config.ts" i],
+[data-pane-tab$="/tailwind.config.ts" i],
+[data-vcs-tree-file="tailwind.config.ts" i],
+[data-vcs-tree-file$="/tailwind.config.ts" i],
+[data-vcs-file="tailwind.config.ts" i],
+[data-vcs-file$="/tailwind.config.ts" i],
+[data-quangthai-file="tailwind.config.ts" i],
+[data-quangthai-file$="/tailwind.config.ts" i],
+[data-quangthai-chip="tailwind.config.ts" i],
+[data-quangthai-chip$="/tailwind.config.ts" i] {
 	--th-file-x: -64px;
 	--th-file-y: -80px;
 }
 
-:is(
-		[data-files-entry="pnpm-lock.yaml" i],
-		[data-pane-tab="pnpm-lock.yaml" i],
-		[data-pane-tab$="/pnpm-lock.yaml" i],
-		[data-vcs-tree-file="pnpm-lock.yaml" i],
-		[data-vcs-tree-file$="/pnpm-lock.yaml" i],
-		[data-vcs-file="pnpm-lock.yaml" i],
-		[data-vcs-file$="/pnpm-lock.yaml" i],
-		[data-quangthai-file="pnpm-lock.yaml" i],
-		[data-quangthai-file$="/pnpm-lock.yaml" i],
-		[data-quangthai-chip="pnpm-lock.yaml" i],
-		[data-quangthai-chip$="/pnpm-lock.yaml" i]
-	) {
+[data-files-entry="pnpm-lock.yaml" i],
+[data-pane-tab="pnpm-lock.yaml" i],
+[data-pane-tab$="/pnpm-lock.yaml" i],
+[data-vcs-tree-file="pnpm-lock.yaml" i],
+[data-vcs-tree-file$="/pnpm-lock.yaml" i],
+[data-vcs-file="pnpm-lock.yaml" i],
+[data-vcs-file$="/pnpm-lock.yaml" i],
+[data-quangthai-file="pnpm-lock.yaml" i],
+[data-quangthai-file$="/pnpm-lock.yaml" i],
+[data-quangthai-chip="pnpm-lock.yaml" i],
+[data-quangthai-chip$="/pnpm-lock.yaml" i] {
 	--th-file-x: -80px;
 	--th-file-y: -80px;
 }

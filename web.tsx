@@ -113,7 +113,10 @@ export default defineFacet((_host, self) => {
 			namespace: "pi.things.page",
 			locale: "en",
 			override: true,
-			messages: { newIn: (name: string) => (name.length > 32 ? "New thing here" : `New in ${name}`) },
+			messages: {
+				newIn: (name: string) => (name.length > 32 ? "New thing here" : `New in ${name}`),
+				moveTitle: (name: string) => (name.length > 32 ? `Move “${name.slice(0, 32).trimEnd()}…”` : `Move ${name}`),
+			},
 		},
 		// Share's note on what a session's agent may do to others, in one breath Pi's own.
 		{
