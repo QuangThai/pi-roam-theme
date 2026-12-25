@@ -33,6 +33,11 @@ export const messages = themePlugin.messages({
 		codeGroup: "Text and code",
 		pixels: (size: number) => `${size} px`,
 		showAll: (count: number) => `Show all ${count} files`,
+		notOpen: "In this session, not open",
+		notAvailableWhy: "It may have been deleted, or it isn't shared with you.",
+		goHome: "Go to the home page",
+		tryAgain: "Try again",
+		changeModel: "Change model",
 	},
 	de: {
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
@@ -66,5 +71,10 @@ export const messages = themePlugin.messages({
 		codeGroup: "Text und Code",
 		pixels: (size: number) => `${size} px`,
 		showAll: (count: number) => `Alle ${count} Dateien anzeigen`,
+		notOpen: "In dieser Sitzung, nicht geöffnet",
+		notAvailableWhy: "Vielleicht wurde es gelöscht, oder es ist nicht mit dir geteilt.",
+		goHome: "Zur Startseite",
+		tryAgain: "Erneut versuchen",
+		changeModel: "Modell wechseln",
 	},
 });

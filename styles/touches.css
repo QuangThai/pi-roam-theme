@@ -965,6 +965,40 @@ body * {
 	min-inline-size: 0;
 }
 
+[data-suggestion] > [data-quangthai-twice] {
+	display: none;
+}
+
+/* The word over the things of a session that aren't open, in the menu of a + (session-bar/not-open-word.ts). */
+[data-quangthai-not-open] {
+	padding: 0.25rem 0.5rem;
+	color: var(--th-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1rem;
+	list-style: none;
+}
+
+/* On a phone, over its rows' icons. */
+li[data-quangthai-not-open] {
+	padding: 0.625rem 1rem 0.375rem;
+}
+
+/* What a page that has only "Not available" says more, and its way out (page/way-home.tsx). */
+[data-quangthai-way-home] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	color: var(--th-muted);
+	text-align: center;
+	text-wrap: balance;
+
+	& > p {
+		margin: 0;
+	}
+}
+
 /* A group's name over its rows is a label, in the composer's lists and in Search as in the sidebar. */
 @media (min-width: 48rem) {
 	[data-suggestion-group] > div:first-child:not([role]),

@@ -35,3 +35,24 @@ function tell(records: readonly MutationRecord[]): void {
 	for (const { selector, changed } of [...watchers])
 		if (elements.some((element) => element.matches(selector) || element.querySelector(selector) !== null)) changed();
 }
+
+/**
+ * Calls `changed` with the elements `selector` matches, now and after each change of what is in them (a list whose rows
+ * keep their place while their words change with each letter typed), until what this returns is called.
+ */
+export function watchWithin(selector: string, changed: (found: NodeListOf<Element>) => void): () => void {
+	const look = () => changed(document.querySelectorAll(selector));
+	const within = new MutationObserver(look);
+	const find = () => {
+		within.disconnect();
+		for (const element of document.querySelectorAll(selector))
+			within.observe(element, { characterData: true, childList: true, subtree: true });
+		look();
+	};
+	find();
+	const stop = watchFor(selector, find);
+	return () => {
+		stop();
+		within.disconnect();
+	};
+}
