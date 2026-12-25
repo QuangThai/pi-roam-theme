@@ -222,13 +222,50 @@ body * {
 }
 
 /*
- * One left edge for every name: a session with nothing before it (loose, pinned) leaves the icons' column empty. A level
- * lists its sessions before its places, so a loose one is never read as the place's above it.
+ * What the tree holds, told apart: first the sessions of no project, then the projects, each under a word of its own as
+ * Pinned and Bots have theirs. The tree is Pi's and knows best which rows it shows (pinned ones it leaves out), so the
+ * words stand before the first row of each, not over it. A session starts where its label does (Pi's own indent), so a
+ * project's, under the project's name, are read as its.
  */
-[data-coding-rail]
-	li:is([data-coding-item-of="session"], [data-coding-pinned-item])
-	> div:has(> :is([data-coding-row], [data-coding-thing])):not(:has(> [data-coding-fold])) {
-	padding-inline-start: calc(var(--rail-row-start) + max(var(--rail-depth, 0), 1) * var(--rail-step, 0px));
+[data-coding-places]
+	> [data-coding-level]
+	> ul
+	> [data-coding-item-of="session"]:not([data-coding-item-of="session"] ~ *),
+[data-coding-places] > [data-coding-level] > ul > [data-coding-item-of="place"]:not([data-coding-item-of="place"] ~ *) {
+	&::before {
+		display: flex;
+		align-items: center;
+		min-block-size: 1.75rem;
+		padding-inline: var(--rail-row-start);
+		color: var(--semantic-color-text-secondary);
+		font: var(--semantic-typography-ui-tertiary);
+		content: "Projects";
+	}
+
+	&[data-coding-item-of="session"]::before {
+		content: "Sessions";
+	}
+
+	&:lang(de)::before {
+		content: "Projekte";
+	}
+
+	&[data-coding-item-of="session"]:lang(de)::before {
+		content: "Sitzungen";
+	}
+
+	&:not(:first-child) {
+		margin-block-start: 0.75rem;
+	}
+}
+
+/* An open project ends before the next one starts, and the last one before Archive. */
+[data-coding-rail] [data-coding-item-of="place"]:has(> div > [data-coding-fold][aria-expanded="true"]) + li {
+	margin-block-start: 0.5rem;
+}
+
+[data-coding-level] > ul:has(> li) + [data-coding-archive] {
+	margin-block-start: 0.75rem;
 }
 
 /* Icons that wait to be needed are quiet, and come forward when pointed at. */

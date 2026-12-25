@@ -3,7 +3,7 @@
 ## [0.1.0] - unreleased
 
 - Colours, type, corners and control sizes, in light and dark.
-- The sidebar: a Bots group, a Projects label, New as a button, places above their sessions in weight.
+- The sidebar: a Bots group, sessions of no project and projects each under a label, New as a button, places above their sessions in weight.
 - Inter and JetBrains Mono, 16px icons, one type and spacing scale; messages, Markdown and the composer drawn anew.
 - Lucide's icons; settings lists as cards.
 - Changes, terminals, error notices and attached files in the same look.

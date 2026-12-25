@@ -18,7 +18,7 @@ import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
-import { Bots, ProjectsLabel } from "./sidebar/bots.tsx";
+import { Bots } from "./sidebar/bots.tsx";
 import { CodeFont, CodeSize, TerminalSize, TextSize } from "./settings/code-type.ts";
 import {
 	CodeFontPicker,
@@ -122,8 +122,5 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SearchKey);
 	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
 	// After Pinned (10), before the places (50).
-	self.contribute(CodingRailSections, [
-		{ slot: "body", part: themePlugin.id("bots"), order: 20, component: Bots },
-		{ slot: "body", part: themePlugin.id("projects"), order: 49, component: ProjectsLabel },
-	]);
+	self.contribute(CodingRailSections, [{ slot: "body", part: themePlugin.id("bots"), order: 20, component: Bots }]);
 });

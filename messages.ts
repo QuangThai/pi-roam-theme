@@ -4,7 +4,6 @@ import { themePlugin } from "./plugin.ts";
 export const messages = themePlugin.messages({
 	en: {
 		bots: "Bots",
-		projects: "Projects",
 		changedFiles: (count: number) => (count === 1 ? "1 file changed" : `${count} files changed`),
 		openChanges: "View changes",
 		terminal: "Terminal",
@@ -26,7 +25,6 @@ export const messages = themePlugin.messages({
 	},
 	de: {
 		bots: "Bots",
-		projects: "Projekte",
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
 		openChanges: "Änderungen ansehen",
 		terminal: "Terminal",

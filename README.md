@@ -73,7 +73,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `bots.tsx` | The sidebar's Bots group (any thing whose kind is named `<plugin>.bot`, in Pi or a place right below it) and the Projects label. |
+| `bots.tsx` | The sidebar's Bots group (any thing whose kind is named `<plugin>.bot`, in Pi or a place right below it). |
 | `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
 | `search-key.tsx` | The key of Search (Ctrl+K, or the person's own) at the end of its row. |
 | `waiting.tsx`, `waiting-sessions.ts` | "Needs you" on the sidebar's sessions with a request the reader can answer, read from the Inbox (its newest 100). |

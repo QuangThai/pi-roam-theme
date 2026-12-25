@@ -1,11 +1,11 @@
-// The sidebar's two groups of this theme's: Projects, a label over Pi's own tree, and Bots, every bot living in Pi itself or in one of its places, one press away. Pi lists a bot as
+// The sidebar's group of this theme's: Bots, every bot living in Pi itself or in one of its places, one press away. Pi lists a bot as
 // configuration, among a place's other things, which its sidebar hides until "Show all things" is on.
 //
 // A bot is a thing whose kind is named `<plugin>.bot` (`piroam.slack.bot`, …), so this names no plugin. Rows are Pi's
 // own (`RailRowView`), with their link, menu and drag; the end of each says which place it lives in. A place below
 // another place is not looked into: each place looked into is one more listing the page keeps open.
 
-import { SideNavigation, Text } from "@earendil-works/elanor-react";
+import { SideNavigation } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, type RailRow, RailRowView } from "@earendil-works/pi-roam/v1/web/coding";
@@ -47,14 +47,6 @@ export function Bots({ root, model }: { readonly root: WorkspaceId; readonly mod
 			</SideNavigation.Group>
 		</SideNavigation.Root>
 	);
-}
-
-/** The label over Pi's tree, once it has a place or a session: Archive alone needs none. */
-export function ProjectsLabel({ root, model }: { readonly root: WorkspaceId; readonly model: RailModel }) {
-	const { t } = useMessages(messages);
-	const answer = model.source.useLevel(root, model.rootPath);
-	if (answer.kind !== "ready" || (answer.value.children ?? []).length === 0) return null;
-	return <Text className={`${styles.label} ${styles.projects}`}>{t("projects")}</Text>;
 }
 
 /** The bots living in `workspace`, `place` its name (none for Pi itself). */
