@@ -204,9 +204,9 @@
 	}
 
 	[data-main-foot] {
-		--th-shift: clamp(0px, (100cqi - 50rem) / 2, 0.3125rem);
+		--th-shift: clamp(0px, (100cqi - 50rem) / 2, var(--quangthai-bar, 0.625rem) / 2);
 
-		margin-inline: calc(-1 * var(--th-shift)) calc(0.625rem - var(--th-shift));
+		margin-inline: calc(-1 * var(--th-shift)) calc(var(--quangthai-bar, 0.625rem) - var(--th-shift));
 	}
 
 	@container (inline-size > 51.25rem) {

@@ -76,3 +76,5 @@
 - Changes has one sign everywhere; its refresh is within reach in the narrowest pane, and phones keep a file's name before its folder.
 - Tab walks the top bar in the order it is seen, on a phone too: Share, then the +.
 - So does the head of Changes, in Chrome and Edge: Uncommitted and Branch, then the tools.
+- Tabs whose names start alike are cut where they differ ("s…events.ts"), and a tab under the pointer says its file's whole path.
+- In Safari a conversation opens at its end each time; in Firefox the files in Changes and the composer stand on the edges of what is around them.

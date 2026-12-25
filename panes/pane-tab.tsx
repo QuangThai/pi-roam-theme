@@ -22,16 +22,25 @@ import type { ReactNode } from "react";
 import { messages } from "../messages.ts";
 import { SessionBar } from "../session-bar/session-bar.tsx";
 import styles from "./pane-tab.module.css";
+import { nameParts } from "./tab-name.ts";
 
 const MIDDLE = 1;
 /** The pane of a session's conversation. */
 const CONVERSATION = "transcript";
+/** A name this long is never cut. */
+const SHORT = 8;
 
 export function PaneTabWithMenu(props: PaneTabProps) {
 	const { tab, tabs, actions } = props;
 	const { t } = useMessages(layoutMessages);
 	const popup = usePopup();
 	const { pane, icon: Icon } = tab;
+	const parts = nameParts(
+		tab.title,
+		tabs.map((one) => one.title),
+	);
+	// A file says where it is: two of one name are told apart by it.
+	const whole = spotOf(pane)?.path ?? (tab.title.length > SHORT ? tab.title : undefined);
 	return (
 		// Chat alone has nothing to offer: no menu of grey words.
 		<ContextMenu.Root disabled={!tabs.some((one) => one.closable)} popup={popup}>
@@ -56,6 +65,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 						if (tab.pending) actions.keep(pane);
 					}}
 					onPointerDown={(event) => actions.drag(pane, event)}
+					title={whole}
 					value={pane}
 				>
 					{Icon === undefined ? null : (
@@ -64,7 +74,19 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 						</span>
 					)}
 					<span className={styles.title} data-pane-title="">
-						{tab.title}
+						{parts === undefined ? (
+							tab.title
+						) : (
+							<>
+								<span aria-hidden="true" className={styles.shared} data-quangthai-shared="">
+									{parts[0]}
+								</span>
+								<span aria-hidden="true" className={styles.own}>
+									{parts[1]}
+								</span>
+								<span className={styles.heard}>{tab.title}</span>
+							</>
+						)}
 					</span>
 					{tab.unseen ? <span className={styles.heard}>, {t("unseen")}</span> : null}
 				</Tabs.Tab>

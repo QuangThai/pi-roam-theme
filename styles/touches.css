@@ -497,6 +497,11 @@ body * {
 		min-inline-size: var(--th-tab-least);
 	}
 
+	/* Cut twice, at what it shares with another and at its end (pane-tab.tsx): room for a word between. */
+	& > [data-pane-tab][data-pane-tab]:not([data-active]):has([data-quangthai-shared]) {
+		min-inline-size: 8.25rem;
+	}
+
 	/* The open one keeps its name the longest. */
 	& > [data-pane-tab][data-pane-tab][data-active] {
 		min-inline-size: auto;

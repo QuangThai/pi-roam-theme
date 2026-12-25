@@ -64,6 +64,28 @@
 	white-space: nowrap;
 }
 
+/* Names that start alike (tab-name.ts): what they share goes first, down to a letter, then the end of their own. */
+.title:has(> .shared) {
+	display: flex;
+}
+
+.shared,
+.own {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: pre;
+}
+
+.shared {
+	flex: 0 100000 auto;
+	min-inline-size: 1.375rem;
+}
+
+.own {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+
 /* A preview the next file replaces, until it is kept. */
 .tab[data-pane-pending] .title {
 	font-style: italic;

@@ -37,6 +37,8 @@ import { SessionRepository } from "./session-bar/session-bar.tsx";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
+import { OpenAtEnd } from "./conversation/open-at-end.ts";
+import { BarWidth } from "./settings/bar-width.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
 import { WaitingSessions } from "./sidebar/waiting.tsx";
@@ -110,6 +112,8 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
+	pageHold(self, OpenAtEnd);
+	pageHold(self, BarWidth);
 	pageHold(self, WaitingSessions);
 	pageHold(self, SearchKey);
 	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
