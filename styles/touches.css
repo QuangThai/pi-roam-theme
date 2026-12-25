@@ -181,8 +181,7 @@ body * {
 
 /* Pressed, a row answers as Search beside it does. */
 [data-coding-rail] li > div:has(> :is([data-coding-row], [data-coding-thing]):not([data-active]):active),
-[data-coding-rail-actions] > :has(> [data-coding-new]:active),
-[data-coding-rail] [data-coding-archive-fold]:active {
+[data-coding-rail-actions] > :has(> [data-coding-new]:active) {
 	background: var(--th-press);
 }
 
