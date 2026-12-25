@@ -220,7 +220,20 @@ div:has(> [data-secrets-inventory]) {
 	}
 }
 
-/* A choice is read whole ("SF Mono", "14 px"): its description gives way. */
+/*
+ * A choice is read whole ("SF Mono", "14 px"): its description gives way, then its name takes a second line, and in large
+ * type on a small phone the choice does too ("Browser language").
+ */
 [data-preference-choice][data-iconless][data-narrow] {
-	grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content);
+	grid-template-columns: minmax(min-content, 1fr) minmax(min-content, max-content);
+
+	& span {
+		/* The page breaks a word anywhere, which would let a name shrink to a letter. */
+		overflow-wrap: break-word;
+		white-space: normal;
+	}
+
+	& > :last-child {
+		text-align: end;
+	}
 }

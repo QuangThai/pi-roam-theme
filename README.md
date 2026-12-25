@@ -79,6 +79,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `needs-you.tsx` | The sidebar's first group: sessions waiting for an answer of the reader's, from any project. Not drawn while there is none. |
 | `rail-groups.tsx` | Pinned, Sessions and Projects over their groups, each folding its own; the open session stays in sight (look, and Pi's Archive in the same way: `styles/rail-groups.css`). |
 | `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
+| `failed-sessions.ts` | How many failed sessions a folded group hides, for its word to say. |
 | `waiting.tsx`, `waiting-sessions.ts` | "Needs you" on the sidebar's sessions with a request the reader can answer, read from the Inbox (its newest 100). |
 
 `terminal/`

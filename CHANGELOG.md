@@ -87,3 +87,5 @@
 - A phone on its side, or half a screen, beside the open sidebar: Changes, Terminal and Share are icons, so the tabs stay in the top row.
 - With larger text the sidebar no longer drops a row when a view opens; on a phone a preference's choice is read whole.
 - In a high-contrast mode the open one of Uncommitted and Branch is told by a line; Changes says its counts aloud.
+- A folded group in the sidebar says when a session in it failed, and how many when more than one did.
+- In large type on a phone a setting's choice is read whole: "Browser language" takes a second line where it has to.

@@ -11,6 +11,7 @@ import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/test
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
+import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
 const pi = ids.workspace("pi");
@@ -110,5 +111,66 @@ it("tells a failure in a sentence once its notice comes, and leaves with it", as
 	page.render(<p>gone</p>);
 	await page.screen.findByText("gone");
 	assert.equal(document.querySelectorAll("[data-quangthai-explanation]").length, 0);
+	assert.deepEqual(page.errors, []);
+});
+
+/** A sidebar row as Pi draws it: its link, and its mark in its status box. */
+function Row({ id, mark, active }: { readonly id: string; readonly mark?: string; readonly active?: boolean }) {
+	return (
+		<div>
+			<a data-active={active ? "" : undefined} data-coding-row={id} href="/">
+				{id}
+			</a>
+			<span data-coding-status="">{mark === undefined ? null : <span data-session-mark={mark} />}</span>
+		</div>
+	);
+}
+
+function Rail({ last, open }: { readonly last: string; readonly open?: string }) {
+	const { pinned, sessions, projects } = useFailed();
+	return (
+		<>
+			<output>{`${pinned} ${sessions} ${projects}`}</output>
+			<div data-coding-pinned="">
+				<li data-coding-pinned-item="p">
+					<Row id="p" mark="failed" />
+				</li>
+			</div>
+			<div data-coding-places="">
+				<div data-coding-level="">
+					<ul>
+						<li data-coding-item-of="session">
+							<Row active={open === "a"} id="a" mark="failed" />
+						</li>
+						<li data-coding-item-of="session">
+							<Row id="b" mark={last} />
+						</li>
+						<li data-coding-item-of="place">
+							<div>
+								<button aria-expanded="false" data-coding-fold="" type="button" />
+								<a data-coding-row="project" href="/">
+									project
+								</a>
+								<span data-coding-status="">
+									<span data-quangthai-failed-sessions="c p" data-quangthai-place-status="">
+										<span data-session-mark="working" />
+									</span>
+								</span>
+							</div>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</>
+	);
+}
+
+it("counts the failed sessions each group hides: a mark that turns, a folded project's, none twice nor in sight", async () => {
+	page.render(<Rail last="working" />);
+	await page.screen.findByText("1 1 1");
+	page.render(<Rail last="failed" />);
+	await page.screen.findByText("1 2 1");
+	page.render(<Rail last="failed" open="a" />);
+	await page.screen.findByText("1 1 1");
 	assert.deepEqual(page.errors, []);
 });

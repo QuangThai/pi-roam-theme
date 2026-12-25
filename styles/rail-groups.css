@@ -24,11 +24,14 @@
 	}
 
 	/* Every arrow of the sidebar is in one column at its end. */
+	& > button > :first-child {
+		margin-inline-end: auto;
+	}
+
 	& svg {
 		flex: none;
 		inline-size: 0.875rem;
 		block-size: 0.875rem;
-		margin-inline-start: auto;
 		color: var(--th-muted);
 	}
 
@@ -39,6 +42,17 @@
 	& > [aria-expanded="false"]:dir(rtl) svg {
 		rotate: 90deg;
 	}
+}
+
+/* The failed sessions a folded group hides, as a folded project tells its own. */
+[data-quangthai-group-failed] {
+	display: inline-flex;
+	flex: none;
+	gap: 0.25rem;
+	align-items: center;
+	margin-inline-end: 0.125rem;
+	color: var(--th-red);
+	font-variant-numeric: tabular-nums;
 }
 
 @media (hover: hover) {
@@ -117,7 +131,7 @@
 	}
 
 	& > :last-child {
-		margin-inline-start: auto;
+		margin-inline: auto 0;
 	}
 
 	& > :last-child > [aria-hidden] {
