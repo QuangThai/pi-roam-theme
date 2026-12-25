@@ -36,12 +36,12 @@
 	}
 }
 
-/* The room above it whole, the placeholders at its end and thinning out towards its top. */
+/* The room above it whole, the placeholders from its end up to its top, where they thin out as a conversation scrolled does. */
 div:has(> div > [data-transcript-loading]) {
 	flex: 1;
 	min-block-size: 0;
 	overflow: hidden;
-	mask: linear-gradient(transparent, #000 60%);
+	mask: linear-gradient(transparent, #000 25%);
 }
 
 div:has(> [data-transcript-loading]) {
@@ -54,6 +54,21 @@ div:has(> [data-transcript-loading]) {
 	block-size: 100%;
 	padding-block: 0 2.75rem;
 	animation: quangthai-loading 0.3s 0.15s backwards;
+
+	/*
+	 * Pi has three questions and their answers, which a tall window has room above: the same go on up to its top, drawn as
+	 * one picture of two of them. Its measures are those below.
+	 */
+	&::before {
+		flex: 1 1 0;
+		min-block-size: 0;
+		margin-block-end: -1.5rem;
+		background: var(--semantic-color-background-skeleton);
+		mask: url("./loading-rows.svg") bottom / 100% 22.9375rem repeat-y;
+		animation: quangthai-loading-pulse var(--semantic-transition-pulse-duration)
+			var(--semantic-transition-pulse-timing-function) infinite alternate;
+		content: "";
+	}
 
 	/* Questions: a bubble of its colour and no bar inside, each of another length. */
 	& > article > div {
@@ -104,5 +119,16 @@ div:has(> [data-transcript-loading]) {
 @keyframes quangthai-loading {
 	from {
 		opacity: 0;
+	}
+}
+
+/* In step with Pi's own rows. */
+@keyframes quangthai-loading-pulse {
+	from {
+		opacity: var(--semantic-number-opacity-visible);
+	}
+
+	to {
+		opacity: var(--semantic-number-opacity-pulse);
 	}
 }
