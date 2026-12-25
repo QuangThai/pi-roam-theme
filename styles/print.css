@@ -1,17 +1,29 @@
 /*
  * A conversation printed, or saved as a PDF: its messages alone, over the paper's whole width, on as many pages as they
- * take. A page without a conversation prints as Pi has it. The colours: page/paper-is-light.ts.
+ * take. It is a copy (page/on-paper.ts) that stands in for the page; a page without a conversation prints as Pi has it.
  */
 
+[data-quangthai-paper] {
+	display: none;
+}
+
+/* The files' icons, fetched before a print asks for one: a browser fetches a picture as it first comes in sight. */
+[data-transcript-scroller] {
+	background: url("../icons/file-icons.svg") -100rem -100rem no-repeat;
+}
+
 @media print {
-	/* Everything beside the way down to the conversation: the sidebar, the bars, the composer, the other panes. */
-	:has([data-transcript-scroller]) > :not(:has([data-transcript-scroller]), [data-transcript-scroller]) {
+	[data-quangthai-paper] {
+		display: block;
+	}
+
+	body:has(> [data-quangthai-paper]) > :not([data-quangthai-paper]) {
 		display: none;
 	}
 
-	/* The way down, no longer the window's height nor scrolling: a browser prints of a scroller what is in sight. */
-	:is(body, body *):has([data-transcript-scroller][data-transcript-scroller][data-transcript-scroller]),
-	[data-transcript-scroller][data-transcript-scroller][data-transcript-scroller] {
+	/* What it stands in, no longer the window's height nor scrolling: a browser prints of a scroller what is in sight. */
+	[data-quangthai-paper] :has([data-transcript-scroller][data-transcript-scroller][data-transcript-scroller]),
+	[data-quangthai-paper] [data-transcript-scroller][data-transcript-scroller][data-transcript-scroller] {
 		position: static;
 		display: block;
 		overflow: visible;
@@ -22,53 +34,54 @@
 		margin: 0;
 		padding: 0;
 		border: 0;
+		background: none;
 		isolation: auto;
 	}
 
-	[data-transcript-scroller] > [data-selectable][data-selectable] {
+	[data-quangthai-paper] [data-transcript-scroller] > [data-selectable][data-selectable] {
 		inline-size: auto;
 		max-inline-size: none;
 		padding: 0;
 	}
 
 	/* The bubble of a question, a badge, a file's icon: without their ground some are gone. */
-	[data-transcript-scroller],
-	[data-transcript-scroller] * {
+	[data-quangthai-paper],
+	[data-quangthai-paper] * {
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
 	}
 
 	/* Nothing on paper can be pressed. */
-	[data-transcript-scroller] [data-icon-button][data-icon-button],
-	[data-transcript-scroller] [data-quangthai-ways][data-quangthai-ways],
-	[data-transcript-user] [data-truncated] ~ * > button[aria-controls][aria-expanded] {
+	[data-quangthai-paper] [data-icon-button][data-icon-button],
+	[data-quangthai-paper] [data-quangthai-ways][data-quangthai-ways],
+	[data-quangthai-paper] [data-transcript-user] [data-truncated] ~ * > button[aria-controls][aria-expanded] {
 		display: none;
 	}
 
 	/* A long question folded on the page, and what the page scrolls sideways, are whole on paper. */
-	[data-transcript-user] [data-truncated][data-truncated] {
+	[data-quangthai-paper] [data-transcript-user] [data-truncated][data-truncated] {
 		overflow: visible;
 		mask-image: none;
 		max-block-size: none;
 	}
 
-	[data-transcript-scroller] [data-code-snippet] [data-fade][data-fade] {
+	[data-quangthai-paper] [data-code-snippet] [data-fade][data-fade] {
 		overflow: visible;
 		mask-image: none;
 	}
 
-	[data-transcript-scroller] pre,
-	[data-transcript-scroller] pre * {
+	[data-quangthai-paper] pre,
+	[data-quangthai-paper] pre * {
 		overflow: visible;
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;
 	}
 
-	[data-transcript-scroller] :is(h1, h2, h3, h4, h5, h6) {
+	[data-quangthai-paper] :is(h1, h2, h3, h4, h5, h6) {
 		break-after: avoid;
 	}
 
-	[data-transcript-scroller] :is(tr, img, [data-quangthai-files], [data-transcript-user], [data-reveal-border]) {
+	[data-quangthai-paper] :is(tr, img, [data-quangthai-files], [data-transcript-user], [data-reveal-border]) {
 		break-inside: avoid;
 	}
 }

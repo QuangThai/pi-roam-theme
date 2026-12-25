@@ -54,7 +54,7 @@ import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
-import { PaperIsLight } from "./page/paper-is-light.ts";
+import { OnPaper } from "./page/on-paper.ts";
 import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
 import { BarWidth } from "./settings/bar-width.ts";
@@ -187,7 +187,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SaidTwice);
 	pageHold(self, WayHome);
 	pageHold(self, TabTitle);
-	pageHold(self, PaperIsLight);
+	pageHold(self, OnPaper);
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);

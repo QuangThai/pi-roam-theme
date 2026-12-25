@@ -1,6 +1,7 @@
 // A reload in the middle of a conversation comes back to the line it was left at. Pi puts it there at once, but questions,
 // replies and files named in an answer are still taking their height then, and each moved the line a little. The row that
-// was read is held where it was until the page has come to rest, or its reader touches it.
+// was read is held where it was until the page has come to rest, or its reader touches it. So too after a print, for which
+// Pi draws its page anew (page/on-paper.ts).
 
 import { useEffect } from "react";
 
@@ -24,10 +25,23 @@ export function ReadingPlace() {
 				// Kept nowhere: Pi's own place stands.
 			}
 		};
+		let stop = hold(taken());
+		let printing: Place | undefined;
+		const print = () => {
+			const list = shownList();
+			printing = list && placeOf(list);
+		};
+		const printed = () => {
+			stop();
+			stop = hold(printing);
+		};
 		window.addEventListener("pagehide", leave);
-		const stop = hold(taken());
+		window.addEventListener("beforeprint", print);
+		window.addEventListener("afterprint", printed);
 		return () => {
 			window.removeEventListener("pagehide", leave);
+			window.removeEventListener("beforeprint", print);
+			window.removeEventListener("afterprint", printed);
 			stop();
 		};
 	}, []);

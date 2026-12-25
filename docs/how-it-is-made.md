@@ -121,7 +121,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `tip.tsx` | What an icon alone is for, said on pointing at it as Pi says it of its own. |
 | `tab-title.tsx`, `title-words.ts` | The browser's tab says the open session's name, and before it `?` where it needs an answer, `●` while it works, and `✓` or `!` where it ended out of sight, until it is seen. |
-| `paper-is-light.ts` | A page read in the dark is printed in the light colours. |
+| `on-paper.ts` | What is printed of a conversation: a still copy in the light colours, made as the print starts, before Pi draws its page anew for the paper's width. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
 | `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |
