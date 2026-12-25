@@ -85,6 +85,7 @@ function Palettes({
 		if (waiting.current) clearTimeout(waiting.current.timer);
 		waiting.current = undefined;
 		touched.current = true;
+		shown.current = id;
 		setPressed(id);
 		setRefusal(undefined);
 		tryPalette(scheme, id);
@@ -94,7 +95,10 @@ function Palettes({
 		const answer = await action.overlap((ctx) => set(id, ctx));
 		endTry(scheme, id);
 		setPressed((now) => (now === id ? undefined : now));
-		if (answer.kind === "failed") setRefusal(answer.error);
+		if (answer.kind !== "failed") return;
+		setRefusal(answer.error);
+		// The page is back in the one kept, and so is the row, unless the reader has gone on.
+		if (shown.current === id) slider.current?.to(PALETTE_IDS.indexOf(kept.current), "glide");
 	};
 	const pick = (id: PaletteId) => {
 		show(id);
@@ -116,6 +120,8 @@ function Palettes({
 	});
 	const row = useRef<HTMLDivElement>(null);
 	const slider = useRef<Slider>(undefined);
+	const shown = useRef<PaletteId>(undefined);
+	const kept = useRef(saved);
 	const touched = useRef(false);
 	const touch = () => {
 		touched.current = true;
@@ -132,6 +138,7 @@ function Palettes({
 	// The row stands at the one in use, also when the server's answer comes after the first drawing. From the first
 	// touch on, it is the reader's to move.
 	useLayoutEffect(() => {
+		kept.current = saved;
 		if (!touched.current) slider.current?.to(PALETTE_IDS.indexOf(saved), "jump");
 	}, [saved]);
 	return (
@@ -156,7 +163,11 @@ function Palettes({
 					</label>
 				))}
 			</div>
-			{refusal === undefined ? null : <ErrorLine text={refusal} />}
+			{refusal === undefined ? null : (
+				<div className={styles.refusal}>
+					<ErrorLine text={refusal} />
+				</div>
+			)}
 		</fieldset>
 	);
 }

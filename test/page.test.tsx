@@ -6,6 +6,7 @@ import { afterEach, beforeEach, it } from "node:test";
 import { CodeBlock } from "@earendil-works/elanor-markdown/react";
 import type { HighlightedLines } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
@@ -365,7 +366,14 @@ it("slides a row of palettes under the wheel, and gives the wheel back at its en
 	assert.equal(wheel({ deltaY: -100 }), false, "at its start");
 	assert.equal(wheel({ deltaX: 100 }), false, "a sideways swipe is the browser's");
 	assert.equal(wheel({ deltaY: 100, ctrlKey: true }), false, "zoom");
-	assert.equal(wheel({ deltaY: 5000 }), true);
+	const title = page.screen.getByText("Dark mode");
+	title.dispatchEvent(new WheelEvent("wheel", { bubbles: true, clientX: 50, clientY: 50 }));
+	assert.equal(wheel({ deltaY: 5000, clientX: 50, clientY: 50 }), false, "a turn that began beside it is the page's");
+	assert.equal(wheel({ deltaY: 5000, clientX: 90, clientY: 50 }), false, "until it stops");
+	await new Promise((done) => setTimeout(done, 300));
+	assert.equal(wheel({ deltaY: 5000, clientX: 50, clientY: 50 }), false, "and the pointer moves to the row");
+	await new Promise((done) => setTimeout(done, 300));
+	assert.equal(wheel({ deltaY: 5000, clientX: 90, clientY: 50 }), true);
 	await waitFor(() => assert.equal(row.scrollLeft, 600));
 	row.dispatchEvent(new Event("scroll"));
 	const last = PALETTE_IDS.at(-1) as string;
@@ -374,6 +382,19 @@ it("slides a row of palettes under the wheel, and gives the wheel back at its en
 	await waitFor(() => assert.equal((row.querySelector(`input[value="${last}"]`) as HTMLInputElement).checked, true));
 	assert.equal(wheel({ deltaY: 100 }), false, "at its end");
 	assert.deepEqual(page.errors, []);
+});
+
+it("puts the page and the row back when a palette can't be kept", async () => {
+	page.behavior.failHolds(MyPreferences, "no room");
+	page.render(<PaletteSection />);
+	const row = (await page.screen.findByText("Dark mode")).closest("fieldset")?.querySelector("div") as HTMLElement;
+	Object.defineProperties(row, { scrollWidth: { value: 1000 }, clientWidth: { value: 400 } });
+	const radio = (id: string) => row.querySelector(`input[value="${id}"]`) as HTMLInputElement;
+	await page.user.click(radio("nightowl"));
+	await page.screen.findByRole("alert");
+	await waitFor(() => assert.equal(radio("ink").checked, true));
+	assert.equal(document.documentElement.hasAttribute("data-quangthai-dark"), false);
+	await waitFor(() => assert.equal(row.scrollLeft, 0));
 });
 
 it("draws a card per palette, says which mode shows, and puts the palette pressed on the page's root", async () => {

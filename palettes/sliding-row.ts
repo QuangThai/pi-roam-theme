@@ -15,6 +15,10 @@ const LINE = 40;
 
 /** What a wheel must have moved the row by to have meant it: one notch, however small the screen's scaling makes it. */
 const NOTCH = 20;
+/** A wheel turned again within this long is still the same turn. */
+const TURN_MS = 250;
+/** How far a hand on the wheel strays without meaning to. */
+const STRAY = 4;
 /** How long the wheel rests before the row comes to stand at a card. */
 const REST_MS = 140;
 
@@ -78,8 +82,25 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 		frame = requestAnimationFrame(step);
 	};
 
+	/** The last turn of the wheel that began beside the row: the page's, also once it has brought the row under it. */
+	let beside: { x: number; y: number; at: number } | undefined;
+	const wheelAnywhere = (event: WheelEvent) => {
+		if (event.target instanceof Node && box.contains(event.target)) return;
+		beside = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+	};
+	/** Whether the turn is still the page's: it hasn't stopped, or the pointer hasn't been moved to the row since. */
+	const passing = (event: WheelEvent) => {
+		if (!beside) return false;
+		const near = Math.hypot(event.clientX - beside.x, event.clientY - beside.y) <= STRAY;
+		if (near || event.timeStamp - beside.at < TURN_MS) {
+			beside.at = event.timeStamp;
+			return true;
+		}
+		beside = undefined;
+		return false;
+	};
 	const wheel = (event: WheelEvent) => {
-		if (event.ctrlKey) return;
+		if (event.ctrlKey || passing(event)) return;
 		reading = true;
 		if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
 			stop();
@@ -154,6 +175,7 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 
 	const gone = new AbortController();
 	const { signal } = gone;
+	document.addEventListener("wheel", wheelAnywhere, { signal, passive: true, capture: true });
 	box.addEventListener("wheel", wheel, { signal, passive: false });
 	box.addEventListener("pointerdown", down, { signal });
 	box.addEventListener("pointermove", move, { signal });
