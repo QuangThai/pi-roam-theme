@@ -10,7 +10,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores nothing but the four choices of `settings/` and which of the sidebar's groups are folded, and sends nothing out. |
+| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores the four choices of `settings/`, and on the device which of the sidebar's groups are folded, whether files wrap their lines, and the branch and line counts each session last showed; it sends nothing out. |
 | `server.ts` | Keeps the four settings of `settings/`. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 
@@ -86,6 +86,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `rail-groups.tsx` | Pinned, Sessions and Projects over their groups, each folding its own; the open session stays in sight (look, and Pi's Archive in the same way: `styles/rail-groups.css`). |
 | `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
 | `failed-sessions.ts` | How many failed sessions a folded group hides, for its word to say. |
+| `whole-name.tsx` | The whole name of a row whose own is cut, beside the sidebar, on pointing at it or reaching it by the keyboard. |
 | `waiting.tsx`, `waiting-sessions.ts` | "Needs you" on the sidebar's sessions with a request the reader can answer, read from the Inbox (its newest 100). |
 
 `terminal/`

@@ -96,3 +96,5 @@
 - An opened file has Wrap lines at its foot, remembered for the next one; a page and a PDF take the pane's whole height.
 - An opened file says "JSON · 169 bytes" at its foot, in English; a session's name Pi cut ends in "…" in the top bar and in Search; Text size speaks of Ctrl only where there is one.
 - Archive stands at the sidebar's end, over Inbox, wherever the list is scrolled to; open, it scrolls by itself in at most half of the height.
+- A name cut in the sidebar is said whole beside it, on pointing at it or reaching it by the keyboard. The lines changed and the branch show at once in a session seen before, so the top bar's buttons stay where they are.
+- In a very narrow pane the model and its level have a row of their own over Attach and Send, and the time of an answer to a question goes under that question.

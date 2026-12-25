@@ -156,6 +156,15 @@
 	}
 }
 
+/* Too narrow for both, the line keeps to the bubble's side and the time goes under it, not out of the pane. */
+@container (inline-size < 15rem) {
+	[data-transcript-user][data-time] > div + div {
+		flex-wrap: wrap;
+		row-gap: 0;
+		text-align: end;
+	}
+}
+
 [data-transcript-user][data-time]:not([data-transcript-user="own"]) > div + div::after {
 	order: -1;
 }
@@ -485,6 +494,21 @@
 	[data-composer-footer] [data-figure="context"] [role="meter"] {
 		inline-size: 1.25rem;
 		min-inline-size: 0;
+	}
+}
+
+/*
+ * In a pane so narrow that they would be a few letters between Attach and Send, the model and its level have a row of
+ * their own over those two.
+ */
+@container quangthai-composer (max-width: 15.75rem) {
+	[data-composer] [data-composer-field][data-composer-field] > :last-child {
+		margin-block-start: 1.75rem;
+	}
+
+	[data-composer] [data-composer-footer][data-composer-footer] {
+		margin-block: -4.375rem 2.375rem;
+		margin-inline: 0.375rem;
 	}
 }
 

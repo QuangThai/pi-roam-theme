@@ -53,6 +53,7 @@ import { kindOfFile } from "./panes/file-kind.ts";
 import { ListKeys } from "./panes/list-keys.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
+import { WholeName } from "./sidebar/whole-name.tsx";
 import { WaitingSessions } from "./sidebar/waiting.tsx";
 import "./fonts/fonts.css";
 import "./styles/theme.css";
@@ -167,6 +168,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, WaitingSessions);
 	pageHold(self, RailGroups);
 	pageHold(self, ArchiveFoot);
+	pageHold(self, WholeName);
 	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
 	self.contribute(CodingRailSections, [
 		{ slot: "header", part: themePlugin.id("head"), order: 1, component: RailHead },

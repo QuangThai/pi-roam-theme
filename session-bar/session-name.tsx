@@ -23,17 +23,24 @@ export function ScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
 /** Whether views are open beside the conversation: their tabs then have a row of their own, and the name this one. */
 const VIEWS = "data-quangthai-views";
 
-/** The session's name beside the open sidebar, where Pi gives no title. */
-export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
+/** The session's name beside the open sidebar, where Pi gives no title. `onSession` hears which session it is. */
+export function SessionNameBeside({
+	tabs,
+	session,
+	onSession,
+}: {
+	readonly tabs: SessionTabs;
+	readonly session: SessionId | undefined;
+	readonly onSession: (session: SessionId | undefined) => void;
+}) {
 	const { area } = tabs;
 	const views = tabs.views.length > 1;
 	const row = useTitleRow();
 	const [mark, setMark] = useState<HTMLElement | null>(null);
-	const [session, setSession] = useState<SessionId>();
 	useLayoutEffect(() => {
 		const whole = area.current;
 		if (whole === null || mark === null) return;
-		setSession(whole.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession as SessionId | undefined);
+		onSession(whole.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession as SessionId | undefined);
 		const root = document.documentElement;
 		const controls = document.querySelector('[data-title-bar-slot="items"]');
 		const measure = () => {
@@ -53,7 +60,7 @@ export function SessionNameBeside({ tabs }: { readonly tabs: SessionTabs }) {
 		if (controls) sized.observe(controls);
 		measure();
 		return () => sized.disconnect();
-	}, [area, mark, row, views]);
+	}, [area, mark, onSession, row, views]);
 	return (
 		<>
 			<span hidden ref={setMark} />

@@ -3,16 +3,18 @@
 // (bar-store.ts), and its branch stands there too, under the words it is about. Not on a phone, whose bar is the title's: its + opens the same views.
 
 import { Button } from "@earendil-works/elanor-react";
-import type { SessionId } from "@earendil-works/pi-roam/v1";
+import { nullable, num, obj, type SessionId, str } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey, Location } from "@earendil-works/pi-roam/v1/harness";
 import { type Stack, Vcs, messages as vcsMessages } from "@earendil-works/pi-roam/v1/vcs";
 import {
 	CallSplitIcon,
+	plugin,
 	TerminalIcon,
 	useAction,
 	useHeld,
 	useMessages,
 	useNarrowViewport,
+	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
@@ -30,6 +32,27 @@ import { BarShare } from "./session-share.tsx";
 /** Pi's own side views, by the parts their plugins contribute. */
 const CHANGES = "pi.vcs.changes";
 const TERMINAL = "pi.terminals.pane";
+
+/**
+ * The repository a session was last seen in, kept on the device: a page opened again says it at once, and reads it anew
+ * some seconds later. Told only then, it pushed the buttons beside it along, under the pointer. `null`: never read.
+ */
+const Last = plugin("quangthai.theme").pageSlot<{ readonly repository: Repository | null } | null>("repository", {
+	initial: null,
+	stored: {
+		version: 1,
+		schema: nullable(
+			obj({ repository: nullable(obj({ branch: str(), lines: obj({ added: num(), removed: num() }) })) }),
+		),
+	},
+});
+
+/** What is told of a session's repository, and until then what was last seen. */
+function useShown(area: SessionTabs["area"] | undefined, session: SessionId | undefined) {
+	const { repository } = useTold(area);
+	const [last] = usePageSlot(Last, session ?? "");
+	return repository === undefined ? last?.repository : repository;
+}
 
 /** What the controls say of the repository, for the composer of a session's main conversation; nothing in any other. */
 export function SessionRepository({ where: { session, conversation } }: ComposerButtonProps) {
@@ -51,17 +74,19 @@ function MainRepository({
 	const place = useConversationLocation(session, undefined);
 	const main = place.kind === "ready" && place.key === conversation;
 	const repository = useRepository(session, conversation, main ? place.chosen : null);
+	const [, setLast] = usePageSlot(Last, session);
 	useLayoutEffect(() => {
 		if (main && area !== undefined) tell(area, { repository });
-	}, [main, area, repository]);
+		if (main && repository !== undefined) setLast({ repository });
+	}, [main, area, repository, setLast]);
 	return null;
 }
 
 /** The branch the agent works on, in the row under the composer's field; what changed on it is the top bar's. */
-export function SessionBranch(_: ComposerButtonProps) {
+export function SessionBranch({ where: { session } }: ComposerButtonProps) {
 	const narrow = useNarrowViewport();
 	const { t } = useMessages(vcsMessages);
-	const { repository } = useTold(useSessionTabs()?.area);
+	const repository = useShown(useSessionTabs()?.area, session);
 	if (narrow || !repository) return null;
 	const branch = repository.branch === "" ? t("detached") : repository.branch;
 	return (
@@ -79,12 +104,13 @@ export function SessionBar() {
 	const { t } = useMessages(messages);
 	const vcs = useMessages(vcsMessages);
 	const tabs = useSessionTabs();
-	const { repository: state } = useTold(tabs?.area);
+	const [session, setSession] = useState<SessionId>();
+	const state = useShown(tabs?.area, session);
 	if (tabs === undefined) return null;
 	const branch = !state ? undefined : state.branch === "" ? vcs.t("detached") : state.branch;
 	return (
 		<>
-			<SessionNameBeside tabs={tabs} />
+			<SessionNameBeside onSession={setSession} session={session} tabs={tabs} />
 			<BarAdd tabs={tabs} />
 			<PaneToggle
 				branch={branch}

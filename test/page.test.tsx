@@ -273,3 +273,25 @@ it("offers Wrap lines at the foot of a file read as text alone, and leaves Pi's 
 	await page.screen.findByText("gone");
 	assert.deepEqual(page.errors, []);
 });
+
+it("says a sidebar's row whole beside it where its name is cut, and no longer once it is pressed", async () => {
+	page.render(
+		<nav data-coding-sidebar="">
+			{["cut", "whole"].map((name) => (
+				<a href="#here" key={name}>
+					<span data-coding-row-name="">A session of a {name} name</span>
+				</a>
+			))}
+		</nav>,
+	);
+	const whole = await page.screen.findByText("A session of a whole name");
+	const cut = page.screen.getByText("A session of a cut name");
+	Object.defineProperty(cut, "scrollWidth", { value: 300 });
+	const said = () => document.querySelector("[data-quangthai-whole-name]");
+	await page.user.hover(whole);
+	await page.user.hover(cut);
+	await waitFor(() => assert.equal(said()?.textContent, "A session of a cut name"), { timeout: 3000 });
+	await page.user.click(cut);
+	await waitFor(() => assert.equal(said(), null));
+	assert.deepEqual(page.errors, []);
+});
