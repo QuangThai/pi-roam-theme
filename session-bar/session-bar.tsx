@@ -61,7 +61,7 @@ export function SessionBar() {
 	const { t } = useMessages(messages);
 	const vcs = useMessages(vcsMessages);
 	const tabs = useSessionTabs();
-	const { repository: state, share } = useTold(tabs?.area);
+	const { repository: state } = useTold(tabs?.area);
 	if (tabs === undefined) return null;
 	return (
 		<>
@@ -87,19 +87,22 @@ export function SessionBar() {
 				<TerminalIcon />
 				<span>{t("terminal")}</span>
 			</PaneToggle>
-			{share !== true && lastShare.shown ? <ShareToCome /> : null}
+			<ShareToCome tabs={tabs} />
 		</>
 	);
 }
 
 /** Share's place kept until the session's own is there (session-share.tsx): its look, nothing to press yet. */
-function ShareToCome() {
+export function ShareToCome({ tabs }: { readonly tabs: SessionTabs }) {
 	const { t } = useMessages(codingMessages);
+	const narrow = useNarrowViewport();
+	const { share } = useTold(tabs.area);
+	if (share === true || !lastShare.shown) return null;
 	return (
 		<TitleBarItem id="quangthai.theme.share-to-come">
-			<span aria-hidden="true" className={`${styles.toggle} ${styles.still}`}>
+			<span aria-hidden="true" className={`${styles.toggle} ${styles.still}`} data-quangthai-share-to-come="">
 				<ShareIcon />
-				<span>{t("hereShare")}</span>
+				{narrow ? null : <span>{t("hereShare")}</span>}
 			</span>
 		</TitleBarItem>
 	);

@@ -18,6 +18,7 @@ import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { SessionTab, SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTabMenu } from "@earendil-works/pi-roam/v1/web/layout";
 import { useLayoutEffect, useRef, useState } from "react";
+import { ShareToCome } from "./session-bar.tsx";
 import styles from "./session-strip.module.css";
 
 export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
@@ -31,9 +32,16 @@ export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
 		(tabs.things.kind === "ready" && tabs.things.rows.length > 0);
 	if (chat === undefined) return null;
 	const add = addable ? <Add tabs={tabs} /> : null;
-	if (views.length === 0) return add && <TitleBarItem id="quangthai.theme.add">{add}</TitleBarItem>;
+	if (views.length === 0)
+		return (
+			<>
+				<ShareToCome tabs={tabs} />
+				{add && <TitleBarItem id="quangthai.theme.add">{add}</TitleBarItem>}
+			</>
+		);
 	return (
 		<div className={styles.strip} data-coding-strip="">
+			<ShareToCome tabs={tabs} />
 			<Tabs.List aria-label={t("views")} className={styles.list}>
 				<Tab tab={chat} tabs={tabs} />
 				<div className={styles.views} data-coding-strip-views="" ref={row}>

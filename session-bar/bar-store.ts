@@ -34,5 +34,5 @@ const subscribe = (listener: () => void) => {
 export const useTold = (area: SessionTabs["area"] | undefined): Told =>
 	useSyncExternalStore(subscribe, () => (area === undefined ? NOTHING : (told.get(area) ?? NOTHING)));
 
-/** Whether the last session shown had Share in the bar: the next one most likely has it too. */
-export const lastShare = { shown: false };
+/** Whether the last session shown had Share in the bar: the next one most likely has it too, and the first one. */
+export const lastShare = { shown: true };

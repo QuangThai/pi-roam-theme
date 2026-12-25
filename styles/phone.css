@@ -283,7 +283,10 @@
 	 * are laid out as the bar's own (`contents`), which lets Share and the + stand after the title: Pi keeps every item before it.
 	 */
 	[data-title-bar][data-standalone-phone-bar] {
-		& > [data-title-bar-slot="items"]:has(> div > div > :is([data-coding-here], [data-coding-add])) {
+		&
+			> [data-title-bar-slot="items"]:has(
+				> div > div > :is([data-coding-here], [data-quangthai-share-to-come], [data-coding-add])
+			) {
 			display: contents;
 		}
 
@@ -291,7 +294,7 @@
 			order: 1;
 		}
 
-		& [data-title-bar-item]:has(> [data-coding-here]) {
+		& [data-title-bar-item]:has(> :is([data-coding-here], [data-quangthai-share-to-come])) {
 			order: 2;
 			margin-inline-end: -0.25rem;
 		}
@@ -346,7 +349,7 @@
 			block-size: 2.75rem;
 		}
 
-		& [data-coding-here][data-coding-here] {
+		& :is([data-coding-here], [data-quangthai-share-to-come]):is([data-coding-here], [data-quangthai-share-to-come]) {
 			min-inline-size: 2.5rem;
 			min-block-size: 2.75rem;
 			justify-content: center;
