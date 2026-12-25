@@ -88,7 +88,7 @@
 	display: none;
 }
 
-[data-coding-places] > [data-coding-level] > ul > li:has(> [data-quangthai-group="projects"]):not(:first-child) {
+[data-coding-places] > [data-coding-level] > ul > li + li > [data-quangthai-group="projects"] {
 	margin-block-start: 0.75rem;
 }
 
@@ -96,21 +96,25 @@
  * Folded: the word alone, and under it the session that is open, or nothing would tell where one is. An open session's
  * project stays with it, without its others.
  */
-[data-coding-pinned] [role="group"]:has(> [data-quangthai-group] > [aria-expanded="false"]) li:not(:has([data-active])),
-[data-coding-places]
+:root[data-quangthai-folded-pinned] [data-coding-pinned] [role="group"] li:not(:has([data-active])),
+:root[data-quangthai-folded-sessions]
+	[data-coding-places]
 	> [data-coding-level]
-	> ul:has(> li > [data-quangthai-group="sessions"] > [aria-expanded="false"])
+	> ul
 	> [data-coding-item-of="session"]:not(:has([data-active], [data-quangthai-group])),
-[data-coding-places]
+:root[data-quangthai-folded-projects]
+	[data-coding-places]
 	> [data-coding-level]
-	> ul:has(> li > [data-quangthai-group="projects"] > [aria-expanded="false"])
+	> ul
 	> [data-coding-item-of="place"]:not(:has([data-active], [data-quangthai-group])),
-[data-coding-places]
+:root[data-quangthai-folded-projects]
+	[data-coding-places]
 	> [data-coding-level]
-	> ul:has(> li > [data-quangthai-group="projects"] > [aria-expanded="false"])
+	> ul
 	> [data-coding-item-of="place"]
 	li:not(:has([data-active])),
-[data-coding-places]
+:root:is([data-quangthai-folded-sessions], [data-quangthai-folded-projects])
+	[data-coding-places]
 	li:has(> [data-quangthai-group] > [aria-expanded="false"]):not(:has([data-active]))
 	> :not([data-quangthai-group]) {
 	display: none;
@@ -175,8 +179,8 @@
  * Nothing between it and the box around the list is positioned, so it is laid out in that box and doesn't scroll.
  * Open, it takes up to half of the room and scrolls by itself, its word staying.
  */
-[data-coding-rail-scroll]:has([data-coding-level] > [data-coding-archive]),
-[data-coding-rail-scroll]:has([data-coding-level] > [data-coding-archive]) ~ [data-orientation="vertical"] {
+[data-quangthai-archive][data-quangthai-archive] > [data-coding-rail-scroll],
+[data-quangthai-archive][data-quangthai-archive] > [data-coding-rail-scroll] ~ [data-orientation="vertical"] {
 	margin-block-end: var(--quangthai-archive, 2rem);
 }
 
@@ -227,12 +231,12 @@
 	--quangthai-ground: var(--th-surface);
 }
 
-[data-coding-sidebar]:has([data-coding-level] > [data-coding-archive]) [data-coding-rail-foot]::before {
+[data-coding-sidebar][data-quangthai-archive][data-quangthai-archive] [data-coding-rail-foot]::before {
 	display: none;
 }
 
 /* Inbox is the next row under it, as far from it as rows are from each other. */
-[data-coding-sidebar]:has([data-coding-level] > [data-coding-archive]) [data-coding-rail-foot] {
+[data-coding-sidebar][data-quangthai-archive][data-quangthai-archive] [data-coding-rail-foot] {
 	padding-block-start: 0.3125rem;
 }
 

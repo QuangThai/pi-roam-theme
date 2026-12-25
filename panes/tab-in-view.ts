@@ -14,6 +14,10 @@ export function TabInView() {
 		const resized = new ResizeObserver((entries) => {
 			for (const { target } of entries) show(target);
 		});
+		// A tab added or moved, or a dragged one's line gone.
+		const moved = new MutationObserver((records) => {
+			for (const list of new Set(records.map(({ target }) => target))) if (list instanceof Element) show(list);
+		});
 		const watched = new Set<Element>();
 		const find = () => {
 			for (const bar of watched)
@@ -22,31 +26,26 @@ export function TabInView() {
 					watched.delete(bar);
 				}
 			for (const list of document.querySelectorAll(LIST)) {
+				// Once each, however often it is asked.
+				moved.observe(list, { childList: true });
 				const bar = list.parentElement;
 				if (bar === null || watched.has(bar)) continue;
 				watched.add(bar);
 				resized.observe(bar);
 			}
 		};
-		const watch = new MutationObserver((records) => {
-			for (const { target, type } of records)
-				if (type === "attributes" && target instanceof Element && target.matches(OPEN))
-					if (target.parentElement !== null) show(target.parentElement);
-			// A tab added or moved, or a dragged one's line gone.
-			for (const { target, type } of records)
-				if (type === "childList" && target instanceof Element && target.matches(LIST)) show(target);
+		const opened = new MutationObserver((records) => {
+			for (const { target } of records)
+				if (target instanceof Element && target.matches(OPEN) && target.parentElement !== null)
+					show(target.parentElement);
 		});
 		find();
 		const stop = watchFor(LIST, find);
-		watch.observe(document.body, {
-			attributeFilter: ["data-active", "data-current"],
-			attributes: true,
-			childList: true,
-			subtree: true,
-		});
+		opened.observe(document.body, { attributeFilter: ["data-active", "data-current"], subtree: true });
 		return () => {
 			stop();
-			watch.disconnect();
+			opened.disconnect();
+			moved.disconnect();
 			resized.disconnect();
 		};
 	}, []);

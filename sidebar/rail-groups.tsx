@@ -28,6 +28,12 @@ const PLACES = {
 	sessions: `${ROOT} [data-coding-item-of="session"]:not(:has([data-quangthai-listed]))`,
 	projects: `${ROOT} [data-coding-item-of="place"]`,
 } as const satisfies Record<Group, string>;
+/** On the page's root while a group is folded, for styles/rail-groups.css. */
+const FOLDED = {
+	pinned: "data-quangthai-folded-pinned",
+	sessions: "data-quangthai-folded-sessions",
+	projects: "data-quangthai-folded-projects",
+} as const satisfies Record<Group, string>;
 const GROUPS = Object.keys(PLACES) as Group[];
 
 export function RailGroups() {
@@ -78,6 +84,12 @@ function Fold({ group, failed }: { readonly group: Group; readonly failed: numbe
 	const { t } = useMessages(messages);
 	const pinned = useMessages(codingMessages).t("pinned");
 	const [folded, setFolded] = usePageSlot(Folded, group);
+	// On the root: with `:has()` on each list, every change in the sidebar had all of its styles worked out again.
+	useLayoutEffect(() => {
+		const root = document.documentElement;
+		root.toggleAttribute(FOLDED[group], folded);
+		return () => root.removeAttribute(FOLDED[group]);
+	}, [folded, group]);
 	return (
 		<button aria-expanded={!folded} onClick={() => setFolded(!folded)} type="button">
 			<span>{group === "pinned" ? pinned : t(group)}</span>

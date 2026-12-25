@@ -117,3 +117,4 @@
 - Share says plainly what a session's agent may do to others, and which row is an agent. The dialog for a new thing isn't titled with a whole message.
 - Faster: working out styles took 22ms for each letter typed and takes 2, 306ms for each session opened and takes 70, and 78ms for a menu opened and closed and takes 43.
 - The title of Move cuts a session's long name short.
+- Faster again: of the styles worked out as a session opens, a short one's (measured by itself) are 2200 elements instead of 5500, 29ms instead of 54, and the theme's own work on 300 frames of an answer being written takes 10ms instead of 22. The tabs no longer jump as a session opens.

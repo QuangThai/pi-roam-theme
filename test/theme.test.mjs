@@ -274,5 +274,6 @@ test("no selector makes every change on the page count for all of it (docs/how-i
 		const css = readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 		assert.doesNotMatch(css, /(?:^|[\s,}])(?::root|html|body|main)(?::not\([^)]*\)|\[[^\]]*\])*:has\(/, file);
 		assert.doesNotMatch(css, /(?:^|[\s,}])::highlight\(/, file);
+		assert.doesNotMatch(css, /\[style\b/, file);
 	}
 });

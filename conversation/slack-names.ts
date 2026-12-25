@@ -23,21 +23,31 @@ const LINE = "--quangthai-name-line";
 export function SlackNames() {
 	const { locale } = useMessages(messages);
 	useLayoutEffect(() => {
-		const write = (element: HTMLElement) => {
-			// The words themselves, not what holds them.
-			if (element.childElementCount > 0) return;
-			const name = element.textContent;
-			const readable = readableWords(name, locale);
-			if (readable === name) clear(element);
-			else if (element.getAttribute(SHOWN) !== readable) {
-				if (!element.hasAttribute(SHOWN)) {
-					const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-					const { fontSize, lineHeight } = getComputedStyle(element);
-					element.style.setProperty(SIZE, `${Number.parseFloat(fontSize) / root}rem`);
-					element.style.setProperty(LINE, `${Number.parseFloat(lineHeight) / root}rem`);
-				}
-				element.setAttribute(SHOWN, readable);
+		const write = (elements: Iterable<HTMLElement>) => {
+			const named = new Map<HTMLElement, string>();
+			for (const element of elements) {
+				// The words themselves, not what holds them.
+				if (element.childElementCount > 0) continue;
+				const name = element.textContent;
+				const readable = readableWords(name, locale);
+				if (readable === name) clear(element);
+				else if (element.getAttribute(SHOWN) !== readable) named.set(element, readable);
 			}
+			// All sizes are read before any is written: in turns, each reading had the page's styles worked out again.
+			const sizes = [...named.keys()]
+				.filter((element) => !element.hasAttribute(SHOWN))
+				.map((element) => {
+					const { fontSize, lineHeight } = getComputedStyle(element);
+					return { element, size: Number.parseFloat(fontSize), line: Number.parseFloat(lineHeight) };
+				});
+			if (sizes.length > 0) {
+				const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+				for (const { element, size, line } of sizes) {
+					element.style.setProperty(SIZE, `${size / root}rem`);
+					element.style.setProperty(LINE, `${line / root}rem`);
+				}
+			}
+			for (const [element, readable] of named) element.setAttribute(SHOWN, readable);
 		};
 		const say = (element: Element) => {
 			for (const attribute of SAYING) {
@@ -59,10 +69,10 @@ export function SlackNames() {
 			for (const chip of chips) writeChip(chip);
 		});
 		const writeChip = (chip: Element) => {
-			for (const words of chip.querySelectorAll<HTMLElement>("span")) write(words);
+			write(chip.querySelectorAll<HTMLElement>("span"));
 		};
 		const read = () => {
-			for (const element of document.querySelectorAll<HTMLElement>(NAMES)) write(element);
+			write(document.querySelectorAll<HTMLElement>(NAMES));
 			for (const attribute of SAYING)
 				for (const element of document.querySelectorAll(`[${attribute}*="slack-"]`)) say(element);
 			for (const chip of chips) if (!chip.isConnected) chips.delete(chip);

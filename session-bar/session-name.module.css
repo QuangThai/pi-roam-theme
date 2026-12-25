@@ -43,3 +43,12 @@
 		display: none;
 	}
 }
+
+/* What the row is told is taken: from where the name starts to the window's end, seen by nobody and pressed by nobody. */
+.taken {
+	position: fixed;
+	inset: 0 0 auto calc(var(--quangthai-area-start, 0px) + 1rem + 1px);
+	block-size: 1px;
+	visibility: hidden;
+	pointer-events: none;
+}

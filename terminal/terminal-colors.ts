@@ -3,6 +3,7 @@
 // selecting and the program itself are untouched; turned off, every piece on the page gets Pi's colours back.
 
 import { useEffect } from "react";
+import { watchFor } from "../page/watch.ts";
 import { css, parse, type Rgb, readable, themed } from "./terminal-palette.ts";
 
 /** Prompts' arrows and drawn lines: they join the fill beside them, so they keep its colour. */
@@ -48,12 +49,21 @@ export function TerminalColors() {
 				if (screen !== undefined) paint(addedNodes, screen);
 			}
 		});
-		for (const terminal of document.querySelectorAll("[data-terminal]")) {
-			const screen = screenOf(terminal);
-			if (screen !== undefined) paint(terminal.querySelectorAll("span[style]"), screen);
-		}
-		watch.observe(document.body, { childList: true, subtree: true });
+		// In the terminals alone: an answer being written is nothing to them.
+		const watched = new WeakSet<Element>();
+		const find = () => {
+			for (const terminal of document.querySelectorAll("[data-terminal]")) {
+				if (watched.has(terminal)) continue;
+				watched.add(terminal);
+				watch.observe(terminal, { childList: true, subtree: true });
+				const screen = screenOf(terminal);
+				if (screen !== undefined) paint(terminal.querySelectorAll("span[style]"), screen);
+			}
+		};
+		find();
+		const stop = watchFor("[data-terminal]", find);
 		return () => {
+			stop();
 			watch.disconnect();
 			for (const piece of document.querySelectorAll<HTMLElement>("[data-terminal] span[style]")) {
 				const was = before.get(piece);

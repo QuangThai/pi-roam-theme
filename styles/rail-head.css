@@ -5,13 +5,14 @@
  */
 @media (min-width: 48rem) {
 	[data-coding-sidebar] [data-coding-rail-foot] [data-coding-rail-collapse],
-	[data-coding-sidebar]:not(:has(> [data-coding-compact-top])) [data-coding-rail-foot] [data-coding-pi-mark],
+	[data-coding-sidebar] > :not([data-coding-compact-top] ~ *) [data-coding-rail-foot] [data-coding-pi-mark],
 	[data-coding-sidebar] [data-coding-rail-actions] > [data-command-menu-button] {
 		display: none;
 	}
 
 	/* The foot, its left end free then: Inbox as a row's icon and name, the switch and Settings at the rows' end. */
-	[data-coding-sidebar]:not(:has(> [data-coding-compact-top]))
+	[data-coding-sidebar]
+		> :not([data-coding-compact-top] ~ *)
 		[data-coding-rail-foot]
 		[data-coding-inbox-entry][data-icon-button][data-density] {
 		display: inline-flex;

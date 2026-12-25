@@ -4,17 +4,11 @@
  * no icon (`data-iconless`) or starts with one. The sidebar, a dialog's own navigation, menus and answers are none.
  */
 
-ul:is(
+ul:not([role], [data-coding-rail] *, [data-text-context="prose"] *, [data-providers-models-list] *):is(
 		[data-things-share],
 		:has(> li > [data-iconless]),
 		:has(> li > :is(div, button, a) > span:first-child svg:only-child)
-	):not(
-		[role],
-		:has([data-me-section]),
-		[data-coding-rail] *,
-		[data-text-context="prose"] *,
-		[data-providers-models-list] *
-	) {
+	):not(:has([data-me-section])) {
 	box-sizing: border-box;
 	/* Pi sets a list a little wider than the page's titles: the card stands under them. */
 	inline-size: auto;
@@ -58,11 +52,11 @@ ul:is(
 }
 
 /* A card's title, and the title of a part that is one line of words. */
-h3:is(
+h3:not([data-coding-rail] *, [data-text-context="prose"] *):is(
 		:has(+ ul > li > :is(div, button, a)),
 		:has(+ * > ul:first-child > li > :is(div, button, a)),
 		:has(+ [data-things-manage-note])
-	):not([data-coding-rail] *, [data-text-context="prose"] *) {
+	) {
 	padding-block: 1.5rem 0.5rem;
 	padding-inline: 0.375rem;
 	color: var(--th-text);

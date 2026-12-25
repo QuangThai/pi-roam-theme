@@ -4,7 +4,13 @@
 type Watcher = { readonly selector: string; readonly changed: () => void };
 
 const watchers = new Set<Watcher>();
+/** What any part waits for, asked first: most of what comes is an answer's words, which nobody does. */
+let any = "";
 let observer: MutationObserver | undefined;
+
+const listed = () => {
+	any = [...new Set([...watchers].map(({ selector }) => selector))].join(", ");
+};
 
 /**
  * Calls `changed` after an element `selector` matches came to the page or left it, itself or within another, until what
@@ -13,12 +19,14 @@ let observer: MutationObserver | undefined;
 export function watchFor(selector: string, changed: () => void): () => void {
 	const watcher: Watcher = { selector, changed };
 	watchers.add(watcher);
+	listed();
 	if (observer === undefined) {
 		observer = new MutationObserver(tell);
 		observer.observe(document.body, { childList: true, subtree: true });
 	}
 	return () => {
 		watchers.delete(watcher);
+		listed();
 		if (watchers.size > 0) return;
 		observer?.disconnect();
 		observer = undefined;
@@ -30,11 +38,13 @@ function tell(records: readonly MutationRecord[]): void {
 	for (const { addedNodes, removedNodes } of records)
 		for (const nodes of [addedNodes, removedNodes])
 			for (const node of nodes) if (node instanceof Element) moved.add(node);
-	if (moved.size === 0) return;
-	const elements = [...moved];
-	for (const { selector, changed } of [...watchers])
-		if (elements.some((element) => element.matches(selector) || element.querySelector(selector) !== null)) changed();
+	const elements = [...moved].filter((element) => has(element, any));
+	if (elements.length === 0) return;
+	for (const { selector, changed } of [...watchers]) if (elements.some((element) => has(element, selector))) changed();
 }
+
+const has = (element: Element, selector: string): boolean =>
+	element.matches(selector) || (element.firstElementChild !== null && element.querySelector(selector) !== null);
 
 /**
  * Calls `changed` with the elements `selector` matches, now and after each change of what is in them (a list whose rows

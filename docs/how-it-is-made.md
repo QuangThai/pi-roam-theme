@@ -150,3 +150,15 @@ the whole page, as the selectors say. Three kinds made it the whole page, and ar
   A part of the theme puts an attribute on the root instead, or the rule starts at what it styles.
 - `:is([a], [b], …)` as a whole selector: tried on every element. A plain list is kept by attribute.
 - `::highlight(…)` on any element: of `code` alone.
+
+Slower than they look, each found by measuring (the first has a test):
+
+- `[style…]`: every change of an element's `style` has all below it looked at again.
+- `:has(…)` tried on many elements: what is cheap to ask stands before it (`ul:not([data-coding-rail] *):is(:has(…))`),
+  or a part of the theme says it in an attribute (`data-quangthai-folded-…`, `data-quangthai-named`).
+- `[aria-hidden]` above something else: a dialog sets it on most of the page.
+- A custom property set on every button, or on the sidebar: what is inside is worked out with it. Only where it shows, as
+  on `:focus-visible`.
+
+In code: read every size, then write (`slack-names.ts`); watch the smallest part that can change, not the whole page;
+ask one joined selector before many (`page/watch.ts`), as this runs for each piece of an answer.

@@ -9,6 +9,8 @@ import { watchFor } from "../page/watch.ts";
 const ARCHIVE = "[data-coding-level] > [data-coding-archive]";
 /** The list fades out over its last lines. */
 const GAP = 24;
+/** On what holds a list with Archive in it, and on the sidebar around it, for the stylesheet. */
+const HELD = "data-quangthai-archive";
 const TALL = "--quangthai-archive";
 const OPEN_ROW = ':is([aria-current="page"], [aria-current="true"])';
 const END = "--quangthai-archive-end";
@@ -40,6 +42,8 @@ export function ArchiveFoot() {
 		};
 		const sized = new ResizeObserver(measure);
 		const drop = (archive: HTMLElement) => {
+			const box = boxes.get(archive);
+			for (const held of [box, box?.closest("[data-coding-sidebar]")]) held?.removeAttribute(HELD);
 			boxes.get(archive)?.style.removeProperty(TALL);
 			boxes.get(archive)?.style.removeProperty(END);
 			boxes.delete(archive);
@@ -51,6 +55,7 @@ export function ArchiveFoot() {
 				const box = archive.closest("[data-coding-rail-scroll]")?.parentElement;
 				if (!box || boxes.has(archive)) continue;
 				boxes.set(archive, box);
+				for (const held of [box, archive.closest("[data-coding-sidebar]")]) held?.setAttribute(HELD, "");
 				sized.observe(archive);
 			}
 			measure();

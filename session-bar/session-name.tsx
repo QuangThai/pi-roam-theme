@@ -3,9 +3,9 @@
 
 import { Pi, type SessionId } from "@earendil-works/pi-roam/v1";
 import { useLocate, useNames, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
-import { TitleBarTitle, useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
+import { TitleBarTitle, type TitleRow, useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { CodingScreenTitleProps, SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
-import { useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import { cutName } from "./cut-name.ts";
 import styles from "./session-name.module.css";
 
@@ -22,6 +22,8 @@ export function ScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
 
 /** Whether views are open beside the conversation: their tabs then have a row of their own, and the name this one. */
 const VIEWS = "data-quangthai-views";
+const NAMED = "data-quangthai-named";
+const NAME = "[data-quangthai-session-name]";
 
 /** The session's name beside the open sidebar, where Pi gives no title. `onSession` hears which session it is. */
 export function SessionNameBeside({
@@ -69,9 +71,43 @@ export function SessionNameBeside({
 	);
 }
 
+/** The places in the row where a name stands, each with what gives the row's room back. */
+const roomy = new WeakMap<Element, () => void>();
+
+/**
+ * Gives `name` the room of the place in the row it stands in (styles/touches.css), and says the row is taken from there
+ * to its end: tabs beside a name have their own row under it. From one session to the next both stay so: given up between
+ * them, the tabs went into that row for a frame and out again, and the page was laid out twice.
+ */
+function giveRoom(name: HTMLElement | null, row: TitleRow | null): (() => void) | undefined {
+	const slot = name?.closest<HTMLElement>('[data-title-bar-slot="title"]');
+	if (!slot) return undefined;
+	slot.setAttribute(NAMED, "");
+	if (row !== null && !roomy.has(slot)) {
+		const taken = document.createElement("span");
+		taken.className = styles.taken ?? "";
+		slot.after(taken);
+		const give = row.take(taken);
+		roomy.set(slot, () => {
+			give();
+			taken.remove();
+		});
+	}
+	return () => {
+		requestAnimationFrame(() => {
+			if (slot.querySelector(NAME) !== null) return;
+			slot.removeAttribute(NAMED);
+			roomy.get(slot)?.();
+			roomy.delete(slot);
+		});
+	};
+}
+
 function SessionName({ session }: { readonly session: SessionId }) {
 	const names = useNames();
 	const located = useLocate({ kind: "workspace", workspace: session });
+	const row = useTitleRow();
+	const named = useCallback((name: HTMLElement | null) => giveRoom(name, row), [row]);
 	if (located.kind !== "ready" || located.placement !== "workspace") return null;
 	const at = located.path.at(-2);
 	const place = at === undefined || at.kind === Pi.name ? undefined : names.place(at.kind, at.name);
@@ -79,7 +115,12 @@ function SessionName({ session }: { readonly session: SessionId }) {
 	return (
 		<TitleBarTitle
 			title={
-				<span className={styles.line} data-quangthai-session-name="" title={place ? `${place} / ${name}` : name}>
+				<span
+					className={styles.line}
+					data-quangthai-session-name=""
+					ref={named}
+					title={place ? `${place} / ${name}` : name}
+				>
 					{place === undefined ? null : (
 						<>
 							<span className={styles.place}>{place}</span>

@@ -640,7 +640,7 @@
 	font-size: var(--semantic-typography-prose-primary-font-size);
 }
 
-[data-transcript-activity] > [aria-hidden] > svg {
+[data-transcript-activity] > span:not([data-transcript-working]) > svg {
 	inline-size: 0.875rem;
 	block-size: 0.875rem;
 }
@@ -653,7 +653,7 @@
 }
 
 /* Its column is the page's: by its words' own width, Safari and Firefox ran a long line off a phone. */
-:has(> [data-transcript-activity]) {
+[data-row-key^="act:"] > div {
 	grid-template-columns: minmax(0, 1fr);
 }
 
@@ -668,7 +668,7 @@
 	flex: 0 1 auto;
 }
 
-[data-transcript-activity] > span:not([aria-hidden], [data-transcript-working]) > span {
+[data-transcript-activity] > span:not([data-transcript-working]) > span {
 	display: block;
 	position: relative;
 	inset-inline: auto;
@@ -794,9 +794,11 @@
 		outline: none;
 	}
 
-	&:has(> [data-quangthai-name]:focus-visible) {
+	/* Pi's own ring is on what the name is drawn in here: it goes on what takes the presses, the whole card. */
+	& > [data-quangthai-name]:focus-visible::after {
+		border-radius: 0.5rem;
 		outline: 2px solid var(--semantic-color-focus-ring);
-		outline-offset: 2px;
+		outline-offset: -2px;
 	}
 }
 

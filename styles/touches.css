@@ -183,24 +183,23 @@ body * {
 }
 
 /* Pressed, a row answers as Search beside it does. */
-[data-coding-rail] li > div:has(> :is([data-coding-row], [data-coding-thing]):not([data-active]):active),
-[data-coding-rail-actions] > :has(> [data-coding-new]:active) {
+[data-coding-rail] li > div:active:has(> :is([data-coding-row], [data-coding-thing]):not([data-active]):active),
+[data-coding-rail-actions] > :active:has(> [data-coding-new]:active) {
 	background: var(--th-press);
 }
 
-/* The list itself, which the keyboard reaches to scroll it: its ring over New and Search, not cut by them. */
+/*
+ * The list itself, which the keyboard reaches to scroll it: its ring over New and Search, not cut by them, laid out in
+ * the box around the list as Archive is (rail-groups.css).
+ */
 @media (min-width: 48rem) {
 	[data-coding-sidebar] [data-coding-rail-scroll]:focus-visible {
 		outline: none;
-	}
-
-	div:has(> div > [data-coding-rail-scroll]:focus-visible) {
-		position: relative;
 
 		&::after {
 			position: absolute;
 			z-index: 3;
-			inset: 0.25rem 0 0;
+			inset: 0;
 			border-radius: 0.5rem;
 			outline: 0.125rem solid var(--semantic-color-focus-ring);
 			outline-offset: -0.125rem;
@@ -234,7 +233,7 @@ body * {
 	margin-block-start: 0.5rem;
 }
 
-[data-coding-level] > ul:has(> li) + [data-coding-archive] {
+[data-coding-level] > ul:not(:empty) + [data-coding-archive] {
 	margin-block-start: 0.75rem;
 }
 
@@ -362,7 +361,7 @@ body * {
 		padding-inline-end: var(--rail-row-end);
 	}
 
-	[data-coding-sidebar]:not(:has(> [data-coding-compact-top])) [data-coding-rail-foot] {
+	[data-coding-sidebar] > :not([data-coding-compact-top] ~ *) [data-coding-rail-foot] {
 		padding-inline: 0.875rem;
 	}
 }
@@ -549,7 +548,7 @@ body * {
  * It takes all there is, so tabs of views open beside the conversation stand in the row under it, with room to be read
  * (Pi's own way where a row is full).
  */
-[data-title-bar][data-top-bar="row"] > [data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
+[data-title-bar][data-top-bar="row"] > [data-title-bar-slot="title"][data-quangthai-named] {
 	--th-name-room: calc(100vw - var(--quangthai-area-start, 0px) - var(--quangthai-controls, 12rem) - 6rem);
 
 	order: -1;
@@ -684,9 +683,12 @@ body * {
 
 /*
  * Reached by the keyboard: one plain line inside the edge, where no list or bar cuts it off, white on a filled button. Pi's
- * wide halo is too faint to find on a dark page. In the sidebar the line is a row's, not its button's.
+ * wide halo is too faint to find on a dark page. In the sidebar the line is a row's, not its button's. Said only of what
+ * has the focus: with values of its own, each button that changed had all in it worked out again.
  */
-:is(button, a, [role="checkbox"], [role="switch"], [data-coding-rail]) {
+:is(button, a, [role="checkbox"], [role="switch"]):focus-visible,
+[data-coding-rail] li > div:focus-within,
+[data-coding-rail-actions] > :focus-within {
 	--semantic-color-focus-halo: var(--semantic-color-focus-ring);
 	--semantic-color-focus-halo-negative: var(--semantic-color-focus-ring-negative);
 	--semantic-dimension-border-width-focus-halo: 0.125rem;
@@ -698,7 +700,8 @@ body * {
 		[role="combobox"][data-variant],
 		[data-coding-rail-collapse]
 	):focus-visible,
-[data-coding-rail] :has(> :is([data-coding-row], [data-coding-thing], [data-coding-new]):focus-visible) {
+[data-coding-rail][data-coding-rail] li > div:focus-within,
+[data-coding-rail-actions][data-coding-rail-actions] > :focus-within {
 	outline-offset: -0.125rem;
 }
 
@@ -1188,10 +1191,12 @@ li[data-quangthai-not-open] {
 
 /*
  * What a button is for, said on pointing at it: small type in a small box. Pi gives it no name: it is the one popup placed
- * by its button (`--anchor-width`) with no role and nothing to press.
+ * by something (`data-side`) with no role and nothing to press, alone there, as what takes the focus has a guard at each
+ * side. Not told by its `style`: that changes with every popup, and each button on the page was looked at again.
  */
 @media (min-width: 48rem) {
-	[role="presentation"][style*="--anchor-width"] > [tabindex="-1"]:not([role], :has([role], button, input)) {
+	[role="presentation"][data-side]
+		> [data-side][tabindex="-1"]:only-child:not([role]):not(:has([role], button, input)) {
 		max-inline-size: min(20rem, var(--available-width));
 		padding: 0.25rem 0.5rem;
 		border-radius: 0.375rem;
@@ -1229,7 +1234,7 @@ textarea[rows] {
 }
 
 /* The home page's defaults, the thinking level with its capital as everywhere else. */
-[data-home-defaults-row] > span:not([aria-hidden]) > span {
+[data-home-defaults-row] > span > span {
 	text-transform: capitalize;
 }
 
