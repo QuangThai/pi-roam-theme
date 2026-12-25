@@ -10,6 +10,7 @@ import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/we
 import {
 	CodingRailRows,
 	CodingRailSections,
+	CodingScreenTitle,
 	SessionHere,
 	SessionStripView,
 } from "@earendil-works/pi-roam/v1/web/coding";
@@ -33,6 +34,7 @@ import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
 import { SearchKey } from "./sidebar/search-key.tsx";
 import { SessionRepository } from "./session-bar/session-bar.tsx";
+import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { TabInView } from "./panes/tab-in-view.ts";
@@ -71,6 +73,7 @@ export default defineFacet((_host, self) => {
 	self.contribute(Components, [
 		componentOf(AnswerFoot, AnswerFootNamingCode, { replaces: true }),
 		componentOf(PaneTab, PaneTabWithMenu, { replaces: true }),
+		componentOf(CodingScreenTitle, ScreenTitle, { replaces: true }),
 		componentOf(SessionHere, SessionShare, { replaces: true }),
 		componentOf(SessionStripView, SessionStrip, { replaces: true }),
 	]);

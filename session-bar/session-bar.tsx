@@ -24,6 +24,7 @@ import { type ReactNode, useCallback, useEffect, useEffectEvent, useLayoutEffect
 import { messages } from "../messages.ts";
 import { lastShare, type Repository, tell, useTold } from "./bar-store.ts";
 import styles from "./session-bar.module.css";
+import { SessionNameBeside } from "./session-name.tsx";
 import { ShareIcon } from "./share-icon.tsx";
 
 /** Pi's own side views, by the parts their plugins contribute. */
@@ -65,6 +66,7 @@ export function SessionBar() {
 	if (tabs === undefined) return null;
 	return (
 		<>
+			<SessionNameBeside tabs={tabs} />
 			{state === undefined ? null : (
 				<TitleBarItem id="quangthai.theme.branch">
 					<span className={styles.branch} data-quangthai-branch="" title={state.branch}>

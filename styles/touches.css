@@ -485,12 +485,26 @@ body * {
 
 	display: grid;
 	flex: 0 1 auto;
-	grid-auto-columns: minmax(var(--th-tab-least), max-content);
+	grid-auto-columns: minmax(auto, max-content);
 	grid-auto-flow: column;
 	min-inline-size: min-content;
 
 	&:has(> [data-pane-tab^="transcript"]) {
 		--th-tab-least: 3.5rem;
+	}
+
+	& > [data-pane-tab][data-pane-tab]:not([data-active]) {
+		min-inline-size: var(--th-tab-least);
+	}
+
+	/* The open one keeps its name the longest. */
+	& > [data-pane-tab][data-pane-tab][data-active] {
+		min-inline-size: auto;
+
+		& [data-pane-title] {
+			flex: none;
+			max-inline-size: 10.5rem;
+		}
 	}
 }
 
@@ -502,6 +516,24 @@ body * {
 	> [data-pane-tab] {
 		flex: 0 1 auto;
 		min-inline-size: 2.25rem;
+	}
+}
+
+/*
+ * The session's name leads the row over its area (session-name.tsx); the tabs keep out of its place there. Its way is
+ * the window's left edge to the area, over the sidebar's first row: nothing there takes a press.
+ */
+[data-title-bar][data-top-bar="row"] > [data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
+	order: -1;
+	max-inline-size: clamp(10rem, 32vw, 34rem);
+	margin-inline: calc(var(--quangthai-area-start, 0px) + 1rem) auto;
+}
+
+/* The narrowest window, its sidebar open: the controls leave no room for a word, and the sidebar says it. */
+@media (width < 54rem) {
+	:root:has([data-coding-rail-collapse][aria-expanded="true"])
+		[data-title-bar-slot="title"]:has([data-quangthai-session-name]) {
+		display: none;
 	}
 }
 

@@ -119,6 +119,20 @@
 		pointer-events: none;
 	}
 
+	/* Away from both, the × leaves its room to the name, and comes over the name's end. */
+	.tab:not([data-active], :has(.unseen)) .trail {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: 0;
+		margin: 0;
+		padding-inline-end: 0.25rem;
+		border-radius: 0.5rem;
+	}
+
+	.tab:not([data-active], :has(.unseen)):is(:hover, :focus-within) .title {
+		mask-image: linear-gradient(to left, transparent 1rem, #000 2rem);
+	}
+
 	.tab:is(:hover, :focus-within) .trail:has(.close) > .unseen {
 		opacity: 0;
 	}

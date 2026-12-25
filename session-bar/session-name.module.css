@@ -1,0 +1,39 @@
+.line {
+	display: flex;
+	gap: 0.375rem;
+	align-items: baseline;
+	min-inline-size: 0;
+	color: var(--th-text);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+}
+
+.place,
+.slash {
+	color: var(--th-muted);
+	font-weight: 400;
+}
+
+.place,
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.place {
+	flex: none;
+	max-inline-size: 40%;
+}
+
+.name {
+	min-inline-size: 0;
+}
+
+/* Little room is the name's. */
+@media (width < 62rem) {
+	.place,
+	.slash {
+		display: none;
+	}
+}
