@@ -292,6 +292,61 @@ it("says a sidebar's row whole beside it where its name is cut, and no longer on
 	await page.user.hover(cut);
 	await waitFor(() => assert.equal(said()?.textContent, "A session of a cut name"), { timeout: 3000 });
 	await page.user.click(cut);
-	await waitFor(() => assert.equal(said(), null));
+	await waitFor(() => assert.ok(said() === null));
+	assert.deepEqual(page.errors, []);
+});
+
+it("says what a +'s dot is about over the first thing not open, and nothing where there is none", async () => {
+	const menu = (things: readonly string[]) => (
+		<div data-coding-add-menu="">
+			<p>Files</p>
+			{things.map((thing) => (
+				<p data-coding-add-thing={thing} key={thing}>
+					{thing}
+				</p>
+			))}
+		</div>
+	);
+	const rows = () => [...document.querySelectorAll("[data-coding-add-menu] > *")].map((row) => row.textContent);
+	page.render(menu(["Board", "Plan"]));
+	await waitFor(() => assert.deepEqual(rows(), ["Files", "In this session, not open", "Board", "Plan"]));
+	page.render(menu(["Plan"]));
+	await waitFor(() => assert.deepEqual(rows(), ["Files", "In this session, not open", "Plan"]));
+	page.render(menu([]));
+	await waitFor(() => assert.deepEqual(rows(), ["Files"]));
+	assert.deepEqual(page.errors, []);
+});
+
+it("leads home from a page that is not available, not from a pane that is", async () => {
+	const notice = (
+		<div data-things-not-available="">
+			<div />
+			<div>
+				<h2>Not available</h2>
+			</div>
+		</div>
+	);
+	page.render(<div data-frame="unavailable">{notice}</div>);
+	const link = await page.screen.findByRole("link", { name: "Go to the home page" });
+	assert.equal(link.getAttribute("href"), "/");
+	page.render(<main data-frame="shown">{notice}</main>);
+	await waitFor(() => assert.ok(page.screen.queryByRole("link") === null));
+	assert.deepEqual(page.errors, []);
+});
+
+it('says once what a row of the "@" list would say at both its ends', async () => {
+	const list = (hint: string) => (
+		<div data-suggestions="">
+			<div data-suggestion="Board">
+				<span>Board</span>
+				<span>{hint}</span>
+			</div>
+		</div>
+	);
+	const twice = () => document.querySelector("[data-quangthai-twice]") !== null;
+	page.render(list("Board"));
+	await waitFor(() => assert.ok(twice()));
+	page.render(list("In Mono"));
+	await waitFor(() => assert.ok(!twice()));
 	assert.deepEqual(page.errors, []);
 });

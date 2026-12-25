@@ -7,6 +7,7 @@ import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
 import { AddIcon, Menu, useKindIcon, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem, useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
+import { Tip } from "../page/tip.tsx";
 import styles from "./session-add.module.css";
 
 /** Whether a + has anything to offer: a view, a thing not open, a new one, or why the things can't be told. */
@@ -32,22 +33,25 @@ function Add({ tabs }: { readonly tabs: SessionTabs }) {
 	const { t } = useMessages(codingMessages);
 	const popup = usePopup();
 	const unopened = tabs.things.kind === "ready" && tabs.things.rows.length > 0;
+	const says = t(unopened ? "addViewUnopened" : "addView");
 	return (
 		<Menu.Root popup={popup}>
-			<Menu.Trigger
-				render={
-					<IconButton
-						aria-label={t(unopened ? "addViewUnopened" : "addView")}
-						className={styles.add}
-						data-coding-add=""
-						data-quangthai-add=""
-						hierarchy="tertiary"
-					/>
-				}
-			>
-				<AddIcon />
-				{unopened ? <span aria-hidden="true" className={styles.dot} data-coding-add-unopened="" /> : null}
-			</Menu.Trigger>
+			<Tip says={says}>
+				<Menu.Trigger
+					render={
+						<IconButton
+							aria-label={says}
+							className={styles.add}
+							data-coding-add=""
+							data-quangthai-add=""
+							hierarchy="tertiary"
+						/>
+					}
+				>
+					<AddIcon />
+					{unopened ? <span aria-hidden="true" className={styles.dot} data-coding-add-unopened="" /> : null}
+				</Menu.Trigger>
+			</Tip>
 			<Menu.Portal>
 				<Menu.Positioner align="end" sideOffset={4}>
 					<Menu.Popup className={styles.menu} data-coding-add-menu="">
