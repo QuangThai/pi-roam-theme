@@ -32,7 +32,7 @@
 - What a run did is one small line, 28px instead of 40px, with the time and the arrow right after them and no bar under the pointer; steps sit closer.
 - Subagents, widgets, queued messages, Stop, search, moving things and the signed-out page.
 - The source in folders by subject (styles, icons, fonts, one per feature); the look is the same.
-- Named Clean theme, `quangthai.theme`.
+- Named Ink, `quangthai.theme`.
 - Changes: the scopes and the tools on one row; the branch and what it is compared with only on Branch. Settings no longer say "Global" twice; times, row menus and Share's arrows sit on their lines.
 - The sidebar's rows stand 2px apart; the file card's buttons have the rows' room around their words.
 - The same room at both ends of what lights up in Changes, steps and the path above the files; New, the switches, Viewed, the Inbox's tabs, files in messages and the home page's tiles answer the pointer.

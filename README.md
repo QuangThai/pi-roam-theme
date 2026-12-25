@@ -1,4 +1,4 @@
-# Clean theme
+# Ink
 
 A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one blue accent, and
 bots one press away in the sidebar. It
