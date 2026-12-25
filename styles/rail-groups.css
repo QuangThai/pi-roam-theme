@@ -79,7 +79,12 @@
 }
 
 /* Pi's own word for Pinned still names its group; the button says it. */
-[data-quangthai-group="pinned"] ~ [data-coding-pinned-label] {
+[data-coding-rail] [data-coding-pinned-label] {
+	display: none;
+}
+
+/* All it holds needs the reader and is in that group (rail-groups.tsx). */
+[data-coding-section]:has(> [data-coding-pinned]):not(:has([data-quangthai-group="pinned"])) {
 	display: none;
 }
 

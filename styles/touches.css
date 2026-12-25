@@ -221,7 +221,8 @@ body * {
 }
 
 /* A session the first group shows (sidebar/needs-you.tsx) is there alone while it waits. */
-[data-coding-level] > ul > [data-coding-item-of="session"]:has(> div [data-quangthai-listed]) {
+[data-coding-level] > ul > [data-coding-item-of="session"]:has(> div [data-quangthai-listed]),
+[data-coding-pinned-item]:has(> div [data-quangthai-listed]) {
 	display: none;
 }
 

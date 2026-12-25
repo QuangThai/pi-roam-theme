@@ -1,5 +1,6 @@
 // A session whose agent asked for something the reader can answer says "Needs you" in the sidebar. Pi tells it only by a
-// dot on the Inbox. They are a group of their own (needs-you.tsx), under that word; a row elsewhere (pinned) says it itself.
+// dot on the Inbox. They are a group of their own (needs-you.tsx), under that word; until that group
+// lists one, its row says it itself.
 // The word goes in the row's own status box, which Pi keeps for its mark; the look is in requests.css.
 
 import { RequestInbox } from "@earendil-works/pi-roam/v1";

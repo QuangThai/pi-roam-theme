@@ -1,7 +1,9 @@
 // The words over the sidebar's groups (Pinned, the sessions of no project, the projects), each a button that folds its
 // group; which ones are folded is kept per person on this device. The tree is Pi's and knows best which rows it shows, so
 // a word stands in the first row of its group, before what Pi draws there, and moves along when another row comes first.
-// Folded, it says how many failed sessions it hides (failed-sessions.ts). What a fold hides, and that the open session stays in sight, is in styles/rail-groups.css.
+// Pinned has none, and is not drawn, while the first group (needs-you.tsx) shows all it holds.
+// Folded, it says how many failed sessions it hides (failed-sessions.ts). What a fold hides, and that the open session
+// stays in sight, is in styles/rail-groups.css.
 
 import { bool } from "@earendil-works/pi-roam/v1";
 import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
@@ -45,13 +47,18 @@ export function RailGroups() {
 			for (const box of made.values()) box.remove();
 		};
 	}, []);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: a session listed in the first group leaves its own.
 	useLayoutEffect(() => {
 		if (boxes === undefined) return;
 		const place = () => {
 			for (const [group, box] of boxes) {
 				const at = document.querySelector(PLACES[group]);
-				if (at === null) box.remove();
+				const rows = group === "pinned" ? [...(at?.querySelectorAll("li") ?? [])] : [];
+				const elsewhere =
+					rows.length > 0 &&
+					rows.every((row) =>
+						listed.has(row.querySelector("[data-coding-row]")?.getAttribute("data-coding-row") ?? ""),
+					);
+				if (at === null || elsewhere) box.remove();
 				else if (box.parentElement !== at) {
 					const focused = box.contains(document.activeElement);
 					at.prepend(box);
@@ -60,7 +67,7 @@ export function RailGroups() {
 			}
 		};
 		place();
-		return watchFor("[data-coding-item-of], [data-coding-pinned]", place);
+		return watchFor("[data-coding-item-of], [data-coding-pinned], [data-coding-pinned-item]", place);
 	}, [boxes, listed]);
 	return boxes === undefined
 		? null

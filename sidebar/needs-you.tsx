@@ -1,7 +1,7 @@
 // The sidebar's first group: the sessions whose agent waits for an answer of the reader's, whatever project they are in.
 // Nothing at all, its label neither, while none does. Rows are Pi's own (`RailRowView`), made by its model from the level
-// a session is in. A session listed here is not in the tree below too, as a pinned one isn't (waiting.tsx,
-// styles/requests.css): it is back there once answered.
+// a session is in. A session listed here is not in the tree or in Pinned below too (waiting.tsx,
+// styles/touches.css): it is back there once answered.
 
 import { SideNavigation } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";

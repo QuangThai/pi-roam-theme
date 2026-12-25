@@ -90,3 +90,4 @@
 - A folded group in the sidebar says when a session in it failed, and how many when more than one did.
 - In large type on a phone a setting's choice is read whole: "Browser language" takes a second line where it has to.
 - On a phone Archive's arrow is in the column of the sidebar's other arrows.
+- A pinned session that needs you is in that group alone while it waits, and back in Pinned once answered.
