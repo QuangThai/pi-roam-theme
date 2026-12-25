@@ -231,6 +231,11 @@
 	display: none;
 }
 
+/* Inbox is the next row under it, as far from it as rows are from each other. */
+[data-coding-sidebar]:has([data-coding-level] > [data-coding-archive]) [data-coding-rail-foot] {
+	padding-block-start: 0.3125rem;
+}
+
 /*
  * A project folds by an arrow in the same column, always there, and keeps its folder: Pi draws the arrow over the folder
  * while the row is pointed at. Both are its one fold button, whose arrow is laid out in the row, past the row's ⋯.
