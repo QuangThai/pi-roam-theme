@@ -19,6 +19,7 @@ const FOLDERS = [
 	"fonts",
 	"icons",
 	"page",
+	"palettes",
 	"panes",
 	"session-bar",
 	"settings",

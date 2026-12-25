@@ -1,11 +1,11 @@
 // The terminal's colours: Pi's are the ones this Pi Roam computes on the theme's canvas, the theme's can be read.
 
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { TERMINALS } from "../palettes/terminal-table.ts";
+import { terminalTable } from "../palettes/written.ts";
+import { piTerminal } from "../scripts/pi-terminal.mjs";
 import { contrast, PALETTES, parse, READABLE, readable, themed } from "../terminal/terminal-palette.ts";
 
 const css = readFileSync(new URL("../styles/theme.css", import.meta.url), "utf8");
@@ -18,25 +18,25 @@ const [light, dark] = css
 const pages = { light, dark };
 const rgb = (hex) => parse(`#${hex}`);
 
-test("Pi's colours are the ones it computes on this theme", async () => {
-	// Node runs no TypeScript inside node_modules: Pi's three files from a folder outside it.
-	const folder = mkdtempSync(join(tmpdir(), "quangthai-theme-"));
-	try {
-		for (const name of ["terminal-palette.ts", "color-levels.ts", "color-space.ts"])
-			cpSync(
-				fileURLToPath(
-					new URL(`../node_modules/@earendil-works/pi-roam/plugins/terminals/${name}`, import.meta.url),
-				),
-				join(folder, name),
-			);
-		const { terminalPalette } = await import(pathToFileURL(join(folder, "terminal-palette.ts")).href);
-		for (const [scheme, { text, canvas }] of Object.entries(pages)) {
-			const number = (hex) => Number.parseInt(hex.slice(1), 16);
-			const { ansi } = terminalPalette({ foreground: number(text), background: number(canvas) });
-			assert.equal(ansi.map((color) => color.toString(16).padStart(6, "0")).join(" "), PALETTES[scheme].pi);
-		}
-	} finally {
-		rmSync(folder, { recursive: true, force: true });
+const piOf = await piTerminal();
+
+test("Pi's colours are the ones it computes on this theme", () => {
+	for (const [scheme, { text, canvas }] of Object.entries(pages))
+		assert.equal(piOf(text, canvas), PALETTES[scheme].pi);
+});
+
+test("every other palette's table is as its seed and this Pi Roam have it (else: npm run palettes)", () =>
+	assert.equal(readFileSync(new URL("../palettes/terminal-table.ts", import.meta.url), "utf8"), terminalTable(piOf)));
+
+test("a terminal takes the colours of the palette it stands on, each readable", () => {
+	assert.ok(TERMINALS.length > 2);
+	for (const { canvas, pi, ours } of TERMINALS) {
+		const [ground, from, to] = [parse(canvas), pi.split(" ").map(rgb), ours.split(" ").map(rgb)];
+		assert.equal(to.length, 16);
+		for (const [at, color] of from.entries())
+			assert.deepEqual(parse(themed(`rgb(${color.join(", ")})`, ground)), to[at], `${canvas} ${at}`);
+		for (const at of [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14])
+			assert.ok(contrast(to[at], ground) >= READABLE, `${canvas} ${at}`);
 	}
 });
 

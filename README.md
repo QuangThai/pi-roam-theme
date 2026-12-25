@@ -1,8 +1,9 @@
 # Ink
 
-A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one blue accent, and
+A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one accent, and
 bots one press away in the sidebar. It
-follows each person's System, Light or Dark choice. Turned off on the Plugins page, Pi looks as it did.
+follows each person's System, Light or Dark choice, and each person picks a palette for light and one for dark out of
+eight (settings, Themes): Ink, Tide, Moss, Ember, Clay, Rose, Dusk and Slate. Turned off on the Plugins page, Pi looks as it did.
 
 ## How it is made
 
@@ -10,15 +11,16 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores the four choices of `settings/`, and on the device which of the sidebar's groups are folded, whether files wrap their lines, and the branch and line counts each session last showed; it sends nothing out. |
-| `server.ts` | Keeps the four settings of `settings/`. |
+| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores the four choices of `settings/` and the two of `palettes/`, and on the device which of the sidebar's groups are folded, whether files wrap their lines, and the branch and line counts each session last showed; it sends nothing out. |
+| `server.ts` | Keeps the four settings of `settings/` and the two palettes, and puts the palettes this browser last saw on a page before its first paint. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 
 `styles/`
 
 | File | What |
 | --- | --- |
-| `theme.css` | One palette (`--th-*`, light and dark) and Pi's design tokens mapped onto it. Change colours here. |
+| `theme.css` | Ink, the first palette (`--th-*`, light and dark), and Pi's design tokens mapped onto it. Change Ink's colours here. |
+| `palettes.css` | The same `--th-*` colours for every other palette, written by `npm run palettes`. |
 | `touches.css` | The frame around the page that tokens can't say: sidebar, tabs, dialogs, the start screen. |
 | `chat.css` | The conversation: messages, notices, the composer as one card. |
 | `markdown.css` | Markdown and its code, the same in answers, files and documents. |
@@ -26,6 +28,15 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `settings.css` | Every settings list as a rounded card. |
 | `requests.css` | What an agent asks for: its card, its sheet and the Inbox. |
 | `phone.css` | What only a phone has: its top bar, sizes for a finger, menus from the bottom, Changes in one column. |
+
+`palettes/`
+
+| File | What |
+| --- | --- |
+| `seeds.ts` | Every palette by the few colours it is made of: canvas, text, accent and six hues, for light and for dark. Change or add one here, then `npm run palettes`. |
+| `derive.ts`, `written.ts`, `terminal-table.ts` | The rest of a palette worked out from its seed, every text moved until it can be read (4.5:1), and what `npm run palettes` writes of it for the page and for terminals. |
+| `choice.ts`, `palette-hold.ts`, `attribute.ts` | The two choices, kept by Pi per person and by the browser for its next page's first paint, and the attributes on the page's root that carry them. |
+| `palette-section.tsx`, `palette-icon.tsx` | Themes in a person's settings: Pi's System, Light or Dark, and a card per palette. |
 
 `icons/`
 
@@ -141,10 +152,10 @@ npm run lab -- stop
 
 `npm run check` checks types, lint and Pi's own rules for a plugin (`pi-roam plugin check`). `npm run test:page` runs the
 theme on Pi's page stand-ins, under React's StrictMode. `npm test` checks that every token and attribute named still exists in the
-installed Pi Roam and that text meets WCAG AA (4.5:1) in both palettes: run it after every Pi Roam update.
+installed Pi Roam and that text meets WCAG AA (4.5:1) in every palette: run it after every Pi Roam update.
 
 `"SF Mono"` is the code font until a person picks another in their settings, so a computer that has it installed under that name
 shows it, any other JetBrains Mono. It is not in this repository: Apple's licence allows it
 only for mock-ups of software for Apple's own platforms and forbids embedding it.
 
-Made for Pi Roam 1.11.0. Not covered: widgets' own colours, the logos.
+Made for Pi Roam 1.11.0. Not covered: widgets' own colours, the logos, the browser's bar on a phone.

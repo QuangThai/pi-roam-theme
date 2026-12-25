@@ -39,6 +39,7 @@
 		"deploy": "node scripts/lab.mjs deploy",
 		"shots": "node scripts/shots.mjs",
 		"icons": "node scripts/icons.mjs && biome check --write icons/icons.css",
+		"palettes": "node scripts/palettes.mjs",
 		"file-icons": "node scripts/file-icons.mjs && biome check --write icons/file-icons.css"
 	},
 	"overrides": {

@@ -15,7 +15,7 @@ import {
 	SessionStripView,
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
-import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
+import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
 import { ArchiveFoot } from "./sidebar/archive-foot.ts";
@@ -33,6 +33,9 @@ import {
 import { ConversationNotes } from "./conversation/conversation-notes.tsx";
 import { messages } from "./messages.ts";
 import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
+import { PaletteHold } from "./palettes/palette-hold.ts";
+import { PaletteIcon } from "./palettes/palette-icon.tsx";
+import { PaletteSection } from "./palettes/palette-section.tsx";
 import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
 import { CutNames } from "./session-bar/cut-names.ts";
@@ -57,6 +60,7 @@ import { WholeName } from "./sidebar/whole-name.tsx";
 import { WaitingSessions } from "./sidebar/waiting.tsx";
 import "./fonts/fonts.css";
 import "./styles/theme.css";
+import "./styles/palettes.css";
 import "./styles/touches.css";
 import "./styles/chat.css";
 import "./styles/rail-head.css";
@@ -123,6 +127,13 @@ export default defineFacet((_host, self) => {
 	]);
 	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionRepository });
 	composerPart(self, { slot: "footer", part: themePlugin.id("session-branch"), component: SessionBranch });
+	pageHold(self, PaletteHold);
+	preferenceSection(self, {
+		name: "themes",
+		title: messages.message("themes"),
+		icon: PaletteIcon,
+		component: PaletteSection,
+	});
 	pageHold(self, CodeTypeHold);
 	preferenceView(self, {
 		preference: TextSize,

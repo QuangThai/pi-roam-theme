@@ -6,6 +6,9 @@ import { globSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { paletteOf } from "../palettes/derive.ts";
+import { DEFAULT_PALETTE, PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
+import { stylesheet } from "../palettes/written.ts";
 
 const touches = [
 	"styles/touches.css",
@@ -64,7 +67,43 @@ test("uses only palette colours that exist, in light and dark", () => {
 
 test("the device's dark and the person's dark are the same", () => assert.deepEqual(device, dark));
 
-for (const [name, p] of Object.entries({ light, dark }))
+/** The palettes a person may choose instead of Ink, each as `<name>, <scheme>`. */
+const others = PALETTE_IDS.filter((id) => id !== DEFAULT_PALETTE).flatMap((id) =>
+	["light", "dark"].map((scheme) => [`${id}, ${scheme}`, scheme, paletteOf(PALETTES[id][scheme], scheme)]),
+);
+
+test("every palette is written down as its seed has it (else: npm run palettes)", () =>
+	assert.equal(readFileSync(new URL("../styles/palettes.css", import.meta.url), "utf8"), stylesheet()));
+
+test("every palette sets each of Ink's colours, is as light or dark as its place says, and has a canvas of its own", () => {
+	for (const [name, scheme, p] of others) {
+		assert.deepEqual(Object.keys(p).sort(), Object.keys(light).sort(), name);
+		assert.ok(scheme === "light" ? luminance(p.canvas) > 0.7 : luminance(p.canvas) < 0.05, name);
+	}
+	const canvases = [light, dark, ...others.map(([, , p]) => p)].map((p) => p.canvas);
+	assert.equal(new Set(canvases).size, canvases.length, "a terminal's colours are found by it");
+	for (const [scheme, p] of Object.entries({ light, dark })) {
+		const { canvas, text, accent } = PALETTES[DEFAULT_PALETTE][scheme];
+		assert.deepEqual([canvas, text, accent], [p.canvas, p.text, p.accent], "Ink's card shows Ink");
+	}
+});
+
+test("code keeps Pi's colours in Ink, and can be read in every other palette", () => {
+	for (const [, token] of css.matchAll(/--th-code-[a-z]+: var\((--primitive-[a-z0-9-]+)\)/g))
+		assert.ok(pi.includes(`${token}:`), token);
+	const poor = others.flatMap(([name, , p]) =>
+		Object.keys(p)
+			.filter((key) => key.startsWith("code-"))
+			.flatMap((key) =>
+				["canvas", "surface", "rail", "soft", "soft-hover"]
+					.filter((ground) => contrast(p[key], p[ground]) < 4.5)
+					.map((ground) => `${name}: ${key} on ${ground}`),
+			),
+	);
+	assert.deepEqual(poor, []);
+});
+
+for (const [name, p] of [["light", light], ["dark", dark], ...others.map(([name, , p]) => [name, p])])
 	test(`${name}: text is readable`, () => {
 		const grounds = ["canvas", "surface", "rail", "soft", "soft-hover", "open"];
 		const pairs = [
@@ -77,9 +116,9 @@ for (const [name, p] of Object.entries({ light, dark }))
 			[p.link, p["blue-soft"], "link on blue-soft"],
 			...["rail", "soft", "soft-hover"].map((ground) => [p.red, p[ground], `red on ${ground}`]),
 			...["accent", "accent-hover", "accent-press", "red-fill", "amber-fill", "green-fill"].map((fill) => [
-				"#ffffff",
+				p["on-accent"],
 				p[fill],
-				`white on ${fill}`,
+				`the words on ${fill}`,
 			]),
 			...["inverse", "inverse-hover"].map((fill) => [p["inverse-text"], p[fill], `inverse text on ${fill}`]),
 		];

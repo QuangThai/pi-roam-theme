@@ -2,6 +2,7 @@
  * One palette (the --th-* colours, light and dark) and one mapping of Pi Roam's design tokens onto it.
  * Change a colour in the palette, never in the mapping. Sizes are in rem, so a person's text size still applies.
  * `:root:root:root` outranks Pi's own `:root[data-color-scheme]`, whatever the order the stylesheets load in.
+ * The palettes a person may choose instead (styles/palettes.css) set the same colours, one block each.
  * The two dark blocks hold the same colours (the device's choice, and the person's): test/theme.test.mjs compares them.
  */
 
@@ -28,6 +29,8 @@
 	--th-accent: #2453d6;
 	--th-accent-hover: #1d47bd;
 	--th-accent-press: #193da3;
+	--th-on-accent: #ffffff;
+	--th-shade: #000000;
 	--th-link: #2453d6;
 	--th-red: #b42318;
 	--th-red-fill: #c9281c;
@@ -39,6 +42,14 @@
 	--th-green-fill: #047857;
 	--th-green-soft: #e3f6ee;
 	--th-blue-soft: #eaf0fe;
+	--th-code-comment: var(--primitive-color-graphite-600);
+	--th-code-function: var(--primitive-color-cream-yellow-600);
+	--th-code-keyword: var(--primitive-color-cerulian-blue-600);
+	--th-code-number: var(--primitive-color-turquoise-green-600);
+	--th-code-punctuation: var(--primitive-color-graphite-600);
+	--th-code-string: var(--primitive-color-coral-red-600);
+	--th-code-type: var(--primitive-color-amethyst-violet-600);
+	--th-code-variable: var(--primitive-color-calamine-blue-600);
 	--th-popup: 0 8px 28px rgb(0 0 0 / 0.12);
 }
 
@@ -66,6 +77,8 @@
 		--th-accent: #3563e9;
 		--th-accent-hover: #2d58d8;
 		--th-accent-press: #264dc2;
+		--th-on-accent: #ffffff;
+		--th-shade: #000000;
 		--th-link: #8fb1ff;
 		--th-red: #ff8f87;
 		--th-red-fill: #c9372c;
@@ -77,6 +90,14 @@
 		--th-green-fill: #047857;
 		--th-green-soft: #0d251c;
 		--th-blue-soft: #151f38;
+		--th-code-comment: var(--primitive-color-graphite-300);
+		--th-code-function: var(--primitive-color-cream-yellow-300);
+		--th-code-keyword: var(--primitive-color-cerulian-blue-300);
+		--th-code-number: var(--primitive-color-turquoise-green-300);
+		--th-code-punctuation: var(--primitive-color-graphite-300);
+		--th-code-string: var(--primitive-color-coral-red-300);
+		--th-code-type: var(--primitive-color-amethyst-violet-300);
+		--th-code-variable: var(--primitive-color-calamine-blue-300);
 		--th-popup: 0 12px 32px rgb(0 0 0 / 0.6);
 	}
 }
@@ -104,6 +125,8 @@
 	--th-accent: #3563e9;
 	--th-accent-hover: #2d58d8;
 	--th-accent-press: #264dc2;
+	--th-on-accent: #ffffff;
+	--th-shade: #000000;
 	--th-link: #8fb1ff;
 	--th-red: #ff8f87;
 	--th-red-fill: #c9372c;
@@ -115,6 +138,14 @@
 	--th-green-fill: #047857;
 	--th-green-soft: #0d251c;
 	--th-blue-soft: #151f38;
+	--th-code-comment: var(--primitive-color-graphite-300);
+	--th-code-function: var(--primitive-color-cream-yellow-300);
+	--th-code-keyword: var(--primitive-color-cerulian-blue-300);
+	--th-code-number: var(--primitive-color-turquoise-green-300);
+	--th-code-punctuation: var(--primitive-color-graphite-300);
+	--th-code-string: var(--primitive-color-coral-red-300);
+	--th-code-type: var(--primitive-color-amethyst-violet-300);
+	--th-code-variable: var(--primitive-color-calamine-blue-300);
 	--th-popup: 0 12px 32px rgb(0 0 0 / 0.6);
 }
 
@@ -160,6 +191,14 @@
 	--semantic-color-text-primary: var(--th-text);
 	--semantic-color-text-secondary: var(--th-muted);
 	--semantic-color-text-code: var(--th-text);
+	--semantic-color-text-code-comment: var(--th-code-comment);
+	--semantic-color-text-code-function: var(--th-code-function);
+	--semantic-color-text-code-keyword: var(--th-code-keyword);
+	--semantic-color-text-code-number: var(--th-code-number);
+	--semantic-color-text-code-punctuation: var(--th-code-punctuation);
+	--semantic-color-text-code-string: var(--th-code-string);
+	--semantic-color-text-code-type: var(--th-code-type);
+	--semantic-color-text-code-variable: var(--th-code-variable);
 	--semantic-color-text-link: var(--th-link);
 	--semantic-color-text-information: var(--th-link);
 	--semantic-color-text-negative: var(--th-red);
@@ -177,15 +216,39 @@
 	--semantic-color-background-fill-inverse-hover: var(--th-inverse-hover);
 	--semantic-color-background-fill-inverse-active: var(--th-inverse-hover);
 	--semantic-color-background-fill-primary-negative: var(--th-red-fill);
-	--semantic-color-background-fill-primary-negative-hover: color-mix(in oklab, var(--th-red-fill) 88%, black);
-	--semantic-color-background-fill-primary-negative-active: color-mix(in oklab, var(--th-red-fill) 78%, black);
+	--semantic-color-background-fill-primary-negative-hover: color-mix(
+		in oklab,
+		var(--th-red-fill) 88%,
+		var(--th-shade)
+	);
+	--semantic-color-background-fill-primary-negative-active: color-mix(
+		in oklab,
+		var(--th-red-fill) 78%,
+		var(--th-shade)
+	);
 	--semantic-color-background-fill-primary-warning: var(--th-amber-fill);
-	--semantic-color-background-fill-primary-warning-hover: color-mix(in oklab, var(--th-amber-fill) 88%, black);
-	--semantic-color-background-fill-primary-warning-active: color-mix(in oklab, var(--th-amber-fill) 78%, black);
+	--semantic-color-background-fill-primary-warning-hover: color-mix(
+		in oklab,
+		var(--th-amber-fill) 88%,
+		var(--th-shade)
+	);
+	--semantic-color-background-fill-primary-warning-active: color-mix(
+		in oklab,
+		var(--th-amber-fill) 78%,
+		var(--th-shade)
+	);
 	--semantic-color-background-fill-primary-positive: var(--th-green-fill);
-	--semantic-color-background-fill-primary-positive-hover: color-mix(in oklab, var(--th-green-fill) 88%, black);
-	--semantic-color-background-fill-primary-positive-active: color-mix(in oklab, var(--th-green-fill) 78%, black);
-	--semantic-color-text-on-primary-fill: #ffffff;
+	--semantic-color-background-fill-primary-positive-hover: color-mix(
+		in oklab,
+		var(--th-green-fill) 88%,
+		var(--th-shade)
+	);
+	--semantic-color-background-fill-primary-positive-active: color-mix(
+		in oklab,
+		var(--th-green-fill) 78%,
+		var(--th-shade)
+	);
+	--semantic-color-text-on-primary-fill: var(--th-on-accent);
 	--semantic-color-text-on-inverse-fill: var(--th-inverse-text);
 
 	/* Quiet controls */
@@ -258,9 +321,9 @@
 	--semantic-color-background-fill-selected: var(--th-accent);
 	--semantic-color-background-fill-selected-hover: var(--th-accent-hover);
 	--semantic-color-background-fill-selected-active: var(--th-accent-press);
-	--semantic-color-icon-on-selected-fill: #ffffff;
+	--semantic-color-icon-on-selected-fill: var(--th-on-accent);
 	--semantic-color-background-switch: var(--th-switch);
-	--semantic-color-background-switch-knob: #ffffff;
+	--semantic-color-background-switch-knob: var(--th-on-accent);
 	--semantic-color-focus-ring: var(--th-link);
 	--semantic-color-focus-halo: color-mix(in oklab, var(--th-link) 35%, transparent);
 	--semantic-color-focus-ring-negative: var(--th-red);

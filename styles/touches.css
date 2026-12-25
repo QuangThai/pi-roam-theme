@@ -700,7 +700,7 @@ body * {
 }
 
 :is([data-hierarchy="primary"], [data-composer-send], [data-composer-stop]):focus-visible {
-	outline-color: #ffffff;
+	outline-color: var(--th-on-accent);
 	outline-offset: -0.1875rem;
 }
 

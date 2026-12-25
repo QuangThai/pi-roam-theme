@@ -353,7 +353,7 @@
 [data-composer] [data-composer-send][data-composer-send] {
 	border-radius: 999px;
 	background: var(--th-accent);
-	color: #ffffff;
+	color: var(--th-on-accent);
 }
 
 [data-composer] [data-composer-send][data-composer-send]:hover {
@@ -386,7 +386,7 @@
 [data-composer] [data-composer-stop][data-composer-stop] {
 	border-radius: 999px;
 	background: var(--th-red-fill);
-	color: #ffffff;
+	color: var(--th-on-accent);
 	transition: background-color 150ms;
 }
 

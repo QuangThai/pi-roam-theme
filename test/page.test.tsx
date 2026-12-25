@@ -11,6 +11,7 @@ import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/test
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
+import { PaletteSection } from "../palettes/palette-section.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
@@ -293,5 +294,29 @@ it("says a sidebar's row whole beside it where its name is cut, and no longer on
 	await waitFor(() => assert.equal(said()?.textContent, "A session of a cut name"), { timeout: 3000 });
 	await page.user.click(cut);
 	await waitFor(() => assert.equal(said(), null));
+	assert.deepEqual(page.errors, []);
+});
+
+it("draws a card per palette, says which mode shows, and puts the palette pressed on the page's root", async () => {
+	const root = document.documentElement;
+	page.render(<PaletteSection />);
+	const group = async (title: string) => (await page.screen.findByText(title)).closest("fieldset") as HTMLElement;
+	const [light, dark] = [await group("Light mode"), await group("Dark mode")];
+	const radio = (of: HTMLElement, id: string) => of.querySelector(`input[value="${id}"]`) as HTMLInputElement;
+	for (const one of [light, dark]) {
+		assert.equal(one.querySelectorAll('input[type="radio"]').length, 8);
+		assert.ok(radio(one, "ink").checked);
+	}
+	root.setAttribute("data-color-scheme", "dark");
+	await waitFor(() => assert.match(dark.textContent ?? "", /^Dark mode – Active/));
+	root.setAttribute("data-color-scheme", "light");
+	await waitFor(() => assert.match(light.textContent ?? "", /^Light mode – Active/));
+	await page.user.click(radio(dark, "ember"));
+	await waitFor(() => assert.equal(root.getAttribute("data-quangthai-dark"), "ember"));
+	assert.ok(radio(dark, "ember").checked);
+	assert.equal(root.hasAttribute("data-quangthai-light"), false);
+	assert.equal(root.getAttribute("data-color-scheme"), "light");
+	await page.user.click(radio(dark, "ink"));
+	await waitFor(() => assert.equal(root.hasAttribute("data-quangthai-dark"), false));
 	assert.deepEqual(page.errors, []);
 });
