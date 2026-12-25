@@ -12,7 +12,7 @@
 }
 
 [data-text-context="prose"] > * + * {
-	margin-block-start: 0.65rem;
+	margin-block-start: 0.625rem;
 }
 
 [data-text-context="prose"] :is(h1, h2, h3, h4, h5, h6) {
@@ -167,7 +167,7 @@
 }
 
 [data-transcript-markdown] [data-code-snippet] pre {
-	padding: 0.8rem 0.9rem;
+	padding: 0.25rem 0.75rem 0.75rem;
 }
 
 [data-code-snippet][data-quangthai-wrapped] :is(pre, code) {

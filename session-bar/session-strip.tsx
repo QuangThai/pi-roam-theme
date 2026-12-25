@@ -185,20 +185,29 @@ function Add({ tabs }: { readonly tabs: SessionTabs }) {
 function useRow(views: readonly SessionTab[], shown: SessionTabs["shown"]) {
 	const row = useRef<HTMLDivElement>(null);
 	const panes = views.map(({ pane }) => pane).join("\n");
-	const unseen = views.findLast((view) => view.unseen)?.pane;
-	const last = useRef<string | undefined>(undefined);
+	const unseen = views
+		.filter((view) => view.unseen)
+		.map(({ pane }) => pane)
+		.join("\n");
+	const before = useRef<readonly string[] | undefined>(undefined);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: which tabs there are and which one shows move the row.
 	useLayoutEffect(() => {
 		const list = row.current;
 		if (list === null) return;
-		const fresh = unseen !== undefined && unseen !== last.current;
-		last.current = unseen;
+		// On a page just opened the tab in its address comes first.
+		const now = unseen === "" ? [] : unseen.split("\n");
+		const fresh = before.current && now.findLast((pane) => !before.current?.includes(pane));
+		before.current = now;
 		const active = list.querySelector("[data-active]");
-		const target = fresh ? list.querySelector(`[data-coding-chip="${CSS.escape(unseen)}"]`) : active;
+		const target = fresh === undefined ? active : list.querySelector(`[data-coding-chip="${CSS.escape(fresh)}"]`);
 		const mark = () => {
 			const offset = Math.abs(list.scrollLeft);
 			list.toggleAttribute("data-fade-start", offset > 1);
 			list.toggleAttribute("data-fade-end", offset + list.clientWidth < list.scrollWidth - 1);
+			if (active === null) return;
+			const tab = active.getBoundingClientRect();
+			const box = list.getBoundingClientRect();
+			active.toggleAttribute("data-clipped", tab.left < box.left - 1 || tab.right > box.right + 1);
 		};
 		// Titles load after their tabs.
 		const resized = new ResizeObserver(() => {

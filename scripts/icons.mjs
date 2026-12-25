@@ -117,6 +117,11 @@ const NAMES = {
 	"zoom-out": "zoom-out",
 };
 
+/** Lucide's icon for one place, whatever Pi draws there: Changes has the top bar's sign on its tab and in the menu too. */
+const PLACES = {
+	"file-diff": ':is([data-pane-tab="side:pi.vcs.changes"] [role="tab"], [data-coding-add-item="pi.vcs.changes"])',
+};
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const drawn = join(root, "node_modules", "@earendil-works", "elanor-icons-react", "dist");
 const lucide = join(root, "node_modules", "lucide-static", "icons");
@@ -154,7 +159,7 @@ if (missing.length > 0) console.warn(`Pi has these no longer: ${missing.join(", 
 
 // One file with every drawing, 12 to a row: Pi's build takes a file beside the stylesheet, not one written into it.
 const across = 12;
-const drawings = [...new Set(known.map(([, to]) => to))];
+const drawings = [...new Set([...known.map(([, to]) => to), ...Object.keys(PLACES)])];
 const down = Math.ceil(drawings.length / across);
 const cells = drawings.map(
 	(name, at) => `<g transform="translate(${(at % across) * 24} ${Math.floor(at / across) * 24})">${drawing(name)}</g>`,
@@ -175,6 +180,8 @@ function place(name) {
 const rules = known.map(
 	([name, to]) => `svg:has(> path:first-child${test(paths.get(name).d)}) {\n\t--th-icon: ${place(to)};\n}`,
 );
+for (const [name, at] of Object.entries(PLACES))
+	rules.push(`${at} svg:has(> path:first-child) {\n\t--th-icon: ${place(name)};\n}`);
 writeFileSync(
 	join(root, "icons", "icons.css"),
 	`/* Written by scripts/icons.mjs: change that, not this.

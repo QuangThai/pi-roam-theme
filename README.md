@@ -10,7 +10,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces four parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores nothing but those two choices and sends nothing out. |
+| `web.tsx` | Loads everything below. It replaces four parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores nothing but the four choices of `settings/` and sends nothing out. |
 | `server.ts` | Keeps the four settings of `settings/`. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 

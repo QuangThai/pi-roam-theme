@@ -8,7 +8,13 @@ ul:is(
 		[data-things-share],
 		:has(> li > [data-iconless]),
 		:has(> li > :is(div, button, a) > span:first-child svg:only-child)
-	):not([role], :has([data-me-section]), [data-coding-rail] *, [data-text-context="prose"] *) {
+	):not(
+		[role],
+		:has([data-me-section]),
+		[data-coding-rail] *,
+		[data-text-context="prose"] *,
+		[data-providers-models-list] *
+	) {
 	box-sizing: border-box;
 	/* Pi sets a list a little wider than the page's titles: the card stands under them. */
 	inline-size: auto;
@@ -37,6 +43,17 @@ ul:is(
 
 	> li > :is(div, button, a):not([data-icon-button], [data-more], [data-aside]) {
 		padding-inline-end: 0.875rem;
+	}
+
+	/* The ring of the first and the last row turns with the card's corners. */
+	> li:first-child > :is(a, button):focus-visible {
+		border-start-start-radius: calc(0.75rem - 1px);
+		border-start-end-radius: calc(0.75rem - 1px);
+	}
+
+	> li:last-child > :is(a, button):focus-visible {
+		border-end-start-radius: calc(0.75rem - 1px);
+		border-end-end-radius: calc(0.75rem - 1px);
 	}
 }
 
@@ -129,7 +146,7 @@ h3:is(
 /* A row's menu under the arrows of the rows around it. */
 @media (pointer: fine) {
 	[data-things-row-more] {
-		margin-inline-end: 0.875rem;
+		margin-inline-end: 0.375rem;
 	}
 }
 
@@ -141,5 +158,64 @@ h3:is(
 @media (width < 48rem) {
 	[role="dialog"] [data-icon-start][data-density="default"] {
 		padding-inline: 0.625rem 0.75rem;
+	}
+}
+
+/* The models of a sign-in, opened in its card: rows of that card, not a second one in it. */
+[data-providers-models-list] > div > ul {
+	inline-size: auto;
+	margin-inline: -0.875rem;
+	margin-block: 0.375rem -0.375rem;
+	border-block-start: 1px solid var(--th-edge);
+}
+
+[data-providers-models-list] ul > li > :is(div, button, a) {
+	padding: 0.375rem 0.875rem;
+	border-radius: 0;
+}
+
+/* The titles of parts without a list under them are as the others'. */
+:is([data-things-thing-settings], [data-chrome-plugins-app], [role="dialog"][data-things-row-sheet])
+	h3:not([data-text-context="prose"] *) {
+	padding-block-start: 1.5rem;
+	color: var(--th-text);
+}
+
+/* What the vault holds: a table on the cards' edges, its arrow on their arrows' line. */
+div:has(> [data-secrets-inventory]) {
+	margin-inline: var(--th-card-inset, 0.375rem);
+	overflow-x: clip;
+}
+
+[data-vault-settings] > [role="separator"] {
+	inline-size: auto;
+	margin-inline: var(--th-card-inset, 0.375rem);
+}
+
+[data-secrets-inventory] td[data-align="end"] {
+	padding-inline-end: 0.5625rem;
+
+	& > [data-icon-button] {
+		margin-inline-end: 0;
+	}
+}
+
+/* Another device's sign-in: its links and its button under their words. */
+[data-device-link] :is(a[data-variant], [data-device-link-make]) {
+	margin-inline-start: 0.375rem;
+}
+
+/* The plugins' arrows on the line of the row over them. */
+@media (min-width: 48rem) {
+	[data-chrome-plugins-list] > li > a[data-aside] {
+		padding-inline-end: 5.375rem;
+
+		& > span:last-child {
+			inset-inline-end: 0.875rem;
+		}
+
+		& + span {
+			inset-inline-end: 2.875rem;
+		}
 	}
 }

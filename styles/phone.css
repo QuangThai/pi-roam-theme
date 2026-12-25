@@ -8,7 +8,7 @@
 		padding-block-start: 0;
 	}
 
-	[data-coding-strip] > [data-coding-add][data-icon-button] {
+	[data-coding-strip] :is([data-coding-add], [data-pane-group-menu])[data-icon-button] {
 		inline-size: 2.5rem;
 		block-size: 2.5rem;
 	}
@@ -97,7 +97,7 @@
 
 	/* Every sheet has one head: its name in 18px, a × at its end. */
 	[role="dialog"][data-sheet-frame="drawer"] > div:first-child :is(h2, h3),
-	[role="dialog"][data-things-row-sheet] h2 {
+	[role="dialog"]:is([data-things-row-sheet], [data-things-confirm], [data-pick-sheet]) h2 {
 		font-size: 1.125rem;
 		line-height: 1.5rem;
 	}
@@ -127,6 +127,66 @@
 	/* A command's ⋯ holds "Change keys…" alone, for a keyboard; "Change keys…" is in the list too. */
 	[data-command-menu] [data-command-more][data-icon-button] {
 		display: none;
+	}
+
+	/* The fields one searches in are as tall as a finger needs. */
+	[data-providers-models] [role="group"]:has(> [data-providers-search]) {
+		padding-block: 0;
+	}
+
+	[data-providers-models] [data-providers-search] {
+		block-size: 2.75rem;
+	}
+
+	[data-providers-models] [data-providers-model] > span:first-of-type {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	[data-command-menu] input {
+		block-size: 2.5rem;
+		margin-block: -0.5rem;
+	}
+
+	[data-command-menu] [data-command-close][data-icon-button] {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		margin: -0.5rem;
+	}
+
+	/* A long name gives way to what stands after it. */
+	[data-command-menu] [data-command-row] > [data-command-label] {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+	}
+
+	[data-command-menu] [data-command-row] > [data-command-hint] {
+		flex: none;
+	}
+
+	[data-quangthai-bot] > div > span:last-child {
+		min-inline-size: 0;
+
+		& > span:first-child {
+			flex: 0 1 auto;
+			min-inline-size: 0;
+		}
+	}
+
+	[data-suggestions] [data-suggestion] {
+		align-items: center;
+		min-block-size: 2.75rem;
+	}
+
+	/* Safari zooms into a field under 16px, whatever text size was chosen. */
+	[data-composer] [role="textbox"],
+	input:not([type="checkbox"], [type="radio"]),
+	textarea {
+		font-size: max(1rem, 16px);
+	}
+
+	[data-terminals-pane][data-narrow] > [data-terminals-footer] {
+		padding-inline: 0.75rem;
 	}
 
 	/* Files stand on the conversation's edges. */
@@ -171,6 +231,26 @@
 		& > div:has(> [data-vcs-branch]) + p {
 			display: none;
 		}
+	}
+
+	/* Where a file's name would be cut to letters, its box says Viewed to a screen reader alone. */
+	[data-vcs-file] {
+		container-type: inline-size;
+	}
+
+	@container (width < 22rem) {
+		[data-vcs-file] > header[class][class] label {
+			justify-content: center;
+			gap: 0;
+			min-inline-size: 2.5rem;
+			font-size: 0;
+		}
+	}
+
+	/* The name is read before its folder. */
+	[data-vcs-file] > header [data-vcs-open-file] > span:not(:last-child) {
+		flex-shrink: 1000;
+		min-inline-size: 2ch;
 	}
 
 	/* A file's head is one line; All lines stands on the line of the hunk under it. */
@@ -225,6 +305,11 @@
 			order: 4;
 		}
 
+		& [data-title-bar-title][data-title-bar-title] h1 {
+			font-size: 1rem;
+			line-height: 1.375rem;
+		}
+
 		& [data-title-bar-title][data-title-bar-title]:has(> [data-title-bar-subtitle]) {
 			display: grid;
 			grid-template: auto auto / auto minmax(0, 1fr);
@@ -248,11 +333,6 @@
 				&::before {
 					display: none;
 				}
-			}
-
-			& h1 {
-				font-size: 1rem;
-				line-height: 1.375rem;
 			}
 
 			& [data-coding-title-mark] {

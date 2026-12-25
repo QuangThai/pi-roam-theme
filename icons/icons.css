@@ -482,4 +482,9 @@
 		) {
 		--th-icon: 36.3636% 100%;
 	}
+
+	:is([data-pane-tab="side:pi.vcs.changes"] [role="tab"], [data-coding-add-item="pi.vcs.changes"])
+		svg:has(> path:first-child) {
+		--th-icon: 45.4545% 100%;
+	}
 }

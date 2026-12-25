@@ -489,7 +489,7 @@ body * {
 	grid-auto-flow: column;
 	min-inline-size: min-content;
 
-	&:has(> [data-pane-tab]:not([data-pane-tab^="side:"])) {
+	&:has(> [data-pane-tab^="transcript"]) {
 		--th-tab-least: 3.5rem;
 	}
 }
@@ -722,21 +722,56 @@ body * {
 }
 
 /*
- * Dialogs, one make: 24px around, 16px corners, a 16px title on Close's middle, 13px titles for parts, the buttons that
+ * Dialogs, one make: 24px around, 16px corners, a 16px title on Close's middle, 14px titles for parts, the buttons that
  * end it at its end. Pi's own room is one token, which the full-width parts inside take back by the same.
  */
 @media (min-width: 48rem) {
-	[role="dialog"]:is([data-sheet-frame="modal"], [data-things-confirm]) {
+	[role="dialog"]:is([data-sheet-frame="modal"], [data-things-confirm], [data-things-row-sheet]) {
 		--semantic-dimension-space-padding-xxx-large: 1.5rem;
 	}
 
-	[role="dialog"]:is([data-sheet-frame="modal"], [data-things-confirm], [data-me], [data-command-menu]) {
+	/* A list in one ends where its title and its buttons do. */
+	[role="dialog"]:is([data-sheet-frame="modal"], [data-things-row-sheet]) {
+		--th-card-inset: 0px;
+	}
+
+	[role="dialog"][data-things-row-sheet] {
+		padding: calc(1.5rem - 1px);
+	}
+
+	/* Its title, words and parts begin on its cards' edge. */
+	[role="dialog"][data-things-row-sheet] > div:first-child,
+	[role="dialog"][data-things-row-sheet] [data-providers-key-sheet] :is(h3, div:has(> span:only-child)) {
+		padding-inline: 0;
+	}
+
+	/* No headers yet: a sentence, without the empty list's line under it. */
+	[data-providers-key-sheet] ul:empty {
+		display: none;
+	}
+
+	[data-providers-key-sheet] p {
+		color: var(--th-muted);
+	}
+
+	[role="dialog"][data-sheet-frame="modal"] :is(ul + div, [data-a2a-network]),
+	[role="dialog"][data-sheet-frame="modal"] div:has(> [data-things-all-people]) > div:first-child {
+		padding-inline: 0;
+	}
+
+	[role="dialog"]:is(
+			[data-sheet-frame="modal"],
+			[data-things-confirm],
+			[data-things-row-sheet],
+			[data-me],
+			[data-command-menu]
+		) {
 		border-radius: 1rem;
 	}
 
 	[role="dialog"][data-sheet-frame="modal"] > div:first-child > h2,
 	[role="dialog"][data-sheet-frame="modal"] > div:first-child > div > h2,
-	[role="dialog"][data-things-confirm] h2 {
+	[role="dialog"]:is([data-things-confirm], [data-things-row-sheet]) h2 {
 		font-size: 1rem;
 		font-weight: 600;
 		line-height: 1.5rem;
@@ -782,6 +817,15 @@ body * {
 		line-height: 1.25rem;
 	}
 
+	/* Its groups' names are labels, as the sidebar's. */
+	[role="dialog"][data-me] nav > div > div:first-child {
+		padding-block-end: 0.25rem;
+		color: var(--th-muted);
+		font-size: 0.75rem;
+		font-weight: 400;
+		line-height: 1rem;
+	}
+
 	[role="dialog"][data-me] nav ul {
 		gap: 0.125rem;
 	}
@@ -793,6 +837,10 @@ body * {
 
 /* Words that light up have room beside them, and stand where they did. */
 @media (min-width: 48rem) {
+	li [role="combobox"][data-variant="ghost"][data-density="default"] {
+		margin-inline-end: -0.5rem;
+	}
+
 	li [role="combobox"][data-variant="ghost"][data-density="compact"] {
 		min-block-size: 1.75rem;
 		margin-inline-end: -0.5rem;
@@ -826,6 +874,12 @@ body * {
 
 [data-suggestion] {
 	gap: 0.5rem;
+}
+
+/* A session's long name gives way: the list never scrolls sideways. */
+[data-suggestion] > span:only-of-type {
+	flex-shrink: 1;
+	min-inline-size: 0;
 }
 
 /* A group's name over its rows is a label, in the composer's lists and in Search as in the sidebar. */
@@ -1089,5 +1143,65 @@ textarea[rows] {
 		margin-inline-start: auto;
 		padding-inline-start: 0.75rem;
 		font-size: 0.75rem;
+	}
+}
+
+/* A thing's title is a button to rename it: lit as wide as its words, by the theme's own ring. */
+[data-things-rename-open] {
+	inline-size: fit-content;
+	max-inline-size: 100%;
+
+	&:focus-visible {
+		border-radius: 0.25rem;
+		outline: 0.125rem solid var(--semantic-color-focus-ring);
+		outline-offset: 0.125rem;
+	}
+}
+
+/* A switch that is on has the ring's own blue: the ring stands off it. */
+[role="switch"]:focus-visible::before {
+	outline-offset: 0.125rem;
+}
+
+/* A sheet opened by its address is focused whole: nothing to point at. */
+[role="dialog"][data-me]:focus-visible {
+	outline: none;
+}
+
+/* One line per size of type: 16 on 24, 14 on 20, 12 on 16. */
+@media (min-width: 48rem) {
+	[data-things-name] {
+		line-height: 1.5rem;
+	}
+
+	[role="dialog"] h3,
+	[data-step-time] {
+		line-height: 1.25rem;
+	}
+
+	[data-account],
+	[data-command-hint] {
+		line-height: 1rem;
+	}
+
+	/* The values of a preference, in a menu of a menu's width, under the value they change. */
+	:root:has([role="dialog"] [data-me-section]) [role="menu"]:has([role="menuitemradio"]) {
+		min-inline-size: 12rem;
+	}
+}
+
+/* Nothing here, or not for this reader: one column, its icon, title and words on one middle. */
+:is([data-things-not-available], [data-note="notFound"]) > div:last-child {
+	justify-items: center;
+	text-align: center;
+}
+
+/* Colours the system picks drop every ground: what is open is told by a line. */
+@media (forced-colors: active) {
+	[data-pane-tabs] [data-pane-tab][data-pane-tab][data-active],
+	[data-coding-strip] [data-coding-chip][data-coding-chip][data-active],
+	[data-quangthai-toggle][aria-pressed="true"] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
 	}
 }

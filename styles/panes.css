@@ -10,8 +10,9 @@
 	block-size: 1rem;
 }
 
-[data-vcs-layout] {
-	min-block-size: 1.25rem;
+[data-vcs-layout],
+[data-vcs-scope] {
+	min-block-size: 1.5rem;
 }
 
 /* Of the two layouts, the one in use in full colour. */
@@ -239,7 +240,7 @@
 
 	[data-vcs-pane] > div:has(> [data-vcs-scope]) {
 		position: absolute;
-		inset-block-start: 0.25rem;
+		inset-block-start: 0.125rem;
 		inset-inline-start: 0;
 	}
 
@@ -251,6 +252,17 @@
 		flex: 1 0 100%;
 		justify-content: flex-end;
 		order: -1;
+	}
+
+	/* In the narrowest pane the scopes would lie over Refresh: a row of their own. */
+	@container (width < 13.5rem) {
+		[data-vcs-pane] > div:has(> [data-vcs-scope]) {
+			position: static;
+		}
+
+		[data-vcs-pane] [data-vcs-scope][data-vcs-scope] {
+			padding-inline: 0.25rem;
+		}
 	}
 
 	/* Side by side needs more room than this: the switch for it gives its place to the scopes. */
@@ -305,5 +317,41 @@
 	[data-files-crumbs] li button:not([data-files-parents]) {
 		margin-inline: -0.125rem;
 		padding-inline: 0.375rem;
+	}
+}
+
+/* Every stop of the keyboard in Changes has the theme's ring; these had the browser's thin black one. */
+[data-vcs-pane] :is([data-vcs-navigator], [data-vcs-open-file], [data-vcs-line], [data-vcs-viewed]):focus-visible {
+	outline: 0.125rem solid var(--semantic-color-focus-ring);
+	outline-offset: -0.125rem;
+}
+
+[data-vcs-pane] [data-vcs-open-file]:focus-visible {
+	border-radius: 0.375rem;
+}
+
+[data-vcs-pane] [data-vcs-viewed]:focus-visible {
+	outline-offset: 0.0625rem;
+}
+
+/* In the tree a file starts with what happened to it, as on its card. */
+[data-vcs-tree-file] > [data-status] {
+	order: -1;
+}
+
+/* A comment being written is a field, not a warning. */
+[data-vcs-comment-form] {
+	border-color: var(--th-strong);
+	border-radius: 0.5rem;
+}
+
+/* The line numbers of a step's change are as quiet as those in Changes; they open the file all the same. */
+[data-tools-line] {
+	color: var(--th-muted);
+	text-decoration: none;
+
+	&:is(:hover, :focus-visible) {
+		color: var(--th-text);
+		text-decoration: underline;
 	}
 }

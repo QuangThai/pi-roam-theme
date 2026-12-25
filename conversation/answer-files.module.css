@@ -1,5 +1,5 @@
 .card {
-	margin-block: 0.75rem 0.375rem;
+	margin-block: 1rem 0.375rem;
 	overflow: hidden;
 	border: 1px solid var(--th-edge);
 	border-radius: 0.75rem;

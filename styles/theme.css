@@ -304,3 +304,11 @@
 	--semantic-dimension-radius-small: 0.25rem;
 	--semantic-color-border-primary: color-mix(in oklab, var(--th-text) 38%, transparent);
 }
+
+/* Who asks the system for more contrast gets lines that can be seen (3:1), on cards, fields and the composer. */
+@media (prefers-contrast: more) {
+	:root:root:root {
+		--th-edge: color-mix(in srgb, var(--th-text) 50%, var(--th-canvas));
+		--th-strong: color-mix(in srgb, var(--th-text) 65%, var(--th-canvas));
+	}
+}

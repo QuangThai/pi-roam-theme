@@ -62,7 +62,7 @@ function MainSessionBar({
 			)}
 			<PaneToggle part={CHANGES} tabs={tabs} title={vcs.t("title")}>
 				<ChangesIcon />
-				<span className={styles.word}>{vcs.t("title")}</span>
+				<span>{vcs.t("title")}</span>
 				{state === undefined || state.lines.added + state.lines.removed === 0 ? null : (
 					<span className={styles.counts}>
 						{state.lines.added > 0 ? <span className={styles.added}>+{state.lines.added}</span> : null}
@@ -72,7 +72,7 @@ function MainSessionBar({
 			</PaneToggle>
 			<PaneToggle part={TERMINAL} tabs={tabs} title={t("terminal")}>
 				<TerminalIcon />
-				<span className={styles.word}>{t("terminal")}</span>
+				<span>{t("terminal")}</span>
 			</PaneToggle>
 		</>
 	);

@@ -1,6 +1,6 @@
 /*
  * The conversation: messages, Markdown and the composer. As touches.css, it names Pi's data attributes and plain HTML
- * elements inside them, never a generated class. Numbers are one scale: 4, 6, 8, 10, 14, 16 px.
+ * elements inside them, never a generated class. Numbers are one scale: 4, 6, 8, 10, 14, 16 px, 2 for the eye.
  */
 
 /* What you said: a soft bubble at the end of the line. */
@@ -85,6 +85,18 @@
 		--semantic-dimension-size-icon: 0.875rem;
 
 		transition: opacity 150ms;
+	}
+
+	/* Side by side, each with its own ground, the first icon on the words' edge. */
+	[data-transcript-answer-foot] [data-icon-button][data-density] {
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		margin: 0;
+	}
+
+	[data-transcript-answer-foot] > div:first-child {
+		gap: 0;
+		margin-inline-start: -0.3125rem;
 	}
 
 	[data-row-key]:not(:last-child, :hover, :focus-within) [data-transcript-answer-foot]:not(:has([data-popup-open])) {
@@ -217,6 +229,11 @@
 	box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
+/* Where one types: its line a step clearer. */
+[data-composer][data-composer]:focus-within {
+	border-color: var(--th-strong);
+}
+
 [data-composer] [data-composer-field][data-composer-field] {
 	gap: 0.25rem;
 	padding: 0.5rem;
@@ -288,7 +305,8 @@
 	color: color-mix(in oklab, var(--th-text) 80%, transparent);
 }
 
-[data-composer-footer] [data-providers-picker] :is(span) {
+/* Not while they load: their words are only a width then, under a grey bar. */
+[data-composer-footer] [data-providers-picker] span:not([data-loading]) {
 	color: inherit;
 	font-size: inherit;
 	font-weight: inherit;
@@ -377,7 +395,7 @@
 }
 
 @media (min-width: 48rem) {
-	@container quangthai-composer (min-width: 0) {
+	@container quangthai-composer (min-width: 17.5rem) {
 		/* Pi's short words ("med") are for less room than this. */
 		[data-composer-footer] [data-providers-thinking] span > span:first-child:not(:last-child) {
 			display: inline;
@@ -610,4 +628,10 @@
 		font-size: var(--th-level-size);
 		content: "Extra High";
 	}
+}
+
+/* A file dragged over the conversation: the sign of dropping no louder than its words. */
+[data-attach-drop-scrim] svg {
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
 }

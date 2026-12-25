@@ -36,8 +36,8 @@ label:has([data-coding-answer]) {
 	border-radius: 0.5rem;
 	cursor: pointer;
 	transition:
-		background-color 120ms,
-		border-color 120ms;
+		background-color 150ms,
+		border-color 150ms;
 
 	&:hover {
 		background: var(--th-hover);
@@ -189,4 +189,13 @@ label:has([data-coding-answer]) {
 	[data-coding-rail] [data-coding-status]:not(:empty) {
 		margin-inline-start: 0.5rem;
 	}
+}
+
+/* The Inbox's tabs on its cards' edges. */
+[data-coding-inbox] [role="tablist"] {
+	margin-inline: 0;
+}
+
+[data-coding-inbox] [role="tab"]:first-child {
+	padding-inline-start: 0;
 }

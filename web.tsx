@@ -64,6 +64,14 @@ export default defineFacet((_host, self) => {
 				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
 			},
 		},
+		{
+			namespace: "pi.transcript",
+			locale: "de",
+			override: true,
+			messages: {
+				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}\u00a0%`}`,
+			},
+		},
 	]);
 	self.contribute(Components, [
 		componentOf(AnswerFoot, AnswerFootNamingCode, { replaces: true }),

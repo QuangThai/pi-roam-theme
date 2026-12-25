@@ -1,4 +1,4 @@
-// The theme on the server: the two choices it lets a person keep (settings/code-type.ts).
+// The theme on the server: the four choices it lets a person keep (settings/code-type.ts).
 
 import { defineFacet } from "@earendil-works/pi-roam/v1";
 import { Preferences } from "@earendil-works/pi-roam/v1/server/preferences";
