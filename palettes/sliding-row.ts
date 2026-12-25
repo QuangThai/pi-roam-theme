@@ -1,5 +1,6 @@
 // A row that scrolls sideways, moved by a mouse as a finger moves it: the wheel over it slides it along, and it can be
-// taken anywhere and thrown. Touch, a touchpad's sideways swipe, Shift with the wheel and the bar stay the browser's.
+// taken anywhere and thrown. The card it stands at is told on the way: the first at the row's start, the last at its end,
+// the others evenly between, so each has its place without empty room at the ends. Touch, a touchpad's sideways swipe, Shift with the wheel and the bar stay the browser's.
 
 /** How far a press may stray and still be a click on a card. */
 const SLACK = 5;
@@ -12,15 +13,48 @@ const STILL_MS = 60;
 /** What a wheel's line is in pixels, where a browser counts in lines. */
 const LINE = 40;
 
-/** Makes `box` slide; the answer takes it back. */
-export function slide(box: HTMLElement): () => void {
+/** What a wheel must have moved the row by to have meant it: one notch, however small the screen's scaling makes it. */
+const NOTCH = 20;
+/** How long the wheel rests before the row comes to stand at a card. */
+const REST_MS = 140;
+
+export interface Slider {
+	/** Puts the row at a card, without telling it. */
+	readonly to: (index: number, how: "glide" | "jump") => void;
+	readonly off: () => void;
+}
+
+/** Makes `box` slide; `stands` hears the card a reader's scrolling has come to. */
+export function slide(box: HTMLElement, stands: (index: number) => void): Slider {
 	const calm = matchMedia("(prefers-reduced-motion: reduce)");
 	const end = () => box.scrollWidth - box.clientWidth;
 	const within = (left: number) => Math.min(end(), Math.max(0, left));
 
+	const last = () => box.children.length - 1;
+	const cardAt = (left: number) => Math.round((within(left) / end()) * last());
+	const place = (index: number) => (index / last()) * end();
+
+	/** Whether what moves the row is the reader scrolling it, not a card picked or the page. */
+	let reading = false;
 	let frame = 0;
 	let target = 0;
+	let rest: ReturnType<typeof setTimeout> | undefined;
+	/** Where the row was when the wheel began to turn. */
+	let started: number | undefined;
+	const settle = () => {
+		// Still gliding, it is where it goes that counts.
+		const left = frame ? target : box.scrollLeft;
+		const from = started;
+		started = undefined;
+		if (!reading || hand || end() <= 0) return;
+		let to = cardAt(left);
+		// A notch is a card at least: never back to where it began.
+		if (from !== undefined && to === cardAt(from) && Math.abs(left - from) >= NOTCH) to += Math.sign(left - from);
+		glide(place(to));
+	};
 	const stop = () => {
+		clearTimeout(rest);
+		started = undefined;
 		cancelAnimationFrame(frame);
 		frame = 0;
 	};
@@ -33,10 +67,10 @@ export function slide(box: HTMLElement): () => void {
 		if (frame) return;
 		// Kept here: the browser rounds what it is given, and a slow end would never come.
 		let left = box.scrollLeft;
-		let last = performance.now();
+		let before = performance.now();
 		const step = (now: number) => {
-			left = target + (left - target) * LEFT_PER_MS ** Math.max(0, now - last);
-			last = now;
+			left = target + (left - target) * LEFT_PER_MS ** Math.max(0, now - before);
+			before = now;
 			const there = Math.abs(target - left) < 0.5;
 			box.scrollLeft = there ? target : left;
 			frame = there ? 0 : requestAnimationFrame(step);
@@ -46,6 +80,7 @@ export function slide(box: HTMLElement): () => void {
 
 	const wheel = (event: WheelEvent) => {
 		if (event.ctrlKey) return;
+		reading = true;
 		if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
 			stop();
 			return;
@@ -56,7 +91,10 @@ export function slide(box: HTMLElement): () => void {
 		// At its end the wheel is the page's again.
 		if (Math.abs(to - from) < 1) return;
 		event.preventDefault();
+		started ??= from;
 		glide(to);
+		clearTimeout(rest);
+		rest = setTimeout(settle, REST_MS);
 	};
 
 	let hand:
@@ -65,6 +103,7 @@ export function slide(box: HTMLElement): () => void {
 	let thrown = false;
 	const down = (event: PointerEvent) => {
 		stop();
+		reading = true;
 		thrown = false;
 		if (event.pointerType !== "mouse" || event.button !== 0) return;
 		// On the bar, which is under the cards.
@@ -93,7 +132,9 @@ export function slide(box: HTMLElement): () => void {
 		delete box.dataset.held;
 		if (!moved) return;
 		thrown = event.type === "pointerup";
-		if (thrown && event.timeStamp - at < STILL_MS) glide(box.scrollLeft - speed * THROW_MS);
+		if (!thrown) return;
+		const on = event.timeStamp - at < STILL_MS ? speed * THROW_MS : 0;
+		if (end() > 0) glide(place(cardAt(box.scrollLeft - on)));
 	};
 	// The click that ends a drag picks nothing.
 	const click = (event: MouseEvent) => {
@@ -101,6 +142,14 @@ export function slide(box: HTMLElement): () => void {
 		thrown = false;
 		event.preventDefault();
 		event.stopPropagation();
+	};
+
+	const scrolled = () => {
+		if (reading && end() > 0) stands(cardAt(box.scrollLeft));
+	};
+	const key = () => {
+		stop();
+		reading = false;
 	};
 
 	const gone = new AbortController();
@@ -111,9 +160,18 @@ export function slide(box: HTMLElement): () => void {
 	box.addEventListener("pointerup", up, { signal });
 	box.addEventListener("pointercancel", up, { signal });
 	box.addEventListener("click", click, { signal, capture: true });
-	box.addEventListener("keydown", stop, { signal });
-	return () => {
-		stop();
-		gone.abort();
+	box.addEventListener("keydown", key, { signal });
+	box.addEventListener("scroll", scrolled, { signal });
+	return {
+		to: (index, how) => {
+			stop();
+			reading = false;
+			if (how === "glide") glide(place(index));
+			else box.scrollLeft = place(index);
+		},
+		off: () => {
+			stop();
+			gone.abort();
+		},
 	};
 }

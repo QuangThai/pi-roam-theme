@@ -38,8 +38,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `palettes-LICENSE.txt` | Whose the well-known palettes are. Their colours are their authors'; one too faint to read is moved in lightness alone, and Nord, which has no light theme, gets one from its own colours. |
 | `derive.ts`, `written.ts`, `terminal-table.ts` | The rest of a palette worked out from its seed, every text moved until it can be read (4.5:1), and what `npm run palettes` writes of it for the page and for terminals. |
 | `choice.ts`, `palette-hold.ts`, `attribute.ts` | The two choices, kept by Pi per person and by the browser for its next page's first paint, and the attributes on the page's root that carry them. |
-| `sliding-row.ts` | A row of palettes under a mouse: the wheel slides it sideways, and it can be dragged and thrown. |
-| `palette-section.tsx`, `palette-icon.tsx` | Themes in a person's settings: Pi's System, Light or Dark, and for each mode a row of palettes that scrolls sideways, the one in use in its middle. |
+| `sliding-row.ts` | A row of palettes under a mouse: the wheel slides it sideways, it can be dragged and thrown, and the palette it comes to is the one in use. |
+| `palette-section.tsx`, `palette-icon.tsx` | Themes in a person's settings: Pi's System, Light or Dark, and for each mode a row of palettes that scrolls sideways. |
 
 `icons/`
 

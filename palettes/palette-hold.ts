@@ -1,13 +1,44 @@
-// Held on every page: puts the person's two palettes on its root element, where styles/palettes.css finds them.
+// Held on every page: puts the person's two palettes on its root element, where styles/palettes.css finds them. One being
+// tried in Themes is drawn over them until the server has it.
 
 import { MyPreferences, readPreferenceValue } from "@earendil-works/pi-roam/v1/preferences";
 import { useHeld } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect } from "react";
 import { attributeOf } from "./attribute.ts";
 import { DarkPalette, LightPalette, remember } from "./choice.ts";
-import { DEFAULT_PALETTE, type Scheme } from "./seeds.ts";
+import { DEFAULT_PALETTE, type PaletteId, type Scheme } from "./seeds.ts";
 
 const CURRENT = ["current"] as const;
+
+/** The palette kept with the person, as last heard, and the one tried. */
+const kept = new Map<Scheme, PaletteId>();
+const tried = new Map<Scheme, PaletteId>();
+
+/** The whole page takes a palette in some tens of milliseconds: a row run through draws no more often than this. */
+const DRAW_EVERY_MS = 120;
+let drawnAt = 0;
+let later: ReturnType<typeof setTimeout> | undefined;
+
+/** Draws `id` at once, or right after the one before it, whatever the server says meanwhile. */
+export function tryPalette(scheme: Scheme, id: PaletteId): void {
+	tried.set(scheme, id);
+	clearTimeout(later);
+	const wait = drawnAt + DRAW_EVERY_MS - performance.now();
+	if (wait > 0) later = setTimeout(() => drawTried(scheme), wait);
+	else drawTried(scheme);
+}
+
+function drawTried(scheme: Scheme) {
+	drawnAt = performance.now();
+	drawNow(scheme);
+}
+
+/** The try of `id` is over, kept or refused: the person's own shows. */
+export function endTry(scheme: Scheme, id: PaletteId): void {
+	if (tried.get(scheme) !== id) return;
+	tried.delete(scheme);
+	drawNow(scheme);
+}
 
 export function PaletteHold() {
 	usePalette("light", LightPalette);
@@ -23,9 +54,22 @@ function usePalette(scheme: Scheme, preference: typeof LightPalette) {
 	useLayoutEffect(() => {
 		if (id === undefined) return;
 		remember(scheme, id);
-		draw(scheme, id === DEFAULT_PALETTE ? null : id);
+		kept.set(scheme, id);
+		drawNow(scheme);
 	}, [scheme, id]);
-	useLayoutEffect(() => () => draw(scheme, null), [scheme]);
+	useLayoutEffect(
+		() => () => {
+			kept.delete(scheme);
+			tried.delete(scheme);
+			draw(scheme, null);
+		},
+		[scheme],
+	);
+}
+
+function drawNow(scheme: Scheme) {
+	const id = tried.get(scheme) ?? kept.get(scheme);
+	if (id !== undefined) draw(scheme, id === DEFAULT_PALETTE ? null : id);
 }
 
 function draw(scheme: Scheme, id: string | null) {

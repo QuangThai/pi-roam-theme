@@ -367,6 +367,11 @@ it("slides a row of palettes under the wheel, and gives the wheel back at its en
 	assert.equal(wheel({ deltaY: 100, ctrlKey: true }), false, "zoom");
 	assert.equal(wheel({ deltaY: 5000 }), true);
 	await waitFor(() => assert.equal(row.scrollLeft, 600));
+	row.dispatchEvent(new Event("scroll"));
+	const last = PALETTE_IDS.at(-1) as string;
+	const drawn = () => document.documentElement.getAttribute("data-quangthai-dark");
+	await waitFor(() => assert.equal(drawn(), last, "the page takes the one the row comes to"));
+	await waitFor(() => assert.equal((row.querySelector(`input[value="${last}"]`) as HTMLInputElement).checked, true));
 	assert.equal(wheel({ deltaY: 100 }), false, "at its end");
 	assert.deepEqual(page.errors, []);
 });

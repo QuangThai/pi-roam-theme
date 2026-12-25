@@ -1,16 +1,20 @@
 // Themes, a section of a person's settings: System, Light or Dark (Pi's own choice), and under it a palette for light and
-// one for dark, each a card drawn in its own colours, in one row per mode that scrolls sideways. A press shows on the
-// page at once.
+// one for dark, each a card drawn in its own colours, in one row per mode that scrolls sideways. A press, and the
+// row scrolled to a palette, shows on the page at once.
 
 import { ErrorLine, RowList, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages as chromeMessages, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { PreferenceChoice, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { messages } from "../messages.ts";
 import { DarkPalette, LightPalette } from "./choice.ts";
+import { endTry, tryPalette } from "./palette-hold.ts";
 import styles from "./palette-section.module.css";
 import { nameOf, PALETTE_IDS, PALETTES, type PaletteId, type Scheme } from "./seeds.ts";
-import { slide } from "./sliding-row.ts";
+import { type Slider, slide } from "./sliding-row.ts";
+
+/** How long a row rests at a palette before it is kept. */
+const REST_MS = 250;
 
 const MODES = ["system", "light", "dark"] as const;
 
@@ -75,29 +79,61 @@ function Palettes({
 	// The one pressed last, checked until the server's answer is the page's.
 	const [pressed, setPressed] = useState<PaletteId>();
 	const [refusal, setRefusal] = useState<string>();
-	const pick = async (id: PaletteId) => {
+	/** Shows at once, on the page too, and is kept once the row rests: a row run through isn't twenty choices. */
+	const waiting = useRef<{ readonly id: PaletteId; readonly timer: ReturnType<typeof setTimeout> }>(undefined);
+	const show = (id: PaletteId) => {
+		if (waiting.current) clearTimeout(waiting.current.timer);
+		waiting.current = undefined;
 		touched.current = true;
 		setPressed(id);
 		setRefusal(undefined);
+		tryPalette(scheme, id);
+	};
+	const keep = async (id: PaletteId) => {
+		waiting.current = undefined;
 		const answer = await action.overlap((ctx) => set(id, ctx));
+		endTry(scheme, id);
 		setPressed((now) => (now === id ? undefined : now));
 		if (answer.kind === "failed") setRefusal(answer.error);
 	};
+	const pick = (id: PaletteId) => {
+		show(id);
+		slider.current?.to(PALETTE_IDS.indexOf(id), "glide");
+		void keep(id);
+	};
 	const chosen = pressed ?? saved;
+	const stands = useEffectEvent((index: number) => {
+		const id = PALETTE_IDS[index];
+		if (id === undefined || id === (waiting.current?.id ?? chosen)) return;
+		show(id);
+		waiting.current = { id, timer: setTimeout(() => void keep(id), REST_MS) };
+	});
+	// Settings closed before the row rested: what the page shows is what was chosen.
+	const leave = useEffectEvent(() => {
+		if (!waiting.current) return;
+		clearTimeout(waiting.current.timer);
+		void keep(waiting.current.id);
+	});
 	const row = useRef<HTMLDivElement>(null);
+	const slider = useRef<Slider>(undefined);
 	const touched = useRef(false);
 	const touch = () => {
 		touched.current = true;
 	};
-	// The one in use in the middle of its row, also when the server's answer comes after the first drawing. From the
-	// first touch on, the row is the reader's to move.
 	useLayoutEffect(() => {
-		const box = row.current;
-		const card = box?.querySelector(`input[value="${saved}"]`)?.parentElement;
-		if (!box || !card || touched.current) return;
-		box.scrollLeft = card.offsetLeft - (box.clientWidth - card.offsetWidth) / 2;
+		if (!row.current) return;
+		const made = slide(row.current, (index) => stands(index));
+		slider.current = made;
+		return () => {
+			made.off();
+			leave();
+		};
+	}, []);
+	// The row stands at the one in use, also when the server's answer comes after the first drawing. From the first
+	// touch on, it is the reader's to move.
+	useLayoutEffect(() => {
+		if (!touched.current) slider.current?.to(PALETTE_IDS.indexOf(saved), "jump");
 	}, [saved]);
-	useEffect(() => (row.current ? slide(row.current) : undefined), []);
 	return (
 		<fieldset className={styles.palettes} data-quangthai-scheme={scheme}>
 			<legend className={styles.title}>
@@ -111,7 +147,7 @@ function Palettes({
 							checked={chosen === id}
 							className={styles.radio}
 							name={preference.name}
-							onChange={() => void pick(id)}
+							onChange={() => pick(id)}
 							type="radio"
 							value={id}
 						/>
