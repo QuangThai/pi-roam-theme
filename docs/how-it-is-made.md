@@ -117,6 +117,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `code-type.ts`, `code-type-settings.tsx` | Text size, Code font, Code text size and Terminal text size, four rows in a person's settings (Preferences, Text and code); Pi keeps them per person. |
 | `bar-width.ts` | How wide a scrollbar stands in Firefox, which only a measure tells. |
+| `skill-rows.tsx`, `skill-words.ts` | The skills listed in Settings, each a row with two lines of what it does and the rest after a press; Pi's one text of a skill taken apart. |
+| `theme-row.ts` | "Theme" in Preferences leads to Themes instead of opening its menu. |
 
 `page/`
 

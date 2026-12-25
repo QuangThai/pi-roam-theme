@@ -109,3 +109,5 @@
 - A session named after a message that starts with a file has a space after the file's name.
 - Pictures attached to a message show small in the composer, with a × each, before they are sent.
 - "Stopped" at a conversation's end can be read whole; rows of the sidebar scrolled under New end short of it.
+- "Theme" in Preferences opens Themes, where light, dark and the palettes are chosen together.
+- Skills in Settings: a row each, the name first, two lines of what it does, the rest after a press. Words over a settings card stand 12px from it.

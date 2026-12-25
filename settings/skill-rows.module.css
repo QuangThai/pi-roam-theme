@@ -1,0 +1,70 @@
+.skill {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--th-muted);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	user-select: text;
+
+	/* The row's own ring and light, on the row. */
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+.head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.name {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+	color: var(--th-text);
+	font-weight: 500;
+}
+
+.from {
+	flex: none;
+	font-size: 0.75rem;
+}
+
+.about {
+	display: -webkit-box;
+	overflow: hidden;
+	white-space: pre-line;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.only {
+	font-size: 0.75rem;
+}
+
+.path {
+	overflow: hidden;
+	font-size: 0.75rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.skill[aria-expanded="true"] {
+	& > .about {
+		display: block;
+	}
+
+	& > .path {
+		overflow-wrap: anywhere;
+		white-space: normal;
+	}
+}

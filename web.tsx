@@ -60,6 +60,8 @@ import { ReadingPlace } from "./conversation/reading-place.ts";
 import { OnPaper } from "./page/on-paper.ts";
 import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
+import { SkillRows } from "./settings/skill-rows.tsx";
+import { ThemeRow, THEMES } from "./settings/theme-row.ts";
 import { BarWidth } from "./settings/bar-width.ts";
 import { FileWrap } from "./panes/file-wrap.tsx";
 import { kindOfFile } from "./panes/file-kind.ts";
@@ -149,7 +151,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, PaletteHold);
 	pageHold(self, BarColor);
 	preferenceSection(self, {
-		name: "themes",
+		name: THEMES,
 		title: messages.message("themes"),
 		icon: PaletteIcon,
 		component: PaletteSection,
@@ -204,6 +206,8 @@ export default defineFacet((_host, self) => {
 	pageHold(self, OpenAtEnd);
 	pageHold(self, ReadingPlace);
 	pageHold(self, BarWidth);
+	pageHold(self, ThemeRow);
+	pageHold(self, SkillRows);
 	pageHold(self, WaitingSessions);
 	pageHold(self, RailGroups);
 	pageHold(self, ArchiveFoot);
