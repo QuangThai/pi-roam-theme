@@ -89,3 +89,4 @@
 - In a high-contrast mode the open one of Uncommitted and Branch is told by a line; Changes says its counts aloud.
 - A folded group in the sidebar says when a session in it failed, and how many when more than one did.
 - In large type on a phone a setting's choice is read whole: "Browser language" takes a second line where it has to.
+- On a phone Archive's arrow is in the column of the sidebar's other arrows.
