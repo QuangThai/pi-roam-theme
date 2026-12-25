@@ -16,9 +16,12 @@ import {
 	useNarrowViewport,
 } from "@earendil-works/pi-roam/v1/web";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { watchFor } from "../page/watch.ts";
+
+/** Inbox's word beside its icon in the foot, which styles/rail-head.css writes out: Pi has it in a tooltip only. */
+const INBOX = "--quangthai-inbox";
 
 const FOLDED = "[data-coding-compact-top]";
 const OPEN = "[data-coding-rail-actions]";
@@ -58,6 +61,14 @@ function Head() {
 			head.remove();
 		};
 	}, [mark]);
+	const inbox = t("inbox");
+	useEffect(() => {
+		const { style } = document.documentElement;
+		style.setProperty(INBOX, JSON.stringify(inbox));
+		return () => {
+			style.removeProperty(INBOX);
+		};
+	}, [inbox]);
 	const collapse = t(folded ? "expandRail" : "collapseRail");
 	return (
 		<>
