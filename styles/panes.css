@@ -168,6 +168,24 @@
 	margin: 0.125rem;
 }
 
+/* Changes with nothing to show says why in the middle, as other empty views do, not as a stray line under the tabs. */
+[data-coding-view="side:pi.vcs.changes"] > div:has(> p:only-child) {
+	display: grid;
+	place-content: center;
+	padding: 1.5rem;
+	color: var(--th-muted);
+	text-align: center;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+/* A document to read: the conversation's air at its sides, and its lines no longer than the conversation's. */
+@media (min-width: 48rem) {
+	[data-files-markdown][data-files-markdown] {
+		padding-inline: max(clamp(0px, 100% - 30rem, 1rem), (100% - 46rem) / 2);
+	}
+}
+
 /* Said once, by the conversation's own +: the same dot on every pane's said nothing more. */
 [data-pane-tabs]:not(:has([data-pane-tab^="transcript"])) [data-coding-add-unopened][data-coding-add-unopened] {
 	display: none;

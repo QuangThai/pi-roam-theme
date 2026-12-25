@@ -61,7 +61,7 @@ export function SessionBranch(_: ComposerButtonProps) {
 	const narrow = useNarrowViewport();
 	const { t } = useMessages(vcsMessages);
 	const { repository } = useTold(useSessionTabs()?.area);
-	if (narrow || repository === undefined) return null;
+	if (narrow || !repository) return null;
 	const branch = repository.branch === "" ? t("detached") : repository.branch;
 	return (
 		<Tip says={branch} side="top">
@@ -80,13 +80,20 @@ export function SessionBar() {
 	const tabs = useSessionTabs();
 	const { repository: state } = useTold(tabs?.area);
 	if (tabs === undefined) return null;
-	const branch = state === undefined ? undefined : state.branch === "" ? vcs.t("detached") : state.branch;
+	const branch = !state ? undefined : state.branch === "" ? vcs.t("detached") : state.branch;
 	return (
 		<>
 			<SessionNameBeside tabs={tabs} />
-			<PaneToggle branch={branch} lines={state?.lines} part={CHANGES} tabs={tabs} title={vcs.t("title")}>
+			<PaneToggle
+				branch={branch}
+				lines={state?.lines}
+				part={CHANGES}
+				needless={state === null}
+				tabs={tabs}
+				title={vcs.t("title")}
+			>
 				<ChangesIcon />
-				{state === undefined || state.lines.added + state.lines.removed === 0 ? null : (
+				{!state || state.lines.added + state.lines.removed === 0 ? null : (
 					<span className={styles.counts}>
 						{state.lines.added > 0 ? <span className={styles.added}>+{state.lines.added}</span> : null}
 						{state.lines.removed > 0 ? <span className={styles.removed}>−{state.lines.removed}</span> : null}
@@ -129,6 +136,7 @@ function PaneToggle({
 	title,
 	branch,
 	lines,
+	needless = false,
 	children,
 }: {
 	readonly part: string;
@@ -138,10 +146,12 @@ function PaneToggle({
 	readonly branch?: string | undefined;
 	/** What the button counts, said with its name. */
 	readonly lines?: Repository["lines"] | undefined;
+	/** The session has nothing to show there: no button, but to close what is open. */
+	readonly needless?: boolean;
 	readonly children: ReactNode;
 }) {
 	const open = tabs.views.find(({ kind, pane }) => kind === "part" && partOf(pane) === part);
-	if (open === undefined && !tabs.entries.some((entry) => entry.part === part)) return null;
+	if (open === undefined && (needless || !tabs.entries.some((entry) => entry.part === part))) return null;
 	const press = () => {
 		if (open === undefined) tabs.open({ kind: "part", part });
 		else if (tabs.area.current?.querySelector(`[data-pane="${CSS.escape(open.pane)}"]`)) tabs.close([open.pane]);
@@ -178,16 +188,20 @@ function PaneToggle({
 const partOf = (pane: string): string | undefined => /^side:([^/]+)/.exec(pane)?.[1];
 
 /** The repositories read in this page, by session and folder: shown at once on the way back, then read again. */
-const known = new Map<string, Repository | undefined>();
+const known = new Map<string, Repository | null>();
 
 const COMMENTLESS = [] as const;
 const CONVERSATIONS = ["conversations"] as const;
 
 /**
- * The repository `at` is in; `undefined` until read and where there is none. Read again as the agent's turn ends and as
+ * The repository `at` is in; `null` in none, `undefined` until read. Read again as the agent's turn ends and as
  * the person comes back to the page: Pi tells nobody that a file changed.
  */
-function useRepository(session: SessionId, conversation: ConversationKey, at: Location | null): Repository | undefined {
+function useRepository(
+	session: SessionId,
+	conversation: ConversationKey,
+	at: Location | null,
+): Repository | null | undefined {
 	const hold = useHeld(Vcs, at === null ? undefined : { session }, COMMENTLESS);
 	const review = hold.kind === "ready" ? hold.held.plain : undefined;
 	const agent = useSessionAgent(session, CONVERSATIONS);
@@ -196,14 +210,14 @@ function useRepository(session: SessionId, conversation: ConversationKey, at: Lo
 	const machine = at?.machine;
 	const folder = at?.folder;
 	const key = `${session} ${machine} ${folder}`;
-	const [read, setRead] = useState<{ readonly key: string; readonly repository: Repository | undefined }>();
+	const [read, setRead] = useState<{ readonly key: string; readonly repository: Repository | null }>();
 	const [visits, setVisits] = useState(0);
 	const action = useAction();
 	const ask = useEffectEvent(async () => {
 		if (review === undefined || at === null) return undefined;
-		return action.overlap(async (ctx): Promise<Repository | undefined> => {
+		return action.overlap(async (ctx): Promise<Repository | null> => {
 			const found = await review.stack({ at }, ctx);
-			if (found.kind === "none") return undefined;
+			if (found.kind === "none") return null;
 			const working = workingOf(found.stack);
 			if (working === undefined) return { branch: found.stack.branch, lines: { added: 0, removed: 0 } };
 			const { files } = await review.files({ at, range: { from: working, to: working } }, ctx);

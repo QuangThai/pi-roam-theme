@@ -9,7 +9,8 @@ import type { Lines } from "../conversation/turn-files.ts";
 export type Repository = { readonly branch: string; readonly lines: Lines };
 
 type Told = {
-	readonly repository?: Repository | undefined;
+	/** `null`: the session works in no repository; left out until that is read. */
+	readonly repository?: Repository | null | undefined;
 };
 
 /** By the area of the session they are of. */
