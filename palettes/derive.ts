@@ -70,7 +70,7 @@ const rgbWith = (hex: string, alpha: number) => `rgb(${rgbOf(hex).join(" ")} / $
 /** Every --th-* colour of a palette, in the order theme.css names them. */
 export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, string>> {
 	const dark = scheme === "dark";
-	const { canvas, text } = seed;
+	const { canvas } = seed;
 	const ground = lchOf(canvas);
 	const step = (by: number, chroma = 1) => hexAt({ ...ground, l: ground.l + by, c: ground.c * chroma });
 	const steps = dark
@@ -84,6 +84,7 @@ export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, s
 	const open = dark ? step(steps.open, 1.3) : surface;
 	const grounds = [canvas, surface, rail, soft, softHover, open];
 	const read = (ink: string, more: readonly string[] = []) => readableOn(ink, [...grounds, ...more], scheme);
+	const text = read(seed.text);
 	/** A colour's quiet fill, and the colour as text on it. */
 	const tone = (ink: string) => {
 		// At its own hue: mixed into a coloured canvas, a red on blue comes out grey.
@@ -95,8 +96,9 @@ export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, s
 	const [negative, positive, warning] = [tone(red), tone(green), tone(yellow)];
 	const information = tone(seed.accent);
 
-	// What is written on a filled button: white, or on a bright accent the canvas's own dark.
-	const onAccent = worst("#ffffff", [seed.accent]) >= READABLE ? "#ffffff" : hexAt({ ...ground, l: 0.17 });
+	// What is written on a filled button: white, or in the dark on a bright accent the canvas's own dark. On light an
+	// accent too bright for white is deepened instead.
+	const onAccent = !dark || worst("#ffffff", [seed.accent]) >= READABLE ? "#ffffff" : hexAt({ ...ground, l: 0.17 });
 	const lit = onAccent !== "#ffffff";
 	/** A fill its words can be read on, on every fill alike. */
 	const fill = (color: string) => readableOn(color, [onAccent], lit ? "dark" : "light", 4.8);
@@ -122,7 +124,7 @@ export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, s
 		hover: rgbWith(text, dark ? 0.07 : 0.055),
 		press: rgbWith(text, dark ? 0.11 : 0.095),
 		inverse: text,
-		"inverse-hover": mix(text, canvas, 0.12),
+		"inverse-hover": readableOn(mix(text, canvas, 0.12), [canvas], scheme),
 		"inverse-text": canvas,
 		switch: readableOn(mix(text, canvas, 0.5), [canvas, surface], scheme, 3.1),
 		accent,
@@ -166,7 +168,7 @@ export function terminalOf(seed: Seed, scheme: Scheme): string {
 		return hexAt({ ...from, l: from.l + (dark ? 0.07 : -0.08) });
 	});
 	const [black, white, brightBlack, brightWhite] = dark
-		? [own["open-edge"], own.name, own.muted, mix(seed.text, "#ffffff", 0.5)]
-		: [seed.text, own.strong, own.muted, own.soft];
+		? [own["open-edge"], own.name, own.muted, mix(own.text ?? seed.text, "#ffffff", 0.5)]
+		: [own.text, own.strong, own.muted, own.soft];
 	return [black, ...plain, white, brightBlack, ...bright, brightWhite].map((hex) => (hex ?? "").slice(1)).join(" ");
 }

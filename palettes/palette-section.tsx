@@ -8,7 +8,7 @@ import { type CSSProperties, useState, useSyncExternalStore } from "react";
 import { messages } from "../messages.ts";
 import { DarkPalette, LightPalette } from "./choice.ts";
 import styles from "./palette-section.module.css";
-import { PALETTE_IDS, PALETTES, type PaletteId, type Scheme } from "./seeds.ts";
+import { nameOf, PALETTE_IDS, PALETTES, type PaletteId, type Scheme } from "./seeds.ts";
 
 const MODES = ["system", "light", "dark"] as const;
 
@@ -17,6 +17,28 @@ export function PaletteSection() {
 	const { t } = useMessages(chromeMessages);
 	const { t: own } = useMessages(messages);
 	const shown = useScheme();
+	// The mode in use first, as it was on opening: a list that turned over under the pointer would lose the reader.
+	const [first] = useState(shown);
+	const lists = {
+		light: (
+			<Palettes
+				active={shown === "light"}
+				key="light"
+				preference={LightPalette}
+				scheme="light"
+				title={own("lightMode")}
+			/>
+		),
+		dark: (
+			<Palettes
+				active={shown === "dark"}
+				key="dark"
+				preference={DarkPalette}
+				scheme="dark"
+				title={own("darkMode")}
+			/>
+		),
+	};
 	return (
 		<div className={styles.section} data-quangthai-palettes="">
 			<RowList>
@@ -29,8 +51,7 @@ export function PaletteSection() {
 					value={mode}
 				/>
 			</RowList>
-			<Palettes active={shown === "light"} preference={LightPalette} scheme="light" title={own("lightMode")} />
-			<Palettes active={shown === "dark"} preference={DarkPalette} scheme="dark" title={own("darkMode")} />
+			{first === "light" ? [lists.light, lists.dark] : [lists.dark, lists.light]}
 		</div>
 	);
 }
@@ -78,7 +99,7 @@ function Palettes({
 							value={id}
 						/>
 						<Swatch id={id} scheme={scheme} />
-						<span className={styles.name}>{PALETTES[id].name}</span>
+						<span className={styles.name}>{nameOf(id, scheme)}</span>
 					</label>
 				))}
 			</div>

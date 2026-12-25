@@ -3,7 +3,8 @@
 A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one accent, and
 bots one press away in the sidebar. It
 follows each person's System, Light or Dark choice, and each person picks a palette for light and one for dark out of
-eight (settings, Themes): Ink, Tide, Moss, Ember, Clay, Rose, Dusk and Slate. Turned off on the Plugins page, Pi looks as it did.
+twenty-one (settings, Themes): Ink, Tide, Moss, Ember, Clay, Rose, Dusk and Slate, and thirteen well-known ones: Dracula,
+Catppuccin, Tokyo Night, Gruvbox, Nord, Solarized, One, Rosé Pine, Everforest, Kanagawa, Ayu, GitHub and Night Owl. Turned off on the Plugins page, Pi looks as it did.
 
 ## How it is made
 
@@ -34,6 +35,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `seeds.ts` | Every palette by the few colours it is made of: canvas, text, accent and six hues, for light and for dark. Change or add one here, then `npm run palettes`. |
+| `palettes-LICENSE.txt` | Whose the well-known palettes are. Their colours are their authors'; one too faint to read is moved in lightness alone, and Nord, which has no light theme, gets one from its own colours. |
 | `derive.ts`, `written.ts`, `terminal-table.ts` | The rest of a palette worked out from its seed, every text moved until it can be read (4.5:1), and what `npm run palettes` writes of it for the page and for terminals. |
 | `choice.ts`, `palette-hold.ts`, `attribute.ts` | The two choices, kept by Pi per person and by the browser for its next page's first paint, and the attributes on the page's root that carry them. |
 | `palette-section.tsx`, `palette-icon.tsx` | Themes in a person's settings: Pi's System, Light or Dark, and a card per palette. |

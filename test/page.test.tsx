@@ -12,6 +12,7 @@ import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
 import { PaletteSection } from "../palettes/palette-section.tsx";
+import { PALETTE_IDS } from "../palettes/seeds.ts";
 import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
@@ -304,7 +305,7 @@ it("draws a card per palette, says which mode shows, and puts the palette presse
 	const [light, dark] = [await group("Light mode"), await group("Dark mode")];
 	const radio = (of: HTMLElement, id: string) => of.querySelector(`input[value="${id}"]`) as HTMLInputElement;
 	for (const one of [light, dark]) {
-		assert.equal(one.querySelectorAll('input[type="radio"]').length, 8);
+		assert.equal(one.querySelectorAll('input[type="radio"]').length, PALETTE_IDS.length);
 		assert.ok(radio(one, "ink").checked);
 	}
 	root.setAttribute("data-color-scheme", "dark");
