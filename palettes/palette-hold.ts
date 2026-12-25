@@ -13,6 +13,8 @@ const CURRENT = ["current"] as const;
 /** The palette kept with the person, as last heard, and the one tried. */
 const kept = new Map<Scheme, PaletteId>();
 const tried = new Map<Scheme, PaletteId>();
+/** What was drawn before a try, for a page that hasn't heard what is kept. */
+const before = new Map<Scheme, string | null>();
 
 /** The whole page takes a palette in some tens of milliseconds: a row run through draws no more often than this. */
 const DRAW_EVERY_MS = 120;
@@ -21,6 +23,7 @@ let later: ReturnType<typeof setTimeout> | undefined;
 
 /** Draws `id` at once, or right after the one before it, whatever the server says meanwhile. */
 export function tryPalette(scheme: Scheme, id: PaletteId): void {
+	if (!tried.has(scheme)) before.set(scheme, document.documentElement.getAttribute(attributeOf(scheme)));
 	tried.set(scheme, id);
 	clearTimeout(later);
 	const wait = drawnAt + DRAW_EVERY_MS - performance.now();
@@ -37,7 +40,8 @@ function drawTried(scheme: Scheme) {
 export function endTry(scheme: Scheme, id: PaletteId): void {
 	if (tried.get(scheme) !== id) return;
 	tried.delete(scheme);
-	drawNow(scheme);
+	if (kept.has(scheme)) drawNow(scheme);
+	else draw(scheme, before.get(scheme) ?? null);
 }
 
 export function PaletteHold() {
