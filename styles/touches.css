@@ -105,6 +105,9 @@ body * {
 		position: sticky;
 		z-index: 2;
 		inset-block-start: 0;
+		/* A row under New ends short of it, not at its line; the list below stays where it was. */
+		margin-block-end: -0.375rem;
+		padding-block-end: 0.375rem;
 		background: var(--th-rail);
 	}
 
@@ -121,7 +124,7 @@ body * {
 /* A row reached by the keyboard comes to a stop between them, not under them. */
 @media (min-width: 48rem) {
 	[data-coding-sidebar] [data-coding-rail-scroll] {
-		scroll-padding-block: 5.625rem 1.625rem;
+		scroll-padding-block: 6rem 1.625rem;
 	}
 }
 

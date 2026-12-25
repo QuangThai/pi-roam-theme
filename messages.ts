@@ -40,6 +40,7 @@ export const messages = themePlugin.messages({
 		changeModel: "Change model",
 		recentModels: "Recently used",
 		showPicture: (name: string) => `Show ${name}`,
+		removePicture: (name: string) => `Remove ${name}`,
 	},
 	de: {
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
@@ -80,5 +81,6 @@ export const messages = themePlugin.messages({
 		changeModel: "Modell wechseln",
 		recentModels: "Zuletzt verwendet",
 		showPicture: (name: string) => `${name} anzeigen`,
+		removePicture: (name: string) => `${name} entfernen`,
 	},
 });

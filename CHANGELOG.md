@@ -107,3 +107,5 @@
 - Pictures sent with a message show above its words, 160px high, and open in Pi's viewer.
 - The list of models starts with the four last used on this device; a provider's name is on each row only where there are several.
 - A session named after a message that starts with a file has a space after the file's name.
+- Pictures attached to a message show small in the composer, with a × each, before they are sent.
+- "Stopped" at a conversation's end can be read whole; rows of the sidebar scrolled under New end short of it.

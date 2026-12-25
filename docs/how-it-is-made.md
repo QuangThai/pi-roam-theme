@@ -64,6 +64,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `failed-count.ts` | "1 failed" held at the end of a run's line, where a narrow page cut it off. |
 | `open-at-end.ts`, `reading-place.ts` | A conversation opens at its end in Safari too, and a reload comes back to the line it was left at. |
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
+| `attached-pictures.tsx`, `attached-files.ts` | The pictures attached to a message being written, small over its words, each with a × that takes its chip out of the field. |
 | `sent-pictures.tsx`, `sent-pictures.ts` | The pictures sent with a message, above its words; a press opens Pi's viewer. One that can't be had stays Pi's chip. |
 | `recent-models.ts`, `used-last.ts` | The models last used, first in the picker's list, and the provider's name left off its rows where there is only one. |
 | `failure-ways.tsx`, `said-again.ts` | Try again and Change model on the failure a conversation ends with: the reader's own last message sent once more, its mentions with it, and the composer's list of models. |

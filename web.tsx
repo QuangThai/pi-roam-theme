@@ -46,6 +46,7 @@ import { NotOpenWord } from "./session-bar/not-open-word.ts";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
+import { AttachedPictures } from "./conversation/attached-pictures.tsx";
 import { SentPictures } from "./conversation/sent-pictures.tsx";
 import { RecentModels } from "./conversation/recent-models.ts";
 import { SaidTwice } from "./conversation/said-twice.ts";
@@ -189,6 +190,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SaidTwice);
 	pageHold(self, RecentModels);
 	pageHold(self, SentPictures);
+	pageHold(self, AttachedPictures);
 	pageHold(self, WayHome);
 	pageHold(self, TabTitle);
 	pageHold(self, OnPaper);
