@@ -189,6 +189,11 @@ label:has([data-coding-answer]) {
 	[data-coding-rail] [data-coding-status]:not(:empty) {
 		margin-inline-start: 0.5rem;
 	}
+
+	/* The word and the row's button take their whole width: the name is what gives way. */
+	[data-coding-rail] span:has(> span > [data-coding-status] > [data-quangthai-waiting]) {
+		min-inline-size: max-content;
+	}
 }
 
 /* The Inbox's tabs on its cards' edges. */

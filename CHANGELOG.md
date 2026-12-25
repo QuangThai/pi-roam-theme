@@ -27,6 +27,7 @@
 - What an agent asks for: a card like the others, its choices a row each; the Inbox one card with the request before where it comes from.
 - A session whose request waits for the reader says "Needs you" in the sidebar, and so does its folded project.
 - Text size (12–18px, the whole page) and Code text size in a person's settings, beside Code font and Terminal text size.
+- A file's name in Changes is read whole on a phone; in a narrow pane a file's head is one or two lines and Refresh stands beside the scopes.
 - One line height for questions, answers and tables; file names no longer push lines apart.
 - Badges 20px tall, 12px, 8px each side; a focused field has a soft ring inside its line instead of a second frame.
 - What a run did is one small line, 28px instead of 40px, with the time and the arrow right after them and no bar under the pointer; steps sit closer.

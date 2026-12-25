@@ -231,7 +231,7 @@
 
 /*
  * What is compared stands before the tools on their row, but after them on the page: Tab takes them as they are seen
- * (Chrome and Edge from 137 on; elsewhere the tools come first). In the narrowest pane the tools are the row above.
+ * (Chrome and Edge from 137 on; elsewhere the tools come first).
  */
 [data-vcs-pane]:has(> div > [data-vcs-scope]) {
 	/* biome-ignore lint/correctness/noUnknownProperty: newer than Biome's list. */
@@ -240,15 +240,6 @@
 	& > div:has(> [data-vcs-scope]) {
 		/* biome-ignore lint/correctness/noUnknownProperty: newer than Biome's list. */
 		reading-order: -1;
-	}
-
-	@media (min-width: 48rem) {
-		@container (width < 13.5rem) {
-			& > div:has(> [data-vcs-scope]) {
-				/* biome-ignore lint/correctness/noUnknownProperty: newer than Biome's list. */
-				reading-order: 0;
-			}
-		}
 	}
 }
 
@@ -277,14 +268,32 @@
 		order: -1;
 	}
 
-	/* In the narrowest pane the scopes would lie over Refresh: a row of their own. */
+	/* In the narrowest pane the scopes are a size smaller, and end before Refresh in every language. */
 	@container (width < 13.5rem) {
 		[data-vcs-pane] > div:has(> [data-vcs-scope]) {
-			position: static;
+			gap: 0;
+			max-inline-size: calc(100% - 1.75rem);
 		}
 
 		[data-vcs-pane] [data-vcs-scope][data-vcs-scope] {
-			padding-inline: 0.25rem;
+			display: block;
+			min-inline-size: 0;
+			padding-inline: 0.1875rem;
+			overflow: hidden;
+			font-size: 0.75rem;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	/* A tablet upright: into the empty edge of Refresh. */
+	@container (width < 10rem) {
+		[data-vcs-pane] > div:has(> [data-vcs-scope]) {
+			max-inline-size: calc(100% - 1.5rem);
+		}
+
+		[data-vcs-pane] [data-vcs-scope][data-vcs-scope] {
+			padding-inline: 0.125rem;
 		}
 	}
 
@@ -300,6 +309,64 @@
 		& > div:has(> [data-vcs-branch]) + p {
 			display: none;
 		}
+	}
+}
+
+/*
+ * A file's head where it is narrow: one line, its name whole on more where it must, its folder in what room is left. The box says Viewed
+ * to a screen reader alone, and All lines stands on the line of the hunk under it. phone.css has the same for a phone.
+ */
+@media (min-width: 48rem) {
+	[data-vcs-file] {
+		container-type: inline-size;
+	}
+
+	@container (width < 20rem) {
+		[data-vcs-file] > header[class] {
+			position: relative;
+			flex-wrap: nowrap;
+
+			& label {
+				gap: 0;
+				font-size: 0;
+			}
+
+			& [data-vcs-whole][data-vcs-whole] {
+				position: absolute;
+				z-index: 1;
+				inset-block-start: calc(100% + 1px);
+				inset-inline-end: 0.25rem;
+			}
+		}
+	}
+
+	/* Narrower than a name beside its counts: they are the second line. */
+	@container (width < 13rem) {
+		[data-vcs-file] > header[class] {
+			flex-wrap: wrap;
+
+			& > span:has(> [data-vcs-open-file]) {
+				flex-basis: 100%;
+				order: 1;
+			}
+		}
+	}
+}
+
+/* A file's name is read whole, and before its folder. */
+[data-vcs-file] > header [data-vcs-open-file] {
+	& > span:not(:last-child) {
+		flex-shrink: 100000;
+		min-inline-size: 0;
+	}
+
+	& > span:last-child {
+		display: -webkit-box;
+		flex: 0 1 auto;
+		overflow-wrap: anywhere;
+		white-space: normal;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 4;
 	}
 }
 

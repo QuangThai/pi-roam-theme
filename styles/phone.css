@@ -238,19 +238,19 @@
 		container-type: inline-size;
 	}
 
-	@container (width < 22rem) {
+	@container (width < 24.5rem) {
 		[data-vcs-file] > header[class][class] label {
 			justify-content: center;
 			gap: 0;
 			min-inline-size: 2.5rem;
+			margin-inline-start: -0.5rem;
 			font-size: 0;
 		}
-	}
 
-	/* The name is read before its folder. */
-	[data-vcs-file] > header [data-vcs-open-file] > span:not(:last-child) {
-		flex-shrink: 1000;
-		min-inline-size: 2ch;
+		/* The arrow's target is wider than the arrow: what follows stands in its empty end. */
+		[data-vcs-file] > header[class] > button:first-child {
+			margin-inline-end: -1rem;
+		}
 	}
 
 	/* A file's head is one line; All lines stands on the line of the hunk under it. */
