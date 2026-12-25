@@ -9,6 +9,7 @@ import type { AnswerFootProps } from "@earendil-works/pi-roam/v1/web/transcript"
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
+import { watchFor } from "../page/watch.ts";
 import { AnswerFootWithFiles } from "./answer-files.tsx";
 import { RightColors } from "./code-colors.tsx";
 import { codesIn, languagesOf } from "./code-languages.ts";
@@ -39,19 +40,10 @@ export function CodeBlocks() {
 			for (const block of found) places.set(block.element, block);
 			setBlocks(found);
 		};
-		const touches = (nodes: NodeList) =>
-			[...nodes].some(
-				(node) =>
-					node instanceof Element &&
-					(node.matches("[data-code-snippet]") || node.querySelector("[data-code-snippet]") !== null),
-			);
-		const watch = new MutationObserver((records) => {
-			if (records.some(({ addedNodes, removedNodes }) => touches(addedNodes) || touches(removedNodes))) read();
-		});
 		read();
-		watch.observe(document.body, { childList: true, subtree: true });
+		const stop = watchFor("[data-code-snippet]", read);
 		return () => {
-			watch.disconnect();
+			stop();
 			for (const { place } of places.values()) place.remove();
 		};
 	}, []);
@@ -84,6 +76,8 @@ function Wrap({ block: { element } }: { readonly block: Block }) {
 				else wrapped.add(nameOf(element));
 				setOn(!on);
 			}}
+			// Someone writing meanwhile keeps the caret, and a phone its keyboard.
+			onMouseDown={(event) => event.preventDefault()}
 			title={t("wrapLines")}
 		>
 			{/* Lucide's "text-wrap" (ISC License, icons/icons-LICENSE.txt). */}

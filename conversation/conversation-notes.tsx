@@ -6,6 +6,7 @@ import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
+import { watchFor } from "../page/watch.ts";
 import styles from "./conversation-notes.module.css";
 import { sentenceOf } from "./failure-text.ts";
 
@@ -43,28 +44,14 @@ export function ConversationNotes() {
 					: found,
 			);
 		};
-		const name = (within: ParentNode) => {
-			for (const chip of within.querySelectorAll(CHIP)) chip.setAttribute(FILE, nameOf(chip));
+		const name = () => {
+			for (const chip of document.querySelectorAll(CHIP)) chip.setAttribute(FILE, nameOf(chip));
 		};
-		const touches = (nodes: NodeList) =>
-			[...nodes].some(
-				(node) =>
-					node instanceof Element &&
-					(node.matches("[data-notice]") || node.querySelector("[data-notice]") !== null),
-			);
-		const watch = new MutationObserver((records) => {
-			let failed = false;
-			for (const { addedNodes, removedNodes } of records) {
-				failed ||= touches(addedNodes) || touches(removedNodes);
-				for (const node of addedNodes) if (node instanceof Element) name(node.parentElement ?? node);
-			}
-			if (failed) read();
-		});
-		name(document);
+		name();
 		read();
-		watch.observe(document.body, { childList: true, subtree: true });
+		const stops = [watchFor(CHIP, name), watchFor("[data-notice]", read)];
 		return () => {
-			watch.disconnect();
+			for (const stop of stops) stop();
 			for (const mark of [FILE, REPEATED])
 				for (const element of document.querySelectorAll(`[${mark}]`)) element.removeAttribute(mark);
 		};

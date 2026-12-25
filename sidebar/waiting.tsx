@@ -6,6 +6,7 @@ import { useAction, useHeld, useMe, useMessages } from "@earendil-works/pi-roam/
 import { useEffect, useEffectEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
+import { watchFor } from "../page/watch.ts";
 import { setWaiting, useWaiting } from "./waiting-sessions.ts";
 
 const REVISION = ["revision"] as const;
@@ -61,17 +62,7 @@ function useStatusBoxes(sessions: ReadonlySet<string>): readonly Box[] {
 		};
 		find();
 		if (sessions.size === 0) return;
-		const touches = (nodes: NodeList) =>
-			[...nodes].some(
-				(node) =>
-					node instanceof Element &&
-					(node.matches("[data-coding-status]") || node.querySelector("[data-coding-status]") !== null),
-			);
-		const watch = new MutationObserver((records) => {
-			if (records.some(({ addedNodes, removedNodes }) => touches(addedNodes) || touches(removedNodes))) find();
-		});
-		watch.observe(document.body, { childList: true, subtree: true });
-		return () => watch.disconnect();
+		return watchFor("[data-coding-status]", find);
 	}, [sessions]);
 	return boxes;
 }

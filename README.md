@@ -10,7 +10,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces four parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores nothing but the four choices of `settings/` and sends nothing out. |
+| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores nothing but the four choices of `settings/` and sends nothing out. |
 | `server.ts` | Keeps the four settings of `settings/`. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 
@@ -45,7 +45,11 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `answer-files.tsx`, `turn-files.ts`, `turn-history.ts` | The files an answer changed, as a card under it, read from the conversation's record of `edit` and `write` calls. Files a shell command changed aren't recorded, so they aren't listed; a written file has no line counts. |
+| `card-room.ts` | The height that card had, kept for the tab, so a reload or Back doesn't move what is read. |
 | `code-blocks.tsx`, `code-languages.ts` | The head of a block of code: its language, read from a finished answer's Markdown (one still being written, or a note between steps, shows none), and Wrap lines beside Pi's Copy. |
+| `code-colors.tsx`, `code-repairs.ts` | An answer's code in its right colours on a slow page. Shiki gives a line half a second and Pi keeps what came of it; the block is coloured again through `useCodeColors` and what differs drawn over with CSS custom highlights, as Pi draws a document's comments. |
+| `failed-count.ts` | "1 failed" held at the end of a run's line, where a narrow page cut it off. |
+| `open-at-end.ts`, `reading-place.ts` | A conversation opens at its end in Safari too, and a reload comes back to the line it was left at. |
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
 
 `session-bar/`
@@ -53,6 +57,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `session-bar.tsx` | A session's branch, Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
+| `session-name.tsx` | The project and the session, first in the top row, where the sidebar doesn't say it or a view beside the conversation leaves the row empty. |
 | `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`); in the tour it stays there. |
 | `session-strip.tsx` | A session's tabs on a phone, in place of Pi's strip (`SessionStripView`): none while the conversation is alone, its + then in the top bar. |
 
@@ -61,6 +66,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
+| `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
 | `tab-in-view.ts` | A pane's open tab, scrolled to where its × can be reached. |
 
 `sidebar/`
@@ -83,6 +89,13 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `code-type.ts`, `code-type-settings.tsx` | Text size, Code font, Code text size and Terminal text size, four rows in a person's settings (Preferences, Text and code); Pi keeps them per person. |
+| `bar-width.ts` | How wide a scrollbar stands in Firefox, which only a measure tells. |
+
+`page/`
+
+| File | What |
+| --- | --- |
+| `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |
 
 A component's own styles stand beside it as `<name>.module.css`. `scripts/` writes the icons and runs the lab below, `test/`
 holds the tests.
@@ -113,11 +126,12 @@ npm run shots           # pictures with and without the theme, light and dark, i
 npm run lab -- stop
 ```
 
-`npm run check` checks types and lint. `npm test` checks that every token and attribute named still exists in the
+`npm run check` checks types, lint and Pi's own rules for a plugin (`pi-roam plugin check`). `npm run test:page` runs the
+theme on Pi's page stand-ins, under React's StrictMode. `npm test` checks that every token and attribute named still exists in the
 installed Pi Roam and that text meets WCAG AA (4.5:1) in both palettes: run it after every Pi Roam update.
 
 `"SF Mono"` is the code font until a person picks another in their settings, so a computer that has it installed under that name
 shows it, any other JetBrains Mono. It is not in this repository: Apple's licence allows it
 only for mock-ups of software for Apple's own platforms and forbids embedding it.
 
-Made for Pi Roam 1.11.0. Not covered: widgets' own colours, code highlighting, the logos.
+Made for Pi Roam 1.11.0. Not covered: widgets' own colours, the logos.

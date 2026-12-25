@@ -28,12 +28,12 @@ function keep(name: string, lines: Lines) {
 }
 
 /** Custom highlights came to Safari in 17.2 and to Firefox in 140: before, a block stays as Pi coloured it. */
-const DRAWS = typeof CSS !== "undefined" && "highlights" in CSS && typeof Highlight !== "undefined";
+const draws = () => "highlights" in CSS;
 
 type Props = { readonly block: Element; readonly code: string; readonly language: string };
 
 export function RightColors(props: Props) {
-	return DRAWS ? <Repaired {...props} /> : null;
+	return draws() ? <Repaired {...props} /> : null;
 }
 
 function Repaired({ block, code, language }: Props) {
@@ -123,13 +123,17 @@ function drawOver(lines: readonly Element[], right: Lines): () => void {
 	}
 	return () => {
 		for (const [highlight, range] of added) highlight.delete(range);
+		for (const color of CODE_COLORS)
+			if (CSS.highlights.get(nameIn(color))?.size === 0) CSS.highlights.delete(nameIn(color));
 	};
 }
+
+const nameIn = (color: string) => `quangthai-code-${color}`;
 
 /** The page's highlight for a colour, which markdown.css gives it. */
 function highlightOf(color: string): Highlight | undefined {
 	if (!CODE_COLORS.some((each) => each === color)) return undefined;
-	const name = `quangthai-code-${color}`;
+	const name = nameIn(color);
 	const highlight = CSS.highlights.get(name) ?? new Highlight();
 	CSS.highlights.set(name, highlight);
 	return highlight;

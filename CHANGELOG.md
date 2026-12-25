@@ -82,3 +82,5 @@
 - In the narrowest pane the open tab leaves its icon out, so its × is whole.
 - On a phone a run's line keeps "1 failed" and cuts the words before it; a block of code says "code" until its language is known. In Safari and Firefox a long run's line no longer leaves the page.
 - An answer's code keeps its right colours on a slow phone and in Safari, where Pi cut a line's colouring short.
+- The theme's icon on the Plugins page. Wrap lines leaves the caret in the message being written.
+- `npm run check` asks Pi's own plugin check too, and `npm run test:page` runs the theme on Pi's page stand-ins.

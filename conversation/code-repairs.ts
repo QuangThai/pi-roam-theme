@@ -41,17 +41,20 @@ function runsOf(line: number, pieces: readonly Piece[]): readonly Repair[] {
 	return runs;
 }
 
-/** What to draw over the lines `drawn` so they read as `right`; nothing over a line whose text isn't the same. */
+/** What to draw over the lines `drawn` so they read as `right`; nothing over blanks, or a line of another text. */
 export function repairsOf(
 	drawn: readonly (readonly Piece[])[],
 	right: readonly (readonly Piece[])[],
 ): readonly Repair[] {
 	return drawn.flatMap((pieces, line) => {
 		const wanted = right[line];
-		if (wanted === undefined || textOf(pieces) !== textOf(wanted)) return [];
+		const text = textOf(pieces);
+		if (wanted === undefined || text !== textOf(wanted)) return [];
 		const is = runsOf(line, pieces);
 		return runsOf(line, wanted).filter(
-			({ from, to, color }) => !is.some((run) => run.color === color && run.from <= from && run.to >= to),
+			({ from, to, color }) =>
+				text.slice(from, to).trim() !== "" &&
+				!is.some((run) => run.color === color && run.from <= from && run.to >= to),
 		);
 	});
 }

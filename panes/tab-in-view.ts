@@ -2,6 +2,7 @@
 // with it. The bar scrolls to it when it opens and when the bar's room changes; not while someone scrolls it by hand.
 
 import { useEffect } from "react";
+import { watchFor } from "../page/watch.ts";
 
 const LIST = '[data-pane-tabs] [role="tablist"]';
 
@@ -29,7 +30,6 @@ export function TabInView() {
 			}
 		};
 		const watch = new MutationObserver((records) => {
-			if (records.some(({ type }) => type === "childList")) find();
 			for (const { target, type } of records)
 				if (type === "attributes" && target instanceof Element && target.matches("[data-pane-tab][data-active]"))
 					if (target.parentElement !== null) show(target.parentElement);
@@ -38,6 +38,7 @@ export function TabInView() {
 				if (type === "childList" && target instanceof Element && target.matches(LIST)) show(target);
 		});
 		find();
+		const stop = watchFor(LIST, find);
 		watch.observe(document.body, {
 			attributeFilter: ["data-active"],
 			attributes: true,
@@ -45,6 +46,7 @@ export function TabInView() {
 			subtree: true,
 		});
 		return () => {
+			stop();
 			watch.disconnect();
 			resized.disconnect();
 		};

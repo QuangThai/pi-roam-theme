@@ -2,6 +2,7 @@
 // end and the words before it are cut instead; how much room it takes only a measure tells. Its look is in chat.css.
 
 import { useEffect } from "react";
+import { watchFor } from "../page/watch.ts";
 
 const COUNT = '[data-transcript-activity] [data-semantic="neutral"] > [data-semantic="negative"]';
 const HELD = "data-quangthai-failed";
@@ -31,11 +32,10 @@ export function FailedCount() {
 				sized.observe(count);
 			}
 		};
-		const watch = new MutationObserver(find);
 		find();
-		watch.observe(document.body, { childList: true, subtree: true });
+		const stop = watchFor(COUNT, find);
 		return () => {
-			watch.disconnect();
+			stop();
 			sized.disconnect();
 			for (const line of document.querySelectorAll<HTMLElement>(`[${HELD}]`)) {
 				line.removeAttribute(HELD);

@@ -4,6 +4,6 @@
 	"version": "0.1.0",
 	"title": "Ink",
 	"description": "A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one blue accent, and bots one press away in the sidebar.",
-	"icon": "palette",
+	"icon": "draw",
 	"requires": ["pi.coding"]
 }

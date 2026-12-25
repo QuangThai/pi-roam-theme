@@ -15,7 +15,7 @@ const list = (pattern) =>
 	);
 const styles = list("**/*.css");
 /** The page's and the server's code: what the build starts from and all it can reach. */
-const code = list("**/*.{ts,tsx}");
+const code = list("**/*.{ts,tsx}").filter((file) => !file.startsWith("test/"));
 
 /** The files Pi's build is given: scripts/lab.mjs copies these folders and what stands beside plugin.json. */
 const copied = /const FOLDERS = \[([^\]]+)\]/.exec(read("scripts/lab.mjs"))[1].match(/[a-z-]+/g);
