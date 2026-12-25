@@ -10,9 +10,10 @@ import { FilePane } from "@earendil-works/pi-roam/v1/web/files";
 import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type AnswerFootProps, useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { messages } from "../messages.ts";
 import styles from "./answer-files.module.css";
+import { cardRooms } from "./card-room.ts";
 import { type Entry, filesOf, type Lines } from "./turn-files.ts";
 import { type EntriesReader, TurnHistory } from "./turn-history.ts";
 
@@ -64,16 +65,37 @@ function AnswerFiles({ session, answer }: { readonly session: SessionId; readonl
 	const reader = hold.kind === "ready" ? hold.held.can.read : undefined;
 	const turn = useTurn(reader, answer);
 	const side = useSessionSide();
-	const [all, setAll] = useState(false);
+	const card = `${session}/${answer}`;
+	// As the tab last had it: its height until its files are read, and all of them where all were shown.
+	const [room] = useState(() => cardRooms().of(card));
+	const [all, setAll] = useState(room?.all ?? false);
+	const root = useRef<HTMLElement>(null);
 	const folder = chosen?.folder;
 	const files = useMemo(() => (turn ? filesOf(turn, (path) => placed(folder, path) ?? path) : []), [turn, folder]);
-	if (files.length === 0) return null;
+	const shows = files.length > 0;
+	useLayoutEffect(() => {
+		const element = root.current;
+		if (!shows || element === null) return;
+		// Measured in a pane not shown, it has no height.
+		const measure = () => {
+			const { height } = element.getBoundingClientRect();
+			if (height > 0) cardRooms().keep(card, { height, all });
+		};
+		const sized = new ResizeObserver(measure);
+		sized.observe(element);
+		return () => sized.disconnect();
+	}, [shows, card, all]);
+	if (!shows) {
+		const reading = turn === undefined && isComing(where.kind) && isComing(hold.kind);
+		if (room === undefined || !reading) return null;
+		return <div aria-hidden="true" className={styles.room} style={{ blockSize: room.height }} />;
+	}
 	const total = files.reduce<Lines | undefined>(
 		(sum, { lines }) => sum && lines && { added: sum.added + lines.added, removed: sum.removed + lines.removed },
 		{ added: 0, removed: 0 },
 	);
 	return (
-		<section aria-label={t("changedFiles", files.length)} className={styles.card} data-quangthai-files="">
+		<section aria-label={t("changedFiles", files.length)} className={styles.card} data-quangthai-files="" ref={root}>
 			<header className={styles.head}>
 				<span className={styles.title}>{t("changedFiles", files.length)}</span>
 				<Counts lines={total} />
@@ -124,6 +146,9 @@ function AnswerFiles({ session, answer }: { readonly session: SessionId; readonl
 	);
 }
 
+/** Whether what is held is here or on its way, not refused. */
+const isComing = (kind: string) => kind === "ready" || kind === "loading";
+
 function Counts({ lines }: { readonly lines: Lines | undefined }) {
 	if (lines === undefined || lines.added + lines.removed === 0) return null;
 	return (
@@ -138,6 +163,7 @@ function Counts({ lines }: { readonly lines: Lines | undefined }) {
 function useTurn(reader: EntriesReader | undefined, answer: string): readonly Entry[] | null | undefined {
 	const action = useAction();
 	const [, setRead] = useState(0);
+	const [failed, setFailed] = useState(false);
 	const history = reader && historyOf(reader);
 	const known = history?.known(answer);
 	const read = useEffectEvent((of: TurnHistory) => action.overlap((context) => of.read(answer, context)));
@@ -147,13 +173,15 @@ function useTurn(reader: EntriesReader | undefined, answer: string): readonly En
 		if (!asks || history === undefined) return;
 		let here = true;
 		void read(history).then((result) => {
-			if (here && result.kind === "done") setRead((count) => count + 1);
+			if (!here) return;
+			if (result.kind === "done") setRead((count) => count + 1);
+			else setFailed(true);
 		});
 		return () => {
 			here = false;
 		};
 	}, [asks, history, answer]);
-	return known;
+	return known === undefined && failed ? null : known;
 }
 
 /** `path` as a full one: as it is, or below `folder`. */

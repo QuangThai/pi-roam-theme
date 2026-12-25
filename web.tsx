@@ -38,6 +38,7 @@ import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
+import { ReadingPlace } from "./conversation/reading-place.ts";
 import { BarWidth } from "./settings/bar-width.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
@@ -113,6 +114,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
 	pageHold(self, OpenAtEnd);
+	pageHold(self, ReadingPlace);
 	pageHold(self, BarWidth);
 	pageHold(self, WaitingSessions);
 	pageHold(self, SearchKey);

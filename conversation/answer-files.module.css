@@ -6,6 +6,11 @@
 	background: var(--th-surface);
 }
 
+/* Where the card will stand, while its files are read. */
+.room {
+	margin-block: 1rem 0.375rem;
+}
+
 .head {
 	display: flex;
 	align-items: center;
