@@ -44,6 +44,21 @@ page takes each palette it comes to.
 
 ![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)
 
+## Keys for what you do most
+
+Pi has no keys for New session, Switch session and Hide sidebar, and a theme can't give them any. Add your own in Settings,
+Keyboard shortcuts, or for everyone on your Pi in `~/.config/pi/server/default/keybindings.json`. These follow Ctrl ; (⌘ ;
+on a Mac), as Pi's keys for panes do, so no browser takes them:
+
+```jsonc
+{
+	"pi.coding.new-session": { "add": ["mod+; n"] },
+	"pi.sessions.switch": { "add": ["mod+; s"] },
+	"pi.coding.hide-sidebar": { "add": ["mod+; b"] },
+	"pi.coding.show-sidebar": { "add": ["mod+; b"] }
+}
+```
+
 ## On a phone
 
 ![A conversation in dark and in light, and Themes](docs/images/phone.png)

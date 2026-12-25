@@ -41,6 +41,11 @@ export const messages = themePlugin.messages({
 		recentModels: "Recently used",
 		showPicture: (name: string) => `Show ${name}`,
 		removePicture: (name: string) => `Remove ${name}`,
+		table: "Table",
+		tableTooLarge: "Too large to show as a table.",
+		tableMore: (shown: number, all: number) => `The first ${shown} of ${all} rows. Text shows them all.`,
+		closeEnded: (count: number) => `Close ${count} ended`,
+		agent: "Agent",
 	},
 	de: {
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
@@ -82,5 +87,10 @@ export const messages = themePlugin.messages({
 		recentModels: "Zuletzt verwendet",
 		showPicture: (name: string) => `${name} anzeigen`,
 		removePicture: (name: string) => `${name} entfernen`,
+		table: "Tabelle",
+		tableTooLarge: "Zu groß für eine Tabelle.",
+		tableMore: (shown: number, all: number) => `Die ersten ${shown} von ${all} Zeilen. Text zeigt alle.`,
+		closeEnded: (count: number) => `${count} beendete schließen`,
+		agent: "Agent",
 	},
 });

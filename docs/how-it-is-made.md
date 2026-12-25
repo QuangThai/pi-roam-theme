@@ -90,6 +90,9 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `file-kind.ts` | A file's type at its foot in a word: "JSON", "PNG image". English only: a translation stands for a language's whole catalog. |
 | `file-wrap.tsx`, `line-rows.ts` | Wrap lines at the foot of a file read as text, one choice for all files on a device; the numbers stand beside the first row of their lines. |
 | `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
+| `table-viewer.tsx`, `table-words.ts` | A .csv or .tsv file as a table, a viewer among the File pane's (`fileViewer`), Pi's text the choice after it; the first 1000 rows are drawn. |
+| `thing-icon.tsx` | The icon of a document, a board or a widget on its tab, its kind read from the session's things. |
+| `ended-terminals.tsx` | "Close 9 ended" over the list of terminals, which presses the × of each in turn. |
 | `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |
 
 `sidebar/`
@@ -98,7 +101,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `rail-head.tsx` | The sidebar's first row on a desktop: Pi's mark, Search and Collapse, New under them (look: `styles/rail-head.css`). |
 | `needs-you.tsx` | The sidebar's first group: sessions waiting for an answer of the reader's, from any project. Not drawn while there is none. |
-| `archive-foot.ts` | Archive at the sidebar's end, over the foot, and the list ending where it starts. |
+| `archive-foot.ts` | Archive at the sidebar's end, over the foot, and the list ending where it starts; the open session stays over it as it opens. |
 | `rail-groups.tsx` | Pinned, Sessions and Projects over their groups, each folding its own; the open session stays in sight (look, and Pi's Archive in the same way: `styles/rail-groups.css`). |
 | `place-status.tsx`, `place-news.ts` | A folded project's status in the sidebar: Working, Failed or unread, from the sessions right in it. |
 | `failed-sessions.ts` | How many failed sessions a folded group hides, for its word to say. |
@@ -127,6 +130,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `tip.tsx` | What an icon alone is for, said on pointing at it as Pi says it of its own. |
 | `tab-title.tsx`, `title-words.ts` | The browser's tab says the open session's name, and before it `?` where it needs an answer, `●` while it works, and `✓` or `!` where it ended out of sight, until it is seen. |
 | `on-paper.ts` | What is printed of a conversation: a still copy in the light colours, made as the print starts, before Pi draws its page anew for the paper's width. |
+| `search-groups.ts` | Messages found one after another in the same session, under its name once. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
 | `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |

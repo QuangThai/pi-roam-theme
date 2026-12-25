@@ -621,3 +621,37 @@
 		color: var(--semantic-color-text-link);
 	}
 }
+
+/* A board's tools in as many rows as they need: in one, half of them lay out of sight. */
+[data-canvas-bar][data-canvas-bar] {
+	flex-wrap: wrap;
+}
+
+/* Closing the terminals that ended (panes/ended-terminals.tsx): before New, and quieter. */
+[data-quangthai-close-ended][data-quangthai-close-ended] {
+	order: -1;
+	margin-inline-end: auto;
+	color: var(--th-muted);
+	font-size: 0.75rem;
+	white-space: nowrap;
+
+	@media (hover: hover) {
+		&:hover {
+			color: var(--th-text);
+		}
+	}
+}
+
+/* A file as a table scrolls by itself, both ways, its first row staying (panes/table-viewer.tsx). */
+[data-files-shown]:has(> :not([hidden]) > [data-quangthai-table]) {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+
+	> :not([hidden]) {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-block-size: 0;
+	}
+}

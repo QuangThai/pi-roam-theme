@@ -111,3 +111,7 @@
 - "Stopped" at a conversation's end can be read whole; rows of the sidebar scrolled under New end short of it.
 - "Theme" in Preferences opens Themes, where light, dark and the palettes are chosen together.
 - Skills in Settings: a row each, the name first, two lines of what it does, the rest after a press. Words over a settings card stand 12px from it.
+- A .csv or .tsv file opens as a table, its first row staying while the rest scrolls; Text is the choice after it.
+- Terminals that ended close all at once. The tabs of documents, boards and widgets have their icon, and a board's tools go into a second row where one is too narrow.
+- Messages found in one session stand under its name once. Archive opening leaves the open session in sight. Keyboard shortcuts start with those used daily, in browsers where the Tab key follows (Chrome, Edge).
+- Share says plainly what a session's agent may do to others, and which row is an agent. The dialog for a new thing isn't titled with a whole message.

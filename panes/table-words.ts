@@ -1,0 +1,52 @@
+/** Rows of cells, as a .csv or .tsv file writes them. */
+export type Table = readonly (readonly string[])[];
+
+const BETWEEN = [",", ";", "\t"] as const;
+
+/** What stands between the cells: of comma, semicolon and tab, the one its first line has most of, outside quotes. */
+export function betweenOf(text: string): string {
+	let quoted = false;
+	const counts = new Map<string, number>(BETWEEN.map((each) => [each, 0]));
+	for (const letter of text) {
+		if (letter === '"') quoted = !quoted;
+		else if (letter === "\n" && !quoted) break;
+		else if (!quoted && counts.has(letter)) counts.set(letter, (counts.get(letter) ?? 0) + 1);
+	}
+	return BETWEEN.reduce((most, each) => ((counts.get(each) ?? 0) > (counts.get(most) ?? 0) ? each : most));
+}
+
+/** The table `text` writes (RFC 4180: quoted cells hold line ends, separators and doubled quotes); empty lines left out. */
+export function tableOf(text: string): Table {
+	const from = text.startsWith("\uFEFF") ? text.slice(1) : text;
+	const between = betweenOf(from);
+	const rows: string[][] = [];
+	let row: string[] = [];
+	let cell = "";
+	let quoted = false;
+	const endRow = () => {
+		row.push(cell);
+		cell = "";
+		if (row.length > 1 || row[0] !== "") rows.push(row);
+		row = [];
+	};
+	for (let at = 0; at < from.length; at++) {
+		const letter = from[at];
+		if (quoted) {
+			if (letter !== '"') cell += letter;
+			else if (from[at + 1] === '"') {
+				cell += '"';
+				at++;
+			} else quoted = false;
+		} else if (letter === '"' && cell === "") quoted = true;
+		else if (letter === between) {
+			row.push(cell);
+			cell = "";
+		} else if (letter === "\n") endRow();
+		else if (letter !== "\r" || from[at + 1] !== "\n") cell += letter;
+	}
+	if (cell !== "" || row.length > 0) endRow();
+	return rows;
+}
+
+/** Whether a cell is a number, set to the end of its column as numbers are: 12, -3.5, 1,200, 40%, $9. */
+export const isNumber = (cell: string): boolean => /^[-+]?[$€£]?\d[\d.,\s]*%?$/.test(cell.trim());

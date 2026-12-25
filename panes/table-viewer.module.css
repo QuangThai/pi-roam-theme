@@ -1,0 +1,51 @@
+.box {
+	flex: 1;
+	min-block-size: 0;
+	overflow: auto;
+}
+
+.box:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+.table {
+	border-collapse: separate;
+	border-spacing: 0;
+	inline-size: max-content;
+	min-inline-size: 100%;
+	color: var(--th-text);
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	font-variant-numeric: tabular-nums;
+
+	& :is(th, td) {
+		max-inline-size: 24rem;
+		padding: 0.375rem 0.75rem;
+		border-block-end: 1px solid var(--semantic-color-border-secondary);
+		overflow-wrap: break-word;
+		text-align: start;
+		vertical-align: top;
+		white-space: pre-wrap;
+	}
+
+	& th {
+		position: sticky;
+		inset-block-start: 0;
+		background: var(--th-canvas);
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	& [data-number] {
+		text-align: end;
+		white-space: nowrap;
+	}
+}
+
+.more {
+	margin: 0;
+	padding: 0.75rem;
+	color: var(--th-muted);
+	font-size: 0.75rem;
+}

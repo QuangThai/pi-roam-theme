@@ -26,7 +26,7 @@ beforeEach(async () => {
 	page = await pageStandIns(
 		{
 			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
-			builtIns: ["things", "chrome", "coding", "transcript", "mentions", "preferences", "sessions"],
+			builtIns: ["things", "chrome", "coding", "transcript", "mentions", "preferences", "sessions", "files"],
 			facets: [{ name: "quangthai.theme", facet: theme }],
 		},
 		context,

@@ -24,6 +24,7 @@ import { messages } from "../messages.ts";
 import { SessionBar } from "../session-bar/session-bar.tsx";
 import styles from "./pane-tab.module.css";
 import { nameParts } from "./tab-name.ts";
+import { showsThing, ThingIcon } from "./thing-icon.tsx";
 
 const MIDDLE = 1;
 /** The pane of a session's conversation. */
@@ -70,11 +71,11 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 					title={whole}
 					value={pane}
 				>
-					{Icon === undefined ? null : (
-						<span aria-hidden="true" className={styles.icon}>
-							<Icon />
-						</span>
-					)}
+					{Icon !== undefined ? (
+						iconBefore(<Icon />)
+					) : showsThing(pane) ? (
+						<ThingIcon pane={pane}>{iconBefore}</ThingIcon>
+					) : null}
 					<span className={styles.title} data-pane-title="">
 						{parts === undefined ? (
 							title
@@ -118,6 +119,12 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 		</ContextMenu.Root>
 	);
 }
+
+const iconBefore = (icon: ReactNode) => (
+	<span aria-hidden="true" className={styles.icon}>
+		{icon}
+	</span>
+);
 
 /** Drawn, and its panes counted, only while the menu is open. */
 function Items({ tab, index, tabs, actions }: PaneTabProps) {

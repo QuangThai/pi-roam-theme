@@ -7,8 +7,20 @@ import { useLayoutEffect } from "react";
 import { watchFor } from "../page/watch.ts";
 
 const ARCHIVE = "[data-coding-level] > [data-coding-archive]";
+/** The list fades out over its last lines. */
+const GAP = 24;
 const TALL = "--quangthai-archive";
+const OPEN_ROW = ':is([aria-current="page"], [aria-current="true"])';
 const END = "--quangthai-archive-end";
+
+/** The open session's row, where Archive grew `grown` over it, scrolled up to stand above it. */
+function keepInSight(archive: HTMLElement, grown: number): void {
+	const list = archive.closest("[data-coding-rail-scroll]");
+	const row = list?.querySelector(OPEN_ROW);
+	if (grown <= 0 || !list || !row || archive.contains(row)) return;
+	const over = row.getBoundingClientRect().bottom + GAP - archive.getBoundingClientRect().top;
+	if (over > 0 && over <= grown + GAP) list.scrollTop += over;
+}
 
 export function ArchiveFoot() {
 	useLayoutEffect(() => {
@@ -20,7 +32,9 @@ export function ArchiveFoot() {
 				if (around === null) continue;
 				const foot = box.querySelector("[data-coding-rail-foot]");
 				const end = foot === null ? 0 : around.getBoundingClientRect().bottom - foot.getBoundingClientRect().top;
+				const before = Number.parseFloat(box.style.getPropertyValue(TALL)) || 0;
 				box.style.setProperty(TALL, `${archive.offsetHeight}px`);
+				if (before > 0) keepInSight(archive, archive.offsetHeight - before);
 				box.style.setProperty(END, `${end}px`);
 			}
 		};

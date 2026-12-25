@@ -21,7 +21,8 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
 import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { type CSSProperties, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { messages } from "../messages.ts";
 import { Tip } from "../page/tip.tsx";
 import bar from "./session-bar.module.css";
 import styles from "./session-share.module.css";
@@ -142,11 +143,15 @@ function ShareSheet({ session, reader }: { readonly session: SessionId; readonly
 		() => new Set<PersonId>([...(reader === undefined ? [] : [reader]), ...(rows ?? []).map((row) => row.person)]),
 		[rows, reader],
 	);
+	const { t } = useMessages(messages);
 	const refused = hold.kind === "failed" ? hold.error : hold.kind === "unavailable" ? hold.why : undefined;
 	return (
 		<>
 			<ErrorLine text={refused} />
-			<Share here={here} inSheet workspace={session} />
+			{/* What an agent's row says it is (styles/touches.css): it has its session's name, and stands among people. */}
+			<div className={styles.sheet} style={{ "--quangthai-agent": JSON.stringify(t("agent")) } as CSSProperties}>
+				<Share here={here} inSheet workspace={session} />
+			</div>
 		</>
 	);
 }

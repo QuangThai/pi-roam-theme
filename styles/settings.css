@@ -262,3 +262,22 @@ div:has(> [data-secrets-inventory]) {
 		}
 	}
 }
+
+/* Keyboard shortcuts: the tour's and the board's after what is used daily, only where the Tab key follows the order seen. */
+/* biome-ignore lint/correctness/noUnknownProperty: as below. */
+@supports (reading-flow: flex-visual) {
+	[data-keys-editor] {
+		/* biome-ignore lint/correctness/noUnknownProperty: of CSS Display 4, in Chrome since 137. */
+		reading-flow: flex-visual;
+	}
+
+	[data-keys-group]:has([data-key-command^="pi.canvas."], [data-key-command^="pi.onboarding."]) {
+		order: 1;
+		margin-block-start: var(--semantic-dimension-space-gap-large);
+
+		/* The first seen now has no room over it. */
+		& + [data-keys-group]:not(:has([data-key-command^="pi.canvas."], [data-key-command^="pi.onboarding."])) {
+			margin-block-start: 0;
+		}
+	}
+}

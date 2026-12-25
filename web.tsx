@@ -14,6 +14,7 @@ import {
 	SessionHere,
 	SessionStripView,
 } from "@earendil-works/pi-roam/v1/web/coding";
+import { fileViewer } from "@earendil-works/pi-roam/v1/web/files";
 import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceSection, preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -60,6 +61,9 @@ import { ReadingPlace } from "./conversation/reading-place.ts";
 import { OnPaper } from "./page/on-paper.ts";
 import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
+import { SearchGroups } from "./page/search-groups.ts";
+import { EndedTerminals } from "./panes/ended-terminals.tsx";
+import { TableViewer } from "./panes/table-viewer.tsx";
 import { SkillRows } from "./settings/skill-rows.tsx";
 import { ThemeRow, THEMES } from "./settings/theme-row.ts";
 import { BarWidth } from "./settings/bar-width.ts";
@@ -104,6 +108,25 @@ export default defineFacet((_host, self) => {
 		...messages.translations,
 		// The add menu's last item is "New…" in English, which reads as cut off: named as the sidebar's menu names it.
 		{ namespace: "pi.coding", locale: "en", override: true, messages: { newThing: "New thing…" } },
+		// The dialog a thing is made in, over a session named by its whole first message.
+		{
+			namespace: "pi.things.page",
+			locale: "en",
+			override: true,
+			messages: { newIn: (name: string) => (name.length > 32 ? "New thing here" : `New in ${name}`) },
+		},
+		// Share's note on what a session's agent may do to others, in one breath Pi's own.
+		{
+			namespace: "pi.agent-to-agent",
+			locale: "en",
+			override: true,
+			messages: {
+				shareSession: (place: string) =>
+					`This session's agent can message the other sessions in ${place}, read their answers and stop them. People here can ask it to.`,
+				sharePlace: (place: string) =>
+					`The agents of the sessions here can message the other sessions in ${place}, read their answers and stop them. People here can ask them to.`,
+			},
+		},
 		// "CH 99%" under the composer: how much of the last request the provider had kept. Only in English: an override stands
 		// for a language's whole catalog, and what it leaves out falls back to English.
 		{
@@ -208,6 +231,9 @@ export default defineFacet((_host, self) => {
 	pageHold(self, BarWidth);
 	pageHold(self, ThemeRow);
 	pageHold(self, SkillRows);
+	pageHold(self, SearchGroups);
+	pageHold(self, EndedTerminals);
+	fileViewer(self, TableViewer);
 	pageHold(self, WaitingSessions);
 	pageHold(self, RailGroups);
 	pageHold(self, ArchiveFoot);
