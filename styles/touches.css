@@ -1273,3 +1273,8 @@ textarea[rows] {
 		outline-offset: -2px;
 	}
 }
+
+/* A session's name Pi cut at 100 characters says so where all of them have room (session-bar/cut-names.ts). */
+[data-command-label][data-quangthai-cut]::after {
+	content: "…";
+}

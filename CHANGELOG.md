@@ -94,3 +94,4 @@
 - Slack: a thread's readable name in every language, in tooltips, for screen readers and in Search's list of subagents too; the subagents' filter finds a thread by it; what the Slack plugin asks an agent to set up a thread is one sentence, its own words behind Show details.
 - Enter and Space on a terminal in the list, or on a file in Files, open it, as a press does.
 - An opened file has Wrap lines at its foot, remembered for the next one; a page and a PDF take the pane's whole height.
+- An opened file says "JSON · 169 bytes" at its foot, in English; a session's name Pi cut ends in "…" in the top bar and in Search; Text size speaks of Ctrl only where there is one.

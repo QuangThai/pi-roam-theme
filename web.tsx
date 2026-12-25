@@ -34,6 +34,7 @@ import { messages } from "./messages.ts";
 import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
 import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
+import { CutNames } from "./session-bar/cut-names.ts";
 import { SessionBranch, SessionRepository } from "./session-bar/session-bar.tsx";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
@@ -47,6 +48,7 @@ import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
 import { BarWidth } from "./settings/bar-width.ts";
 import { FileWrap } from "./panes/file-wrap.tsx";
+import { kindOfFile } from "./panes/file-kind.ts";
 import { ListKeys } from "./panes/list-keys.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
@@ -67,6 +69,9 @@ import "./styles/requests.css";
 import "./styles/phone.css";
 import "./styles/tablet.css";
 
+/** Whether fingers are all this device has: a phone or a tablet, with no Ctrl to press. */
+const touched = globalThis.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true;
+
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
 		...messages.translations,
@@ -82,6 +87,13 @@ export default defineFacet((_host, self) => {
 				placeholderTo: (name: string) => `Message ${readableName(name, "en")}…`,
 				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
 			},
+		},
+		// At an opened file's foot: "JSON · 169 bytes" for "169 bytes · application/json".
+		{
+			namespace: "pi.files",
+			locale: "en",
+			override: true,
+			messages: { sizeAndType: (size: string, type: string) => `${kindOfFile(type)} · ${size}` },
 		},
 		// A Slack thread's subagent by when the thread started, where Pi names what an agent did with it.
 		{
@@ -114,7 +126,7 @@ export default defineFacet((_host, self) => {
 		preference: TextSize,
 		title: messages.message("textSize"),
 		group: messages.message("codeGroup"),
-		description: messages.message("textSizeHint"),
+		description: messages.message(touched ? "textSizeHintTouch" : "textSizeHint"),
 		component: TextSizePicker,
 	});
 	preferenceView(self, {
@@ -140,6 +152,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, TerminalColors);
 	pageHold(self, ListKeys);
 	pageHold(self, FileWrap);
+	pageHold(self, CutNames);
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);

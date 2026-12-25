@@ -58,6 +58,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
+| `cut-name.ts`, `cut-names.ts` | "…" after a session's name Pi cut at 100 characters, in the top bar and in Search. |
 | `session-bar.tsx` | Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop, and the session's branch under the composer's field. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
 | `session-name.tsx` | The project and the session, first in the top row. It takes the row, so the tabs of views open beside the conversation have one of their own under it. |
 | `session-add.tsx` | The + in the top bar while the conversation is alone; with views open each row of tabs ends in Pi's own. |
@@ -70,6 +71,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
 | `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
+| `file-kind.ts` | A file's type at its foot in a word: "JSON", "PNG image". English only: a translation stands for a language's whole catalog. |
 | `file-wrap.tsx`, `line-rows.ts` | Wrap lines at the foot of a file read as text, one choice for all files on a device; the numbers stand beside the first row of their lines. |
 | `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
 | `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |

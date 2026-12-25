@@ -6,6 +6,7 @@ import { useLocate, useNames, useNarrowViewport } from "@earendil-works/pi-roam/
 import { TitleBarTitle, useTitleRow } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { CodingScreenTitleProps, SessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { useLayoutEffect, useState } from "react";
+import { cutName } from "./cut-name.ts";
 import styles from "./session-name.module.css";
 
 /** Where the session's area starts in the window, told to the bar over it (styles/touches.css). */
@@ -67,7 +68,7 @@ function SessionName({ session }: { readonly session: SessionId }) {
 	if (located.kind !== "ready" || located.placement !== "workspace") return null;
 	const at = located.path.at(-2);
 	const place = at === undefined || at.kind === Pi.name ? undefined : names.place(at.kind, at.name);
-	const name = names.place(located.row.kind, located.row.name);
+	const name = cutName(names.place(located.row.kind, located.row.name));
 	return (
 		<TitleBarTitle
 			title={
