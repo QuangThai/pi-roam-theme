@@ -4,8 +4,8 @@
 
 import { oneOf } from "@earendil-works/pi-roam/v1";
 import { themePlugin } from "../plugin.ts";
-import { attributeOf } from "./attribute.ts";
-import { DEFAULT_PALETTE, PALETTE_IDS, type PaletteId, type Scheme } from "./seeds.ts";
+import { attributeOf, BAR } from "./attribute.ts";
+import { DEFAULT_PALETTE, PALETTE_IDS, PALETTES, type PaletteId, type Scheme } from "./seeds.ts";
 
 const palette = (scheme: Scheme) =>
 	themePlugin.preference<PaletteId>(`${scheme}-palette`, {
@@ -31,7 +31,14 @@ export function remember(scheme: Scheme, id: PaletteId): void {
 	}
 }
 
-/** Runs in the page's head, before its first paint. A palette no longer made matches no style: Ink shows. */
+const CANVASES = Object.fromEntries(
+	PALETTE_IDS.map((id) => [id, SCHEMES.map((scheme) => PALETTES[id][scheme].canvas)]),
+);
+
+/**
+ * Runs in the page's head, before its first paint. A palette no longer made matches no style: Ink shows. The browser's bar
+ * takes the page's colour (bar-color.ts) once the head's other scripts have run: Pi's says there which scheme shows.
+ */
 export const PALETTE_HEAD_SCRIPT = `(() => {
 	try {
 		for (const [key, attribute] of ${JSON.stringify(SCHEMES.map((scheme) => [keyOf(scheme), attributeOf(scheme)]))}) {
@@ -40,4 +47,15 @@ export const PALETTE_HEAD_SCRIPT = `(() => {
 				document.documentElement.setAttribute(attribute, id);
 		}
 	} catch {}
+	queueMicrotask(() => {
+		const root = document.documentElement;
+		const dark = (root.dataset.colorScheme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "")) === "dark";
+		const canvases = ${JSON.stringify(CANVASES)};
+		const id = root.getAttribute(dark ? ${JSON.stringify(attributeOf("dark"))} : ${JSON.stringify(attributeOf("light"))});
+		const bar = document.createElement("meta");
+		bar.name = "theme-color";
+		bar.content = (canvases[id] ?? canvases[${JSON.stringify(DEFAULT_PALETTE)}])[dark ? 1 : 0];
+		bar.setAttribute(${JSON.stringify(BAR)}, "");
+		document.head.prepend(bar);
+	});
 })();`;

@@ -13,7 +13,7 @@ import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
 import { PaletteSection } from "../palettes/palette-section.tsx";
-import { PALETTE_IDS } from "../palettes/seeds.ts";
+import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
@@ -419,4 +419,41 @@ it("draws a card per palette, says which mode shows, and puts the palette presse
 	await page.user.click(radio(dark, "ink"));
 	await waitFor(() => assert.equal(root.hasAttribute("data-quangthai-dark"), false));
 	assert.deepEqual(page.errors, []);
+});
+
+it("gives the browser's bar the colour of the page, ahead of Pi's own tags", async () => {
+	const root = document.documentElement;
+	const bar = () => document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
+	page.render(<p>Drawn</p>);
+	await waitFor(() => assert.equal(bar(), "#fcfcfc"));
+	root.setAttribute("data-color-scheme", "dark");
+	await waitFor(() => assert.equal(bar(), "#000000"));
+	const pi = document.createElement("meta");
+	pi.name = "theme-color";
+	pi.content = "#1b1b1b";
+	document.head.prepend(pi);
+	await waitFor(() => assert.equal(bar(), "#000000"));
+	await waitFor(() => {
+		// Again at each look: the person's own palette, when its answer comes, takes this one away.
+		root.setAttribute("data-quangthai-dark", "dracula");
+		assert.equal(bar(), PALETTES.dracula.dark.canvas);
+	});
+	root.setAttribute("data-color-scheme", "light");
+	await waitFor(() => assert.equal(bar(), PALETTES.ink.light.canvas));
+	root.removeAttribute("data-quangthai-dark");
+	pi.remove();
+});
+
+it("prints a page read in the dark in the light colours, and takes the dark back after", async () => {
+	const root = document.documentElement;
+	page.render(<p>Drawn</p>);
+	await page.screen.findByText("Drawn");
+	for (const kept of ["dark", null]) {
+		if (kept === null) root.removeAttribute("data-color-scheme");
+		else root.setAttribute("data-color-scheme", kept);
+		window.dispatchEvent(new Event("beforeprint"));
+		assert.equal(root.getAttribute("data-color-scheme"), "light");
+		window.dispatchEvent(new Event("afterprint"));
+		assert.equal(root.getAttribute("data-color-scheme"), kept);
+	}
 });

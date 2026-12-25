@@ -6,7 +6,7 @@
 	--th-rail: #eaf4f6;
 	--th-text: #10303a;
 	--th-name: #466068;
-	--th-muted: #556b72;
+	--th-muted: #4b6168;
 	--th-edge: #d8e3e6;
 	--th-strong: #c7d3d6;
 	--th-open: #f8fcfd;
@@ -53,7 +53,7 @@
 	--th-rail: #edf4ea;
 	--th-text: #1c2f22;
 	--th-name: #4f5f53;
-	--th-muted: #5d6a5f;
+	--th-muted: #546156;
 	--th-edge: #dbe3d8;
 	--th-strong: #cad3c8;
 	--th-open: #f9fcf8;
@@ -100,7 +100,7 @@
 	--th-rail: #faf1df;
 	--th-text: #3d2a18;
 	--th-name: #6b5b4a;
-	--th-muted: #736454;
+	--th-muted: #6a5b4b;
 	--th-edge: #eae0cb;
 	--th-strong: #dad0ba;
 	--th-open: #fefbf3;
@@ -147,7 +147,7 @@
 	--th-rail: #f5f0ea;
 	--th-text: #33302c;
 	--th-name: #635f5b;
-	--th-muted: #696662;
+	--th-muted: #5f5c58;
 	--th-edge: #e5dfd8;
 	--th-strong: #d5cfc8;
 	--th-open: #fcfaf7;
@@ -194,7 +194,7 @@
 	--th-rail: #faeef3;
 	--th-text: #431a30;
 	--th-name: #704e60;
-	--th-muted: #7b5e6e;
+	--th-muted: #725565;
 	--th-edge: #eadce2;
 	--th-strong: #daccd2;
 	--th-open: #fef9fb;
@@ -241,7 +241,7 @@
 	--th-rail: #f1effb;
 	--th-text: #272149;
 	--th-name: #595474;
-	--th-muted: #68637f;
+	--th-muted: #5e5974;
 	--th-edge: #e1deec;
 	--th-strong: #d0cddc;
 	--th-open: #faf9fe;
@@ -288,7 +288,7 @@
 	--th-rail: #ecf0f4;
 	--th-text: #253241;
 	--th-name: #56616d;
-	--th-muted: #5d6771;
+	--th-muted: #535d67;
 	--th-edge: #dae0e4;
 	--th-strong: #cad0d4;
 	--th-open: #f7f9fb;
@@ -335,7 +335,7 @@
 	--th-rail: #fbf6e3;
 	--th-text: #1f1f1f;
 	--th-name: #555450;
-	--th-muted: #6b6963;
+	--th-muted: #62605a;
 	--th-edge: #ebe5cf;
 	--th-strong: #dbd5be;
 	--th-open: #ffffff;
@@ -382,7 +382,7 @@
 	--th-rail: #eaecf1;
 	--th-text: #4c4f69;
 	--th-name: #606277;
-	--th-muted: #616273;
+	--th-muted: #58596a;
 	--th-edge: #d9dce1;
 	--th-strong: #c8cbd1;
 	--th-open: #f5f6f8;
@@ -429,7 +429,7 @@
 	--th-rail: #dcdde3;
 	--th-text: #2d55b3;
 	--th-name: #3c589d;
-	--th-muted: #415993;
+	--th-muted: #395089;
 	--th-edge: #cbcdd4;
 	--th-strong: #bbbdc4;
 	--th-open: #e6e7e9;
@@ -476,7 +476,7 @@
 	--th-rail: #f9ecba;
 	--th-text: #3c3836;
 	--th-name: #696358;
-	--th-muted: #696352;
+	--th-muted: #5f5948;
 	--th-edge: #eadba0;
 	--th-strong: #dacb8c;
 	--th-open: #faf5e1;
@@ -523,7 +523,7 @@
 	--th-rail: #e7eaf0;
 	--th-text: #2e3440;
 	--th-name: #5c616b;
-	--th-muted: #5d626c;
+	--th-muted: #545963;
 	--th-edge: #d6dae1;
 	--th-strong: #c5cad1;
 	--th-open: #f2f4f6;
@@ -570,7 +570,7 @@
 	--th-rail: #faf1da;
 	--th-text: #546a71;
 	--th-name: #5a6969;
-	--th-muted: #5f6967;
+	--th-muted: #555f5d;
 	--th-edge: #eae0c6;
 	--th-strong: #dad0b4;
 	--th-open: #fefbf1;
@@ -617,7 +617,7 @@
 	--th-rail: #f5f5f5;
 	--th-text: #383a42;
 	--th-name: #67686e;
-	--th-muted: #68696e;
+	--th-muted: #5e5f64;
 	--th-edge: #e4e4e4;
 	--th-strong: #d4d4d4;
 	--th-open: #ffffff;
@@ -664,7 +664,7 @@
 	--th-rail: #f6efe7;
 	--th-text: #464261;
 	--th-name: #676378;
-	--th-muted: #676373;
+	--th-muted: #5e5a6a;
 	--th-edge: #e6ded4;
 	--th-strong: #d6cec4;
 	--th-open: #fcf9f6;
@@ -711,7 +711,7 @@
 	--th-rail: #fbf6e8;
 	--th-text: #5c6a72;
 	--th-name: #616b6e;
-	--th-muted: #646b6c;
+	--th-muted: #5a6162;
 	--th-edge: #ebe5d5;
 	--th-strong: #dbd5c3;
 	--th-open: #ffffff;
@@ -758,7 +758,7 @@
 	--th-rail: #efe8ae;
 	--th-text: #545464;
 	--th-name: #615f60;
-	--th-muted: #626059;
+	--th-muted: #595750;
 	--th-edge: #e0d793;
 	--th-strong: #d1c77e;
 	--th-open: #f2f0d8;
@@ -805,7 +805,7 @@
 	--th-rail: #f3f4f6;
 	--th-text: #5c6166;
 	--th-name: #65696e;
-	--th-muted: #65696b;
+	--th-muted: #5b5f61;
 	--th-edge: #e2e3e5;
 	--th-strong: #d2d3d5;
 	--th-open: #fdfefe;
@@ -852,7 +852,7 @@
 	--th-rail: #fafafa;
 	--th-text: #1f2328;
 	--th-name: #55585c;
-	--th-muted: #6a6c6f;
+	--th-muted: #606265;
 	--th-edge: #e9e9e9;
 	--th-strong: #d9d9d9;
 	--th-open: #ffffff;
@@ -899,7 +899,7 @@
 	--th-rail: #f6f6f6;
 	--th-text: #403f53;
 	--th-name: #686776;
-	--th-muted: #696975;
+	--th-muted: #5f5f6b;
 	--th-edge: #e5e5e5;
 	--th-strong: #d5d5d5;
 	--th-open: #ffffff;
@@ -1746,7 +1746,7 @@
 		--th-rail: #10141b;
 		--th-text: #bebcb5;
 		--th-name: #94938f;
-		--th-muted: #8a8a88;
+		--th-muted: #8f8f8d;
 		--th-edge: #1c212c;
 		--th-strong: #292e3b;
 		--th-open: #1f232e;
@@ -2687,7 +2687,7 @@
 	--th-rail: #10141b;
 	--th-text: #bebcb5;
 	--th-name: #94938f;
-	--th-muted: #8a8a88;
+	--th-muted: #8f8f8d;
 	--th-edge: #1c212c;
 	--th-strong: #292e3b;
 	--th-open: #1f232e;

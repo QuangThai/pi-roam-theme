@@ -23,6 +23,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `settings.css` | Every settings list as a rounded card. |
 | `requests.css` | What an agent asks for: its card, its sheet and the Inbox. |
 | `phone.css` | What only a phone has: its top bar, sizes for a finger, menus from the bottom, Changes in one column. |
+| `print.css` | A conversation on paper or saved as a PDF: its messages alone, over the whole width, on as many pages as they take. |
 
 `palettes/`
 
@@ -32,6 +33,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `palettes-LICENSE.txt` | Whose the well-known palettes are. Their colours are their authors'; one too faint to read is moved in lightness alone, and Nord, which has no light theme, gets one from its own colours. |
 | `derive.ts`, `written.ts`, `terminal-table.ts` | The rest of a palette worked out from its seed, every text moved until it can be read (4.5:1), and what `npm run palettes` writes of it for the page and for terminals. |
 | `choice.ts`, `palette-hold.ts`, `attribute.ts` | The two choices, kept by Pi per person and by the browser for its next page's first paint, and the attributes on the page's root that carry them. |
+| `bar-color.ts` | The browser's own bar (a phone's status bar, an installed app's title bar) in the page's colour. |
 | `sliding-row.ts` | A row of palettes under a mouse: the wheel slides it sideways, it can be dragged and thrown, and the palette it comes to is the one in use. |
 | `palette-section.tsx`, `palette-icon.tsx` | Themes in a person's settings: Pi's System, Light or Dark, and for each mode a row of palettes that scrolls sideways. |
 
@@ -119,6 +121,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `tip.tsx` | What an icon alone is for, said on pointing at it as Pi says it of its own. |
 | `tab-title.tsx`, `title-words.ts` | The browser's tab says the open session's name, and before it `?` where it needs an answer, `●` while it works, and `✓` or `!` where it ended out of sight, until it is seen. |
+| `paper-is-light.ts` | A page read in the dark is printed in the light colours. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
 | `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |

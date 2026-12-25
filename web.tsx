@@ -34,6 +34,7 @@ import { FailureWays } from "./conversation/failure-ways.tsx";
 import { ConversationNotes } from "./conversation/conversation-notes.tsx";
 import { messages } from "./messages.ts";
 import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
+import { BarColor } from "./palettes/bar-color.ts";
 import { PaletteHold } from "./palettes/palette-hold.ts";
 import { PaletteIcon } from "./palettes/palette-icon.tsx";
 import { PaletteSection } from "./palettes/palette-section.tsx";
@@ -53,6 +54,7 @@ import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
+import { PaperIsLight } from "./page/paper-is-light.ts";
 import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
 import { BarWidth } from "./settings/bar-width.ts";
@@ -79,6 +81,7 @@ import "./styles/settings.css";
 import "./styles/requests.css";
 import "./styles/phone.css";
 import "./styles/tablet.css";
+import "./styles/print.css";
 
 /** Whether fingers are all this device has: a phone or a tablet, with no Ctrl to press. */
 const touched = globalThis.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true;
@@ -141,6 +144,7 @@ export default defineFacet((_host, self) => {
 	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: InComposer });
 	composerPart(self, { slot: "footer", part: themePlugin.id("session-branch"), component: SessionBranch });
 	pageHold(self, PaletteHold);
+	pageHold(self, BarColor);
 	preferenceSection(self, {
 		name: "themes",
 		title: messages.message("themes"),
@@ -183,6 +187,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SaidTwice);
 	pageHold(self, WayHome);
 	pageHold(self, TabTitle);
+	pageHold(self, PaperIsLight);
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);

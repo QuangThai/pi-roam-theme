@@ -6,7 +6,7 @@ import { globSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { paletteOf } from "../palettes/derive.ts";
+import { dimmed, paletteOf } from "../palettes/derive.ts";
 import { DEFAULT_PALETTE, PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { stylesheet } from "../palettes/written.ts";
 
@@ -19,6 +19,7 @@ const touches = [
 	"styles/requests.css",
 	"styles/phone.css",
 	"styles/tablet.css",
+	"styles/print.css",
 ]
 	.map((name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8"))
 	.join("\n");
@@ -130,6 +131,15 @@ for (const [name, p] of [["light", light], ["dark", dark], ...others.map(([name,
 		for (const ground of ["canvas", "surface"])
 			assert.ok(contrast(p.switch, p[ground]) >= 3, `the switch on ${ground}`);
 	});
+
+test("quiet text is readable where Pi dims it further: a row's time in the sidebar", () => {
+	const poor = [["light", light], ["dark", dark], ...others.map(([name, , p]) => [name, p])].flatMap(([name, p]) =>
+		["canvas", "rail"]
+			.filter((ground) => contrast(dimmed(p.muted, p.canvas), p[ground]) < 4.5)
+			.map((ground) => `${name} on ${ground}`),
+	);
+	assert.deepEqual(poor, []);
+});
 
 test("the touches name only attributes this Pi Roam draws", () => {
 	const folder = new URL("../node_modules/@earendil-works/", import.meta.url);

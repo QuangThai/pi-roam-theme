@@ -334,7 +334,7 @@
 }
 
 [data-composer-footer] [data-providers-picker]:not([data-providers-thinking]) {
-	color: color-mix(in oklab, var(--th-text) 80%, transparent);
+	color: var(--th-name);
 }
 
 /* Not while they load: their words are only a width then, under a grey bar. */

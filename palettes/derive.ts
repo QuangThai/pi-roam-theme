@@ -56,6 +56,17 @@ const mix = (one: string, other: string, share: number): string => {
 const worst = (ink: string, grounds: readonly string[]) =>
 	Math.min(...grounds.map((ground) => contrast(rgbOf(ink), rgbOf(ground))));
 
+/** `share` of the way from `one` to `other`, as CSS mixes them `in oklab`. */
+function mixInOklab(one: string, other: string, share: number): string {
+	const [from, to] = [lchOf(one), lchOf(other)];
+	const at = (part: (of: Lch) => number) => part(from) + (part(to) - part(from)) * share;
+	const [a, b] = [at(({ c, h }) => c * Math.cos(h)), at(({ c, h }) => c * Math.sin(h))];
+	return hexAt({ l: at(({ l }) => l), c: Math.hypot(a, b), h: Math.atan2(b, a) });
+}
+
+/** What Pi writes a row's time in, on the sidebar: its secondary text with 12% of the canvas (coding's rail.module.css). */
+export const dimmed = (muted: string, canvas: string): string => mixInOklab(muted, canvas, 0.12);
+
 /** `ink`, moved away from the grounds in lightness until it stands `ratio` from each of them. */
 function readableOn(ink: string, grounds: readonly string[], scheme: Scheme, ratio = READABLE): string {
 	const from = lchOf(ink);
@@ -85,6 +96,14 @@ export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, s
 	const grounds = [canvas, surface, rail, soft, softHover, open];
 	const read = (ink: string, more: readonly string[] = []) => readableOn(ink, [...grounds, ...more], scheme);
 	const text = read(seed.text);
+	/** Quiet text, readable too where Pi dims it further, as a row's time in the sidebar. */
+	const quiet = (ink: string) => {
+		const from = lchOf(read(ink));
+		let l = from.l;
+		while (worst(dimmed(hexAt({ ...from, l }), canvas), [canvas, rail]) < READABLE && l > 0 && l < 1)
+			l += dark ? 0.004 : -0.004;
+		return l === from.l ? read(ink) : hexAt({ ...from, l });
+	};
 	/** A colour's quiet fill, and the colour as text on it. */
 	const tone = (ink: string) => {
 		// At its own hue: mixed into a coloured canvas, a red on blue comes out grey.
@@ -113,7 +132,7 @@ export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, s
 		rail,
 		text,
 		name: read(mix(text, canvas, 0.24)),
-		muted: read(mix(text, canvas, 0.36)),
+		muted: quiet(mix(text, canvas, 0.36)),
 		edge: step(dark ? 0.075 : -0.065, 1.4),
 		strong: step(dark ? 0.13 : -0.115, 1.5),
 		open,
