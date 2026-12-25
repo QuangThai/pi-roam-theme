@@ -88,6 +88,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | File | What |
 | --- | --- |
 | `terminal-palette.ts`, `terminal-colors.ts` | The terminal's 16 colours, and text no lighter or darker than can be read (4.5:1) on its own background, whatever a program or a prompt picks. |
+| `terminal-keys.ts` | Enter and Space on a terminal of the list show it, as a press does. |
 
 `settings/`
 

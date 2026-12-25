@@ -198,3 +198,36 @@ it("says a Slack thread's name in a sentence of Pi's, and a request to an agent 
 	assert.ok(!raw.hasAttribute("data-quangthai-slack-raw"));
 	assert.deepEqual(page.errors, []);
 });
+
+it("shows a terminal of the list by Enter and Space, and leaves alone the × in it and a key Pi answers", async () => {
+	const shown: string[] = [];
+	const row = (name: string, answers = false) => (
+		<div
+			aria-label={name}
+			data-terminals-item={name}
+			onClick={() => shown.push(name)}
+			onKeyDown={(event) => answers && event.preventDefault()}
+			role="treeitem"
+			tabIndex={-1}
+		>
+			<button aria-label={`Kill ${name}`} onClick={(event) => event.stopPropagation()} type="button" />
+		</div>
+	);
+	page.render(
+		<div role="tree">
+			{row("one")}
+			{row("two", true)}
+		</div>,
+	);
+	(await page.screen.findByRole("treeitem", { name: "one" })).focus();
+	await page.user.keyboard("{Enter}");
+	await page.user.keyboard(" ");
+	assert.deepEqual(shown, ["one", "one"]);
+	await page.user.keyboard("{Control>}{Enter}{/Control}");
+	page.screen.getByRole("button", { name: "Kill one" }).focus();
+	await page.user.keyboard("{Enter}");
+	page.screen.getByRole("treeitem", { name: "two" }).focus();
+	await page.user.keyboard("{Enter}");
+	assert.deepEqual(shown, ["one", "one"]);
+	assert.deepEqual(page.errors, []);
+});
