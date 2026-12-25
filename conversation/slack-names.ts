@@ -1,6 +1,6 @@
 // A Slack thread's subagent by its readable name (slack-words.ts) where Pi writes the name itself: its card in the
-// conversation, a step that names it, its row in the list of subagents with the words of its buttons, and the chip over
-// the composer while it is the only one. Pi's words stay in the page, of no size; what is shown is drawn from an
+// conversation, a step that names it, its row in the list of subagents with the words of its buttons, its row in the
+// menu of open tabs, and the chip over the composer while it is the only one. Pi's words stay in the page, of no size; what is shown is drawn from an
 // attribute (styles/chat.css). In English web.tsx gives Pi most of these sentences; here they are right in any language,
 // each in Pi's own words.
 
@@ -12,7 +12,7 @@ import { readableWords } from "./slack-words.ts";
 
 const CHIP = "[data-subagents-summary]";
 const TIP = '[role="presentation"] > [data-side]';
-const NAMES = `[data-subagent-card^="slack-"] > button, [data-subagents-row^="slack-"] span, bdi, [data-command-menu] [role="option"] span, ${TIP}`;
+const NAMES = `[data-subagent-card^="slack-"] > button, [data-subagents-row^="slack-"] span, [data-pane-pick] span, bdi, [data-command-menu] [role="option"] span, ${TIP}`;
 /** The attributes that say a name, and where what Pi wrote in them is kept. */
 const SAID = { "aria-label": "data-quangthai-label", "aria-placeholder": "data-quangthai-placeholder" } as const;
 const SAYING = Object.keys(SAID) as (keyof typeof SAID)[];
@@ -75,7 +75,7 @@ export function SlackNames() {
 		};
 		read();
 		const stop = watchFor(
-			`[data-subagent-card], [data-subagents-row], [aria-placeholder], bdi, [data-command-menu] [role="option"], ${TIP}, ${CHIP}`,
+			`[data-subagent-card], [data-subagents-row], [data-pane-pick], [aria-placeholder], bdi, [data-command-menu] [role="option"], ${TIP}, ${CHIP}`,
 			read,
 		);
 		return () => {

@@ -751,6 +751,11 @@
 	}
 }
 
+/* In a row: on the line's top, not on the baseline of words of no size, which made the row taller and the name high. */
+:is([data-pane-pick], [data-subagents-row]) [data-quangthai-name]::before {
+	vertical-align: top;
+}
+
 [data-subagent-card] {
 	& > [data-quangthai-name][data-quangthai-name][data-quangthai-name]::before {
 		position: static;

@@ -16,6 +16,7 @@
 - A session's project and name in the top bar, always; its branch and changes in one button, Terminal, Share and the account as icons.
 - Code font and Terminal text size in a person's settings; terminals at 12px, Changes and tool output at 13px.
 - Icon buttons light up whole, 28px in bars and 24px in rows, instead of only behind their icon.
+- Rows of menus and of the "@" list stand 2px apart, as in every other list: the one in use and the one under the pointer no longer touch.
 - Menus at least 176px wide; dialogs of one make: 16px titles, 24px of room, 16px corners, their buttons at the end.
 - The add menu's "New…" reads "New thing…", in English.
 - Files named among words: a 22px label with room around, 6px corners. Thinking levels start with a capital; "xhigh" reads "Extra High".

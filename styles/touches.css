@@ -764,6 +764,17 @@ body * {
 	padding-inline-start: 0.5rem;
 }
 
+/* The one in use and the one under the pointer are both filled: 2px between, as in every other list. */
+:is([role="menu"], [role="menu"] [role="group"]) > [role^="menuitem"] + [role^="menuitem"],
+[data-suggestions] [role="option"] + [role="option"] {
+	margin-block-start: 0.125rem;
+}
+
+/* A line between groups, as far from the row before it as from the one after. */
+[role="menu"] [role="separator"][role="separator"] {
+	margin-block: 0.25rem;
+}
+
 @media (min-width: 48rem) {
 	[role="menu"] {
 		min-inline-size: min(max(var(--anchor-width, 0px), 11rem), var(--available-width, 100vw));
