@@ -79,3 +79,4 @@
 - Tabs whose names start alike are cut where they differ ("s…events.ts"), and a tab under the pointer says its file's whole path.
 - In Safari a conversation opens at its end each time; in Firefox the files in Changes and the composer stand on the edges of what is around them.
 - A reload or Back in the middle of a conversation comes back to the line it was left at: the cards of changed files have their place from the start.
+- In the narrowest pane the open tab leaves its icon out, so its × is whole.

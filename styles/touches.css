@@ -513,6 +513,17 @@ body * {
 	}
 }
 
+/* In the narrowest pane the open tab's × needs the room of its icon: the name says as much. */
+[data-pane-tabs] {
+	container-type: inline-size;
+}
+
+@container (width < 12.5rem) {
+	[data-pane-tab][data-active]:has([data-pane-close]) [role="tab"] > [aria-hidden="true"]:has(+ [data-pane-title]) {
+		display: none;
+	}
+}
+
 /* While a tab is dragged over the bar all of them fit in it: a place past the edge couldn't be pointed at. */
 [data-pane-tabs] [role="tablist"]:has(> [data-pane-insert]) {
 	flex: 0 1 auto;
