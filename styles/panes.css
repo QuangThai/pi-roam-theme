@@ -321,7 +321,7 @@
 		container-type: inline-size;
 	}
 
-	@container (width < 20rem) {
+	@container (width < 23.5rem) {
 		[data-vcs-file] > header[class] {
 			position: relative;
 			flex-wrap: nowrap;
@@ -336,6 +336,11 @@
 				z-index: 1;
 				inset-block-start: calc(100% + 1px);
 				inset-inline-end: 0.25rem;
+
+				/* Until a diff shows there is no such line. */
+				&:not([data-vcs-file]:has([data-vcs-diff]) *, :focus-visible) {
+					visibility: hidden;
+				}
 			}
 		}
 	}

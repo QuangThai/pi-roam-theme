@@ -15,6 +15,7 @@ const touches = [
 	"icons/file-icons.css",
 	"styles/requests.css",
 	"styles/phone.css",
+	"styles/tablet.css",
 ]
 	.map((name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8"))
 	.join("\n");

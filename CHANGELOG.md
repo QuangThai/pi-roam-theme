@@ -27,6 +27,8 @@
 - What an agent asks for: a card like the others, its choices a row each; the Inbox one card with the request before where it comes from.
 - A session whose request waits for the reader says "Needs you" in the sidebar, and so does its folded project.
 - Text size (12–18px, the whole page) and Code text size in a person's settings, beside Code font and Terminal text size.
+- On a tablet, and a phone on its side, what is pressed takes about 40px; the sidebar's rows and the tabs are taller there.
+- German keeps Pi's words in the conversation: the theme's one word had put the rest back to English.
 - A file's name in Changes is read whole on a phone; in a narrow pane a file's head is one or two lines and Refresh stands beside the scopes.
 - One line height for questions, answers and tables; file names no longer push lines apart.
 - Badges 20px tall, 12px, 8px each side; a focused field has a soft ring inside its line instead of a second frame.

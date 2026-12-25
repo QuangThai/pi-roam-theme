@@ -50,27 +50,21 @@ import "./styles/panes.css";
 import "./styles/settings.css";
 import "./styles/requests.css";
 import "./styles/phone.css";
+import "./styles/tablet.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
 		...messages.translations,
 		// The add menu's last item is "New…" in English, which reads as cut off: named as the sidebar's menu names it.
 		{ namespace: "pi.coding", locale: "en", override: true, messages: { newThing: "New thing…" } },
-		// "CH 99%" under the composer: how much of the last request the provider had kept.
+		// "CH 99%" under the composer: how much of the last request the provider had kept. Only in English: an override stands
+		// for a language's whole catalog, and what it leaves out falls back to English.
 		{
 			namespace: "pi.transcript",
 			locale: "en",
 			override: true,
 			messages: {
 				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
-			},
-		},
-		{
-			namespace: "pi.transcript",
-			locale: "de",
-			override: true,
-			messages: {
-				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}\u00a0%`}`,
 			},
 		},
 	]);

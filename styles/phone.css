@@ -275,6 +275,11 @@
 			&::after {
 				inset: -0.5rem 0;
 			}
+
+			/* Until a diff shows there is no such line. */
+			&:not([data-vcs-file]:has([data-vcs-diff]) *, :focus-visible) {
+				visibility: hidden;
+			}
 		}
 	}
 

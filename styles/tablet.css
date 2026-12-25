@@ -1,0 +1,108 @@
+/*
+ * A tablet, or a phone on its side: the desktop's layout under a finger. What is pressed takes 40px, most of it around
+ * a drawing that keeps its size, as on a phone; only the sidebar's rows and the icons of one row stand further apart.
+ */
+@media (min-width: 48rem) and (pointer: coarse) {
+	[data-coding-sidebar] [data-coding-rail] {
+		--semantic-dimension-size-medium: 2.5rem;
+	}
+
+	[data-coding-rail-actions] [data-icon-start][data-icon-start] {
+		min-block-size: 2.5rem;
+	}
+
+	/* New and Search above the list, a size taller each. */
+	[data-coding-sidebar] [data-coding-rail-scroll] {
+		scroll-padding-block-start: 6.625rem;
+	}
+
+	:is(
+			[data-icon-button],
+			[data-coding-rail-collapse],
+			[data-coding-pi-mark],
+			[data-sessions-location],
+			[data-quangthai-toggle],
+			[data-coding-here],
+			[data-account],
+			[data-vcs-open-file]
+		)::after {
+		position: absolute;
+		inset: var(--finger, -0.375rem);
+		content: "";
+	}
+
+	/* 24px drawn. */
+	:is(
+			[data-coding-more],
+			[data-coding-new-more],
+			[data-coding-fold],
+			[data-sessions-location],
+			[data-coding-pi-mark],
+			[data-vcs-file] > header > button
+		) {
+		--finger: -0.5rem;
+	}
+
+	/* 32px drawn. */
+	:is([data-composer-attach], [data-composer-send], [data-composer-stop]) {
+		--finger: -0.25rem;
+	}
+
+	/* Side by side with their like: taller alone. */
+	:is([data-quangthai-toggle], [data-coding-here], [data-account]) {
+		--finger: -0.375rem 0;
+	}
+
+	[data-vcs-open-file] {
+		--finger: -0.25rem 0;
+	}
+
+	[data-pane-close] {
+		--finger: -0.5rem -0.25rem -0.5rem -0.5rem;
+	}
+
+	:is([data-coding-rail-collapse], [data-coding-pi-mark], [data-vcs-open-file], [data-vcs-file] > header label) {
+		position: relative;
+	}
+
+	[data-coding-rail-foot]
+		:is(
+			[data-coding-inbox-entry],
+			[data-coding-things-switch],
+			[data-coding-pi-settings]
+		)[data-icon-button][data-density] {
+		margin-inline: 0.125rem;
+	}
+
+	[data-coding-rail-foot] [data-coding-pi-settings][data-icon-button][data-density] {
+		margin-inline-end: -0.125rem;
+	}
+
+	/* What scrolls clips what hangs out of it: these are drawn taller. */
+	[data-pane-tabs][data-pane-tabs][data-pane-tabs] {
+		min-block-size: 2.5rem;
+	}
+
+	[data-pane-tabs] [data-pane-tab][data-pane-tab] {
+		block-size: 2.25rem;
+	}
+
+	[data-vcs-pane] [data-vcs-scope][data-vcs-scope] {
+		block-size: 2rem;
+	}
+
+	[data-vcs-pane] > header > div:has([data-vcs-refresh]) {
+		min-block-size: 2.5rem;
+	}
+
+	[data-vcs-file] > header[class] {
+		padding-block: 0.5rem;
+		row-gap: 0.5rem;
+	}
+
+	[data-vcs-file] > header label::after {
+		position: absolute;
+		inset: -0.875rem -0.5rem -0.875rem -1.25rem;
+		content: "";
+	}
+}

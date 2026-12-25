@@ -78,3 +78,12 @@ test("every folder with code or styles of the page is copied", () => {
 		[],
 	);
 });
+
+test("only English words of Pi's are overridden: an override stands for a language's whole catalog", () => {
+	const overrides = read("web.tsx").match(/\{[^{}]*override: true/g) ?? [];
+	assert.ok(overrides.length > 0);
+	assert.deepEqual(
+		overrides.filter((one) => !one.includes('locale: "en"')),
+		[],
+	);
+});
