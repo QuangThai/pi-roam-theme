@@ -1,10 +1,11 @@
 // Themes, a section of a person's settings: System, Light or Dark (Pi's own choice), and under it a palette for light and
-// one for dark, each a card drawn in its own colours. A press shows on the page at once.
+// one for dark, each a card drawn in its own colours, in one row per mode that scrolls sideways. A press shows on the
+// page at once.
 
 import { ErrorLine, RowList, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages as chromeMessages, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { PreferenceChoice, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { type CSSProperties, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { messages } from "../messages.ts";
 import { DarkPalette, LightPalette } from "./choice.ts";
 import styles from "./palette-section.module.css";
@@ -74,6 +75,7 @@ function Palettes({
 	const [pressed, setPressed] = useState<PaletteId>();
 	const [refusal, setRefusal] = useState<string>();
 	const pick = async (id: PaletteId) => {
+		picked.current = true;
 		setPressed(id);
 		setRefusal(undefined);
 		const answer = await action.overlap((ctx) => set(id, ctx));
@@ -81,13 +83,23 @@ function Palettes({
 		if (answer.kind === "failed") setRefusal(answer.error);
 	};
 	const chosen = pressed ?? saved;
+	const row = useRef<HTMLDivElement>(null);
+	const picked = useRef(false);
+	// The one in use in the middle of its row, also when the server's answer comes after the first drawing. From the
+	// first press on the row is the reader's to move.
+	useLayoutEffect(() => {
+		const box = row.current;
+		const card = box?.querySelector(`input[value="${saved}"]`)?.parentElement;
+		if (!box || !card || picked.current) return;
+		box.scrollLeft = card.offsetLeft - (box.clientWidth - card.offsetWidth) / 2;
+	}, [saved]);
 	return (
 		<fieldset className={styles.palettes} data-quangthai-scheme={scheme}>
 			<legend className={styles.title}>
 				{title}
 				{active ? <span className={styles.active}> – {t("activeMode")}</span> : null}
 			</legend>
-			<div className={styles.cards}>
+			<div className={styles.cards} ref={row}>
 				{PALETTE_IDS.map((id) => (
 					<label className={styles.card} key={id}>
 						<input
