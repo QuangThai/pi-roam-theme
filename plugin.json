@@ -2,8 +2,8 @@
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "quangthai.theme",
 	"version": "0.1.0",
-	"title": "Ink",
-	"description": "A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one blue accent, and bots one press away in the sidebar.",
+	"title": "Inkwell",
+	"description": "A calm look for Pi Roam in twenty-one palettes, each light and dark: quiet surfaces, thin borders, the Inter font, one accent, and bots one press away in the sidebar.",
 	"icon": "draw",
 	"requires": ["pi.coding"]
 }

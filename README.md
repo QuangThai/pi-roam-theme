@@ -1,6 +1,6 @@
-# Ink
+# Inkwell
 
-A calm, neutral look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one accent, and
+A calm look for Pi Roam in light and dark: quiet surfaces, thin borders, the Inter font, one accent, and
 bots one press away in the sidebar. It
 follows each person's System, Light or Dark choice, and each person picks a palette for light and one for dark out of
 twenty-one (settings, Themes): Ink, Tide, Moss, Ember, Clay, Rose, Dusk and Slate, and thirteen well-known ones: Dracula,

@@ -2,7 +2,7 @@
 	"name": "pi-roam-theme",
 	"version": "0.1.0",
 	"private": true,
-	"description": "A calm, neutral look for Pi Roam in light and dark.",
+	"description": "A calm look for Pi Roam in twenty-one palettes, each light and dark.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
