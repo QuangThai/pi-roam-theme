@@ -99,3 +99,4 @@
 - A name cut in the sidebar is said whole beside it, on pointing at it or reaching it by the keyboard. The lines changed and the branch show at once in a session seen before, so the top bar's buttons stay where they are.
 - In a very narrow pane the model and its level have a row of their own over Attach and Send, and the time of an answer to a question goes under that question.
 - The menu of a + says which of its rows are things of the session that aren't open, what its dot is about, and the + in the top bar has a tooltip. A page that is "Not available" says why it may be and has a button home. The list "@" opens no longer says "Board" twice in a row.
+- The browser's tab says the open session and how it goes; a failed answer has Try again and Change model.

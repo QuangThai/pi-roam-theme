@@ -16,7 +16,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { PaneTab } from "@earendil-works/pi-roam/v1/web/layout";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
-import { AnswerFoot, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
+import { AnswerFoot, type ComposerButtonProps, composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AnswerFootNamingCode, CodeBlocks } from "./conversation/code-blocks.tsx";
 import { ArchiveFoot } from "./sidebar/archive-foot.ts";
 import { NeedsYou } from "./sidebar/needs-you.tsx";
@@ -30,6 +30,7 @@ import {
 	TerminalSizePicker,
 	TextSizePicker,
 } from "./settings/code-type-settings.tsx";
+import { FailureWays } from "./conversation/failure-ways.tsx";
 import { ConversationNotes } from "./conversation/conversation-notes.tsx";
 import { messages } from "./messages.ts";
 import { PaneTabWithMenu } from "./panes/pane-tab.tsx";
@@ -49,6 +50,7 @@ import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
+import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
 import { BarWidth } from "./settings/bar-width.ts";
 import { FileWrap } from "./panes/file-wrap.tsx";
@@ -76,6 +78,14 @@ import "./styles/tablet.css";
 
 /** Whether fingers are all this device has: a phone or a tablet, with no Ctrl to press. */
 const touched = globalThis.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true;
+
+/** What stands unseen in a composer, for what it knows; one part, as a phone shows two before the rest go into More. */
+const InComposer = (props: ComposerButtonProps) => (
+	<>
+		<SessionRepository {...props} />
+		<FailureWays {...props} />
+	</>
+);
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
@@ -124,7 +134,7 @@ export default defineFacet((_host, self) => {
 		componentOf(SessionHere, SessionShare, { replaces: true }),
 		componentOf(SessionStripView, SessionStrip, { replaces: true }),
 	]);
-	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: SessionRepository });
+	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: InComposer });
 	composerPart(self, { slot: "footer", part: themePlugin.id("session-branch"), component: SessionBranch });
 	pageHold(self, CodeTypeHold);
 	preferenceView(self, {
@@ -161,6 +171,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, NotOpenWord);
 	pageHold(self, SaidTwice);
 	pageHold(self, WayHome);
+	pageHold(self, TabTitle);
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
