@@ -176,9 +176,11 @@ body * {
 	gap: 0.125rem;
 }
 
-[data-coding-rail] li:has(> div > [data-coding-row]) > div ~ *,
+/* Match Pi's nested lists and row controls without making every sibling
+   insertion in the transcript a candidate for rail spacing. */
+[data-coding-rail] li:has(> div > [data-coding-row]) > div ~ :where([class], div, ul, ol, nav, button, span, p),
 [data-coding-level] > [data-coding-archive],
-[data-coding-archive] li > button ~ * {
+[data-coding-archive] li > button ~ :where([class], div, ul, ol, nav, button, span, p) {
 	margin-block-start: 0.125rem;
 }
 

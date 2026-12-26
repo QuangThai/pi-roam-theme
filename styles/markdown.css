@@ -11,7 +11,9 @@
 	margin-block: 0;
 }
 
-[data-text-context="prose"] > * + * {
+/* Only the first block lacks a gap. Keep the specificity of * + * without
+   making every inserted sibling a potential spacing change. */
+[data-text-context="prose"] > :where(:not(:first-child)) {
 	margin-block-start: 0.625rem;
 }
 
@@ -41,11 +43,36 @@
 	color: var(--th-muted);
 }
 
-[data-text-context="prose"] > * + :is(h1, h2, h3, h4, h5, h6) {
+[data-text-context="prose"] > :is(h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
 	margin-block-start: 1.25rem;
 }
 
-[data-text-context="prose"] > :is(h1, h2, h3, h4, h5, h6) + * {
+/* Elanor blocks and plain Markdown elements. Together with the rail spacing
+   in touches.css this avoids a universal sibling match during insertion. */
+[data-text-context="prose"]
+	> :is(h1, h2, h3, h4, h5, h6)
+	+ :where(
+		[class],
+		div,
+		p,
+		h1,
+		h2,
+		h3,
+		h4,
+		h5,
+		h6,
+		ul,
+		ol,
+		pre,
+		blockquote,
+		hr,
+		table,
+		figure,
+		img,
+		details,
+		section,
+		span
+	) {
 	margin-block-start: 0.5rem;
 }
 
@@ -254,7 +281,7 @@
 }
 
 [data-text-context="prose"] hr,
-[data-text-context="prose"] > * + [role="separator"],
+[data-text-context="prose"] > [role="separator"]:where(:not(:first-child)),
 [data-text-context="prose"] > [role="separator"] + * {
 	margin-block-start: 1.25rem;
 }

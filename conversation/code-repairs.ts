@@ -48,7 +48,7 @@ export function repairsOf(
 ): readonly Repair[] {
 	return drawn.flatMap((pieces, line) => {
 		const wanted = right[line];
-		if (!wanted) return [];
+		if (!wanted || pieces === wanted) return [];
 		if (
 			pieces.length === wanted.length &&
 			pieces.every((piece, i) => piece.content === wanted[i]?.content && piece.color === wanted[i]?.color)

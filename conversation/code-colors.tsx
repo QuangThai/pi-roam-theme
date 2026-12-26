@@ -107,16 +107,34 @@ function linesOf(block: Element): readonly Element[] | undefined {
 	return lines.some((line) => line.firstElementChild !== null) ? lines : undefined;
 }
 
+// Reuse matching tokens. Usually Pi got the whole line right.
+function piecesOf(line: Element, wanted: readonly Piece[] = []): readonly Piece[] {
+	let pieces: Piece[] | undefined;
+	let index = 0;
+	for (let piece = line.firstElementChild; piece; piece = piece.nextElementSibling) {
+		const content = piece.textContent ?? "";
+		const color = piece instanceof HTMLElement ? piece.style.color : undefined;
+		const expected = wanted[index];
+		if (pieces || content !== expected?.content || color !== expected.color) {
+			pieces ??= wanted.slice(0, index);
+			pieces.push({ content, color });
+		}
+		index++;
+	}
+	return pieces ?? (index === wanted.length ? wanted : wanted.slice(0, index));
+}
+
 function drawOver(lines: readonly Element[], right: Lines): () => void {
-	const drawn = lines.map((line) =>
-		[...line.children].map((piece) => ({
-			content: piece.textContent ?? "",
-			color: piece instanceof HTMLElement ? piece.style.color : undefined,
-		})),
-	);
+	const drawn = lines.map((line, index) => piecesOf(line, right[index]));
 	const added: (readonly [Highlight, Range])[] = [];
+	let current = -1;
+	let locate: ReturnType<typeof rangesIn> | undefined;
 	for (const { line, from, to, color } of repairsOf(drawn, right)) {
-		const range = rangeIn(lines[line], from, to);
+		if (current !== line) {
+			current = line;
+			locate = rangesIn(lines[line]);
+		}
+		const range = locate?.(from, to);
 		if (range === undefined) continue;
 		const highlight = highlightOf(color);
 		if (highlight === undefined) continue;
@@ -154,23 +172,28 @@ function highlightOf(color: string): Highlight | undefined {
 	return highlight;
 }
 
-function rangeIn(line: Element | undefined, from: number, to: number): Range | undefined {
+// Repairs are ordered and disjoint. Keep the last text node for the next
+// repair, which may start inside the very same token.
+function rangesIn(line: Element | undefined) {
 	if (line === undefined) return undefined;
-	const range = document.createRange();
 	const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+	let node = walker.nextNode();
 	let at = 0;
-	let begun = false;
-	for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-		const end = at + (node.nodeValue?.length ?? 0);
-		if (!begun && from < end) {
-			range.setStart(node, from - at);
-			begun = true;
+	return (from: number, to: number) => {
+		let range: Range | undefined;
+		while (node) {
+			const end = at + (node.nodeValue?.length ?? 0);
+			if (!range && from < end) {
+				range = document.createRange();
+				range.setStart(node, from - at);
+			}
+			if (range && to <= end) {
+				range.setEnd(node, to - at);
+				return range;
+			}
+			at = end;
+			node = walker.nextNode();
 		}
-		if (begun && to <= end) {
-			range.setEnd(node, to - at);
-			return range;
-		}
-		at = end;
-	}
-	return undefined;
+		return undefined;
+	};
 }

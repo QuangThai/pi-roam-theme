@@ -300,6 +300,20 @@ it("draws over what a slow page left out, leaves the page's text alone, and take
 	assert.deepEqual(page.errors, []);
 });
 
+it("repairs adjacent tokens across split spans and within the last span", async () => {
+	const lines = [
+		[
+			{ content: "const", color: color("keyword") },
+			{ content: " a = '", color: color("variable") },
+			{ content: "b", color: color("keyword") },
+			{ content: "';", color: color("variable") },
+		],
+	];
+	page.render(<Code lines={lines} />);
+	await waitFor(() => assert.deepEqual(drawnOver(), ["punctuation:;", "punctuation:=", "string:'b'"]));
+	assert.equal(document.querySelector("code")?.textContent, CODE);
+});
+
 it("puts one Wrap lines beside Pi's Copy, which leaves the caret where it is", async () => {
 	page.render(
 		<>

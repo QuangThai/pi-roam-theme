@@ -1,5 +1,33 @@
 # Pi Roam theme performance
 
+## CSS spacing in long chats
+
+[Six alternating pairs](css-switch.csv) on Edge 159 with the same local JavaScript on a5d8b6f, including the code colour changes below. The baseline restores the previous Markdown and sidebar selectors in the compiled CSS. Each return to the warmed transcript had 31 rows, 30 Wrap buttons, 47 table copy buttons, height 40,213 px and no end gap. The timing method is described under Long chat with a fixed transcript. The first content frame is a DOM observation, not a paint timestamp.
+
+| Median ms | Previous CSS | Revised CSS |
+| --- | ---: | ---: |
+| Recalculate style | 336.5 | 305.5 |
+| Return to transcript content | 516.5 | 462.5 |
+| Browser tasks through 600 ms after content | 827.5 | 771.5 |
+
+All six returns took less style time in this sample. This is one warmed chat on Windows, not a cold-load or mobile timing estimate. Screenshots matched at 390, 940 and 1360 px in both schemes. Switching the five rules in place on a loaded page preserved block margins and dimensions for 504 Markdown and sidebar elements.
+
+In a separate theme-only fixture with 100 prose sections, each containing a heading, paragraph, table wrapper and two paragraphs, inserting an empty toolbar after each table wrapper reduced the Edge UpdateLayoutTree element count from 1,210 to 910. Removal went from 1,110 to 810 over 12 cycles. These are element counts, not milliseconds. The sibling selectors cover Pi's styled blocks and plain Markdown and navigation elements. Check spacing again if a plugin introduces a new unclassed element type after headings or rail rows.
+
+## Code colour repairs on long lines
+
+Edge 159.0.4402.78 on Windows, deployed f34e6ca versus the local colour changes. Both lab builds emitted identical theme CSS.
+
+[Range samples](color-ranges.csv) time the theme's drawOver and cleanup on one detached line of n spans containing one x each. The matching case uses plain text. The stress case requests alternating string and keyword colours for every span. Both paths check range count, text and cleanup during warmup. Nine alternating pairs after two warmups, 20 calls per matching sample and one per stress sample. These timings exclude painting and Shiki.
+
+| Spans | Matching median ms before / after | All repaired median ms before / after |
+| ---: | ---: | ---: |
+| 256 | 0.165 / 0.120 | 2.4 / 0.9 |
+| 1,024 | 0.440 / 0.295 | 20.3 / 1.7 |
+| 4,096 | 1.075 / 0.805 | 351.4 / 7.2 |
+
+[Session samples](color-switch.csv) use the warmed short-to-long switch below with six alternating pairs. All returns had 31 rows, 30 Wrap buttons, 47 table copy buttons, height 40,213 px and zero end gap. No custom highlights were active. Median time to the animation frame containing transcript DOM went from 513.5 to 489 ms. Browser task duration through 600 ms after that frame went from 807.5 to 821.5 ms. Four of six pairs reached content sooner. This does not establish a general switching speedup. Dark and light screenshots at 1360, 940 and 390 px wide matched pixel for pixel at the end of the chat.
+
 ## Long chat with a fixed transcript
 
 [Raw paired results](long-chat.csv) compare the deployed theme at 8c616f0 (base) with the local changes (next) on Pi Roam 1.11.0. These are separate from the earlier mixed-workload runs below. Both tabs used the theme, Edge at 1360 × 820, dark mode and scale 1. Two isolated browser contexts used their respective compiled JS and CSS. The initial diagnostic run was discarded after a concurrent lab reload changed the rows.
