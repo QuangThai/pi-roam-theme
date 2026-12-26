@@ -919,6 +919,27 @@
 		}
 	}
 }
+[data-quangthai-echo] {
+	padding-block: var(--semantic-dimension-space-gap-small);
+}
+
+/* A send from idle looks like the bubble that replaces it. Keep upload progress
+ * and real queue controls available throughout the handoff. */
+[data-transcript-handed-row] [data-transcript-user="own"][data-pending][data-align] > div:first-child,
+[data-quangthai-idle-send][data-transcript-user][data-pending][data-align] > div:first-child {
+	background: var(--th-soft);
+	border: none;
+	padding: 0.5rem 0.875rem;
+}
+[data-quangthai-idle-send] [data-quangthai-queue],
+[data-quangthai-idle-send] [data-transcript-note] {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
 /* Use the mark and heading's existing rows while the first draft is in flight. */
 [data-coding-start-composer] > div:has(> [data-first-send]) {
 	display: grid;
