@@ -119,7 +119,7 @@
 	}
 
 	[data-transcript-answer-foot] > div:first-child {
-		gap: 0;
+		gap: 0.125rem;
 		margin-inline-start: -0.3125rem;
 	}
 
@@ -379,7 +379,8 @@
 }
 
 [data-composer-footer][data-composer-footer],
-[data-composer-footer][data-composer-footer] > * {
+[data-composer-footer][data-composer-footer] > *,
+[data-composer-footer] [data-composer-figures] {
 	column-gap: 0.125rem;
 }
 

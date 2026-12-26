@@ -133,3 +133,4 @@
 - A conversation's last row stands 40px clear of the composer, 32px on a phone, instead of 8px.
 - The subagents' line and the way back to the end stand 16px off the composer, instead of 8 and 6.
 - On a phone, a step gone by leaves no specks over the line that took its place.
+- Things that light up side by side stand at least 2px apart everywhere: a group's word and the row under it (4px), Copy and Quote, the composer's figures, a file's tools, a shortcut's buttons, New and Search on a phone.

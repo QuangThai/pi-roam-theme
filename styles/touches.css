@@ -1346,3 +1346,9 @@ textarea[rows] {
 [data-things-share-row^="agent/"] > :last-child > span:first-child::before {
 	content: var(--quangthai-agent, "") " · ";
 }
+
+/* Icons whose grounds reach 2px past them each way: 2px left between two grounds. */
+[data-files-foot],
+[data-keys-group] [data-command-keys] {
+	column-gap: 0.375rem;
+}

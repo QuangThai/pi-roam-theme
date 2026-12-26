@@ -124,6 +124,11 @@
 		}
 	}
 
+	/* New and Search under it, two shapes as rows are. */
+	[data-coding-rail-actions] {
+		row-gap: 0.125rem;
+	}
+
 	/* A command's ⋯ holds "Change keys…" alone, for a keyboard; "Change keys…" is in the list too. */
 	[data-command-menu] [data-command-more][data-icon-button] {
 		display: none;
@@ -294,7 +299,7 @@
 
 		& [data-title-bar-item]:has(> :is([data-coding-here], [data-coding-add])) {
 			order: 2;
-			margin-inline-end: -0.25rem;
+			margin-inline-end: -0.125rem;
 		}
 
 		& > [data-title-bar-slot="end"] {

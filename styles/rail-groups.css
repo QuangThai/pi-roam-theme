@@ -2,6 +2,9 @@
 [data-quangthai-group] {
 	display: block;
 
+	/* Pointed at, it and the open row under it stay two shapes: a step further than two rows, as it is no row. */
+	margin-block-end: 0.25rem;
+
 	& > button {
 		display: flex;
 		gap: 0.25rem;
