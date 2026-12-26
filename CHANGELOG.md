@@ -70,7 +70,7 @@ Inkwell targets Pi Roam 1.11.0.
 
 ### Changed
 
-- Composer placeholders use slightly smaller, softer text while typed messages keep their original size and colour.
+- The default English composer prompt now reads “Ask anything…”. Placeholders use slightly smaller, softer text.
 - Aligned typography, spacing and controls across messages, Markdown, the composer,
   settings cards, menus and dialogs. Code inside a sentence scales with the surrounding text.
 - Kept the session bar and composer in place while conversations load. Short start screens

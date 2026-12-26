@@ -174,6 +174,7 @@ export default defineFacet((_host, self) => {
 			messages: {
 				queuedSteer: "Queued · Steer",
 				queuedFollowUp: "Queued · Follow-up",
+				placeholder: "Ask anything…",
 				placeholderTo: (name: string) => `Message ${readableName(name, "en")}…`,
 				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
 			},
