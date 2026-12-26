@@ -2274,6 +2274,8 @@ it("retires only the cancelled queue row whose words Pi returned to its own comp
 			{row(3)}
 			{row(4)}
 			{row(5)}
+			{row(6)}
+			{row(7)}
 			<div data-composer="">
 				<div data-testid="draft" data-message="">
 					Draft
@@ -2307,6 +2309,15 @@ it("retires only the cancelled queue row whose words Pi returned to its own comp
 	field.textContent = "Line 5\nModified";
 	await Promise.resolve();
 	assert.ok(!hidden(5));
+	const log = "sample\r\n".repeat(2000);
+	field.textContent = log;
+	await page.user.click(page.screen.getByText("Cancel 6"));
+	field.textContent = `${log}\nLine 6`;
+	await waitFor(() => assert.ok(hidden(6)));
+	await page.user.click(page.screen.getByText("Cancel 7"));
+	field.textContent += " Line 7";
+	await Promise.resolve();
+	assert.ok(!hidden(7), "a space is not a restored line boundary");
 	assert.deepEqual(page.errors, []);
 });
 it("tracks queue text edits and replacement controls without retaining the previous note", async () => {

@@ -13,6 +13,10 @@ type Item = { host: Element; label: string };
 function restoredLine(before: string, after: string, words: string) {
 	if (!before && after === words) return true;
 	if (after.length !== before.length + words.length + 1) return false;
+	// The length check leaves exactly one separator. Avoid splitting a pasted
+	// log when the restored line is at either end of the draft.
+	if (after[words.length] === "\n" && after.startsWith(words) && after.slice(words.length + 1) === before) return true;
+	if (after[before.length] === "\n" && after.endsWith(words) && after.slice(0, before.length) === before) return true;
 	const prior = before.split("\n");
 	const lines = after.split("\n");
 	let at = 0;
