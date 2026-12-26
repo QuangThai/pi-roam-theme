@@ -45,8 +45,14 @@ function tell(records: readonly MutationRecord[]): void {
 		}
 	}
 	if (!elements) return;
+	const nested = elements.size > 1 && records.some(({ target }) => target instanceof Element && elements.has(target));
 	for (const { selector, changed } of [...watchers]) {
+		// Keep pseudo-classes such as :scope relative to the original search root.
+		const canSkipChildren = nested && !selector.includes(":");
 		for (const element of elements) {
+			// A session and its rows can arrive in one batch. The parent's search already
+			// covers its children. Recheck after each callback in case it moved a row.
+			if (canSkipChildren && element.parentElement && elements.has(element.parentElement)) continue;
 			if (!has(element, selector)) continue;
 			changed();
 			break;

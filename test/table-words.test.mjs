@@ -1,6 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { betweenOf, isNumber, matchingRows, tableOf } from "../panes/table-words.ts";
+import { betweenOf, isNumber, matchingRows, tableFilter, tableOf } from "../panes/table-words.ts";
+
+test("incremental searches match a full scan after edits, combining marks and reordering", () => {
+	const rows = [["Ha"], ["Hà Nội"], ["Hà", "Nội"], ["Hà Nội".normalize("NFD")], ["Hà Nam"]];
+	for (const order of [rows, rows.toReversed()]) {
+		const filter = tableFilter(order);
+		for (const query of ["Ha", "Ha\u0300", "Hà N", " Hà Nội ", "Nội", "xyz", "xyz1", "Hà", ""]) {
+			const found = filter(query);
+			const expected = matchingRows(order, query);
+			assert.deepEqual(found, expected);
+			for (const [i, row] of found.entries()) assert.equal(row, expected[i]);
+		}
+	}
+});
+
+test("quoted spans preserve consecutive escapes, trailing fields and unfinished records", () => {
+	assert.deepEqual(tableOf('"""a""""b""",x,\r\n,"a\r\nb",\r\n"unfinished'), [
+		['"a""b"', "x", ""],
+		["", "a\r\nb", ""],
+		["unfinished"],
+	]);
+});
 
 test("cells in quotes hold separators, line ends and quotes", () => {
 	assert.deepEqual(tableOf('a,b\r\n"x, y","say ""hi""\nthere"\r\n'), [

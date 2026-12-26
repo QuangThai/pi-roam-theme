@@ -762,6 +762,13 @@ it("offers Wrap lines at the foot of a file read as text alone, and leaves Pi's 
 	assert.ok(text?.hasAttribute("data-quangthai-wrapped"));
 	await page.user.click(button);
 	assert.equal(text?.outerHTML.replace(' style=""', ""), before);
+	const download = page.screen.getByRole("button", { name: "Download" });
+	const footer = download.parentElement;
+	download.remove();
+	await waitFor(() => assert.equal(footer?.querySelector("[data-quangthai-wrap-file]"), null));
+	footer?.append(download);
+	await page.screen.findByRole("button", { name: "Wrap lines" });
+	assert.equal(footer?.querySelectorAll("[data-quangthai-wrap-file]").length, 1);
 	page.render(<p>gone</p>);
 	await page.screen.findByText("gone");
 	assert.deepEqual(page.errors, []);

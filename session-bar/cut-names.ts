@@ -41,6 +41,8 @@ export function CutNames() {
 		});
 		// A row keeps its place while what it names changes with each letter typed.
 		const stopLabels = watchWithin("[data-command-menu]", (menus) => {
+			// Search results can be replaced many times without any sidebar mutation.
+			forget();
 			for (const menu of menus)
 				for (const label of menu.querySelectorAll(LABEL)) {
 					label.toggleAttribute(CUT, isCut(givenName(label)));

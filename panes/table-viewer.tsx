@@ -11,7 +11,7 @@ import { messages } from "../messages.ts";
 import { themePlugin } from "../plugin.ts";
 import { FindInFile, tabOf } from "./file-find.tsx";
 import styles from "./table-viewer.module.css";
-import { isNumber, matchingRows, type Sort, type Table, tableOf } from "./table-words.ts";
+import { isNumber, matchingRows, type Sort, type Table, tableFilter, tableOf } from "./table-words.ts";
 
 const PAGE = 100;
 
@@ -68,7 +68,8 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 	);
 	// A keystroke filters the existing order without sorting the whole column again.
 	const ordered = useMemo(() => matchingRows(rows, "", sort), [rows, sort]);
-	const found = useMemo(() => matchingRows(ordered, query), [ordered, query]);
+	const filter = useMemo(() => tableFilter(ordered), [ordered]);
+	const found = filter(query);
 	const pages = Math.max(1, Math.ceil(found.length / PAGE));
 	const at = Math.min(page, pages - 1);
 	const tab = useRef<Element | null>(null);

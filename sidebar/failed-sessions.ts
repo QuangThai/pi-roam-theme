@@ -13,6 +13,7 @@ const ITEMS = {
 	sessions: `${ROOT} [data-coding-item-of="session"]`,
 	projects: `${ROOT} [data-coding-item-of="place"]`,
 } as const;
+const GROUP_ITEM = Object.values(ITEMS).join(", ");
 export type Group = keyof typeof ITEMS;
 export type Failed = Readonly<Record<Group, number>>;
 
@@ -27,13 +28,22 @@ const rowOf = (element: Element) => element.closest("li")?.querySelector("[data-
 const idOf = (row: Element | undefined) => row?.getAttribute("data-coding-row") ?? "";
 
 function read(): Failed {
-	if (!document.querySelector(`${MARK}, [${NAMED}]`)) return NONE;
+	const statuses = document.querySelectorAll(`${MARK}, [${NAMED}]`);
+	if (!statuses.length) return NONE;
 	const shown = new Set([...document.querySelectorAll(SHOWN)].map(idOf));
+	// Only the top-level group matters. A session inside a project's list belongs to Projects.
+	const byGroup: Record<Group, Element[]> = { pinned: [], sessions: [], projects: [] };
+	for (const status of statuses) {
+		const item = status.parentElement?.closest(GROUP_ITEM);
+		if (item?.hasAttribute("data-coding-pinned-item")) byGroup.pinned.push(status);
+		else if (item?.getAttribute("data-coding-item-of") === "session") byGroup.sessions.push(status);
+		else if (item) byGroup.projects.push(status);
+	}
 	const count = (group: Group, besides: ReadonlySet<string>) => {
 		const failed = new Set<string>();
-		for (const item of document.querySelectorAll(ITEMS[group])) {
-			for (const mark of item.querySelectorAll(MARK)) failed.add(idOf(rowOf(mark)));
-			for (const status of item.querySelectorAll(`[${NAMED}]`)) {
+		for (const status of byGroup[group]) {
+			if (status.matches(MARK)) failed.add(idOf(rowOf(status)));
+			if (status.hasAttribute(NAMED)) {
 				const place = rowOf(status);
 				const folded = place?.parentElement?.querySelector('[data-coding-fold][aria-expanded="false"]');
 				// The project open in the page keeps its row, and its row the status.

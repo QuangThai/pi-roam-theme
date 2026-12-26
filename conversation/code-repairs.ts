@@ -19,11 +19,7 @@ export const CODE_COLORS = [
 	"type",
 ] as const;
 
-/** The name of a token's colour; `plain` for one that isn't among the code's. */
-function nameOf(color: string | undefined): string {
-	const name = /^var\(--semantic-color-text-code-([a-z]+)\)$/.exec(color ?? "")?.[1];
-	return CODE_COLORS.find((each) => each === name) ?? "plain";
-}
+const names = new Map(CODE_COLORS.map((name) => [`var(--semantic-color-text-code-${name})`, name]));
 
 /** `pieces` with neighbours of one colour as one. */
 function runsOf(line: number, pieces: readonly Piece[]): readonly Repair[] {
@@ -32,7 +28,7 @@ function runsOf(line: number, pieces: readonly Piece[]): readonly Repair[] {
 	for (const { content, color } of pieces) {
 		if (content === "") continue;
 		const before = runs.at(-1);
-		const name = nameOf(color);
+		const name = names.get(color ?? "") ?? "plain";
 		const to = at + content.length;
 		if (before?.color === name) runs[runs.length - 1] = { ...before, to };
 		else runs.push({ line, from: at, to, color: name });
@@ -46,26 +42,31 @@ export function repairsOf(
 	drawn: readonly (readonly Piece[])[],
 	right: readonly (readonly Piece[])[],
 ): readonly Repair[] {
-	return drawn.flatMap((pieces, line) => {
+	// Most lines already match. Share the output instead of allocating an empty array per line.
+	const repairs: Repair[] = [];
+	drawn.forEach((pieces, line) => {
 		const wanted = right[line];
-		if (!wanted || pieces === wanted) return [];
+		if (!wanted || pieces === wanted) return;
 		if (
 			pieces.length === wanted.length &&
 			pieces.every((piece, i) => piece.content === wanted[i]?.content && piece.color === wanted[i]?.color)
 		)
-			return [];
+			return;
 		const text = textOf(pieces);
-		if (text !== textOf(wanted)) return [];
+		if (text !== textOf(wanted)) return;
 		const is = runsOf(line, pieces);
 		// Both lists are ordered and contiguous. Only the run covering the start
 		// can cover the whole desired range, even on a very long generated line.
 		let at = 0;
-		return runsOf(line, wanted).filter(({ from, to, color }) => {
+		for (const run of runsOf(line, wanted)) {
+			const { from, to, color } = run;
 			while (at < is.length && (is[at]?.to ?? 0) <= from) at++;
-			const run = is[at];
-			return !(run && run.color === color && run.to >= to) && text.slice(from, to).trim() !== "";
-		});
+			const drawnRun = is[at];
+			if (drawnRun && drawnRun.color === color && drawnRun.to >= to) continue;
+			if (text.slice(from, to).trim() !== "") repairs.push(run);
+		}
 	});
+	return repairs;
 }
 
 function textOf(pieces: readonly Piece[]): string {

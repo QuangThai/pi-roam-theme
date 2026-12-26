@@ -42,6 +42,7 @@ export function FileWrap() {
 				if (foot !== undefined) found.set(download, foot);
 			}
 			if (found.size === places.size && [...found.keys()].every((download) => places.has(download))) return;
+			for (const [download, foot] of places) if (!found.has(download)) foot.place.remove();
 			places.clear();
 			for (const [download, foot] of found) places.set(download, foot);
 			setFeet([...found.values()]);

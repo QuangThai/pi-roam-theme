@@ -156,6 +156,8 @@ function remeasure(): () => void {
 	if (screens.length === 0) return () => {};
 	const restore = () => {
 		for (const screen of screens) screen.style.removeProperty("block-size");
+		// The cleanup lives until the next font change, even if a terminal closes.
+		screens.length = 0;
 	};
 	for (const screen of screens) screen.style.blockSize = "calc(100% - 0.1px)";
 	let timer: ReturnType<typeof setTimeout> | undefined;

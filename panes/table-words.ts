@@ -23,32 +23,47 @@ export function tableOf(text: string, name = ""): Table {
 	const between = /\.tsv$/i.test(name) ? "\t" : betweenOf(from);
 	const rows: string[][] = [];
 	let row: string[] = [];
-	let cell = "";
+	// Slice once per field. Only quotes split a field into multiple spans.
+	let start = 0;
+	let prefix = "";
 	let quoted = false;
+	const endCell = (at: number) => {
+		row.push(prefix + from.slice(start, at));
+		prefix = "";
+		start = at + 1;
+	};
 	const endRow = () => {
-		row.push(cell);
-		cell = "";
 		if (row.length > 1 || row[0] !== "") rows.push(row);
 		row = [];
 	};
 	for (let at = 0; at < from.length; at++) {
 		const letter = from[at];
 		if (quoted) {
-			if (letter !== '"') cell += letter;
-			else if (from[at + 1] === '"') {
-				cell += '"';
+			if (letter !== '"') continue;
+			prefix += from.slice(start, at);
+			if (from[at + 1] === '"') {
+				// Keep the second quote as the beginning of the next span.
 				at++;
-			} else quoted = false;
-		} else if (letter === '"' && cell === "") quoted = true;
-		else if (letter === between) {
-			row.push(cell);
-			cell = "";
-		} else if (letter === "\n" || letter === "\r") {
+				start = at;
+			} else {
+				quoted = false;
+				start = at + 1;
+			}
+		} else if (letter === '"' && at === start && !prefix) {
+			quoted = true;
+			start++;
+		} else if (letter === between) endCell(at);
+		else if (letter === "\n" || letter === "\r") {
+			endCell(at);
 			endRow();
-			if (letter === "\r" && from[at + 1] === "\n") at++;
-		} else cell += letter;
+			if (letter === "\r" && from[at + 1] === "\n") {
+				at++;
+				start++;
+			}
+		}
 	}
-	if (cell !== "" || row.length > 0) endRow();
+	endCell(from.length);
+	endRow();
 	return rows;
 }
 
@@ -66,10 +81,28 @@ function decimal(value: string, comma: boolean) {
 	return Number(comma ? plain.replaceAll(".", "").replace(",", ".") : plain.replaceAll(",", ""));
 }
 
+function matching(rows: Table, word: string): Table {
+	return word ? rows.filter((row) => row.some((cell) => fold(cell).includes(word))) : rows;
+}
+
+// Keep only the last result, scoped to one ordering. Compare folded strings because
+// a combining mark can change the last letter instead of extending the search.
+export function tableFilter(rows: Table) {
+	let previous = "";
+	let found = rows;
+	return (query: string) => {
+		const word = fold(query.trim());
+		if (word !== previous) {
+			found = matching(word.includes(previous) ? found : rows, word);
+			previous = word;
+		}
+		return found;
+	};
+}
+
 /** Keep the original order available when sorting is cleared. */
 export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
-	const word = fold(query.trim());
-	const found = word ? rows.filter((row) => row.some((cell) => fold(cell).includes(word))) : rows;
+	const found = matching(rows, fold(query.trim()));
 	if (!sort) return found;
 	const { column, descending } = sort;
 	const comma = rows.some((row) => {

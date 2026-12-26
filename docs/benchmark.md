@@ -1,5 +1,41 @@
 # Pi Roam theme performance
 
+## Switching sessions and scrolling after 42b7c7a
+
+[Raw samples](switch-paired.csv) from theme-lab on Windows, Edge at 1360 × 820, scale factor 2. Run `node scripts/bench-switch.mjs --scroll 4 <first> <second> <scrollable>` with three unique session titles. Four fresh browser runs used the order baseline, revised, revised, baseline. Each run includes three initial opens excluded from the medians, then nine returns. The last chat had 17 rendered rows, eight code blocks and 8,155 px of scroll height.
+
+| Median ms to first frame with transcript | 42b7c7a | Revised |
+| --- | ---: | ---: |
+| First pair | 285 | 214 |
+| Second pair, revised first | 500 | 454 |
+
+The median improved in both pairs, but variation between batches was larger than the gain. These data do not establish a fixed speedup. The 12 warm scroll sweeps all had a 17 ms p95 frame interval and no intervals above 25 ms. Every switch settled at the bottom with one add control and the session title present.
+
+In a separate conversation, all six before and after screenshot pairs matched pixel for pixel at widths 390, 940 and 1360 px, height 820, light and dark. This checks the visible transcript, composer and desktop sidebar. The file grid and transient menus are covered by interaction tests, outside that screenshot comparison.
+
+Isolated synthetic measurements on Node 26.15.1 help explain where work was removed. In jsdom, finding copy controls for 300 message pairs took 5.24 to 3.75 ms, counting 10 failures in 1,000 sidebar rows took 55.68 to 23.32 ms, and dispatching a nested 48-row mutation batch to 24 selectors took 5.59 to 3.39 ms. Flat batches showed no clear gain. Computing syntax repairs for 1,000 mismatched lines of 16 tokens took 2.54 to 1.10 ms excluding highlighting and paint. These measurements cover different workloads and cannot be summed.
+
+## Reading and filtering CSV and TSV files
+
+[Paired samples](table-filter.csv) compare 42b7c7a and the revised parser and filter on Windows with Node 26.15.1. Each size uses eight pairs with alternating run order after two warm-up pairs. The benchmark requests GC before each run. Both versions parse the same six-column CSV with CRLF, quoted commas, escaped quotes and Vietnamese names. Each filters its own freshly parsed rows. The script compares every result to a full scan of the baseline rows outside the timed sections.
+
+| Median ms | 1,000 previous | 1,000 revised | 25,000 previous | 25,000 revised |
+| --- | ---: | ---: | ---: | ---: |
+| Parse | 1.24 | 0.73 | 17.91 | 14.34 |
+| First filter | 1.22 | 0.72 | 27.83 | 10.82 |
+| Eight further edits combined | 8.01 | 1.71 | 132.59 | 32.96 |
+
+The parser slices spans of text between delimiters. ASCII cells skip NFC normalization. Each mounted grid keeps its latest result for the current row order. A query containing the previous folded query can only remove matches. Other edits scan all rows, including when a combining mark changes a letter. A common substring may leave almost every row to check. These timings exclude file reads, rendering and clipboard work. Machine load varied across runs, so compare within this batch.
+
+To reproduce, pass the path to the baseline module with its original relative imports intact. From a checkout of the revised version with Node 26 on PATH, use a separate folder for the baseline.
+
+```powershell
+New-Item -ItemType Directory -Force shots | Out-Null
+git archive --format=zip --output=shots/table-base.zip 42b7c7a panes/table-words.ts page/search-text.ts
+Expand-Archive shots/table-base.zip shots/table-base
+node --expose-gc scripts/bench-table.mjs shots/table-base/panes/table-words.ts
+```
+
 ## Updating syntax colours in batches
 
 Compared edc76c4 with the local code colour observer on Edge 159.0.4402.78. Both theme builds used the same CSS.

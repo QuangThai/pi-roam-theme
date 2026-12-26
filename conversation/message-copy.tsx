@@ -11,10 +11,16 @@ import { watchFor } from "../page/watch.ts";
 import { CopyIcon } from "./copy-icon.tsx";
 import { Reuse } from "./reuse.tsx";
 
-/** The line in a bubble that holds its time; a message still waiting has none. */
-const LINE = "[data-transcript-user][data-time] > div:first-child > div:has(> time)";
-/** A message's words, by the id its Show more names. */
-const WORDS = ":scope > div[id]";
+/** Start at the timestamps, avoiding a :has check on every div in a long transcript. */
+const TIME = "[data-transcript-user][data-time] > div:first-child > div > time";
+
+/** A message's words, by the id its Show more names. Ignore ids inside the message itself. */
+function wordsOf(line: HTMLElement) {
+	for (let child = line.parentElement?.firstElementChild; child; child = child.nextElementSibling) {
+		if (child instanceof HTMLDivElement && child.hasAttribute("id")) return child;
+	}
+}
+
 /** How long the check stands for the copy made. */
 const TOLD = 2000;
 
@@ -43,12 +49,17 @@ export function MessageCopy() {
 		const find = () =>
 			setLines((before) => {
 				const known = new Map(before.map((one) => [one.line, one]));
-				const next = [...document.querySelectorAll<HTMLElement>(LINE)].flatMap((line) => {
-					const words = line.parentElement?.querySelector<HTMLElement>(WORDS);
-					if (!words || line.closest("[data-quangthai-paper]")) return [];
+				const next: Line[] = [];
+				const seen = new Set<HTMLElement>();
+				for (const time of document.querySelectorAll(TIME)) {
+					const line = time.parentElement;
+					if (!line || seen.has(line)) continue;
+					seen.add(line);
+					const words = wordsOf(line);
+					if (!words || line.closest("[data-quangthai-paper]")) continue;
 					const prior = known.get(line);
-					return prior?.words === words ? prior : { line, words, key: keyOf(line) };
-				});
+					next.push(prior?.words === words ? prior : { line, words, key: keyOf(line) });
+				}
 				return next.length === before.length && next.every((one, at) => one === before[at]) ? before : next;
 			});
 		find();
