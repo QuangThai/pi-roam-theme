@@ -56,9 +56,12 @@ export const isNumber = (cell: string): boolean => /^[-+]?[$€£]?\d[\d.,\s]*%?
 export type Sort = { column: number; descending: boolean };
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-function decimal(value: string) {
-	const plain = value.trim().replace(/[$€£,\s%]/g, "");
-	return isNumber(value) && plain ? Number(plain) : Number.NaN;
+// Infer decimal commas from the whole column. Ambiguous groups of three
+// keep their thousands meaning unless another cell establishes the convention.
+function decimal(value: string, comma: boolean) {
+	if (!isNumber(value)) return Number.NaN;
+	const plain = value.trim().replace(/[$€£\s%]/g, "");
+	return Number(comma ? plain.replaceAll(".", "").replace(",", ".") : plain.replaceAll(",", ""));
 }
 
 /** Keep the original order available when sorting is cleared. */
@@ -67,9 +70,13 @@ export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
 	const found = word ? rows.filter((row) => row.some((cell) => cell.toLowerCase().includes(word))) : rows;
 	if (!sort) return found;
 	const { column, descending } = sort;
+	const comma = rows.some((row) => {
+		const value = row[column]?.trim() ?? "";
+		return isNumber(value) && /,\d+%?$/.test(value) && !/,\d{3}%?$/.test(value);
+	});
 	const keyed = found.map((row) => {
 		const value = row[column] ?? "";
-		return { row, value, number: decimal(value) };
+		return { row, value, number: decimal(value, comma) };
 	});
 	const numeric = keyed.every((item) => !item.value || Number.isFinite(item.number));
 	return keyed

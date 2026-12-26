@@ -2,6 +2,10 @@
 
 ## [0.1.0] - unreleased
 
+- Find in file searches across syntax colors and steps through matches with Enter and Shift+Enter. Ctrl/Cmd+F stays local while the text pane has focus.
+- Files filters by relative path in the expanded tree, counts matches and skips context folders when navigating results.
+- Table page numbers accept direct entry. Sorting recognizes decimal commas across the column, including after filtering.
+
 - The sidebar folds for three panes on narrow desktops. Overflowing tabs fade at the edges and scroll with the wheel.
 - Filter the open Files tree. File tabs can add a mention, copy a relative path, download or close tabs to their left. Both menus report clipboard errors.
 - CSV and TSV tables filter, sort and show 100 rows per page with totals. Blank lines before the header and CR line endings are accepted.

@@ -33,3 +33,47 @@
 	color: var(--th-muted);
 	font-size: 0.875rem;
 }
+
+.search,
+.find,
+.buttons {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-width: 0;
+}
+.search input,
+.find input {
+	flex: 1;
+}
+.find {
+	order: -1;
+	flex-wrap: wrap;
+	padding-block: 0.25rem;
+	border-bottom: 1px solid var(--th-edge);
+}
+.find input {
+	flex-basis: 8rem;
+}
+.count {
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--th-muted);
+	white-space: nowrap;
+}
+.count:empty {
+	display: none;
+}
+.buttons {
+	margin-inline-start: auto;
+}
+.up {
+	display: flex;
+	transform: rotate(180deg);
+}
+@media (pointer: coarse) {
+	.buttons button[data-icon-button] {
+		min-block-size: 2.5rem;
+		min-inline-size: 2.5rem;
+	}
+}

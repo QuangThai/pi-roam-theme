@@ -22,6 +22,9 @@ refuses without Developer Mode.
 
 - **Palettes** for the page, its code and its terminals, one picked for light and one for dark.
 - **A sidebar that says what waits**: "Needs you" first, then a word for sessions that work, failed or are unread.
+- **Find in file** with the magnifier or Ctrl/Cmd+F in a focused text pane. Enter and Shift+Enter move between matches. Escape closes search.
+- **Filter files** by name or relative path in expanded folders. Use the arrow keys and Enter to open a result.
+- **CSV and TSV tables** with sortable columns and search across all rows. Type a page number and press Enter to jump there.
 - **Files under an answer**: a card with what it changed, and an icon per file type.
 - **A way on after a failure**: one sentence for what went wrong, with Try again and Change model.
 - **The browser's tab** names the open session and shows whether it works, is done or needs you.

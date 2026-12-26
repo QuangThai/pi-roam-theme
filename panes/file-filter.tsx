@@ -39,34 +39,40 @@ export function FileFilter() {
 function Filter({ mount }: { mount: HTMLElement }) {
 	const { t } = useMessages(messages);
 	const [query, setQuery] = useState("");
-	const [empty, setEmpty] = useState(false);
+	const [count, setCount] = useState(0);
 	useLayoutEffect(() => {
 		const tree = mount.nextElementSibling;
 		const pane = mount.parentElement;
 		if (!tree || !pane) return;
-		const word = query.trim().toLowerCase();
+		const word = query.trim().toLowerCase().replaceAll("\\", "/");
 		if (!word) {
-			setEmpty(false);
+			setCount(0);
 			return;
 		}
 		const entries = () => Array.from(tree.querySelectorAll<HTMLElement>(ENTRY));
 		const reset = () => setQuery("");
+		// Ancestors keep the result in context. They are not themselves keyboard hits.
+		let hits: HTMLElement[] = [];
 		const apply = () => {
 			const rows = entries();
-			let matches = 0;
 			const parents: HTMLElement[] = [];
+			const visible = new Set<HTMLElement>();
+			hits = [];
 			for (const row of rows) {
-				const depth = Number(row.ariaLevel ?? 1);
-				parents.length = depth - 1;
-				const match = row.dataset.filesEntry?.toLowerCase().includes(word);
-				row.toggleAttribute("data-quangthai-filtered", !match);
-				if (match) {
-					matches++;
-					for (const parent of parents) parent?.removeAttribute("data-quangthai-filtered");
+				parents.length = Math.max(0, Number(row.getAttribute("aria-level") || 1) - 1);
+				const name = row.dataset.filesEntry ?? "";
+				const haystack = word.includes("/")
+					? [...parents.map((parent) => parent.dataset.filesEntry), name].join("/")
+					: name;
+				if (haystack.toLowerCase().includes(word)) {
+					hits.push(row);
+					visible.add(row);
+					for (const parent of parents) visible.add(parent);
 				}
 				parents.push(row);
 			}
-			setEmpty(!matches);
+			for (const row of rows) row.toggleAttribute("data-quangthai-filtered", !visible.has(row));
+			setCount(hits.length);
 		};
 		const keys = (event: KeyboardEvent) => {
 			if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -80,11 +86,11 @@ function Filter({ mount }: { mount: HTMLElement }) {
 				return;
 			}
 			if (!["Enter", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-			const rows = entries().filter((row) => !row.hasAttribute("data-quangthai-filtered"));
+			const rows = hits;
 			if (event.key === "Enter" && mount.contains(from)) {
 				event.preventDefault();
 				event.stopPropagation();
-				rows.find((row) => row.dataset.filesEntry?.toLowerCase().includes(word))?.click();
+				rows[0]?.click();
 				return;
 			}
 			if (event.key === "Enter") return;
@@ -102,6 +108,7 @@ function Filter({ mount }: { mount: HTMLElement }) {
 							: at === -1
 								? rows.length - 1
 								: at - 1;
+			if (!rows.length) return;
 			if (next < 0) mount.querySelector("input")?.focus();
 			else rows[next]?.focus();
 		};
@@ -125,15 +132,18 @@ function Filter({ mount }: { mount: HTMLElement }) {
 	}, [query, mount]);
 	return (
 		<>
-			<input
-				className={styles.filter}
-				type="search"
-				aria-label={t("filterFiles")}
-				placeholder={t("filterFiles")}
-				value={query}
-				onChange={(event) => setQuery(event.currentTarget.value)}
-			/>
-			{empty && <output className={styles.empty}>{t("noFiles")}</output>}
+			<div className={styles.search}>
+				<input
+					className={styles.filter}
+					type="search"
+					aria-label={t("filterFiles")}
+					placeholder={t("filterFiles")}
+					value={query}
+					onChange={(event) => setQuery(event.currentTarget.value)}
+				/>
+				{query.trim() && count > 0 && <output className={styles.count}>{count}</output>}
+			</div>
+			{query.trim() && !count && <output className={styles.empty}>{t("noFiles")}</output>}
 		</>
 	);
 }

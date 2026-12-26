@@ -682,3 +682,13 @@
 [data-files-rows] [data-files-entry][data-quangthai-filtered] {
 	display: none;
 }
+
+[data-files-text]::highlight(quangthai-file-hit),
+[data-files-text] *::highlight(quangthai-file-hit) {
+	background-color: color-mix(in srgb, var(--th-accent) 24%, transparent);
+}
+[data-files-text]::highlight(quangthai-file-current),
+[data-files-text] *::highlight(quangthai-file-current) {
+	background-color: var(--th-accent);
+	color: var(--th-on-accent);
+}

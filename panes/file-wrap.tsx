@@ -12,6 +12,7 @@ import { messages } from "../messages.ts";
 import { Tip } from "../page/tip.tsx";
 import { watchFor } from "../page/watch.ts";
 import { WrapIcon } from "../page/wrap-icon.tsx";
+import { FileFind } from "./file-find.tsx";
 import { numbersBeside, rowOf, type Spot, spotAt } from "./line-rows.ts";
 
 const Wrapped = plugin("quangthai.theme").pageSlot("wrap-files", {
@@ -79,17 +80,21 @@ function Wrap({ body }: { readonly body: HTMLElement }) {
 	useLayoutEffect(() => (on ? wrap(body) : undefined), [body, on]);
 	if (!text) return null;
 	return (
-		<Tip says={t("wrapLines")}>
-			<IconButton
-				aria-label={t("wrapLines")}
-				aria-pressed={on}
-				density="compact"
-				hierarchy="tertiary"
-				onClick={() => setOn(!on)}
-			>
-				<WrapIcon />
-			</IconButton>
-		</Tip>
+		<>
+			{" "}
+			<FileFind body={body} />{" "}
+			<Tip says={t("wrapLines")}>
+				<IconButton
+					aria-label={t("wrapLines")}
+					aria-pressed={on}
+					density="compact"
+					hierarchy="tertiary"
+					onClick={() => setOn(!on)}
+				>
+					<WrapIcon />
+				</IconButton>
+			</Tip>
+		</>
 	);
 }
 

@@ -122,3 +122,15 @@
 		height: 2.75rem;
 	}
 }
+
+.page {
+	box-sizing: border-box;
+	width: 4.5em;
+	min-height: 1.75rem;
+	background: var(--th-surface);
+	color: var(--th-text);
+	border: 1px solid var(--th-edge);
+	border-radius: 0.375rem;
+	font: inherit;
+	text-align: center;
+}

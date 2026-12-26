@@ -87,13 +87,15 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `pane-tab.tsx` | A pane's tab as Pi draws it, with a fuller menu on right click: Keep open, Show in Files, Copy path and four ways to close. It replaces Pi's `PaneTab`. |
+| `pane-tab.tsx`, `relative-path.ts` | Replaces Pi's PaneTab. File tabs share file actions with the tree and offer relative paths on the session machine. |
+| `file-filter.tsx` | Filters the expanded tree by name or path, retaining parents for context. Keyboard navigation steps through matches alone. |
+| `file-find.tsx` | Scans numbered text only while searching. It maps matches across syntax spans and uses CSS highlights for the current match and up to 500 nearby matches. |
 | `tab-name.ts` | Names that start alike are cut in what they share, so each tab still tells itself from the others. |
 | `file-kind.ts` | A file's type at its foot in a word: "JSON", "PNG image". English only: a translation stands for a language's whole catalog. |
 | `file-wrap.tsx`, `line-rows.ts` | Wrap lines at the foot of a file read as text, one choice for all files on a device; the numbers stand beside the first row of their lines. |
 | `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
 | `file-menu.tsx` | Right click on what is listed in Files: Open, Add to chat, Copy path, Download. What a row is, is read off the drag it would start. |
-| `table-viewer.tsx`, `table-words.ts` | A .csv or .tsv file as a table, a viewer among the File pane's (`fileViewer`), Pi's text the choice after it; the first 1000 rows are drawn. |
+| `table-viewer.tsx`, `table-words.ts` | CSV and TSV viewer. Filtering and sorting precede pagination at 100 rows per page. Decimal commas are inferred from the column before filtering. Pi's text viewer remains available. |
 | `thing-icon.tsx` | The icon of a document, a board or a widget on its tab, its kind read from the session's things. |
 | `ended-terminals.tsx` | "Close 9 ended" over the list of terminals, which presses the × of each in turn. |
 | `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |

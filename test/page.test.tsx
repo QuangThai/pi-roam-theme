@@ -17,6 +17,7 @@ import { RightColors } from "../conversation/code-colors.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
+import { TableGrid } from "../panes/table-viewer.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
@@ -598,6 +599,11 @@ it("filters Files without losing ancestors, then restores all entries on Escape"
 		</section>,
 	);
 	const field = await page.screen.findByPlaceholderText("Filter files");
+	await page.user.type(field, "app/MAIN");
+	await page.user.keyboard("{ArrowDown}");
+	assert.equal(document.activeElement?.textContent, "main.ts");
+	await page.user.keyboard("{Escape}");
+	assert.equal(document.activeElement, field);
 	await page.user.type(field, "MAIN");
 	const hidden = () => [...document.querySelectorAll("[data-quangthai-filtered]")].map((el) => el.textContent);
 	assert.deepEqual(hidden(), ["notes"]);
@@ -605,5 +611,70 @@ it("filters Files without losing ancestors, then restores all entries on Escape"
 	assert.ok(page.screen.getByText("No matches"));
 	await page.user.keyboard("{Escape}");
 	assert.deepEqual(hidden(), []);
+	assert.deepEqual(page.errors, []);
+});
+
+it("finds literal text across syntax spans, cycles both ways and removes every range", async () => {
+	page.render(
+		<div data-files-file="/a.js">
+			<div data-files-shown="pi.files.text" data-files-status="shown">
+				<div>
+					<div data-files-numbered="">
+						<pre data-files-text="">
+							<span>A</span>
+							<span>.b </span>
+							<span>a.b axb</span>
+							<span>{"x".repeat(800)}</span>
+						</pre>
+					</div>
+				</div>
+			</div>
+			<div data-files-foot="">
+				<button data-files-download="" type="button">
+					Download
+				</button>
+			</div>
+		</div>,
+	);
+	const button = await page.screen.findByRole("button", { name: "Find in file" });
+	const code = document.querySelector("[data-files-text]");
+	const before = code?.innerHTML;
+	await page.user.click(button);
+	const field = page.screen.getByPlaceholderText("Find in file");
+	await page.user.type(field, "a.b");
+	const active = () => [...(highlights.get("quangthai-file-current") ?? [])][0]?.toString();
+	assert.equal(active(), "A.b");
+	await page.user.keyboard("{Enter}");
+	assert.equal(active(), "a.b");
+	await page.user.keyboard("{Shift>}{Enter}{/Shift}");
+	assert.equal(active(), "A.b");
+	await page.user.clear(field);
+	await page.user.type(field, "x");
+	await page.user.keyboard("{Shift>}{Enter}{/Shift}");
+	assert.ok(page.screen.getByText("801 / 801"));
+	const preview = [...(highlights.get("quangthai-file-hit") ?? [])];
+	assert.equal(preview.length, 500);
+	assert.equal(preview.at(-1)?.endOffset, 800);
+	await page.user.keyboard("{Escape}");
+	assert.equal(document.activeElement, button);
+	assert.equal(highlights.has("quangthai-file-hit"), false);
+	assert.equal(highlights.has("quangthai-file-current"), false);
+	assert.equal(code?.innerHTML, before);
+	assert.deepEqual(page.errors, []);
+});
+
+it("jumps to the last table page, rejects an invalid page and filters across pages", async () => {
+	const table = [["id"], ...Array.from({ length: 1201 }, (_, i) => [String(i + 1)])];
+	page.render(<TableGrid name="large.csv" table={table} />);
+	const field = await page.screen.findByRole("textbox", { name: "Page number" });
+	await page.user.click(field);
+	await page.user.keyboard("13{Enter}");
+	assert.equal(document.querySelector("tbody")?.textContent, "1201");
+	await page.user.clear(field);
+	await page.user.keyboard("999{Enter}");
+	assert.equal(document.querySelector("tbody")?.textContent, "1201");
+	await page.user.type(page.screen.getByPlaceholderText("Filter rows"), "1111");
+	assert.equal(document.querySelector("tbody")?.textContent, "1111");
+	assert.equal(page.screen.queryByRole("textbox", { name: "Page number" }), null);
 	assert.deepEqual(page.errors, []);
 });

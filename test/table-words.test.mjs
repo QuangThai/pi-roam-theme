@@ -52,3 +52,22 @@ test("filter and stable numeric sort cover all pages without changing the source
 		[""],
 	]);
 });
+
+test("decimal commas sort by value, even after filtering out the evidence for the separator", () => {
+	const data = [
+		["A", "10,2"],
+		["A", "9,75"],
+		["B", "1.200,50"],
+		["B", "2,123"],
+		["B", "5"],
+	];
+	const sort = { column: 1, descending: false };
+	assert.deepEqual(
+		matchingRows(data, "", sort).map((row) => row[1]),
+		["2,123", "5", "9,75", "10,2", "1.200,50"],
+	);
+	assert.deepEqual(
+		matchingRows(data.slice(0, 2).concat(data.slice(3)), "B", sort).map((row) => row[1]),
+		["2,123", "5"],
+	);
+});

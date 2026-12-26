@@ -1,0 +1,250 @@
+// Only index an open search. Ranges cross syntax tokens without changing the source or the selection.
+import { IconButton } from "@earendil-works/elanor-react";
+import { CloseIcon, KeyboardArrowDownIcon, SearchIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { messages } from "../messages.ts";
+import { Tip } from "../page/tip.tsx";
+import styles from "./file-menu.module.css";
+
+const MATCH = "quangthai-file-hit";
+const CURRENT = "quangthai-file-current";
+
+export function FileFind({ body }: { body: HTMLElement }) {
+	const { t } = useMessages(messages);
+	const [open, setOpen] = useState(false);
+	const input = useRef<HTMLInputElement>(null);
+	const trigger = useRef<HTMLButtonElement>(null);
+	const sheet = body.parentElement;
+	useEffect(() => {
+		if (!sheet || typeof Highlight === "undefined" || !("highlights" in CSS)) return;
+		// Give pointer readers the same local shortcut as keyboard readers. Leave text selection intact.
+		const activate = (event: MouseEvent) => {
+			if (
+				event.target instanceof Element &&
+				event.target.closest("[data-files-text]") &&
+				document.getSelection()?.isCollapsed
+			)
+				body.focus({ preventScroll: true });
+		};
+		const prior = body.getAttribute("tabindex");
+		if (prior === null) body.tabIndex = 0;
+		body.addEventListener("click", activate);
+		const handle = (event: KeyboardEvent) => {
+			if (
+				event.defaultPrevented ||
+				event.isComposing ||
+				event.altKey ||
+				event.shiftKey ||
+				!(event.ctrlKey || event.metaKey) ||
+				event.key.toLowerCase() !== "f"
+			)
+				return;
+			event.preventDefault();
+			setOpen(true);
+			input.current?.select();
+		};
+		sheet.addEventListener("keydown", handle);
+		return () => {
+			sheet.removeEventListener("keydown", handle);
+			body.removeEventListener("click", activate);
+			if (prior === null) body.removeAttribute("tabindex");
+		};
+	}, [sheet, body]);
+	if (!sheet || typeof Highlight === "undefined" || !("highlights" in CSS)) return null;
+	const close = () => {
+		setOpen(false);
+		trigger.current?.focus({ preventScroll: true });
+	};
+	return (
+		<>
+			<Tip says={t("findInFile")}>
+				<IconButton
+					ref={trigger}
+					aria-label={t("findInFile")}
+					aria-expanded={open}
+					density="compact"
+					hierarchy="tertiary"
+					onClick={() => (open ? close() : setOpen(true))}
+				>
+					<SearchIcon />
+				</IconButton>
+			</Tip>
+			{open && createPortal(<Search body={body} input={input} close={close} />, sheet)}
+		</>
+	);
+}
+
+function Search({
+	body,
+	input,
+	close,
+}: {
+	body: HTMLElement;
+	input: React.RefObject<HTMLInputElement | null>;
+	close: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const [query, setQuery] = useState("");
+	const [index, move] = useState(0);
+	const [hits, replace] = useState(empty);
+	const current = hits.length ? index % hits.length : 0;
+	const step = (by: number) => {
+		if (hits.length) move((current + by + hits.length) % hits.length);
+	};
+	useLayoutEffect(() => input.current?.focus(), [input]);
+	useLayoutEffect(() => {
+		const text = body.querySelector<HTMLElement>(":scope > :not([hidden]) [data-files-text]");
+		if (!query || !text) {
+			replace(empty);
+			return;
+		}
+		const update = () => replace(ranges(text, query));
+		update();
+		const observer = new MutationObserver(update);
+		observer.observe(text, { childList: true, subtree: true, characterData: true });
+		return () => observer.disconnect();
+	}, [body, query]);
+	// Advance in blocks so stepping to the next result rarely redraws the other marks.
+	const from = Math.max(0, Math.min(hits.length - 500, Math.floor(current / 100) * 100 - 200));
+	useLayoutEffect(() => {
+		const preview: Range[] = [];
+		for (let i = from; i < Math.min(hits.length, from + 500); i++) {
+			const range = hits.at(i);
+			if (range) preview.push(range);
+		}
+		return paint(MATCH, preview);
+	}, [from, hits]);
+	useLayoutEffect(() => {
+		const range = hits.at(current);
+		if (!range) return;
+		const clear = paint(CURRENT, [range]);
+		const text = body.querySelector<HTMLElement>(":scope > :not([hidden]) [data-files-text]");
+		if (text && range.getBoundingClientRect) {
+			const match = range.getBoundingClientRect();
+			const view = body.getBoundingClientRect();
+			const line = text.getBoundingClientRect();
+			if (match.top < view.top || match.bottom > view.bottom)
+				body.scrollTop += match.top - view.top - view.height / 2;
+			if (match.left < line.left || match.right > line.right)
+				text.scrollLeft += match.left - line.left - line.width / 3;
+		}
+		return clear;
+	}, [body, current, hits]);
+	return (
+		// biome-ignore lint/a11y/useSemanticElements: Pi’s test DOM does not recognize the search element.
+		<div
+			role="search"
+			className={styles.find}
+			aria-label={t("findInFile")}
+			onKeyDown={(event) => {
+				if (event.nativeEvent.isComposing) return;
+				if (event.key === "Escape" || event.key === "Enter" || event.key === "F3") {
+					if (event.key === "Enter" && event.target !== input.current) return;
+					event.preventDefault();
+					event.stopPropagation();
+					if (event.key === "Escape") close();
+					else step(event.shiftKey ? -1 : 1);
+				}
+			}}
+		>
+			<input
+				ref={input}
+				className={styles.filter}
+				aria-label={t("findInFile")}
+				placeholder={t("findInFile")}
+				value={query}
+				onChange={(event) => {
+					move(0);
+					setQuery(event.currentTarget.value);
+				}}
+			/>
+			<output className={styles.count}>
+				{query ? (hits.length ? `${current + 1} / ${hits.length}` : t("noFiles")) : ""}
+			</output>
+			<div className={styles.buttons}>
+				<IconButton
+					density="compact"
+					hierarchy="tertiary"
+					aria-label={t("prevHit")}
+					disabled={!hits.length}
+					onClick={() => step(-1)}
+				>
+					<span className={styles.up}>
+						<KeyboardArrowDownIcon />
+					</span>
+				</IconButton>
+				<IconButton
+					density="compact"
+					hierarchy="tertiary"
+					aria-label={t("nextHit")}
+					disabled={!hits.length}
+					onClick={() => step(1)}
+				>
+					<KeyboardArrowDownIcon />
+				</IconButton>
+				<IconButton density="compact" hierarchy="tertiary" aria-label={t("closeFind")} onClick={close}>
+					<CloseIcon />
+				</IconButton>
+			</div>
+		</div>
+	);
+}
+
+function paint(key: string, hits: readonly Range[]) {
+	if (!hits.length) return;
+	const highlight = CSS.highlights.get(key) ?? new Highlight();
+	if (key === CURRENT) highlight.priority = 1;
+	for (const hit of hits) highlight.add(hit);
+	CSS.highlights.set(key, highlight);
+	return () => {
+		for (const hit of hits) highlight.delete(hit);
+		if (!highlight.size) CSS.highlights.delete(key);
+	};
+}
+
+const empty: { length: number; at: (index: number) => Range | undefined } = {
+	length: 0,
+
+	at: () => undefined,
+};
+
+// A single character may occur hundreds of thousands of times. Store offsets, not
+// live DOM ranges, and keep navigation available beyond the first 500 highlights.
+function ranges(text: HTMLElement, query: string) {
+	const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+	const matches: number[] = [];
+	for (const match of text.textContent.matchAll(pattern)) matches.push(match.index);
+	if (!matches.length) return empty;
+	const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+	const nodes: { node: Node; start: number }[] = [];
+	let start = 0;
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const size = node.nodeValue?.length ?? 0;
+		if (size) nodes.push({ node, start });
+		start += size;
+	}
+	const point = (offset: number) => {
+		let lo = 0,
+			hi = nodes.length;
+		while (lo + 1 < hi) {
+			const mid = Math.floor((lo + hi) / 2);
+			if ((nodes[mid]?.start ?? Infinity) <= offset) lo = mid;
+			else hi = mid;
+		}
+		return nodes[lo];
+	};
+	const at = (index: number) => {
+		const offset = matches[index];
+		if (offset === undefined) return;
+		const end = offset + query.length;
+		const first = point(offset),
+			last = point(end - 1);
+		if (!first || !last) return;
+		const range = document.createRange();
+		range.setStart(first.node, offset - first.start);
+		range.setEnd(last.node, end - last.start);
+		return range;
+	};
+	return { length: matches.length, at };
+}

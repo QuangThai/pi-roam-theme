@@ -41,14 +41,15 @@ function TableOfFile({ file, onStatus }: FileViewerProps) {
 	const text = read?.file === file ? read.text : undefined;
 	const table = useMemo(() => (text === undefined ? undefined : tableOf(text)), [text]);
 	if (table === undefined) return null;
-	return <Grid key={file.name} name={file.name} table={table} />;
+	return <TableGrid key={file.name} name={file.name} table={table} />;
 }
 
-function Grid({ name, table }: { name: string; table: Table }) {
+export function TableGrid({ name, table }: { name: string; table: Table }) {
 	const { t } = useMessages(messages);
 	const [query, filter] = useState("");
 	const [sort, order] = useState<Sort>();
 	const [page, turn] = useState(0);
+	const [draft, setDraft] = useState<string>();
 	const box = useRef<HTMLDivElement>(null);
 	const head = table[0] ?? [];
 	const rows = useMemo(() => table.slice(1), [table]);
@@ -132,9 +133,32 @@ function Grid({ name, table }: { name: string; table: Table }) {
 						<button type="button" aria-label={t("previousPage")} disabled={!at} onClick={() => go(at - 1)}>
 							‹
 						</button>
-						<span>
-							{at + 1} / {pages}
-						</span>
+						<input
+							className={styles.page}
+							aria-label={t("pageNumber")}
+							inputMode="numeric"
+							value={draft ?? String(at + 1)}
+							onChange={(event) => setDraft(event.currentTarget.value)}
+							onFocus={(event) => event.currentTarget.select()}
+							onKeyDown={(event) => {
+								if (event.nativeEvent.isComposing) return;
+								if (event.key === "Escape" || event.key === "Enter") {
+									event.preventDefault();
+									event.stopPropagation();
+									const field = event.currentTarget;
+									const number = Number(field.value);
+									const next =
+										event.key === "Enter" && Number.isSafeInteger(number) && number >= 1 && number <= pages
+											? number
+											: at + 1;
+									setDraft(undefined);
+									if (next !== at + 1) go(next - 1);
+									requestAnimationFrame(() => field.select());
+								}
+							}}
+							onBlur={() => setDraft(undefined)}
+						/>
+						<span>/ {pages}</span>
 						<button
 							type="button"
 							aria-label={t("nextPage")}
