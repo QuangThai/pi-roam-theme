@@ -92,6 +92,8 @@ Inkwell targets Pi Roam 1.11.0.
 
 ### Fixed
 
+- On phones, composer suggestions show command and skill descriptions below their names. Long names no longer
+  push the list sideways, and folder controls keep their space.
 - Long subagent names, model labels and failure details wrap in the list. The Slack thread filter announces
   empty results and leaves archived subagents separate.
 - CSV and TSV tables preserve the reading position across tab switches and temporary filters.
