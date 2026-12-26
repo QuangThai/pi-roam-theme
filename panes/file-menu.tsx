@@ -70,7 +70,17 @@ export function FileMenu() {
 	const trigger = useRef<HTMLSpanElement>(null);
 	const [file, setFile] = useState<Listed>();
 	const pressed = useEffectEvent((event: MouseEvent | KeyboardEvent) => {
-		if (event instanceof KeyboardEvent && !["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+		if (
+			event instanceof KeyboardEvent &&
+			(event.defaultPrevented ||
+				event.isComposing ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey ||
+				!["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key))
+		)
+			return;
 		const more =
 			event.target instanceof Element ? event.target.closest<HTMLElement>("[data-files-folder-menu]") : null;
 		const context = event.type === "contextmenu";

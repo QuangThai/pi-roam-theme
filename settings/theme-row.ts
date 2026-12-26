@@ -22,6 +22,15 @@ export function ThemeRow() {
 			if (event.type === "click") openModalRoute(MeModalRoute, meRoute.format({ kind: "section", name: THEMES }));
 		};
 		const key = (event: KeyboardEvent) => {
+			if (
+				event.isComposing ||
+				event.defaultPrevented ||
+				event.ctrlKey ||
+				event.metaKey ||
+				event.altKey ||
+				event.shiftKey
+			)
+				return;
 			if (ARROWS.includes(event.key) && on(event.target)) event.stopImmediatePropagation();
 		};
 		// It opens no menu any more: not said to one who hears the page.

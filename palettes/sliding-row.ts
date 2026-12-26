@@ -100,7 +100,7 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 		return false;
 	};
 	const wheel = (event: WheelEvent) => {
-		if (event.ctrlKey || passing(event)) return;
+		if (event.ctrlKey || event.metaKey || passing(event)) return;
 		reading = true;
 		if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
 			stop();

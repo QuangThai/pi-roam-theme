@@ -1,17 +1,33 @@
 // Only index an open search. Ranges cross syntax tokens without changing the source or the selection.
 import { IconButton } from "@earendil-works/elanor-react";
-import { CloseIcon, KeyboardArrowDownIcon, SearchIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	CloseIcon,
+	type Command,
+	KeyboardArrowDownIcon,
+	SearchIcon,
+	useCommandKeys,
+	useKeyMatch,
+	useMessages,
+} from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { Tip } from "../page/tip.tsx";
+import { themePlugin } from "../plugin.ts";
 import styles from "./file-menu.module.css";
-
+export const FindInFile: Command = {
+	id: themePlugin.id("find-in-file"),
+	title: messages.message("findInFile"),
+	icon: SearchIcon,
+	keys: ["mod+f"],
+};
 const MATCH = "quangthai-file-hit";
 const CURRENT = "quangthai-file-current";
 
 export function FileFind({ body }: { body: HTMLElement }) {
 	const { t } = useMessages(messages);
+	const matches = useKeyMatch(FindInFile);
+	const shortcut = useCommandKeys(FindInFile);
 	const [open, setOpen] = useState(false);
 	const input = useRef<HTMLInputElement>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
@@ -31,15 +47,7 @@ export function FileFind({ body }: { body: HTMLElement }) {
 		if (prior === null) body.tabIndex = 0;
 		body.addEventListener("click", activate);
 		const handle = (event: KeyboardEvent) => {
-			if (
-				event.defaultPrevented ||
-				event.isComposing ||
-				event.altKey ||
-				event.shiftKey ||
-				!(event.ctrlKey || event.metaKey) ||
-				event.key.toLowerCase() !== "f"
-			)
-				return;
+			if (event.defaultPrevented || event.isComposing || !matches(event)) return;
 			event.preventDefault();
 			setOpen(true);
 			input.current?.select();
@@ -50,7 +58,7 @@ export function FileFind({ body }: { body: HTMLElement }) {
 			body.removeEventListener("click", activate);
 			if (prior === null) body.removeAttribute("tabindex");
 		};
-	}, [sheet, body]);
+	}, [sheet, body, matches]);
 	if (!sheet || typeof Highlight === "undefined" || !("highlights" in CSS)) return null;
 	const close = () => {
 		setOpen(false);
@@ -58,7 +66,7 @@ export function FileFind({ body }: { body: HTMLElement }) {
 	};
 	return (
 		<>
-			<Tip says={t("findInFile")}>
+			<Tip says={shortcut ? `${t("findInFile")} (${shortcut})` : t("findInFile")}>
 				<IconButton
 					ref={trigger}
 					aria-label={t("findInFile")}
@@ -138,7 +146,14 @@ function Search({
 			className={styles.find}
 			aria-label={t("findInFile")}
 			onKeyDown={(event) => {
-				if (event.nativeEvent.isComposing) return;
+				if (
+					event.defaultPrevented ||
+					event.nativeEvent.isComposing ||
+					event.ctrlKey ||
+					event.metaKey ||
+					event.altKey
+				)
+					return;
 				if (event.key === "Escape" || event.key === "Enter" || event.key === "F3") {
 					if (event.key === "Enter" && event.target !== input.current) return;
 					event.preventDefault();

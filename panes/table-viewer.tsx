@@ -141,7 +141,14 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 							onChange={(event) => setDraft(event.currentTarget.value)}
 							onFocus={(event) => event.currentTarget.select()}
 							onKeyDown={(event) => {
-								if (event.nativeEvent.isComposing) return;
+								if (
+									event.defaultPrevented ||
+									event.nativeEvent.isComposing ||
+									event.ctrlKey ||
+									event.metaKey ||
+									event.altKey
+								)
+									return;
 								if (event.key === "Escape" || event.key === "Enter") {
 									event.preventDefault();
 									event.stopPropagation();

@@ -2,7 +2,8 @@
 // that follows them.
 
 import type { Context } from "@earendil-works/pi-roam/v1";
-import { useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useCommandKeys, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { messages as chromeMessages } from "@earendil-works/pi-roam/v1/web/chrome";
 import {
 	PreferenceChoice,
 	type PreferenceControlProps,
@@ -37,9 +38,24 @@ export function CodeFontPicker(named: PreferenceControlProps) {
 	);
 }
 
+// Reference the host commands by id without redeclaring their defaults.
+const bigger = { id: "pi.chrome.text-bigger", title: chromeMessages.message("textBigger") };
+const smaller = { id: "pi.chrome.text-smaller", title: chromeMessages.message("textSmaller") };
 export function TextSizePicker(named: PreferenceControlProps) {
+	const up = useCommandKeys(bigger);
+	const down = useCommandKeys(smaller);
+	const { t } = useMessages(chromeMessages);
+	const touch = globalThis.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+	const description = touch
+		? named.description
+		: [named.description, up && `${t("textBigger")} (${up})`, down && `${t("textSmaller")} (${down})`]
+				.filter(Boolean)
+				.join(" · ");
+
 	const [size, set] = usePreference(TextSize);
-	return <SizeChoice name={TextSize.name} named={named} set={set} size={size} sizes={TEXT_SIZES} />;
+	return (
+		<SizeChoice name={TextSize.name} named={{ ...named, description }} set={set} size={size} sizes={TEXT_SIZES} />
+	);
 }
 
 export function CodeSizePicker(named: PreferenceControlProps) {
@@ -104,7 +120,7 @@ export function CodeTypeHold() {
 }
 
 /**
- * Scales the page's root text by `scale`, over the step Pi's own Bigger and Smaller text (Ctrl + and Ctrl −) left on the
+ * Scales the page's root text by `scale`, over the step Pi's own Bigger and Smaller text (the active bindings) left on the
  * root element: both count. A sheet of its own, so what Pi wrote stays as Pi reads it, and a constructed one, because the
  * page's security policy refuses a <style> element.
  */

@@ -6,7 +6,7 @@
 // biome-ignore assist/source/organizeImports: the order of these imports is the order of the built stylesheet.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { Components, componentOf, MoveDialog, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { command, Components, componentOf, MoveDialog, pageHold } from "@earendil-works/pi-roam/v1/web";
 import {
 	CodingRailRows,
 	CodingRailSections,
@@ -78,6 +78,7 @@ import { ThemeRow, THEMES } from "./settings/theme-row.ts";
 import { BarWidth } from "./settings/bar-width.ts";
 import { FileFilter } from "./panes/file-filter.tsx";
 import { FileMenu } from "./panes/file-menu.tsx";
+import { FindInFile } from "./panes/file-find.tsx";
 import { FileWrap } from "./panes/file-wrap.tsx";
 import { kindOfFile } from "./panes/file-kind.ts";
 import { ListKeys } from "./panes/list-keys.ts";
@@ -102,9 +103,6 @@ import "./styles/requests.css";
 import "./styles/phone.css";
 import "./styles/tablet.css";
 import "./styles/print.css";
-
-/** Whether fingers are all this device has: a phone or a tablet, with no Ctrl to press. */
-const touched = globalThis.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true;
 
 /** What stands unseen in a composer, for what it knows; one part, as a phone shows two before the rest go into More. */
 const InComposer = (props: ComposerButtonProps) => (
@@ -224,7 +222,7 @@ export default defineFacet((_host, self) => {
 		preference: TextSize,
 		title: messages.message("textSize"),
 		group: messages.message("codeGroup"),
-		description: messages.message(touched ? "textSizeHintTouch" : "textSizeHint"),
+		description: messages.message("textSizeHint"),
 		component: TextSizePicker,
 	});
 	preferenceView(self, {
@@ -249,6 +247,7 @@ export default defineFacet((_host, self) => {
 	});
 	pageHold(self, TerminalColors);
 	pageHold(self, ListKeys);
+	command(self, FindInFile);
 	pageHold(self, FileWrap);
 	pageHold(self, FileMenu);
 	pageHold(self, FileFilter);

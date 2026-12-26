@@ -63,7 +63,8 @@ function scrollTabs(bar: HTMLElement, list: Element) {
 		bar.toggleAttribute("data-quangthai-after", right);
 	};
 	const wheel = (event: WheelEvent) => {
-		if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY || event.defaultPrevented) return;
+		if (event.ctrlKey || event.metaKey || event.shiftKey || event.deltaX || !event.deltaY || event.defaultPrevented)
+			return;
 		const before = bar.scrollLeft;
 		bar.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bar.clientWidth : 1);
 		if (bar.scrollLeft !== before) event.preventDefault();

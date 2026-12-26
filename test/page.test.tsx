@@ -18,6 +18,7 @@ import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { TableGrid } from "../panes/table-viewer.tsx";
+import { TextSizePicker } from "../settings/code-type-settings.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
@@ -678,3 +679,60 @@ it("jumps to the last table page, rejects an invalid page and filters across pag
 	assert.equal(page.screen.queryByRole("textbox", { name: "Page number" }), null);
 	assert.deepEqual(page.errors, []);
 });
+
+for (const platform of ["MacIntel", "Win32", "Linux x86_64"]) {
+	it(`uses Pi's mod for file search on ${platform} and leaves other combinations alone`, async () => {
+		const descriptor = Object.getOwnPropertyDescriptor(navigator, "platform");
+		Object.defineProperty(navigator, "platform", { configurable: true, value: platform });
+		try {
+			page.render(
+				<>
+					{" "}
+					<TextSizePicker label="Text size" description="Size" />
+					<div data-files-file="/a.js">
+						<div data-files-shown="pi.files.text" data-files-status="shown">
+							<div>
+								<div data-files-numbered="">
+									<pre data-files-text="">hello</pre>
+								</div>
+							</div>
+						</div>
+						<div data-files-foot="">
+							<button data-files-download="" type="button">
+								Download
+							</button>
+						</div>
+					</div>
+				</>,
+			);
+			const button = await page.screen.findByRole("button", { name: "Find in file" });
+			const apple = platform === "MacIntel";
+			const hint = page.screen.getByText(/Bigger text/).textContent ?? "";
+			assert.ok(hint.includes(apple ? "⌘" : "Ctrl+"), hint);
+			assert.ok(hint.includes("Smaller text"), hint);
+			const press = (ctrlKey: boolean, metaKey: boolean, extra: KeyboardEventInit = {}) =>
+				button.dispatchEvent(
+					new KeyboardEvent("keydown", {
+						key: "f",
+						code: "KeyF",
+						ctrlKey,
+						metaKey,
+						bubbles: true,
+						cancelable: true,
+						...extra,
+					}),
+				);
+			assert.ok(press(apple, !apple));
+			assert.ok(press(true, true));
+			assert.ok(press(!apple, apple, { shiftKey: true }));
+			assert.ok(press(!apple, apple, { isComposing: true }));
+			assert.equal(page.screen.queryByPlaceholderText("Find in file"), null);
+			assert.equal(press(!apple, apple), false);
+			await page.screen.findByPlaceholderText("Find in file");
+			assert.deepEqual(page.errors, []);
+		} finally {
+			if (descriptor) Object.defineProperty(navigator, "platform", descriptor);
+			else Reflect.deleteProperty(navigator, "platform");
+		}
+	});
+}
