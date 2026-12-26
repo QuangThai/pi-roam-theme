@@ -223,6 +223,38 @@ h3:not(
 	color: var(--th-text);
 }
 
+/* Let the terminal action move below the details before Pi's end column clips it. */
+[data-terminals-machine] [data-terminals-kept] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+
+	& > :first-child {
+		flex: 1 1 13rem;
+		overflow: visible;
+		overflow-wrap: anywhere;
+	}
+
+	& > span:has(> [data-terminals-kept-kill]) {
+		flex: none;
+		margin-inline-start: auto;
+		overflow: visible;
+	}
+
+	& [data-terminals-kept-kill] {
+		min-inline-size: 2.75rem;
+	}
+
+	& :is([data-terminals-kept-session], [data-terminals-kept-kill]):focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: 2px;
+	}
+}
+
+[data-terminals-kept-confirm] {
+	overflow-wrap: anywhere;
+}
+
 /* What the vault holds: a table that is a card, its words and arrows on the lines of the card over it. */
 div:has(> [data-secrets-inventory]) {
 	margin-inline: var(--th-card-inset, 0.375rem);
@@ -319,7 +351,7 @@ div:has(> [data-secrets-inventory]) {
 	}
 
 	&:has(> :focus-visible) {
-		outline: 2px solid var(--semantic-color-focus-halo);
+		outline: 2px solid var(--semantic-color-focus-ring);
 		outline-offset: -2px;
 	}
 
@@ -597,6 +629,74 @@ div:has(> [data-secrets-inventory]) {
 			& span:has(> [data-providers-name]) {
 				justify-content: flex-start;
 			}
+		}
+	}
+}
+
+/* Keep the switch reachable while its label grows with the text size. */
+[data-skills-note] + ul label > span:first-child,
+label:has(> [data-chrome-plugins-automatic]) > span:first-child {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+[data-chrome-plugins] {
+	container: quangthai-plugins / inline-size;
+}
+
+@container quangthai-plugins (width < 21rem) {
+	[data-chrome-plugins] :is([data-chrome-plugins-check], [data-chrome-plugins-last-apply]) {
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 0.25rem;
+
+		& > :first-child {
+			grid-row: 1 / 3;
+		}
+		& > span:last-child {
+			grid-column: 2;
+			justify-content: space-between;
+		}
+		& span {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+		& button {
+			min-block-size: 2.5rem;
+		}
+	}
+}
+
+@container quangthai-plugins (width < 25rem) {
+	[data-chrome-plugins-list] [data-chrome-plugin][data-narrow] > span:nth-child(2),
+	[data-chrome-plugins-list] [data-chrome-plugin][data-narrow] > span:nth-child(2) > span {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	/* The link owns both lines. The switch remains a separate focus stop. */
+	[data-chrome-plugins-list] > li > a[data-aside][data-narrow] {
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 0.375rem;
+		padding-inline-end: 0.875rem;
+		padding-block: 0.75rem;
+
+		& > span:nth-child(2) {
+			display: contents;
+		}
+		& > span:nth-child(2) > span:first-child {
+			padding-inline-end: 4rem;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			font-weight: 500;
+		}
+		& > span:nth-child(2) > span + span {
+			grid-column: 1 / -1;
+			overflow-wrap: anywhere;
+		}
+		& > span:last-child,
+		& + span {
+			inset-block: 0 auto;
+			block-size: 2.25rem;
 		}
 	}
 }
