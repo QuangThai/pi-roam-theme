@@ -4,6 +4,55 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
 import { EndedTerminals } from "../panes/ended-terminals.tsx";
+import { TerminalColors } from "../terminal/terminal-colors.ts";
+
+it("keeps repeated terminal ink local to the batch and preserves lines, fills and original styles", async (t) => {
+	const page = await pageStandIns({}, context);
+	t.after(() => page.close(context));
+	page.render(
+		<>
+			<TerminalColors />
+			<section data-terminal="">
+				<pre data-testid="output" />
+			</section>
+		</>,
+	);
+	const output = await page.screen.findByTestId("output");
+	output.style.setProperty("--term-bg", "#101010");
+	output.style.setProperty("--term-fg", "#eeeeee");
+	const add = (text: string, fill = "") => {
+		const span = document.createElement("span");
+		span.textContent = text;
+		span.style.color = "#202020";
+		span.style.background = fill;
+		output.append(span);
+		return span;
+	};
+	const first = add("first");
+	const original = first.style.color;
+	const second = add("second");
+	const line = add("─");
+	const hidden = add("hidden", "#202020");
+	await waitFor(() => assert.notEqual(first.style.color, original));
+	assert.equal(second.style.color, first.style.color);
+	assert.equal(line.style.color, original);
+	assert.equal(hidden.style.color, original);
+	output.style.setProperty("--term-bg", "#ffffff");
+	const light = add("next");
+	await Promise.resolve();
+	assert.equal(light.style.color, original);
+	page.render(
+		<>
+			{null}
+			<section data-terminal="">
+				<pre data-testid="output" />
+			</section>
+		</>,
+	);
+	await waitFor(() => assert.equal(first.style.color, original));
+	assert.equal(second.style.color, original);
+	assert.deepEqual(page.errors, []);
+});
 
 it("keeps narrow terminal controls through badge updates and recounts rows, actions and ended sessions", async (t) => {
 	const page = await pageStandIns({ viewport: { width: 320, height: 720, phone: true } }, context);

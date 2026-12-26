@@ -9,7 +9,12 @@ import { css, parse, type Rgb, readable, themed } from "./terminal-palette.ts";
 /** Prompts' arrows and drawn lines: they join the fill beside them, so they keep its colour. */
 const DRAWN = /^[\u2500-\u259f\ue0a0-\ue0d7]$/;
 
-type Screen = { readonly text: Rgb; readonly ground: Rgb };
+type Screen = { readonly text: Rgb; readonly ground: Rgb; readonly foregrounds: Map<string, string> };
+
+function sameColor(one: Rgb | undefined, other: Rgb | undefined): boolean {
+	if (!one || !other) return one === other;
+	return one[0] === other[0] && one[1] === other[1] && one[2] === other[2];
+}
 
 /** Held on every page for as long as it is open: terminals show in sessions and beside other things. */
 export function TerminalColors() {
@@ -23,19 +28,26 @@ export function TerminalColors() {
 				const { color, background } = style;
 				if (color === "" && background === "") continue;
 				before.set(piece, [color, background]);
+				// Plain text often repeats the same ANSI colours across many rows.
+				// A screen lasts only for this batch. Drawn lines keep their own contrast.
+				const drawn = DRAWN.test(piece.textContent);
+				const plain = background === "" && !drawn;
+				const known = plain ? screen.foregrounds.get(color) : undefined;
+				if (known !== undefined) {
+					style.color = known;
+					continue;
+				}
 				// As the program gave them: the theme's black is its text's colour on light, which hides nothing on purpose.
-				const hidden =
-					String(colorOf(color, screen, screen.text)) === String(colorOf(background, screen, screen.ground));
+				const hidden = sameColor(colorOf(color, screen, screen.text), colorOf(background, screen, screen.ground));
 				if (background !== "") style.background = themed(background, screen.ground);
-				if (color === "") {
-					if (background === "" || DRAWN.test(piece.textContent)) continue;
-				} else style.color = themed(color, screen.ground);
-				if (hidden || DRAWN.test(piece.textContent)) continue;
+				if (color !== "") style.color = themed(color, screen.ground);
+				if (hidden || drawn) continue;
 				const ink = colorOf(style.color, screen, screen.text);
 				const ground = colorOf(style.background, screen, screen.ground);
 				if (ink === undefined || ground === undefined) continue;
 				const read = readable(ink, ground);
 				if (read !== ink) style.color = css(read);
+				if (plain && screen.foregrounds.size < 16) screen.foregrounds.set(color, style.color);
 			}
 		};
 		const watch = new MutationObserver((records) => {
@@ -79,7 +91,7 @@ function screenOf(terminal: Element): Screen | undefined {
 	const screen = terminal.querySelector<HTMLElement>('[style*="--term-bg"]');
 	const text = parse(screen?.style.getPropertyValue("--term-fg") ?? "");
 	const ground = parse(screen?.style.getPropertyValue("--term-bg") ?? "");
-	return text === undefined || ground === undefined ? undefined : { text, ground };
+	return text === undefined || ground === undefined ? undefined : { text, ground, foregrounds: new Map() };
 }
 
 /** An inline colour as channels: `own` where the piece has none, the terminal's own by its name. */
