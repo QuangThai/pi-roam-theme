@@ -28,7 +28,9 @@ type Block = {
 };
 
 /** The blocks a person wrapped, by name: a row scrolled away and back is drawn anew. */
-const wrapped = new Map<string | undefined, Set<number>>();
+const wrapped = new Map<string, Set<number>>();
+// A snippet without a stable row key can only be identified by its own node.
+const localWrap = new WeakSet<Element>();
 
 export function CodeBlocks() {
 	const [blocks, setBlocks] = useState<readonly Block[]>([]);
@@ -39,17 +41,22 @@ export function CodeBlocks() {
 			// Index each remounted row at most once, including snippets without Copy.
 			const rows = wrapped.size ? new Map<Element, Set<Element>>() : undefined;
 			for (const element of document.querySelectorAll(BLOCK)) {
-				const block = places.get(element) ?? blockAt(element, rows);
+				const prior = places.get(element);
+				const block = prior && element.contains(prior.place) ? prior : blockAt(element, rows);
 				if (block !== undefined) found.push(block);
 			}
-			const same = found.length === places.size && found.every((block) => places.has(block.element));
+			const same = found.length === places.size && found.every((block) => places.get(block.element) === block);
 			if (same) return;
+			for (const block of places.values()) {
+				if (!block.element.isConnected || !block.element.contains(block.place)) block.place.remove();
+			}
 			places.clear();
 			for (const block of found) places.set(block.element, block);
 			setBlocks(found);
 		};
 		read();
-		const stop = watchFor("[data-code-snippet]", read);
+		// Copy may mount after the snippet or arrive in a replacement header.
+		const stop = watchFor("[data-code-snippet], [data-code-snippet] > span > [data-copy-state]", read);
 		return () => {
 			stop();
 			for (const { place } of places.values()) place.remove();
@@ -65,7 +72,7 @@ function blockAt(element: Element, rows?: Map<Element, Set<Element>>): Block | u
 	if (copy === null) return undefined;
 	const place = document.createElement("span");
 	copy.before(place);
-	const initial = rows !== undefined && isWrapped(element, rows);
+	const initial = localWrap.has(element) || (rows !== undefined && isWrapped(element, rows));
 	return { element, place, key: String(++last), initial };
 }
 
@@ -102,7 +109,12 @@ const Wrap = memo(function Wrap({ block: { element, initial } }: { readonly bloc
 function remember(element: Element, on: boolean) {
 	const row = element.closest<HTMLElement>("[data-row-key]");
 	const key = row?.dataset.rowKey;
-	const index = row ? [...row.querySelectorAll(BLOCK)].indexOf(element) : -1;
+	if (!row || !key) {
+		if (on) localWrap.add(element);
+		else localWrap.delete(element);
+		return;
+	}
+	const index = [...row.querySelectorAll(BLOCK)].indexOf(element);
 	const positions = wrapped.get(key) ?? new Set<number>();
 	if (on) positions.add(index);
 	else positions.delete(index);
@@ -112,9 +124,9 @@ function remember(element: Element, on: boolean) {
 
 function isWrapped(element: Element, rows: Map<Element, Set<Element>>): boolean {
 	const row = element.closest<HTMLElement>("[data-row-key]");
-	const positions = wrapped.get(row?.dataset.rowKey);
+	if (!row?.dataset.rowKey) return false;
+	const positions = wrapped.get(row.dataset.rowKey);
 	if (!positions) return false;
-	if (!row) return positions.has(-1);
 	let selected = rows.get(row);
 	if (!selected) {
 		selected = new Set();

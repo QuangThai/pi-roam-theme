@@ -6,6 +6,7 @@
 import { useLayoutEffect } from "react";
 import { watchFor } from "../page/watch.ts";
 
+const FOOT = "[data-coding-rail-foot]";
 const ARCHIVE = "[data-coding-level] > [data-coding-archive]";
 /** The list fades out over its last lines. */
 const GAP = 24;
@@ -27,17 +28,22 @@ function keepInSight(archive: HTMLElement, grown: number): void {
 export function ArchiveFoot() {
 	useLayoutEffect(() => {
 		const boxes = new Map<HTMLElement, HTMLElement>();
+		const feet = new Map<HTMLElement, Element>();
 		const measure = () => {
 			for (const [archive, box] of boxes) {
 				const around = archive.offsetParent;
 				// Not drawn: a drawer that is shut.
 				if (around === null) continue;
-				const foot = box.querySelector("[data-coding-rail-foot]");
-				const end = foot === null ? 0 : around.getBoundingClientRect().bottom - foot.getBoundingClientRect().top;
+				const foot = feet.get(archive);
+				const end = foot?.getClientRects().length
+					? Math.max(0, around.getBoundingClientRect().bottom - foot.getBoundingClientRect().top)
+					: 0;
 				const before = Number.parseFloat(box.style.getPropertyValue(TALL)) || 0;
-				box.style.setProperty(TALL, `${archive.offsetHeight}px`);
-				if (before > 0) keepInSight(archive, archive.offsetHeight - before);
-				box.style.setProperty(END, `${end}px`);
+				const previousEnd = Number.parseFloat(box.style.getPropertyValue(END)) || 0;
+				const height = archive.offsetHeight;
+				if (height !== before || !box.style.getPropertyValue(TALL)) box.style.setProperty(TALL, `${height}px`);
+				if (end !== previousEnd) box.style.setProperty(END, `${end}px`);
+				if (before > 0) keepInSight(archive, height - before + end - previousEnd);
 			}
 		};
 		const sized = new ResizeObserver(measure);
@@ -46,6 +52,9 @@ export function ArchiveFoot() {
 			for (const held of [box, box?.closest("[data-coding-sidebar]")]) held?.removeAttribute(HELD);
 			boxes.get(archive)?.style.removeProperty(TALL);
 			boxes.get(archive)?.style.removeProperty(END);
+			const foot = feet.get(archive);
+			if (foot) sized.unobserve(foot);
+			feet.delete(archive);
 			boxes.delete(archive);
 			sized.unobserve(archive);
 		};
@@ -58,10 +67,21 @@ export function ArchiveFoot() {
 				for (const held of [box, archive.closest("[data-coding-sidebar]")]) held?.setAttribute(HELD, "");
 				sized.observe(archive);
 			}
+			// A drawer's footer may wrap or be replaced independently of Archive.
+			for (const [archive, box] of boxes) {
+				const foot = box.querySelector(FOOT);
+				const previous = feet.get(archive);
+				if (previous === foot) continue;
+				if (previous) sized.unobserve(previous);
+				if (foot) {
+					feet.set(archive, foot);
+					sized.observe(foot, { box: "border-box" });
+				} else feet.delete(archive);
+			}
 			measure();
 		};
 		find();
-		const stop = watchFor("[data-coding-archive]", find);
+		const stop = watchFor(`[data-coding-archive], ${FOOT}`, find);
 		return () => {
 			stop();
 			sized.disconnect();

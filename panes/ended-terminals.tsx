@@ -4,7 +4,7 @@
 import { Button, IconButton } from "@earendil-works/elanor-react";
 import { DeleteIcon, SheetFrame, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useDialog } from "@earendil-works/pi-roam/v1/web/kit";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
@@ -16,18 +16,33 @@ const CLOSE = "[data-terminals-ended] [data-terminals-kill]";
 const WAIT = 5000;
 const LOOK = 50;
 
-type List = { readonly list: Element; readonly head: Element; readonly count: number; readonly total: number };
+type List = {
+	readonly portalId: number;
+	readonly list: Element;
+	readonly head: Element;
+	readonly count: number;
+	readonly total: number;
+};
 
 export function EndedTerminals() {
 	const [lists, setLists] = useState<readonly List[]>([]);
 	useEffect(() => {
+		// Closing a neighbouring pane must not reset a confirmation or a batch in progress.
+		const keys = new WeakMap<Element, number>();
+		let nextKey = 0;
 		const find = () =>
 			setLists((last) => {
 				const next = [...document.querySelectorAll(LIST)].flatMap((list) => {
 					const head = list.firstElementChild;
+					if (!head) return [];
+					let key = keys.get(head);
+					if (key === undefined) {
+						key = ++nextKey;
+						keys.set(head, key);
+					}
 					const count = list.querySelectorAll(CLOSE).length;
 					const total = list.querySelectorAll(ALL).length;
-					return head === null ? [] : [{ head, list, count, total }];
+					return [{ portalId: key, head, list, count, total }];
 				});
 				return next.length === last.length &&
 					next.every(
@@ -51,7 +66,7 @@ export function EndedTerminals() {
 			observer.disconnect();
 		};
 	}, []);
-	return lists.map((props, i) => createPortal(<Batch {...props} />, props.head, String(i)));
+	return lists.map((props) => createPortal(<Batch {...props} />, props.head, String(props.portalId)));
 }
 
 function Batch({ list, count, total }: List) {
@@ -59,6 +74,19 @@ function Batch({ list, count, total }: List) {
 	const [progress, setProgress] = useState<string>();
 	const [interrupted, setInterrupted] = useState(false);
 	const [asked, ask] = useState<readonly Target[]>();
+	// Progress replaces the trigger. When it is gone the browser drops focus
+	// onto the document. Do not take it back from a user who already moved on.
+	const restore = useRef(false);
+	useLayoutEffect(() => {
+		if (progress || !restore.current) return;
+		restore.current = false;
+		if (document.activeElement !== document.body || document.querySelector("[data-terminals-busy]")) return;
+		const target =
+			(interrupted ? list.querySelector<HTMLElement>("[data-quangthai-terminal-error]") : null) ??
+			list.querySelector<HTMLElement>("[data-terminals-item][data-current]") ??
+			list.querySelector<HTMLElement>("[data-terminals-new]");
+		target?.focus({ preventScroll: true });
+	}, [progress, interrupted, list]);
 	const snapshot = (selector: string) =>
 		[...list.querySelectorAll<HTMLElement>(selector)].map((one) => one.dataset.terminalsKill ?? "").filter(Boolean);
 	const close = async (ids: readonly string[], ended: boolean) => {
@@ -72,6 +100,7 @@ function Batch({ list, count, total }: List) {
 				}
 			}
 		} finally {
+			restore.current = true;
 			setProgress(undefined);
 		}
 	};
@@ -84,7 +113,14 @@ function Batch({ list, count, total }: List) {
 				</output>
 			) : null}
 			{interrupted ? (
-				<button type="button" data-quangthai-terminal-error="" onClick={() => setInterrupted(false)}>
+				<button
+					type="button"
+					data-quangthai-terminal-error=""
+					onClick={() => {
+						restore.current = true;
+						setInterrupted(false);
+					}}
+				>
 					{t("terminalInterrupted")} ×
 				</button>
 			) : null}

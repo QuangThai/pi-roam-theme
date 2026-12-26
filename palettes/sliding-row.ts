@@ -40,6 +40,8 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 
 	/** Whether what moves the row is the reader scrolling it, not a card picked or the page. */
 	let reading = false;
+	let selected = 0;
+	let extent = end();
 	let frame = 0;
 	let target = 0;
 	let rest: ReturnType<typeof setTimeout> | undefined;
@@ -101,6 +103,7 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 	};
 	const wheel = (event: WheelEvent) => {
 		if (event.ctrlKey || event.metaKey || passing(event)) return;
+		extent = end();
 		reading = true;
 		if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
 			stop();
@@ -124,6 +127,7 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 	let thrown = false;
 	const down = (event: PointerEvent) => {
 		stop();
+		extent = end();
 		reading = true;
 		thrown = false;
 		if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -134,6 +138,12 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 	};
 	const move = (event: PointerEvent) => {
 		if (!hand || event.pointerId !== hand.id) return;
+		// The button can be released outside the row before capture starts.
+		if (!(event.buttons & 1)) {
+			hand = undefined;
+			delete box.dataset.held;
+			return;
+		}
 		if (!hand.moved) {
 			if (Math.abs(event.clientX - hand.x) <= SLACK) return;
 			hand.moved = true;
@@ -165,12 +175,47 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 		event.stopPropagation();
 	};
 
-	const scrolled = () => {
-		if (reading && end() > 0) stands(cardAt(box.scrollLeft));
-	};
-	const key = () => {
+	// Rotation, sidebar resizing and text scaling can all move the scrollbar.
+	// Keep the chosen card visible without interpreting layout changes as a pick.
+	const resize = () => {
+		const next = end();
+		if (next === extent) return;
+		extent = next;
 		stop();
 		reading = false;
+		box.scrollLeft = place(selected);
+	};
+	const observer = new ResizeObserver(resize);
+	observer.observe(box);
+	if (box.firstElementChild) observer.observe(box.firstElementChild);
+	const scrolled = () => {
+		resize();
+		if (!reading || extent <= 0) return;
+		selected = cardAt(box.scrollLeft);
+		stands(selected);
+	};
+	const key = (event: KeyboardEvent) => {
+		if (
+			event.defaultPrevented ||
+			event.isComposing ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.altKey ||
+			event.shiftKey
+		)
+			return;
+		if (!["Home", "End", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) return;
+		stop();
+		reading = false;
+		if (event.key !== "Home" && event.key !== "End") return;
+		const card = event.key === "Home" ? box.firstElementChild : box.lastElementChild;
+		const radio = card?.querySelector<HTMLInputElement>('input[type="radio"]');
+		if (!radio) return;
+		event.preventDefault();
+		event.stopPropagation();
+		radio.focus({ preventScroll: true });
+		if (!radio.checked) radio.click();
+		else box.scrollLeft = place(selected);
 	};
 
 	const gone = new AbortController();
@@ -181,11 +226,14 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 	box.addEventListener("pointermove", move, { signal });
 	box.addEventListener("pointerup", up, { signal });
 	box.addEventListener("pointercancel", up, { signal });
+	box.addEventListener("lostpointercapture", up, { signal });
 	box.addEventListener("click", click, { signal, capture: true });
 	box.addEventListener("keydown", key, { signal });
 	box.addEventListener("scroll", scrolled, { signal });
 	return {
 		to: (index, how) => {
+			selected = index;
+			extent = end();
 			stop();
 			reading = false;
 			if (how === "glide") glide(place(index));
@@ -193,6 +241,7 @@ export function slide(box: HTMLElement, stands: (index: number) => void): Slider
 		},
 		off: () => {
 			stop();
+			observer.disconnect();
 			gone.abort();
 		},
 	};

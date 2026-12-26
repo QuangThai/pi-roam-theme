@@ -244,7 +244,7 @@ type Choice = {
 };
 
 // Move focus only. Choosing a row and confirming the move remain separate actions.
-function destinationKeys(event: KeyboardEvent<HTMLFieldSetElement>) {
+function destinationKeys(event: KeyboardEvent<HTMLFieldSetElement>, clear: () => void) {
 	const { target, key, currentTarget } = event;
 	if (
 		event.defaultPrevented ||
@@ -258,6 +258,13 @@ function destinationKeys(event: KeyboardEvent<HTMLFieldSetElement>) {
 	if (!(target instanceof HTMLElement)) return;
 	const field = target instanceof HTMLInputElement;
 	if (!field && !target.matches("[data-things-move-destination]")) return;
+	if (!field && key === "Escape" && currentTarget.querySelector("input")?.value) {
+		event.preventDefault();
+		event.stopPropagation();
+		currentTarget.querySelector("input")?.focus();
+		clear();
+		return;
+	}
 	if (key !== "ArrowDown" && key !== "ArrowUp" && (field || (key !== "Home" && key !== "End"))) return;
 	const rows = Array.from(
 		currentTarget.querySelectorAll<HTMLElement>(
@@ -290,20 +297,24 @@ function Places(choice: Choice) {
 	}, []);
 	const query = value.trim().toLowerCase();
 	const filter = { query, register };
+	const search = (next: string) => {
+		if (choice.frozen) return;
+		choice.onChoose(undefined);
+		setValue(next);
+	};
 	return (
-		<fieldset className={styles.destinations} aria-label={t("findProject")} onKeyDown={destinationKeys}>
+		<fieldset
+			className={styles.destinations}
+			aria-label={t("findProject")}
+			onKeyDown={(event) => destinationKeys(event, () => search(""))}
+		>
 			{count > 6 || value ? (
 				<SearchField
 					placeholder={t("findProject")}
 					clearLabel={t("clearSearch")}
 					value={value}
 					autoFocus={false}
-					onChange={(next) => {
-						if (!choice.frozen) {
-							choice.onChoose(undefined);
-							setValue(next);
-						}
-					}}
+					onChange={search}
 				/>
 			) : null}
 			<div className={styles.places}>

@@ -54,6 +54,11 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 			const x = end === 0 ? 0 : box.matches(":dir(rtl)") ? end + box.scrollLeft : box.scrollLeft;
 			const next = (x > 1 ? 1 : 0) | (end - x > 1 ? 2 : 0);
 			if (next === previous) return;
+			// A resize can remove the arrows while a keyboard reader is on one.
+			const bar = box.nextElementSibling;
+			if (!next && previous > 0 && bar?.querySelector("[data-ink-direction]:focus")) {
+				bar.querySelector<HTMLButtonElement>("[data-ink-copy-table]")?.focus({ preventScroll: true });
+			}
 			previous = next;
 			show(next);
 		};
@@ -78,6 +83,28 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 				aria-disabled={!enabled}
 				tabIndex={enabled ? 0 : -1}
 				data-ink-direction={right ? "right" : "left"}
+				onKeyDown={(event) => {
+					if (
+						event.defaultPrevented ||
+						event.nativeEvent.isComposing ||
+						event.altKey ||
+						event.metaKey ||
+						event.shiftKey ||
+						event.ctrlKey
+					)
+						return;
+					if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+					event.preventDefault();
+					event.stopPropagation();
+					// A focused arrow can become disabled at the edge. Keep the
+					// opposite direction reachable without tabbing away and back.
+					const direction = event.key === "ArrowRight" ? "right" : "left";
+					const target = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+						`[data-ink-direction="${direction}"][aria-disabled="false"]`,
+					);
+					target?.focus({ preventScroll: true });
+					target?.click();
+				}}
 				onMouseDown={(event) => event.preventDefault()}
 				onClick={() => {
 					const box = table.parentElement;

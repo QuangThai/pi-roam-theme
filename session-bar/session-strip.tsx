@@ -220,7 +220,10 @@ function useRow(views: readonly SessionTab[], shown: SessionTabs["shown"]) {
 		const fresh = before.current && now.findLast((pane) => !before.current?.includes(pane));
 		before.current = now;
 		const active = list.querySelector("[data-active]");
-		const target = fresh === undefined ? active : list.querySelector(`[data-coding-chip="${CSS.escape(fresh)}"]`);
+		// A background update must never push the current tab and its close
+		// button out of view. Chat is pinned outside the scroller.
+		const target =
+			active ?? (fresh === undefined ? null : list.querySelector(`[data-coding-chip="${CSS.escape(fresh)}"]`));
 		const mark = () => {
 			const offset = Math.abs(list.scrollLeft);
 			list.toggleAttribute("data-fade-start", offset > 1);

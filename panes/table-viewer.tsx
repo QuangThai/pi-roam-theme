@@ -110,6 +110,14 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 	const go = (next: number, bottom = false) => {
 		setView({ ...view, page: next, top: bottom ? Number.MAX_SAFE_INTEGER : 0, left: position().left });
 	};
+	// Reaching either end disables the pressed button. Keep the keyboard
+	// in this table so PageUp/PageDown can continue from the new rows.
+	const turn = (button: HTMLButtonElement, next: number) => {
+		if (button === document.activeElement && (next === 0 || next === pages - 1)) {
+			box.current?.focus({ preventScroll: true });
+		}
+		go(next);
+	};
 	const toggle = (column: number) => {
 		const next =
 			sort?.column !== column
@@ -117,7 +125,7 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 				: sort.descending
 					? undefined
 					: { column, descending: true };
-		setView({ query, sort: next, page: 0, top: 0, left: position().left });
+		setView({ ...view, sort: next, page: 0, top: 0, left: position().left });
 	};
 	return (
 		<section
@@ -133,6 +141,22 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 					return;
 				}
 
+				// The page-number editor consumes its own Escape first. Elsewhere
+				// clear the filter even after sorting or moving into the results.
+				if (
+					event.key === "Escape" &&
+					query &&
+					!event.shiftKey &&
+					!event.altKey &&
+					!event.ctrlKey &&
+					!event.metaKey
+				) {
+					event.preventDefault();
+					event.stopPropagation();
+					changeFilter("");
+					search.current?.focus({ preventScroll: true });
+					return;
+				}
 				if (
 					!box.current ||
 					event.target !== box.current ||
@@ -156,13 +180,6 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 				<input
 					ref={search}
 					type="search"
-					onKeyDown={(event) => {
-						if (event.key !== "Escape" || !query || event.defaultPrevented || event.nativeEvent.isComposing)
-							return;
-						event.preventDefault();
-						event.stopPropagation();
-						changeFilter("");
-					}}
 					aria-label={t("filterRows")}
 					className={styles.filter}
 					placeholder={t("filterRows")}
@@ -219,7 +236,12 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 				<output>{t("tableSize", found.length, rows.length, columns.length)}</output>
 				{pages > 1 && (
 					<div>
-						<button type="button" aria-label={t("previousPage")} disabled={!at} onClick={() => go(at - 1)}>
+						<button
+							type="button"
+							aria-label={t("previousPage")}
+							disabled={!at}
+							onClick={(event) => turn(event.currentTarget, at - 1)}
+						>
 							‹
 						</button>
 						<PageNumber at={at} pages={pages} go={go} />
@@ -228,7 +250,7 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 							type="button"
 							aria-label={t("nextPage")}
 							disabled={at + 1 >= pages}
-							onClick={() => go(at + 1)}
+							onClick={(event) => turn(event.currentTarget, at + 1)}
 						>
 							›
 						</button>

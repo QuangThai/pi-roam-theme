@@ -893,6 +893,28 @@ it("prints a page read in the dark in the light colours, and takes the dark back
 	}
 });
 
+it("keeps search headings on distinct conversations with identical titles", async () => {
+	page.render(
+		<div data-command-menu="">
+			{["/w/a/~c/1/~entry/1", "/w/a/~c/1/~entry/2", "/w/b/~c/1/~entry/3", "/w/b/~c/2/~entry/4", "/unknown"].map(
+				(href) => (
+					<a data-search-hit="" href={href} key={href}>
+						<span data-search-title="" title="Notes">
+							Notes
+						</span>
+					</a>
+				),
+			)}
+		</div>,
+	);
+	await waitFor(() =>
+		assert.deepEqual(
+			[...document.querySelectorAll("[data-search-hit]")].map((hit) => hit.hasAttribute("data-quangthai-again")),
+			[false, true, false, false, false],
+		),
+	);
+});
+
 it("lists every place a session can move to at once, the one it is in not to be chosen", async () => {
 	page.render(
 		<MoveDialog
@@ -920,6 +942,11 @@ it("lists every place a session can move to at once, the one it is in not to be 
 	assert.equal(document.activeElement, search);
 	await page.user.keyboard("{Escape}");
 	assert.equal(document.activeElement, search);
+	assert.ok(page.screen.getByText("School"));
+	await page.user.type(search, "notes");
+	await page.user.keyboard("{ArrowDown}{Escape}");
+	assert.equal(document.activeElement, search);
+	assert.equal((search as HTMLInputElement).value, "");
 	assert.ok(page.screen.getByText("School"));
 	await page.user.type(search, "sCH");
 	assert.equal(page.screen.queryByText("Notes"), null);

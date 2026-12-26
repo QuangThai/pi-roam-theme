@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { watchWithin } from "./watch.ts";
 
-const TITLE = "[data-search-hit] [data-search-title]";
+const HIT = "[data-search-hit]";
 const AGAIN = "data-quangthai-again";
 
 export function SearchGroups() {
@@ -12,10 +12,14 @@ export function SearchGroups() {
 		const stop = watchWithin("[data-command-menu]", (menus) => {
 			for (const menu of menus) {
 				let last: string | undefined;
-				for (const title of menu.querySelectorAll(TITLE)) {
-					const name = title.getAttribute("title") ?? "";
-					title.closest("[data-search-hit]")?.toggleAttribute(AGAIN, name === last);
-					last = name;
+				for (const hit of menu.querySelectorAll(HIT)) {
+					// Different sessions can share a title and a project. Only collapse
+					// adjacent results whose links point into the same conversation.
+					const href = hit.getAttribute("href");
+					const entry = href?.indexOf("/~entry/") ?? -1;
+					const conversation = entry > 0 ? href?.slice(0, entry) : undefined;
+					hit.toggleAttribute(AGAIN, !!conversation && conversation === last);
+					last = conversation;
 				}
 			}
 		});

@@ -27,23 +27,40 @@ export function AttachedPictures() {
 	const matchesSend = useEffectEvent((event: KeyboardEvent) => send(event) || queue(event) || other(event));
 	useEffect(() => {
 		const files = new AttachedFiles<Preview>();
+		// Uploads can complete in a different order across concurrent composers.
+		// Keep their pending filenames separate without retaining detached DOM nodes.
+		const owners = new WeakMap<Element, symbol>();
+		const owner = (composer: Element) => {
+			const known = owners.get(composer);
+			if (known) return known;
+			const id = Symbol();
+			owners.set(composer, id);
+			return id;
+		};
 		let key = 0;
-		const give = (list: FileList | null | undefined) => {
+		const give = (composer: Element | null | undefined, list: FileList | null | undefined) => {
 			const images = [...(list ?? [])].filter(({ type }) => type.startsWith("image/"));
-			if (images.length)
+			if (composer && images.length)
 				files.give(
 					images.map((file) => ({ name: file.name, file, key: key++ })),
 					Date.now(),
+					owner(composer),
 				);
 		};
 		const change = ({ target }: Event) => {
-			if (target instanceof HTMLInputElement && target.type === "file" && target.closest(COMPOSER))
-				give(target.files);
+			if (target instanceof HTMLInputElement && target.type === "file") give(target.closest(COMPOSER), target.files);
 		};
 		const paste = (event: ClipboardEvent) => {
-			if (event.target instanceof Element && event.target.closest(COMPOSER)) give(event.clipboardData?.files);
+			if (event.target instanceof Element) give(event.target.closest(COMPOSER), event.clipboardData?.files);
 		};
-		const drop = (event: DragEvent) => give(event.dataTransfer?.files);
+		const drop = (event: DragEvent) => {
+			if (!(event.target instanceof Element)) return;
+			const zone = event.target.closest("[data-attach-drop]");
+			const composer =
+				event.target.closest(COMPOSER) ??
+				(zone && [...zone.querySelectorAll(COMPOSER)].find((node) => node.closest("[data-attach-drop]") === zone));
+			give(composer, event.dataTransfer?.files);
+		};
 		// Before Pi hears of them: it empties the field it takes them from.
 		const signal = new AbortController();
 		const on = { capture: true, signal: signal.signal };
@@ -77,9 +94,15 @@ export function AttachedPictures() {
 		const update = () => {
 			const composers = document.querySelectorAll(COMPOSER);
 			const chips = [...composers].flatMap((composer) =>
-				[...composer.querySelectorAll<HTMLElement>(CHIP)].map((chip) => ({ composer, chip: read(chip) })),
+				[...composer.querySelectorAll<HTMLElement>(CHIP)].map((chip) => ({
+					composer,
+					chip: { ...read(chip), owner: owner(composer) },
+				})),
 			);
-			const found = files.of(chips.map(({ chip }) => chip));
+			const found = files.of(
+				chips.map(({ chip }) => chip),
+				Date.now(),
+			);
 			const next = [...composers].flatMap((composer) => {
 				const pictures = chips.flatMap(({ composer: of, chip: { id } }) => {
 					const preview = of === composer ? found.get(id) : undefined;

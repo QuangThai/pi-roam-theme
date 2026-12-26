@@ -136,7 +136,18 @@ function Filter({ mount }: { mount: HTMLElement }) {
 				return;
 			}
 			if (event.shiftKey) return;
-			if (event.key === "ArrowRight" && from.getAttribute("aria-expanded") === "true") {
+			// Pi keeps one treeitem in the tab order. Filtering can hide it.
+			if (event.key === "Tab" && mount.contains(from) && preferred && !hits.some((row) => row.tabIndex === 0)) {
+				event.preventDefault();
+				event.stopPropagation();
+				preferred.focus();
+				return;
+			}
+			if (
+				(event.key === "ArrowRight" || event.key === "ArrowLeft") &&
+				from.getAttribute("aria-expanded") === "true" &&
+				event.key === (getComputedStyle(from).direction === "rtl" ? "ArrowLeft" : "ArrowRight")
+			) {
 				// Pi's first child may be hidden by this filter.
 				children.get(from)?.focus();
 				event.preventDefault();
