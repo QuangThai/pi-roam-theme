@@ -4,7 +4,7 @@
 import { type Context, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { useAction, useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { FileViewer, FileViewerProps, ViewerStatus } from "@earendil-works/pi-roam/v1/web/files";
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { rowsText } from "../conversation/table-clipboard.ts";
 import { CopyTable } from "../conversation/table-tools.tsx";
 import { messages } from "../messages.ts";
@@ -221,13 +221,7 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 					<tbody>
 						{found.slice(at * PAGE, (at + 1) * PAGE).map((row, line) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: Read-only cells without state.
-							<tr key={line}>
-								{columns.map((column) => (
-									<td key={column} data-number={isNumber(row[column] ?? "") ? "" : undefined}>
-										{row[column]}
-									</td>
-								))}
-							</tr>
+							<TableRow key={line} row={row} columns={columns} />
 						))}
 					</tbody>
 				</table>
@@ -261,6 +255,19 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 		</section>
 	);
 }
+
+// Filtering often leaves most of the visible page in place. Both props are immutable.
+const TableRow = memo(function TableRow({ row, columns }: { row: Table[number]; columns: readonly number[] }) {
+	return (
+		<tr>
+			{columns.map((column) => (
+				<td key={column} data-number={isNumber(row[column] ?? "") ? "" : undefined}>
+					{row[column]}
+				</td>
+			))}
+		</tr>
+	);
+});
 
 // Keep edits local: entering a page number should not rebuild the visible cells.
 function PageNumber({ at, pages, go }: { at: number; pages: number; go: (page: number) => void }) {

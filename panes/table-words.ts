@@ -85,15 +85,21 @@ function matching(rows: Table, word: string): Table {
 	return word ? rows.filter((row) => row.some((cell) => fold(cell).includes(word))) : rows;
 }
 
-// Keep only the last result, scoped to one ordering. Compare folded strings because
-// a combining mark can change the last letter instead of extending the search.
+// Compare folded strings because a combining mark can change the last letter.
 export function tableFilter(rows: Table) {
 	let previous = "";
 	let found = rows;
+	// Keep one selective result for backspacing or editing a longer search.
+	// Bound the extra row references and release them when the search is cleared.
+	let anchor: { word: string; rows: Table } | undefined;
 	return (query: string) => {
 		const word = fold(query.trim());
 		if (word !== previous) {
-			found = matching(word.includes(previous) ? found : rows, word);
+			if (anchor && !word.includes(anchor.word)) anchor = undefined;
+			const source = previous && word.includes(previous) ? found : (anchor?.rows ?? rows);
+			found = word === anchor?.word ? anchor.rows : matching(source, word);
+			if (!anchor && word && found.length > 0 && found.length < rows.length && found.length <= 4096)
+				anchor = { word, rows: found };
 			previous = word;
 		}
 		return found;

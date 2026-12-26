@@ -8,6 +8,18 @@ const NOTE = "[data-transcript-note]";
 const ACTIONS = "[data-transcript-actions]";
 type Item = { host: Element; label: string };
 
+// Skip the common prefix once. Trying every identical line by rebuilding the
+// whole draft can otherwise take quadratic time for pasted logs.
+function restoredLine(before: string, after: string, words: string) {
+	if (!before && after === words) return true;
+	if (after.length !== before.length + words.length + 1) return false;
+	const prior = before.split("\n");
+	const lines = after.split("\n");
+	let at = 0;
+	while (at < prior.length && prior[at] === lines[at]) at++;
+	return lines[at] === words && lines.toSpliced(at, 1).join("\n") === before;
+}
+
 // Pi may leave the last withdrawn row in its live view after restoring the draft.
 // Never infer success from a click alone or take over the withdrawal itself.
 function watchCancel() {
@@ -44,9 +56,7 @@ function watchCancel() {
 			if (after === before) return;
 			stop();
 			// A restored line can come before a new draft or after earlier withdrawals.
-			const lines = after.split("\n");
-			if (lines.some((line, i) => line === words && lines.toSpliced(i, 1).join("\n") === before))
-				row.setAttribute("data-quangthai-withdrawn", "");
+			if (restoredLine(before, after, words)) row.setAttribute("data-quangthai-withdrawn", "");
 		});
 		const timeout = window.setTimeout(stop, 5000);
 		pending.add(stop);

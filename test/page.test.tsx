@@ -2272,6 +2272,8 @@ it("retires only the cancelled queue row whose words Pi returned to its own comp
 			{row(1)}
 			{row(2)}
 			{row(3)}
+			{row(4)}
+			{row(5)}
 			<div data-composer="">
 				<div data-testid="draft" data-message="">
 					Draft
@@ -2294,5 +2296,16 @@ it("retires only the cancelled queue row whose words Pi returned to its own comp
 	field.textContent = "Line 1\nLine 2\nLine 3\nDraft";
 	await Promise.resolve();
 	assert.ok(!hidden(3));
+	// The restored copy follows earlier identical lines and an intervening line.
+	const repeated = `${"Line 4\n".repeat(250)}Other\nDraft`;
+	field.textContent = repeated;
+	await page.user.click(page.screen.getByText("Cancel 4"));
+	field.textContent = repeated.replace("Other\n", "Other\nLine 4\n");
+	await waitFor(() => assert.ok(hidden(4)));
+	field.textContent = "Original";
+	await page.user.click(page.screen.getByText("Cancel 5"));
+	field.textContent = "Line 5\nModified";
+	await Promise.resolve();
+	assert.ok(!hidden(5));
 	assert.deepEqual(page.errors, []);
 });

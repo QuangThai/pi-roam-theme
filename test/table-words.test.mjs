@@ -107,3 +107,15 @@ test("TSV columns are separated by tabs even when the header contains more comma
 	]);
 	assert.deepEqual(tableOf("A,B\n1,2", "single.tsv"), [["A,B"], ["1,2"]]);
 });
+
+test("backspacing reuses a narrow search and switching terms keeps all eligible rows", () => {
+	const rows = [["H? N?i"], ["H? Nam"], ["London"], ["Other"]];
+	const filter = tableFilter(rows);
+	const both = filter("h?");
+	assert.deepEqual(filter("H? N?I"), [rows[0]]);
+	assert.deepEqual(filter("h? na"), [rows[1]]);
+	assert.equal(filter("H?".normalize("NFD")), both);
+	assert.deepEqual(filter("London"), [rows[2]]);
+	assert.equal(filter(""), rows);
+	assert.deepEqual(filter("n"), rows.slice(0, 3));
+});
