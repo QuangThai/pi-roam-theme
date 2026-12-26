@@ -307,3 +307,11 @@ test("an active phone tab fits its scrollport and keeps a 44px close target", ()
 	assert.ok(close.includes("min-inline-size: 2.75rem"));
 	assert.ok(close.includes("min-block-size: 2.75rem"));
 });
+
+test("text focus keeps the composer neutral and preserves button and error indicators", () => {
+	const composer = touches.match(/\[data-composer\]\[data-composer\]:focus-within\s*\{([^}]+)\}/)?.[1];
+	assert.match(composer ?? "", /border-color: var\(--th-strong\)/);
+	assert.doesNotMatch(touches, /\[data-composer\][^{]*:has\(\[role="textbox"\]:focus-visible\)/);
+	assert.match(touches, /:focus:not\(\[aria-invalid="true"\], \[data-invalid\]\)/);
+	assert.match(touches, /\[data-composer-send\][^{]*:focus-visible/);
+});

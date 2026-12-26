@@ -1223,28 +1223,29 @@ li[data-quangthai-not-open] {
 	}
 }
 
-/* A field being written in: its line in the accent and a soft ring inside it, not a second frame around it. */
-:is(textarea, input):not([type="checkbox"], [type="radio"]) {
-	--semantic-color-focus-halo: color-mix(in oklab, var(--semantic-color-focus-ring) 24%, transparent);
-	--semantic-color-focus-halo-negative: color-mix(
-		in oklab,
-		var(--semantic-color-focus-ring-negative) 24%,
-		transparent
-	);
-
-	&:focus-visible {
-		outline-offset: -3px;
+/* Text entry uses a single neutral edge. Elanor Search draws it on the
+   enclosing span. Leave invalid fields and forced colours to the controls. */
+@media (forced-colors: none) {
+	:is(
+			textarea,
+			input:not([type]),
+			input:is(
+					[type="text"],
+					[type="search"],
+					[type="email"],
+					[type="password"],
+					[type="tel"],
+					[type="url"],
+					[type="number"]
+				)
+		):focus:not([aria-invalid="true"], [data-invalid]),
+	span[data-density]:has(
+			> span[aria-hidden="true"]
+				+ input:is([type="search"], [type="text"]):focus:not([aria-invalid="true"], [data-invalid])
+		) {
+		border-color: var(--th-strong);
+		outline: none;
 	}
-}
-
-:is(textarea, input):not([type="checkbox"], [type="radio"])[data-focused],
-:is(textarea, input):not([type="checkbox"], [type="radio"])[aria-invalid]:focus-visible {
-	outline: 3px solid var(--semantic-color-focus-halo);
-	outline-offset: -3px;
-}
-
-:is(textarea, input):not([type="checkbox"], [type="radio"])[aria-invalid="true"]:focus-visible {
-	outline-color: var(--semantic-color-focus-halo-negative);
 }
 
 textarea[rows] {
