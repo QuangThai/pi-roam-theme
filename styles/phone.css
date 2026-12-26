@@ -20,8 +20,6 @@
 		& > [data-icon-button] {
 			inline-size: 2.5rem;
 			block-size: 2.5rem;
-			border-radius: 999px;
-			box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
 		}
 	}
 

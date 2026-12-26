@@ -2,6 +2,8 @@
 
 ## [0.1.0] - unreleased
 
+- The button back to the end of a conversation is a small pill with a chevron and its words; on a phone it stays a round button.
+
 - Waiting messages have an unfilled dashed outline. Queue status, Edit and Cancel share a footer. Uploads and sends show progress, and failed answers show when a retry is in progress.
 
 - Use as draft restores a sent message with its file mentions into the same conversation's empty composer. A failed copy now shows a notice.

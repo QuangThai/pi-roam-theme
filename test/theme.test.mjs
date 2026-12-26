@@ -277,3 +277,11 @@ test("no selector makes every change on the page count for all of it (docs/how-i
 		assert.doesNotMatch(css, /\[style\b/, file);
 	}
 });
+
+test("the way back to the end wears the chevron icons.css draws", () => {
+	const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+	const chevron = read("../icons/icons.css").match(/\[d\^="M480-333 240"\]\) \{\s*--th-icon: ([^;]+);/)?.[1];
+	assert.ok(chevron);
+	const button = read("../styles/chat.css").split("[data-transcript-to-end] > [data-icon-button]")[1];
+	assert.ok(button.includes(`--th-icon: ${chevron};`));
+});
