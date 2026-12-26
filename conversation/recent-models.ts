@@ -27,8 +27,12 @@ const ROW = `[data-providers-model]:not([${RECENT}] *)`;
 const MANY = 10;
 
 /** Which model `row` is: two providers may offer one, and a row found by a search says its provider by name alone. */
-const keyOf = (row: HTMLElement): string =>
-	`${row.querySelector(":scope > span")?.textContent ?? ""}\n${row.dataset.providersModel}`;
+function keyOf(row: HTMLElement): string {
+	// Pi puts the provider first, before the selection indicator.
+	const first = row.firstElementChild;
+	const provider = first?.tagName === "SPAN" ? first : row.querySelector(":scope > span");
+	return `${provider?.textContent ?? ""}\n${row.getAttribute("data-providers-model")}`;
+}
 
 /** The model in use as a list opened: a search leaves its row out. */
 const inUse = new WeakMap<Element, string>();
@@ -107,8 +111,20 @@ function fillList(list: Element, used: readonly string[], title: string): void {
 		}
 		return;
 	}
-	const rows = new Map([...list.querySelectorAll<HTMLElement>(ROW)].map((row) => [keyOf(row), row]));
-	const now = [...rows].find(([, row]) => row.getAttribute("aria-selected") === "true")?.[0];
+	const rows = new Map<string, HTMLElement>();
+	// No recent group exists yet, so every model here is an original.
+	const models = list.querySelectorAll<HTMLElement>("[data-providers-model]");
+	for (let i = 0; i < models.length; i++) {
+		const row = models[i];
+		rows.set(keyOf(row), row);
+	}
+	let now: string | undefined;
+	for (const [key, row] of rows) {
+		if (row.getAttribute("aria-selected") === "true") {
+			now = key;
+			break;
+		}
+	}
 	if (now !== undefined) inUse.set(list, now);
 	const recent = usedLast(used, now).filter((key) => rows.has(key));
 	if (rows.size < MANY || recent.length === 0) return;
@@ -196,5 +212,17 @@ function searchTools(list: Element, label: string) {
 
 /** Pi's row of model `key`, as it is now. */
 function own(list: Element, key: string): HTMLElement | undefined {
-	return [...list.querySelectorAll<HTMLElement>(ROW)].find((row) => keyOf(row) === key);
+	// Search the live list because clearing the filter replaces Pi's original rows.
+	// A composite key with extra line breaks cannot be split unambiguously.
+	const parts = key.split("\n");
+	const selector =
+		parts.length === 2 && !parts[1].includes("\0")
+			? `[data-providers-model="${CSS.escape(parts[1])}"]:not([${RECENT}] *)`
+			: ROW;
+	const models = list.querySelectorAll<HTMLElement>(selector);
+	for (let i = 0; i < models.length; i++) {
+		const row = models[i];
+		if (keyOf(row) === key) return row;
+	}
+	return undefined;
 }

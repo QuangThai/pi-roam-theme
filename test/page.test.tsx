@@ -2342,3 +2342,45 @@ it("tracks queue text edits and replacement controls without retaining the previ
 	assert.ok(button.isConnected);
 	assert.deepEqual(page.errors, []);
 });
+
+it("a recent model resolves the current row for the right provider after a list replacement", async () => {
+	const picks: string[] = [];
+	const picker = (version: string) => (
+		<div data-providers-models="">
+			<div role="listbox" aria-label="Models">
+				{["North", "South"].map((provider) => (
+					<div key={provider + version} data-providers-group={provider}>
+						<div>{provider}</div>
+						{[0, 1, 2, 3, 4, 5].map((i) => (
+							<button
+								type="button"
+								key={i}
+								role="option"
+								aria-selected={provider === "South" && i === 4}
+								data-providers-model={`demo/${i}`}
+								onClick={() => picks.push(`${version}:${provider}:${i}`)}
+							>
+								Model {i}
+								<span>{provider}</span>
+								<span data-providers-check="" />
+							</button>
+						))}
+					</div>
+				))}
+			</div>
+		</div>
+	);
+	page.render(picker("old"));
+	const recent = () => document.querySelector<HTMLElement>('[data-quangthai-recent] [data-providers-model="demo/4"]');
+	await waitFor(() => assert.ok(recent()));
+	const shortcut = recent()!;
+	assert.equal(shortcut.getAttribute("role"), null);
+	const first = document.querySelector("[data-providers-group]")!;
+	page.render(picker("new"));
+	await waitFor(() => assert.ok(!first.isConnected));
+	assert.equal(recent(), shortcut);
+	await page.user.click(shortcut);
+	assert.deepEqual(picks, ["new:South:4"]);
+	assert.equal(document.querySelectorAll('[aria-selected="true"]').length, 1);
+	assert.deepEqual(page.errors, []);
+});
