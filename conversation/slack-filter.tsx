@@ -57,7 +57,7 @@ export function SlackFilter() {
 }
 
 function Field({ list, placeholder }: Place) {
-	const { locale } = useMessages(messages);
+	const { locale, t } = useMessages(messages);
 	const [typed, setTyped] = useState("");
 	useLayoutEffect(() => {
 		const sift = () => {
@@ -82,5 +82,5 @@ function Field({ list, placeholder }: Place) {
 		},
 		[list],
 	);
-	return <SearchField onChange={setTyped} placeholder={placeholder} value={typed} />;
+	return <SearchField clearLabel={t("clearSearch")} onChange={setTyped} placeholder={placeholder} value={typed} />;
 }

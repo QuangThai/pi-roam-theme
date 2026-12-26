@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Navigate Move destinations with arrows, Home and End. Long move options wrap. Clear project and Slack thread searches with Escape. Narrowing a Files filter leaves hidden rows in place.
 - Find in file uses selected text, remembers each tab’s query and position, and offers case-sensitive matching.
 - Choose individual terminals to close, see which one is current, and track progress or an interrupted batch.
 - The top-right × hides the terminal panel without stopping shells. The trash button closes multiple terminals after one confirmation listing the affected sessions.
