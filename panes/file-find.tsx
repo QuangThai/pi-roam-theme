@@ -9,7 +9,7 @@ import {
 	useKeyMatch,
 	useMessages,
 } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { Tip } from "../page/tip.tsx";
@@ -24,12 +24,49 @@ export const FindInFile: Command = {
 const MATCH = "quangthai-file-hit";
 const CURRENT = "quangthai-file-current";
 
+type SearchState = { open: boolean; query: string; exact: boolean; index: number };
+const fresh: SearchState = { open: false, query: "", exact: false, index: 0 };
+// Pi detaches file views on tab changes. Keep only the small search state for the lifetime of its tab.
+const searches = new WeakMap<Element, SearchState>();
+function tabOf(body: HTMLElement) {
+	const pane = body.closest<HTMLElement>("[data-pane-body]")?.dataset.pane;
+	if (!pane) return body;
+	const group = body.closest("[data-pane-group]");
+	return group?.querySelector(`[data-pane-tab="${CSS.escape(pane)}"]`) ?? body;
+}
+
 export function FileFind({ body }: { body: HTMLElement }) {
 	const { t } = useMessages(messages);
 	const matches = useKeyMatch(FindInFile);
 	const shortcut = useCommandKeys(FindInFile);
-	const [open, setOpen] = useState(false);
+	const [tab] = useState(() => tabOf(body));
+	const [state, setState] = useState(() => searches.get(tab) ?? fresh);
+	const { open } = state;
+	const change = useCallback((patch: Partial<SearchState>) => setState((previous) => ({ ...previous, ...patch })), []);
 	const input = useRef<HTMLInputElement>(null);
+	const focus = useRef(false);
+	useLayoutEffect(() => {
+		searches.set(tab, state);
+		if (!focus.current) return;
+		focus.current = false;
+		input.current?.focus({ preventScroll: true });
+		input.current?.select();
+	}, [state, tab]);
+	const show = useCallback(() => {
+		const selected = document.getSelection();
+		if (selected && !selected.isCollapsed && selected.rangeCount === 1) {
+			const range = selected.getRangeAt(0);
+			const text = body.querySelector(":scope > :not([hidden]) [data-files-text]");
+			if (text?.contains(range.commonAncestorContainer)) {
+				const word = selected.toString();
+				if (word.length <= 256 && word.trim() && !/[\r\n]/.test(word)) {
+					change({ query: word, index: 0 });
+				}
+			}
+		}
+		focus.current = true;
+		change({ open: true });
+	}, [body, change]);
 	const trigger = useRef<HTMLButtonElement>(null);
 	const sheet = body.parentElement;
 	useEffect(() => {
@@ -49,8 +86,7 @@ export function FileFind({ body }: { body: HTMLElement }) {
 		const handle = (event: KeyboardEvent) => {
 			if (event.defaultPrevented || event.isComposing || !matches(event)) return;
 			event.preventDefault();
-			setOpen(true);
-			input.current?.select();
+			show();
 		};
 		sheet.addEventListener("keydown", handle);
 		return () => {
@@ -58,10 +94,10 @@ export function FileFind({ body }: { body: HTMLElement }) {
 			body.removeEventListener("click", activate);
 			if (prior === null) body.removeAttribute("tabindex");
 		};
-	}, [sheet, body, matches]);
+	}, [sheet, body, matches, show]);
 	if (!sheet || typeof Highlight === "undefined" || !("highlights" in CSS)) return null;
 	const close = () => {
-		setOpen(false);
+		change({ open: false });
 		trigger.current?.focus({ preventScroll: true });
 	};
 	return (
@@ -73,12 +109,12 @@ export function FileFind({ body }: { body: HTMLElement }) {
 					aria-expanded={open}
 					density="compact"
 					hierarchy="tertiary"
-					onClick={() => (open ? close() : setOpen(true))}
+					onClick={() => (open ? close() : show())}
 				>
 					<SearchIcon />
 				</IconButton>
 			</Tip>
-			{open && createPortal(<Search body={body} input={input} close={close} />, sheet)}
+			{open && createPortal(<Search body={body} input={input} close={close} state={state} change={change} />, sheet)}
 		</>
 	);
 }
@@ -87,32 +123,48 @@ function Search({
 	body,
 	input,
 	close,
+	state,
+	change,
 }: {
+	state: SearchState;
+	change: (patch: Partial<SearchState>) => void;
 	body: HTMLElement;
 	input: React.RefObject<HTMLInputElement | null>;
 	close: () => void;
 }) {
 	const { t } = useMessages(messages);
-	const [query, setQuery] = useState("");
-	const [index, move] = useState(0);
+
+	const { query, exact, index } = state;
 	const [hits, replace] = useState(empty);
 	const current = hits.length ? index % hits.length : 0;
 	const step = (by: number) => {
-		if (hits.length) move((current + by + hits.length) % hits.length);
+		if (hits.length) change({ index: (current + by + hits.length) % hits.length });
 	};
-	useLayoutEffect(() => input.current?.focus(), [input]);
 	useLayoutEffect(() => {
-		const text = body.querySelector<HTMLElement>(":scope > :not([hidden]) [data-files-text]");
-		if (!query || !text) {
+		if (!query) {
 			replace(empty);
 			return;
 		}
-		const update = () => replace(ranges(text, query));
+		const update = () => {
+			const text = body.querySelector<HTMLElement>(":scope > :not([hidden]) [data-files-text]");
+			replace(text ? ranges(text, query, exact) : empty);
+		};
 		update();
-		const observer = new MutationObserver(update);
-		observer.observe(text, { childList: true, subtree: true, characterData: true });
+		// Pi can replace the entire pre, or swap the visible viewer without changing its text.
+		const observer = new MutationObserver((records) => {
+			if (
+				records.some(
+					(record) =>
+						record.type === "attributes" ||
+						record.type === "childList" ||
+						record.target.parentElement?.closest("[data-files-text]"),
+				)
+			)
+				update();
+		});
+		observer.observe(body, { childList: true, subtree: true, characterData: true, attributeFilter: ["hidden"] });
 		return () => observer.disconnect();
-	}, [body, query]);
+	}, [body, query, exact]);
 	// Advance in blocks so stepping to the next result rarely redraws the other marks.
 	const from = Math.max(0, Math.min(hits.length - 500, Math.floor(current / 100) * 100 - 200));
 	useLayoutEffect(() => {
@@ -170,14 +222,26 @@ function Search({
 				placeholder={t("findInFile")}
 				value={query}
 				onChange={(event) => {
-					move(0);
-					setQuery(event.currentTarget.value);
+					change({ index: 0, query: event.currentTarget.value });
 				}}
 			/>
 			<output className={styles.count}>
 				{query ? (hits.length ? `${current + 1} / ${hits.length}` : t("noFiles")) : ""}
 			</output>
 			<div className={styles.buttons}>
+				<button
+					type="button"
+					className={styles.matchCase}
+					title={t("matchCase")}
+					aria-label={t("matchCase")}
+					aria-pressed={exact}
+					onClick={() => {
+						change({ index: 0, exact: !exact });
+						input.current?.focus({ preventScroll: true });
+					}}
+				>
+					Aa
+				</button>
 				<IconButton
 					density="compact"
 					hierarchy="tertiary"
@@ -226,8 +290,8 @@ const empty: { length: number; at: (index: number) => Range | undefined } = {
 
 // A single character may occur hundreds of thousands of times. Store offsets, not
 // live DOM ranges, and keep navigation available beyond the first 500 highlights.
-function ranges(text: HTMLElement, query: string) {
-	const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+function ranges(text: HTMLElement, query: string, exact: boolean) {
+	const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), exact ? "gu" : "giu");
 	const matches: number[] = [];
 	for (const match of text.textContent.matchAll(pattern)) matches.push(match.index);
 	if (!matches.length) return empty;

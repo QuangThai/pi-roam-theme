@@ -703,6 +703,55 @@ it("finds literal text across syntax spans, cycles both ways and removes every r
 	assert.deepEqual(page.errors, []);
 });
 
+it("uses only the visible file selection, remembers case and tracks replacement text", async () => {
+	page.render(
+		<div data-files-file="/find.ts">
+			<div data-files-shown="pi.files.text" data-files-status="shown">
+				<div>
+					<div data-files-numbered="">
+						<pre data-files-text="">
+							<span>Red</span>
+							{" red RED"}
+						</pre>
+					</div>
+				</div>
+			</div>
+			<div data-files-foot="">
+				<button data-files-download="" type="button">
+					Download
+				</button>
+			</div>
+		</div>,
+	);
+	const button = await page.screen.findByRole("button", { name: "Find in file" });
+	const code = document.querySelector("pre");
+	assert.ok(code?.firstElementChild);
+	const selection = document.getSelection();
+	selection?.selectAllChildren(code.firstElementChild);
+	button.click();
+	const field = (await page.screen.findByPlaceholderText("Find in file")) as HTMLInputElement;
+	assert.equal(field.value, "Red");
+	assert.ok(page.screen.getByText("1 / 3"));
+	await page.user.click(page.screen.getByRole("button", { name: "Match case" }));
+	assert.ok(page.screen.getByText("1 / 1"));
+	assert.equal(document.activeElement, field);
+	await page.user.keyboard("{Escape}");
+	selection?.selectAllChildren(button);
+	await page.user.click(button);
+	const again = page.screen.getByPlaceholderText("Find in file") as HTMLInputElement;
+	assert.equal(again.value, "Red");
+	assert.equal(again.selectionEnd, 3);
+	assert.equal(page.screen.getByRole("button", { name: "Match case" }).getAttribute("aria-pressed"), "true");
+	const next = code.cloneNode(false) as HTMLElement;
+	next.textContent = "Red RED Red";
+	code.replaceWith(next);
+	await page.screen.findByText("1 / 2");
+	await page.user.keyboard("{Enter}{Escape}");
+	await page.user.click(button);
+	assert.ok(page.screen.getByText("2 / 2"));
+	assert.deepEqual(page.errors, []);
+});
+
 it("jumps to the last table page, rejects an invalid page and filters across pages", async () => {
 	const table = [["id"], ...Array.from({ length: 1201 }, (_, i) => [String(i + 1)])];
 	page.render(<TableGrid name="large.csv" table={table} />);

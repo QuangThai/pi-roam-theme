@@ -77,3 +77,29 @@
 		min-inline-size: 2.5rem;
 	}
 }
+
+.matchCase {
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 500;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--th-muted);
+	border-radius: 0.5rem;
+	cursor: pointer;
+	min-inline-size: 2rem;
+	min-block-size: 2rem;
+	&:hover {
+		background: var(--th-soft);
+		color: var(--th-text);
+	}
+	&[aria-pressed="true"] {
+		background: var(--th-soft);
+		border-color: var(--th-accent);
+		color: var(--th-text);
+	}
+	@media (pointer: coarse) {
+		min-inline-size: 2.5rem;
+		min-block-size: 2.5rem;
+	}
+}
