@@ -45,8 +45,6 @@ export function TableTools() {
 const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) {
 	const { t } = useMessages(messages);
 	const [edges, show] = useState(0);
-	const [result, report] = useState<{ key: "copied" | "messageCopyFailed" }>();
-	const latest = useRef(0);
 	useLayoutEffect(() => {
 		const box = table.parentElement;
 		if (!box) return;
@@ -69,20 +67,6 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 			box.removeEventListener("scroll", update);
 		};
 	}, [table]);
-	useEffect(() => {
-		if (!result) return;
-		const timer = setTimeout(() => report(undefined), result?.key === "copied" ? 1800 : 4000);
-		return () => clearTimeout(timer);
-	}, [result]);
-	const copy = async () => {
-		const mine = ++latest.current;
-		try {
-			await navigator.clipboard.writeText(tableText(table));
-			if (mine === latest.current) report({ key: "copied" });
-		} catch {
-			if (mine === latest.current) report({ key: "messageCopyFailed" });
-		}
-	};
 	const arrow = (right: boolean) => {
 		const label = t(right ? "tableRight" : "tableLeft");
 		const enabled = Boolean(edges & (right ? 2 : 1));
@@ -108,7 +92,6 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 			</button>
 		);
 	};
-	const label = t(result?.key === "copied" ? "copied" : "copyTable");
 	return (
 		<>
 			{edges !== 0 && (
@@ -117,9 +100,45 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 					{arrow(true)}
 				</>
 			)}
+			<CopyTable title={t("copyTable")} text={() => tableText(table)} />
+		</>
+	);
+});
+
+export function CopyTable({
+	title,
+	text,
+	disabled = false,
+}: {
+	title: string;
+	text: () => string;
+	disabled?: boolean;
+}) {
+	const { t } = useMessages(messages);
+	const [result, report] = useState<{ key: "copied" | "messageCopyFailed" | "copyTooLarge" }>();
+	const latest = useRef(0);
+	useEffect(() => {
+		if (!result) return;
+		const timer = setTimeout(() => report(undefined), result?.key === "copied" ? 1800 : 4000);
+		return () => clearTimeout(timer);
+	}, [result]);
+	const copy = async () => {
+		const mine = ++latest.current;
+		try {
+			await navigator.clipboard.writeText(text());
+			if (mine === latest.current) report({ key: "copied" });
+		} catch (error) {
+			if (mine === latest.current)
+				report({ key: error instanceof RangeError ? "copyTooLarge" : "messageCopyFailed" });
+		}
+	};
+	const label = result?.key === "copied" ? t("copied") : title;
+	return (
+		<>
 			<button
 				type="button"
 				data-ink-copy-table=""
+				disabled={disabled}
 				aria-label={label}
 				title={label}
 				onMouseDown={(event) => event.preventDefault()}
@@ -130,4 +149,4 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 			{result && createPortal(<output data-quangthai-message-notice="">{t(result.key)}</output>, document.body)}
 		</>
 	);
-});
+}

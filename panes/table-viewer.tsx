@@ -5,6 +5,8 @@ import { type Context, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { useAction, useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { FileViewer, FileViewerProps, ViewerStatus } from "@earendil-works/pi-roam/v1/web/files";
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { rowsText } from "../conversation/table-clipboard.ts";
+import { CopyTable } from "../conversation/table-tools.tsx";
 import { messages } from "../messages.ts";
 import { themePlugin } from "../plugin.ts";
 import { FindInFile, tabOf } from "./file-find.tsx";
@@ -150,21 +152,30 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 				if (!event.repeat) go(at + (down ? 1 : -1), up);
 			}}
 		>
-			<input
-				ref={search}
-				type="search"
-				onKeyDown={(event) => {
-					if (event.key !== "Escape" || !query || event.defaultPrevented || event.nativeEvent.isComposing) return;
-					event.preventDefault();
-					event.stopPropagation();
-					changeFilter("");
-				}}
-				aria-label={t("filterRows")}
-				className={styles.filter}
-				placeholder={t("filterRows")}
-				value={query}
-				onChange={(e) => changeFilter(e.currentTarget.value)}
-			/>
+			<div className={styles.toolbar}>
+				<input
+					ref={search}
+					type="search"
+					onKeyDown={(event) => {
+						if (event.key !== "Escape" || !query || event.defaultPrevented || event.nativeEvent.isComposing)
+							return;
+						event.preventDefault();
+						event.stopPropagation();
+						changeFilter("");
+					}}
+					aria-label={t("filterRows")}
+					className={styles.filter}
+					placeholder={t("filterRows")}
+					value={query}
+					onChange={(e) => changeFilter(e.currentTarget.value)}
+				/>
+				<CopyTable
+					key={JSON.stringify([query, sort])}
+					title={t(query.trim() ? "copyFilteredRows" : "copyRows")}
+					disabled={!found.length}
+					text={() => rowsText(head, found, columns.length)}
+				/>
+			</div>
 			{/* biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable by keyboard. */}
 			<div className={styles.box} tabIndex={0} ref={box} onScroll={remember}>
 				<table className={styles.table} aria-label={name}>

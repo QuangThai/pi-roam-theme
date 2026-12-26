@@ -1945,6 +1945,44 @@ it("keeps a focused table control mounted when the previous row leaves", async (
 	assert.ok(document.activeElement === buttons[1]);
 });
 
+it("copies filtered file rows across pages in sort order without changing the current page", async () => {
+	const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+	const writes: string[] = [];
+	try {
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: {
+				writeText: async (text: string) => {
+					writes.push(text);
+				},
+			},
+		});
+		const rows = Array.from({ length: 103 }, (_, i) => [String(i + 1), "keep", i === 102 ? "=1+1" : "two\nlines"]);
+		page.render(<TableGrid name="export.tsv" table={[["ID", "Label", "Value"], ...rows, ["104", "skip"]]} />);
+		await page.user.click(await page.screen.findByRole("button", { name: "Copy all rows with headers" }));
+		assert.equal(writes[0]?.split("\n").at(-1), "104\tskip\t");
+		const filter = page.screen.getByPlaceholderText("Filter rows");
+		await page.user.type(filter, "keep");
+		const sort = page.screen.getByRole("button", { name: "ID" });
+		await page.user.click(sort);
+		await page.user.click(sort);
+		await page.user.click(page.screen.getByRole("button", { name: "Next page" }));
+		const visible = document.querySelector("tbody")?.textContent;
+		await page.user.click(page.screen.getByRole("button", { name: "Copy filtered rows with headers" }));
+		const lines = writes[1]?.split("\n");
+		assert.equal(lines?.length, 104);
+		assert.equal(lines?.[0], "ID\tLabel\tValue");
+		assert.equal(lines?.[1], "103\tkeep\t'=1+1");
+		assert.equal(lines?.at(-1), "1\tkeep\ttwo lines");
+		assert.equal(document.querySelector("tbody")?.textContent, visible);
+		await page.user.type(filter, "zzz");
+		assert.ok(page.screen.getByRole("button", { name: "Copy filtered rows with headers" }).hasAttribute("disabled"));
+	} finally {
+		if (original) Object.defineProperty(navigator, "clipboard", original);
+		else Reflect.deleteProperty(navigator, "clipboard");
+	}
+});
+
 it("copies only the chosen Markdown table, leaving text and merged columns intact", async () => {
 	const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 	const copies: string[] = [];
