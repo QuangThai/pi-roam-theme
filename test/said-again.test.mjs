@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { inputDraft } from "@earendil-works/pi-roam/v1/harness";
-import { everSaid, lastSaid } from "../conversation/said-again.ts";
+import { everSaid, lastSaid, recallInputs, retryInput } from "../conversation/said-again.ts";
 import { titleOf } from "../page/title-words.ts";
 
 const me = { kind: "person", person: "me", name: "Me" };
@@ -47,4 +47,40 @@ it("gives all the reader said for the composer to bring back, in order, each men
 	assert.deepEqual([before, chip, after], ["Look at ", { kind: "mention", ...file }, " now"]);
 	assert.ok(id);
 	assert.equal(said.length, 2);
+});
+
+it("looks past long tool runs and stops at the newest input, including another person's", async () => {
+	for (const author of [me, other]) {
+		const seen = [];
+		const read = async (query) => {
+			seen.push(query);
+			if (seen.length === 1)
+				return { items: Array.from({ length: 100 }, (_, i) => ({ ...failed, id: i + 101 })), more: true };
+			return {
+				items: [
+					{ ...input(me, "Older"), id: 99 },
+					{ ...input(author, "Last"), id: 100 },
+				],
+				more: true,
+			};
+		};
+		assert.deepEqual(await retryInput(read, "me"), author === me ? ["Last"] : undefined);
+		assert.deepEqual(seen, [
+			{ order: "descending", limit: 100 },
+			{ order: "descending", limit: 100, maxEntry: 100 },
+		]);
+	}
+});
+
+it("bounds history reads, keeps page order, and never treats another person's text as the draft", async () => {
+	let pages = 0;
+	const read = async () => ({
+		items: [
+			{ ...input(me, String(++pages)), id: 900 - pages },
+			{ ...input(other, "private"), id: 901 - pages },
+		],
+		more: true,
+	});
+	assert.deepEqual(await recallInputs(read, "me"), [["5"], ["4"], ["3"], ["2"], ["1"]]);
+	assert.equal(pages, 5);
 });

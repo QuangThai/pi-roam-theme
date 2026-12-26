@@ -25,6 +25,7 @@ refuses without Developer Mode.
 - **Find in file** with the magnifier or the configured shortcut in a focused text pane (default `mod+f`, Command on Apple devices and Ctrl elsewhere). Change the single-step binding in Keyboard shortcuts under Find in file. Enter and Shift+Enter move between matches. Escape closes search.
 - **Filter files** by name or relative path in expanded folders. Use the arrow keys and Enter to open a result.
 - **CSV and TSV tables** with sortable columns and search across all rows. Type a page number and press Enter to jump there.
+- **Use as draft** puts a sent message and its file mentions into an empty composer for editing. It leaves the original message alone. Press ↑ in an empty composer to recall recent messages.
 - **Files under an answer**: a card with what it changed, and an icon per file type.
 - **A way on after a failure**: one sentence for what went wrong, with Try again and Change model.
 - **The browser's tab** names the open session and shows whether it works, is done or needs you.

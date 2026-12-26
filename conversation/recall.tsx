@@ -8,18 +8,27 @@ import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
 import { useAction, useHeld, useMe } from "@earendil-works/pi-roam/v1/web";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type KeyboardEvent as ReactKey, useEffect, useEffectEvent, useState } from "react";
-import { type Entry, everSaid } from "./said-again.ts";
+import { type KeyboardEvent as ReactKey, useEffect, useEffectEvent, useRef, useState } from "react";
+import { recallInputs } from "./said-again.ts";
 
 const NONE: readonly ComposerValue[] = [];
 
 export function Recall({ where: { session, conversation } }: ComposerButtonProps) {
+	if (session === undefined || conversation === undefined) return null;
+	return <History key={JSON.stringify([session, conversation])} session={session} conversation={conversation} />;
+}
+function History({ session, conversation }: { session: SessionId; conversation: ConversationKey }) {
 	const [mark, setMark] = useState<HTMLElement | null>(null);
 	const { empty } = Composer.useStatus();
 	const [said, setSaid] = useState(NONE);
-	// How often ↑ was pressed in an empty field, and which of those was answered.
-	const [asked, setAsked] = useState(0);
-	const [answered, setAnswered] = useState(0);
+	const [pending, request] = useState(false);
+	// Capture the field during keydown. A second key or a blur can arrive before React mounts the reader.
+	const waiting = useRef<HTMLElement | null>(null);
+	const cancel = useEffectEvent(() => {
+		if (!waiting.current) return;
+		waiting.current = null;
+		request(false);
+	});
 	const recall = Composer.useRecall(said as ComposerValue[], { from: "empty" });
 	const step = useEffectEvent((event: KeyboardEvent) => {
 		const native = { nativeEvent: event, preventDefault: () => event.preventDefault() };
@@ -28,55 +37,67 @@ export function Recall({ where: { session, conversation } }: ComposerButtonProps
 	const pressed = useEffectEvent((event: KeyboardEvent) => {
 		if (event.defaultPrevented || event.isComposing) return;
 		if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+		if (waiting.current && (event.key === "ArrowDown" || event.key === "Escape")) {
+			cancel();
+			event.preventDefault();
+			return;
+		}
+		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 		if (event.key !== "ArrowUp" || !empty) return step(event);
 		event.preventDefault();
-		if (asked === answered) setAsked(asked + 1);
+		if (!event.repeat && event.currentTarget instanceof HTMLElement) {
+			waiting.current = event.currentTarget;
+			request(true);
+		}
 	});
 	useEffect(() => {
 		const field = mark?.closest("[data-composer]")?.querySelector<HTMLElement>("[data-message]");
 		// Before the composer's own keys: React hears a key at the page's root, after the field.
 		const listen = (event: KeyboardEvent) => pressed(event);
+		const stop = () => cancel();
 		field?.addEventListener("keydown", listen);
-		return () => field?.removeEventListener("keydown", listen);
+		field?.addEventListener("blur", stop);
+		field?.addEventListener("input", stop);
+		return () => {
+			field?.removeEventListener("keydown", listen);
+			field?.removeEventListener("blur", stop);
+			field?.removeEventListener("input", stop);
+		};
 	}, [mark]);
 	useEffect(() => {
-		if (answered > 0) step(new KeyboardEvent("keydown", { key: "ArrowUp", cancelable: true }));
-	}, [answered]);
+		const field = waiting.current;
+		if (!field || pending) return;
+		waiting.current = null;
+		if (said.length && field.matches("[data-message][data-empty]:focus"))
+			step(new KeyboardEvent("keydown", { key: "ArrowUp", cancelable: true }));
+	}, [said, pending]);
 	return (
 		<>
 			<span hidden ref={setMark} />
-			{asked > 0 && session !== undefined && conversation !== undefined ? (
+			{pending && (
 				<Said
-					ask={asked}
+					session={session}
 					conversation={conversation}
 					onSaid={(next) => {
-						setSaid(next);
-						setAnswered(asked);
+						if (waiting.current) {
+							request(false);
+							setSaid(next);
+						}
 					}}
-					session={session}
 				/>
-			) : null}
+			)}
 		</>
 	);
 }
 
 const NO_READ = [] as const;
-/** The most Pi gives of a conversation at once. */
-const PAGE = 100;
-/** Enough to go back through, and as far as is read for them: an answer's steps are entries too. */
-const ENOUGH = 20;
-const PAGES = 5;
-
-/** Reads what the reader said in the conversation, once for each `ask`. */
 function Said({
 	session,
 	conversation,
-	ask,
 	onSaid,
 }: {
 	readonly session: SessionId;
 	readonly conversation: ConversationKey;
-	readonly ask: number;
 	readonly onSaid: (said: readonly ComposerValue[]) => void;
 }) {
 	const me = useMe();
@@ -87,24 +108,12 @@ function Said({
 	const read = useEffectEvent(() =>
 		reading.overlap(async (ctx) => {
 			if (reader === undefined || person === undefined) return NONE;
-			// The oldest first, as Pi gives each page of them.
-			let said: readonly ComposerValue[] = [];
-			let before: Entry["id"] | undefined;
-			for (let page = 0; page < PAGES && said.length < ENOUGH; page++) {
-				const older = before === undefined ? {} : { maxEntry: before };
-				const { items, more } = await reader.entries({ order: "descending", limit: PAGE, ...older }, ctx);
-				const entries = items as readonly Entry[];
-				said = [...everSaid(entries, person), ...said];
-				const first = entries[0]?.id;
-				if (!more || first === undefined || first <= 1) break;
-				before = (first - 1) as Entry["id"];
-			}
-			return said;
+			return recallInputs((query) => reader.entries(query, ctx), person);
 		}),
 	);
 	const tell = useEffectEvent(onSaid);
 	useEffect(() => {
-		if (ask === 0 || (hold.kind !== "ready" && hold.kind !== "failed")) return;
+		if (hold.kind !== "ready" && hold.kind !== "failed") return;
 		let here = true;
 		void read().then((result) => {
 			if (here) tell(result.kind === "done" ? result.value : NONE);
@@ -112,6 +121,6 @@ function Said({
 		return () => {
 			here = false;
 		};
-	}, [ask, hold.kind]);
+	}, [hold.kind]);
 	return null;
 }
