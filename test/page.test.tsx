@@ -17,6 +17,7 @@ import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
 import { CODE_COLORS } from "../conversation/code-repairs.ts";
 import { ComposerHere } from "../conversation/composers.tsx";
+import { moveThumbnail, PictureNavigation } from "../conversation/picture-navigation.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
 import { watchFor } from "../page/watch.ts";
 import { tryPalette } from "../palettes/palette-hold.ts";
@@ -1844,4 +1845,70 @@ it("copies only the chosen Markdown table, leaving text and merged columns intac
 		if (original) Object.defineProperty(navigator, "clipboard", original);
 		else Reflect.deleteProperty(navigator, "clipboard");
 	}
+});
+
+it("navigates only the open message's pictures and leaves zoom and modified keys alone", async () => {
+	const visited: string[] = [];
+	function Gallery() {
+		const [origin, open] = useState<HTMLButtonElement>();
+		const [shown, show] = useState(false);
+		return (
+			<>
+				<div data-quangthai-pictures="">
+					{["A", "B", "C"].map((label) => (
+						<button
+							key={label}
+							data-quangthai-picture="shown"
+							type="button"
+							onKeyDown={moveThumbnail}
+							onClick={(event) => {
+								visited.push(label);
+								open(event.currentTarget);
+								show(true);
+							}}
+						>
+							{label}
+						</button>
+					))}
+				</div>
+				{origin && (
+					<PictureNavigation
+						key={origin.textContent}
+						origin={origin}
+						path={`/test/${origin.textContent}.png`}
+						end={() => open(undefined)}
+					/>
+				)}
+				{shown && (
+					<div data-files-viewer="" role="dialog" aria-label={`${origin?.textContent}.png`}>
+						<span data-image-viewer-picture="" />
+						<button type="button" onClick={() => show(false)} aria-label="Close">
+							Close
+						</button>
+					</div>
+				)}
+			</>
+		);
+	}
+	page.render(<Gallery />);
+	const a = await page.screen.findByText("A");
+	a.focus();
+	await page.user.keyboard("{ArrowLeft}");
+	assert.equal(document.activeElement?.textContent, "C");
+	await page.user.keyboard("{ArrowRight}{Enter}");
+	const close = await page.screen.findByRole("button", { name: "Close" });
+	close.focus();
+	await page.screen.findByText("1 / 3");
+	const picture = document.querySelector("[data-image-viewer-picture]");
+	picture?.setAttribute("data-zoomed", "");
+	await page.user.keyboard("{ArrowRight}");
+	picture?.removeAttribute("data-zoomed");
+	await page.user.keyboard("{Control>}{ArrowRight}{/Control}");
+	assert.deepEqual(visited, ["A"]);
+	await page.user.keyboard("{ArrowRight}");
+	await page.screen.findByText("2 / 3");
+	await page.user.click(page.screen.getByRole("button", { name: "Previous image" }));
+	await page.screen.findByText("1 / 3");
+	assert.deepEqual(visited, ["A", "B", "A"]);
+	assert.deepEqual(page.errors, []);
 });

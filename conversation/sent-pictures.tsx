@@ -12,6 +12,7 @@ import { memo, useEffect, useEffectEvent, useLayoutEffect, useState } from "reac
 import { createPortal, flushSync } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
+import { moveThumbnail, PictureNavigation } from "./picture-navigation.tsx";
 import styles from "./sent-pictures.module.css";
 import { pictureName, picturesOf, type Sent } from "./sent-pictures.ts";
 import { sentThumbnail } from "./thumbnail.ts";
@@ -181,6 +182,7 @@ function Picture({
 	const key = `${machine}\n${path}`;
 	const [source, setSource] = useState(() => loaded.get(key));
 	const [failed, setFailed] = useState(false);
+	const [origin, open] = useState<HTMLButtonElement>();
 	const action = useAction();
 	const load = useEffectEvent((from: NonNullable<typeof files>) =>
 		action.overlap(async (ctx) => {
@@ -229,19 +231,28 @@ function Picture({
 	usePictureChip(bubble, at, shows);
 	if (!shows) return null;
 	return (
-		<button
-			aria-label={t("showPicture", label)}
-			className={styles.picture}
-			data-quangthai-picture={source === undefined ? "coming" : "shown"}
-			onClick={() => bubble.querySelector<HTMLElement>(`[${SHOWN}="${at}"]`)?.click()}
-			type="button"
-		>
-			{source === undefined ? (
-				label
-			) : (
-				<img alt="" decoding="async" draggable={false} onError={() => setFailed(true)} src={source} />
-			)}
-		</button>
+		<>
+			<button
+				aria-label={t("showPicture", label)}
+				className={styles.picture}
+				data-quangthai-picture={source === undefined ? "coming" : "shown"}
+				onKeyDown={moveThumbnail}
+				onClick={(event) => {
+					const chip = bubble.querySelector<HTMLElement>(`[${SHOWN}="${at}"]`);
+					if (!chip) return;
+					if (bubble.querySelectorAll("[data-quangthai-picture]").length > 1) open(event.currentTarget);
+					chip.click();
+				}}
+				type="button"
+			>
+				{source === undefined ? (
+					label
+				) : (
+					<img alt="" decoding="async" draggable={false} onError={() => setFailed(true)} src={source} />
+				)}
+			</button>
+			{origin && <PictureNavigation origin={origin} path={path} end={() => open(undefined)} />}
+		</>
 	);
 }
 
