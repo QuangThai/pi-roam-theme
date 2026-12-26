@@ -882,11 +882,11 @@
 	}
 	& [data-transcript-actions] [data-icon-button] {
 		--semantic-dimension-size-icon: 0.875rem;
-		inline-size: 1.5rem;
-		block-size: 1.5rem;
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
 		margin: 0;
 		padding: 0;
-		border-radius: 0.375rem;
+		border-radius: 50%;
 		color: var(--th-muted);
 		&:not(:disabled) {
 			opacity: 1;
@@ -895,23 +895,33 @@
 			inline-size: 0.875rem;
 			block-size: 0.875rem;
 		}
+		&[data-transcript-action="cancel"] {
+			background-color: var(--th-soft);
+			color: var(--th-text);
+			& > svg {
+				stroke-width: 2;
+			}
+		}
 		&:enabled:focus-visible {
 			outline: 2px solid var(--th-link);
 			outline-offset: -2px;
 		}
 		@media (hover: hover) {
 			&:enabled:hover {
-				background: var(--th-hover);
+				background-color: var(--th-hover);
 				color: var(--th-text);
 			}
 			&[data-transcript-action="cancel"]:enabled:hover {
-				background: var(--th-red-soft);
+				background-color: var(--th-red-soft);
 				color: var(--th-red);
 			}
 		}
-		@media (pointer: coarse) {
+		@media (pointer: coarse), (max-width: 30rem) {
 			inline-size: 2.75rem;
 			block-size: 2.75rem;
+			/* Keep the whole target clickable without making the disc compete with Stop. */
+			border: 0.375rem solid transparent;
+			background-clip: padding-box;
 			& > svg {
 				inline-size: 1rem;
 				block-size: 1rem;
