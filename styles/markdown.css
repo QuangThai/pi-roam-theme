@@ -49,7 +49,8 @@
 	margin-block-start: 0.5rem;
 }
 
-[data-text-context="prose"] li {
+/* Keep Elanor's digit-aware marker gutter in files and documents. */
+[data-text-context="prose"] li:not(:where(:is([data-files-markdown], [data-markdown-documents-text]) ol > li)) {
 	margin-inline-start: 1.25rem;
 }
 
@@ -308,4 +309,60 @@ code span::highlight(quangthai-code-number) {
 code::highlight(quangthai-code-type),
 code span::highlight(quangthai-code-type) {
 	color: var(--semantic-color-text-code-type);
+}
+
+/* File previews and documents can be much narrower than the window.
+   Leave transcript rendering and the native table scroller alone. */
+:is([data-files-markdown], [data-markdown-documents-text]) [data-text-context="prose"] {
+	container: quangthai-reading / inline-size;
+
+	/* Leave the widest markers clear of the viewport edge. */
+	& ol[data-digits] {
+		padding-inline-start: 0.5em;
+	}
+
+	& :is(h1, h2, h3, h4) {
+		text-wrap: balance;
+	}
+
+	& a:focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: 1px;
+		border-radius: 0.125rem;
+	}
+
+	& [data-fade]:focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: -2px;
+		border-radius: 0.25rem;
+	}
+}
+
+@container quangthai-reading (width < 26rem) {
+	:is([data-files-markdown], [data-markdown-documents-text]) [data-text-context="prose"] {
+		& table {
+			inline-size: 100%;
+		}
+
+		& th {
+			white-space: normal;
+			overflow-wrap: normal;
+			text-wrap: balance;
+			vertical-align: bottom;
+			line-height: 1.35;
+		}
+
+		& :is(th, td) {
+			padding-block: 0.375rem;
+			font-variant-numeric: tabular-nums;
+		}
+
+		& :is(th, td):not(:first-child) {
+			padding-inline-start: 0.375rem;
+		}
+
+		& :is(th, td):not(:last-child) {
+			padding-inline-end: 0.375rem;
+		}
+	}
 }

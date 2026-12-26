@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Keep numbered lists and compact tables readable in narrow Markdown previews and documents. Show keyboard focus on links and scrollable regions.
 - Show complete recent folder paths and give project and session defaults room for model and provider names at large text sizes.
 - Fit the returning Home greeting and app tiles to narrow screens. Give Inbox sources and actions room at larger text sizes.
 - Stack names and roles in narrow Share sheets. Give mobile search results two lines and show their project underneath.
