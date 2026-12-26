@@ -33,7 +33,7 @@ export function SlackFilter() {
 		const find = () => {
 			const field = document.querySelector(FIELD);
 			const list = document.querySelector(ROWS)?.parentElement;
-			const slack = list?.querySelector(`[${ROW}^="slack-"]`);
+			const slack = list?.querySelector(`${GROUP} [${ROW}^="slack-"]`);
 			if (field && list && slack && list.contains(field)) {
 				if (now?.list === list) return;
 				leave();
@@ -59,18 +59,24 @@ export function SlackFilter() {
 function Field({ list, placeholder }: Place) {
 	const { locale, t } = useMessages(messages);
 	const [typed, setTyped] = useState("");
+	const [empty, setEmpty] = useState(false);
 	useLayoutEffect(() => {
 		const sift = () => {
-			list.toggleAttribute(TYPED, typed !== "");
+			const query = typed.trim();
+			list.toggleAttribute(TYPED, query !== "");
+			let any = false;
 			for (const group of list.querySelectorAll(GROUP)) {
 				let left = false;
 				for (const row of group.querySelectorAll(`[${ROW}]`)) {
-					const found = typed === "" || matchesWords(readableName(row.getAttribute(ROW) ?? "", locale), typed);
+					const found = query === "" || matchesWords(readableName(row.getAttribute(ROW) ?? "", locale), query);
 					row.toggleAttribute(OUT, !found);
 					left ||= found;
 				}
 				group.toggleAttribute(OUT, !left);
+				any ||= left;
 			}
+			// Pi loads Archived separately. Only the groups above it are filtered.
+			setEmpty(query !== "" && !any);
 		};
 		sift();
 		return watchFor(`[${ROW}]`, sift);
@@ -82,5 +88,10 @@ function Field({ list, placeholder }: Place) {
 		},
 		[list],
 	);
-	return <SearchField clearLabel={t("clearSearch")} onChange={setTyped} placeholder={placeholder} value={typed} />;
+	return (
+		<>
+			<SearchField clearLabel={t("clearSearch")} onChange={setTyped} placeholder={placeholder} value={typed} />
+			<output data-quangthai-agent-status="">{empty ? t("noAgents") : null}</output>
+		</>
+	);
 }
