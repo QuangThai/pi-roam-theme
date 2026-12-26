@@ -652,9 +652,33 @@
 	padding-block-end: 0.5rem;
 }
 
+/* Pi reads these durations from the scroller to keep the pill up for a
+   press and release *after* arrival. Let it dismiss as the scroll finishes. */
+[data-transcript-scroller] {
+	--semantic-transition-movement-press-duration: 0ms;
+	--semantic-transition-movement-release-duration: 0ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-transcript-scroller] {
+		--semantic-transition-movement-scroll-duration: 140ms;
+	}
+}
+
 /* Back to the end: as far off what is under it, the composer or that line. */
-[data-transcript-to-end] {
+[data-transcript-to-end][data-transcript-to-end] {
 	margin-block-end: 0.625rem;
+	transition: none;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			opacity 70ms ease-out,
+			visibility 70ms;
+	}
+
+	&:not([data-shown]) {
+		pointer-events: none;
+	}
 }
 
 /* A pill of the page's own ground, what is under it blurred, with a chevron and Pi's name for it in the reader's language. */

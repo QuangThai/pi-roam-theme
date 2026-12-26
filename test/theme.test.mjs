@@ -293,6 +293,18 @@ test("no selector makes every change on the page count for all of it (docs/how-i
 	}
 });
 
+test("returning to the end has no post-scroll hold and respects reduced motion", () => {
+	const chat = readFileSync(new URL("../styles/chat.css", import.meta.url), "utf8");
+	for (const phase of ["press", "release"]) {
+		assert.ok(chat.includes(`--semantic-transition-movement-${phase}-duration: 0ms;`));
+	}
+	assert.match(
+		chat,
+		/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\[data-transcript-scroller\]\s*\{\s*--semantic-transition-movement-scroll-duration:/,
+	);
+	assert.match(chat, /\[data-transcript-to-end\] \{[^}]*transition: none;/);
+});
+
 test("the way back to the end wears the chevron icons.css draws", () => {
 	const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 	const chevron = read("../icons/icons.css").match(/\[d\^="M480-333 240"\]\) \{\s*--th-icon: ([^;]+);/)?.[1];
