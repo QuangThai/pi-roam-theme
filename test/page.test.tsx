@@ -1394,3 +1394,69 @@ it("keeps skill text selectable without blocking keyboard disclosure", async () 
 	assert.equal(button.getAttribute("aria-expanded"), "false");
 	assert.deepEqual(page.errors, []);
 });
+
+it("respects a reader's wheel before the first scroll but corrects an untouched opening", async () => {
+	page.render(
+		<>
+			<div data-transcript-scroller="">reader</div>
+			<div data-transcript-scroller="">opening</div>
+		</>,
+	);
+	const reader = await page.screen.findByText("reader");
+	const opening = page.screen.getByText("opening");
+	for (const list of [reader, opening]) {
+		Object.defineProperties(list, { scrollHeight: { value: 1200 }, clientHeight: { value: 400 } });
+		list.scrollTop = 700;
+	}
+	reader.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true }));
+	for (const list of [reader, opening]) list.dispatchEvent(new window.Event("scroll"));
+	assert.equal(reader.scrollTop, 700);
+	assert.equal(opening.scrollTop, 800);
+});
+
+it("holds a restored line through row replacement and lets go on input", async () => {
+	page.render(
+		<div data-transcript-scroller="">
+			<div>
+				<div data-scroll-anchor="saved">line</div>
+			</div>
+		</div>,
+	);
+	const row = await page.screen.findByText("line");
+	const list = row.closest<HTMLElement>("[data-transcript-scroller]");
+	assert.ok(list);
+	Object.defineProperties(list, { scrollHeight: { value: 1200 }, clientHeight: { value: 400 } });
+	list.scrollTop = 400;
+	let position = 380;
+	let reads = 0;
+	const measure = () => {
+		reads++;
+		return new DOMRect(0, position - list.scrollTop, 100, 60);
+	};
+	row.getBoundingClientRect = measure;
+	Object.defineProperty(row, "offsetHeight", { value: 60 });
+	window.dispatchEvent(new window.Event("beforeprint"));
+	position += 50;
+	list.dataset.restoring = "value";
+	window.dispatchEvent(new window.Event("afterprint"));
+	const frames = () =>
+		new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+	await frames();
+	assert.equal(list.scrollTop, 400);
+	delete list.dataset.restoring;
+	await waitFor(() => assert.equal(list.scrollTop, 450));
+	const next = row.cloneNode(true) as HTMLElement;
+	next.getBoundingClientRect = measure;
+	position += 75;
+	row.replaceWith(next);
+	await waitFor(() => assert.equal(list.scrollTop, 525));
+	const settled = reads;
+	await frames();
+	assert.equal(reads, settled);
+	list.dispatchEvent(new WheelEvent("wheel", { deltaY: -80, bubbles: true }));
+	position += 100;
+	next.append(" changed");
+	await frames();
+	assert.equal(list.scrollTop, 525);
+	assert.deepEqual(page.errors, []);
+});

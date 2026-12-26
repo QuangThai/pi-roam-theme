@@ -17,7 +17,10 @@ export function OpenAtEnd() {
 	useEffect(() => {
 		const opened = new WeakMap<Element, number>();
 		let touched = Number.NEGATIVE_INFINITY;
-		const input = () => {
+		const input = (event: Event) => {
+			// A wheel or touch can precede the list's very first scroll event.
+			const list = event.target instanceof Element ? event.target.closest(LIST) : null;
+			if (list) opened.set(list, Number.NEGATIVE_INFINITY);
 			touched = performance.now();
 		};
 		const scrolled = (event: Event) => {

@@ -3,7 +3,8 @@
 // was read is held where it was until the page has come to rest, or its reader touches it. So too after a print, for which
 // Pi draws its page anew (page/on-paper.ts).
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { watchFor } from "../page/watch.ts";
 
 const LIST = "[data-transcript-scroller]";
 const KEY = "quangthai.theme/reading";
@@ -14,6 +15,8 @@ const INPUTS = ["touchstart", "pointerdown", "wheel", "keydown"] as const;
 type Place = { readonly at: string; readonly row: string; readonly offset: number };
 
 export function ReadingPlace() {
+	// React can replay the effect after the first read consumed sessionStorage.
+	const initial = useRef<Place | null | undefined>(undefined);
 	useEffect(() => {
 		const leave = () => {
 			const list = shownList();
@@ -25,7 +28,8 @@ export function ReadingPlace() {
 				// Kept nowhere: Pi's own place stands.
 			}
 		};
-		let stop = hold(taken());
+		if (initial.current === undefined) initial.current = taken() ?? null;
+		let stop = hold(initial.current ?? undefined);
 		let printing: Place | undefined;
 		const print = () => {
 			const list = shownList();
@@ -52,37 +56,84 @@ export function ReadingPlace() {
 function hold(place: Place | undefined): () => void {
 	if (place === undefined) return () => {};
 	let frame = 0;
-	let until = performance.now() + 5 * SETTLING_MS;
 	let found = false;
-	const stop = () => {
-		cancelAnimationFrame(frame);
-		for (const type of INPUTS) window.removeEventListener(type, stop, { capture: true });
+	let stopped = false;
+	let list: HTMLElement | undefined;
+	let row: Element | null = null;
+	let content: Element | null = null;
+	const selector = `[data-scroll-anchor="${CSS.escape(place.row)}"]`;
+	const schedule = () => {
+		if (!stopped && !frame) frame = requestAnimationFrame(step);
 	};
+	const sizes = new ResizeObserver(schedule);
+	const changed = new MutationObserver(schedule);
+	const unwatch = watchFor(LIST, schedule);
+	let timer = window.setTimeout(stop, 5 * SETTLING_MS);
+	function stop() {
+		stopped = true;
+		window.clearTimeout(timer);
+		cancelAnimationFrame(frame);
+		sizes.disconnect();
+		changed.disconnect();
+		unwatch();
+		for (const type of INPUTS) window.removeEventListener(type, stop, { capture: true });
+	}
 	const step = () => {
-		if (performance.now() > until || location.href !== place.at) return stop();
-		frame = requestAnimationFrame(step);
-		const list = shownList();
-		// Pi is still putting it back: a scroll of another's would end that.
-		if (list === undefined || list.dataset.restoring !== undefined) return;
-		const row = list.querySelector(`[data-scroll-anchor="${CSS.escape(place.row)}"]`);
-		if (row === null) return;
+		frame = 0;
+		if (location.href !== place.at) return stop();
+		if (!list?.isConnected || !list.clientHeight) {
+			const next = shownList(true);
+			if (next !== list) {
+				sizes.disconnect();
+				changed.disconnect();
+				list = next;
+				content = null;
+				row = null;
+				if (list) {
+					sizes.observe(list);
+					changed.observe(list, {
+						subtree: true,
+						childList: true,
+						attributeFilter: ["data-restoring", "data-scroll-anchor"],
+					});
+				}
+			}
+		}
+		if (!list?.clientHeight || list.dataset.restoring !== undefined) return;
+		if (!row || !list.contains(row) || !row.matches(selector)) {
+			if (row) sizes.unobserve(row);
+			row = list.querySelector(selector);
+			if (!row) return;
+			sizes.observe(row);
+		}
 		if (!found) {
 			found = true;
-			until = performance.now() + SETTLING_MS;
+			window.clearTimeout(timer);
+			timer = window.setTimeout(stop, SETTLING_MS);
+		}
+		// A file or picture above the anchor may finish loading without a DOM change.
+		if (content !== list.firstElementChild) {
+			if (content) sizes.unobserve(content);
+			content = list.firstElementChild;
+			if (content) sizes.observe(content);
 		}
 		const off = offsetOf(row, list) - place.offset;
 		if (Math.abs(off) >= 1) list.scrollTop += off;
 	};
 	for (const type of INPUTS) window.addEventListener(type, stop, { capture: true, passive: true });
-	frame = requestAnimationFrame(step);
+	schedule();
 	return stop;
 }
 
 /** The main conversation's list, where it is on the page and shown. */
-function shownList(): HTMLElement | undefined {
-	for (const list of document.querySelectorAll<HTMLElement>(LIST))
-		if (list.clientHeight > 0 && list.closest('[data-pane^="side:"]') === null) return list;
-	return undefined;
+function shownList(waitForLayout = false): HTMLElement | undefined {
+	let pending: HTMLElement | undefined;
+	for (const list of document.querySelectorAll<HTMLElement>(LIST)) {
+		if (list.closest('[data-pane^="side:"]')) continue;
+		if (list.clientHeight > 0) return list;
+		if (waitForLayout) pending ??= list;
+	}
+	return pending;
 }
 
 /** The first row in view; none at the end, which the list follows by itself. */
@@ -90,8 +141,9 @@ function placeOf(list: HTMLElement): Place | undefined {
 	const fromEnd =
 		list.dataset.reversed === undefined ? list.scrollHeight - list.clientHeight - list.scrollTop : -list.scrollTop;
 	if (fromEnd <= 4) return undefined;
+	const top = list.getBoundingClientRect().top;
 	for (const row of list.querySelectorAll<HTMLElement>("[data-scroll-anchor]")) {
-		const offset = offsetOf(row, list);
+		const offset = row.getBoundingClientRect().top - top;
 		if (offset + row.offsetHeight > 0) return { at: location.href, row: row.dataset.scrollAnchor ?? "", offset };
 	}
 	return undefined;
