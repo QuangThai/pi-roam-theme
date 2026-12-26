@@ -2309,3 +2309,36 @@ it("retires only the cancelled queue row whose words Pi returned to its own comp
 	assert.ok(!hidden(5));
 	assert.deepEqual(page.errors, []);
 });
+it("tracks queue text edits and replacement controls without retaining the previous note", async () => {
+	const queued = (key: string) => (
+		<div key={key} data-row-key={key}>
+			<article data-transcript-user="own" data-pending="">
+				<div>
+					<span data-transcript-note="">{key}</span>
+				</div>
+				<div>
+					<div data-transcript-actions="">
+						<button type="button" data-transcript-action="cancel" aria-label="Cancel" />
+					</div>
+				</div>
+			</article>
+		</div>
+	);
+	const label = () => document.querySelector("[data-quangthai-queue]")?.textContent;
+	page.render(queued("q:1"));
+	await waitFor(() => assert.equal(label(), "q:1"));
+	const old = document.querySelector("[data-transcript-note]")!;
+	old.firstChild!.nodeValue = "Updated";
+	await waitFor(() => assert.equal(label(), "Updated"));
+	page.render(queued("q:2"));
+	await waitFor(() => assert.equal(label(), "q:2"));
+	const button = page.screen.getByRole("button", { name: "Cancel" });
+	assert.equal(button.getAttribute("title"), "Cancel");
+	old.textContent = "Detached";
+	const active = document.querySelector("[data-transcript-note]")!;
+	active.replaceChildren(document.createTextNode("Follow-up"));
+	await waitFor(() => assert.equal(label(), "Follow-up"));
+	assert.equal(document.querySelectorAll("[data-quangthai-queue]").length, 1);
+	assert.ok(button.isConnected);
+	assert.deepEqual(page.errors, []);
+});

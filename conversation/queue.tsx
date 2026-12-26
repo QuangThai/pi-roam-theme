@@ -2,7 +2,7 @@
 // Mirror only the localized label. The real buttons keep Pi's withdrawal and draft handling.
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { watchFor, watchWithin } from "../page/watch.ts";
+import { watchFor } from "../page/watch.ts";
 
 const NOTE = "[data-transcript-note]";
 const ACTIONS = "[data-transcript-actions]";
@@ -77,7 +77,8 @@ export function QueueStatus() {
 	const [items, setItems] = useState<Item[]>([]);
 	useLayoutEffect(() => {
 		const titles = new Map<Element, string>();
-		const update = (notes = document.querySelectorAll(NOTE)) => {
+		let notes: NodeListOf<Element>;
+		const update = () => {
 			const next: Item[] = [];
 			// Pi omits the note until the end of a run from the same author and mode.
 			// Only follow contiguous queue rows inside one transcript, never a handed send.
@@ -109,11 +110,20 @@ export function QueueStatus() {
 				titles.set(button, label);
 			}
 		};
-		const stopNotes = watchWithin(NOTE, update);
-		const stopActions = watchFor(`${ACTIONS}, [data-row-key^="q:"]`, update);
+		// A queue row, its note and its controls usually arrive together. Refresh
+		// them once per batch. Text edits can reuse the current set of notes.
+		const edits = new MutationObserver(update);
+		const observe = () => {
+			edits.disconnect();
+			notes = document.querySelectorAll(NOTE);
+			for (const note of notes) edits.observe(note, { childList: true, characterData: true, subtree: true });
+			update();
+		};
+		observe();
+		const stop = watchFor(`${NOTE}, ${ACTIONS}, [data-row-key^="q:"]`, observe);
 		return () => {
-			stopNotes();
-			stopActions();
+			edits.disconnect();
+			stop();
 			for (const [button, label] of titles)
 				if (button.getAttribute("title") === label) button.removeAttribute("title");
 		};

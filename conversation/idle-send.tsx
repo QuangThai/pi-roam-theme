@@ -34,7 +34,9 @@ export function IdlePreview({ idle }: { idle: boolean }) {
 		candidate.current = undefined;
 		if (!idle || preview || event.defaultPrevented || !(event.target instanceof Element)) return;
 		if (event instanceof KeyboardEvent) {
-			const field = event.target.closest("[data-message]");
+			const field = event.target.hasAttribute("data-message")
+				? event.target
+				: event.target.closest("[data-message]");
 			if (!field || field.hasAttribute("data-popup-open") || event.isComposing || !send(event) || queue(event))
 				return;
 		} else if (!event.target.closest("[data-composer-send]")) return;
@@ -58,9 +60,13 @@ export function IdlePreview({ idle }: { idle: boolean }) {
 		let frame: number | undefined;
 		const read = (event: KeyboardEvent | MouseEvent) => {
 			capture(event);
-			if (frame !== undefined) cancelAnimationFrame(frame);
+			if (frame !== undefined) {
+				cancelAnimationFrame(frame);
+				frame = undefined;
+			}
 			if (candidate.current)
 				frame = requestAnimationFrame(() => {
+					frame = undefined;
 					candidate.current = undefined;
 				});
 		};
