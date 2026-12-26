@@ -88,6 +88,10 @@ Inkwell targets Pi Roam 1.11.0.
 
 ### Fixed
 
+- CSV and TSV tables preserve the reading position across tab switches and temporary filters.
+- Files guides pasted paths through the folder tree and limits keyboard navigation to visible matches.
+- Printed conversations wrap long paths and inline code in Markdown tables to keep the last columns visible in PDFs.
+- Action sheets wrap long names and descriptions so sessions and projects with similar names are easier to distinguish.
 - Image previews stay associated with the correct attachment through upload and delivery,
   including different screenshots of the same size. Removing an image skips pending
   thumbnail work. Preview failures preserve the original file.
