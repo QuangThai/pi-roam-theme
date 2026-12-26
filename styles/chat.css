@@ -401,6 +401,14 @@
 	&::before {
 		inset-inline: 0.8125rem;
 	}
+
+	/* Keep Pi's localised hint on the first input line, even at large text sizes. */
+	&[aria-placeholder]::before {
+		font-size: 0.9375em;
+		font-weight: 400;
+		line-height: 1.75;
+		color: color-mix(in srgb, var(--th-muted) 89%, var(--th-surface));
+	}
 }
 
 @media (pointer: fine) {
