@@ -11,10 +11,12 @@ import {
 	DataObjectIcon,
 	DescriptionIcon,
 	DraftIcon,
+	homePath,
 	KeyboardCommandKeyIcon,
 	KeyIcon,
 	LinkIcon,
 	LockIcon,
+	navigate,
 	PersonIcon,
 	PublicIcon,
 	SettingsIcon,
@@ -25,7 +27,7 @@ import {
 	useThings,
 	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
-import { MeModalRoute } from "@earendil-works/pi-roam/v1/web/chrome";
+import { MeModalRoute, PluginsApp } from "@earendil-works/pi-roam/v1/web/chrome";
 import { openModalRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { messages } from "../messages.ts";
 import { PaletteIcon } from "../palettes/palette-icon.tsx";
@@ -33,9 +35,13 @@ import { themePlugin } from "../plugin.ts";
 import { THEMES } from "../settings/theme-row.ts";
 
 /** "settings" finds them all, after Pi's own command of that name. */
-const found = { searchTerms: [messages.message("openSettings")] };
-const named = (id: string, title: MessageData, icon: NonNullable<Command["icon"]>): Command => ({
-	...found,
+const named = (
+	id: string,
+	title: MessageData,
+	icon: NonNullable<Command["icon"]>,
+	...aliases: MessageData[]
+): Command => ({
+	searchTerms: [messages.message("openSettings"), ...aliases],
 	icon,
 	id: themePlugin.id(`settings-${id}`),
 	title,
@@ -46,11 +52,23 @@ const pis = (namespace: string, key: string): MessageData => ({ namespace, key, 
 /** The person's pages, by their piece of the address. */
 const MINE: readonly (readonly [piece: string, page: Command])[] = [
 	["profile", named("profile", pis("pi.chrome", "profile"), PersonIcon)],
-	["preferences", named("preferences", pis("pi.chrome", "preferences"), SettingsIcon)],
-	["keys", named("keys", pis("pi.commands", "editorTitle"), KeyboardCommandKeyIcon)],
-	[THEMES, named("themes", messages.message("themes"), PaletteIcon)],
+	["preferences", named("preferences", pis("pi.chrome", "preferences"), SettingsIcon, messages.message("fontAlias"))],
+	[
+		"keys",
+		named("keys", pis("pi.commands", "editorTitle"), KeyboardCommandKeyIcon, messages.message("shortcutsAlias")),
+	],
+	[
+		THEMES,
+		named(
+			"themes",
+			messages.message("themes"),
+			PaletteIcon,
+			messages.message("modeAlias"),
+			messages.message("lightAlias"),
+		),
+	],
 	["another-device", named("another-device", pis("pi.chrome", "anotherDevice"), LinkIcon)],
-	["sign-ins", named("sign-ins", pis("pi.chrome", "signIns"), KeyIcon)],
+	["sign-ins", named("sign-ins", pis("pi.chrome", "signIns"), KeyIcon, messages.message("loginAlias"))],
 ];
 
 /** Pi's things with settings of their own, by their kind. */
@@ -66,15 +84,20 @@ const PIS: readonly (readonly [kind: string, page: Command])[] = [
 	["pi.environments.this-device", named("device", messages.message("thisDevice"), ComputerIcon)],
 ];
 
+const policy = named("policy", pis("pi.chrome", "policyTitle"), LockIcon);
+
 /** Tells Pi of them, from the theme's web facet. */
 export function settingsCommands(self: FacetSelf): void {
+	command(self, policy);
 	for (const [, page] of [...MINE, ...PIS]) command(self, page);
 }
 
 const INFO = ["info"] as const;
 
 export function SettingsCommands() {
-	const person = useMe()?.kind === "person";
+	const me = useMe();
+	const person = me?.kind === "person";
+	useCommand(policy, person && me.owner ? () => navigate(homePath(["policy"], PluginsApp)) : undefined);
 	const links = useLinks();
 	const listed = useThings(PI_WORKSPACE, { from: "here" });
 	const pi = useWorkspace(PI_WORKSPACE, INFO);

@@ -62,7 +62,7 @@ import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
-import { codingTimes, thingsTimes, times } from "./page/day-clock.ts";
+import { chromeTimes, codingTimes, thingsTimes, times } from "./page/day-clock.ts";
 import { SettingsUp } from "./page/settings-up.tsx";
 import { SettingsCommands, settingsCommands } from "./page/settings-commands.ts";
 import { MoveAnywhere } from "./page/move-dialog.tsx";
@@ -123,6 +123,7 @@ export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
 		...messages.translations,
 		...times,
+		{ namespace: "pi.chrome", locale: "en", override: true, messages: { ...chromeTimes, theme: "Appearance mode" } },
 		// The add menu's last item is "New…" in English, which reads as cut off: named as the sidebar's menu names it.
 		{
 			namespace: "pi.coding",

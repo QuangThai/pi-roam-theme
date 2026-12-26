@@ -1,0 +1,16 @@
+.notice:not(:empty) {
+	position: fixed;
+	z-index: 1000;
+	inset-block-end: max(1rem, env(safe-area-inset-bottom));
+	inset-inline: 0;
+	margin-inline: auto;
+	inline-size: fit-content;
+	max-inline-size: calc(100% - 2rem);
+	padding: 0.5rem 0.875rem;
+	border: 1px solid var(--th-edge);
+	border-radius: 0.75rem;
+	color: var(--th-text);
+	background: var(--th-surface);
+	box-shadow: 0 4px 16px #0002;
+	pointer-events: none;
+}

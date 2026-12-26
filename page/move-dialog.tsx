@@ -20,10 +20,12 @@ import {
 	RowHeading,
 	RowList,
 	RowNote,
+	SearchField,
 	SheetFrame,
 	useAction,
 	useHeld,
 	useKindIcon,
+	useMessages,
 	useMessageText,
 	useNames,
 	useNarrowViewport,
@@ -38,7 +40,8 @@ import {
 	useMove,
 	useMoveRead,
 } from "@earendil-works/pi-roam/v1/web/kit";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { messages } from "../messages.ts";
 import { cutName } from "../session-bar/cut-name.ts";
 import styles from "./move-dialog.module.css";
 
@@ -93,9 +96,17 @@ function MovePlace({
 			confirm={to === undefined || read.kind !== "ready" || moved || action.pending ? undefined : () => move(to)}
 			error={action.error}
 			moving={workspace}
+			fullName={own.kind === "ready" ? own.held.data.info.name : ""}
 			onClose={sheet.close}
 			places={
-				<Places check={mover.check} frozen={action.pending || moved} moving={workspace} onChoose={setTo} to={to} />
+				<Places
+					source={parent}
+					check={mover.check}
+					frozen={action.pending || moved}
+					moving={workspace}
+					onChoose={setTo}
+					to={to}
+				/>
 			}
 			title={say("moveTitle", own.kind === "ready" ? own.held.data.info.name : "")}
 		>
@@ -144,9 +155,11 @@ function MoveThing({
 			confirm={to === undefined || !allowed || action.pending ? undefined : () => move(to)}
 			error={why()}
 			moving={thing}
+			fullName={name}
 			onClose={sheet.close}
 			places={
 				<Places
+					source={from}
 					check={mover.check}
 					frozen={action.pending}
 					onChoose={setTo}
@@ -160,6 +173,7 @@ function MoveThing({
 }
 
 function Frame({
+	fullName,
 	title,
 	moving,
 	places,
@@ -168,6 +182,7 @@ function Frame({
 	error,
 	onClose,
 }: {
+	readonly fullName: string;
 	readonly title: string;
 	readonly moving: string;
 	readonly places: ReactNode;
@@ -179,12 +194,23 @@ function Frame({
 }) {
 	const say = useWords();
 	const narrow = useNarrowViewport();
+	// The sheet mounts its portal after Frame. Look up its title when the content arrives.
+	const body = useCallback(
+		(node: HTMLDivElement | null) => {
+			const dialog = node?.closest("[data-sheet-frame]");
+			const id = dialog?.getAttribute("aria-labelledby");
+			const heading =
+				(id ? document.getElementById(id) : null) ?? dialog?.querySelector("h1,h2,h3,h4,[role=heading]");
+			if (heading instanceof HTMLElement) heading.title = fullName;
+		},
+		[fullName],
+	);
 	return (
 		<SheetFrame onClose={onClose} title={title}>
 			<Stack align="stretch" data-things-move={moving} gap="medium">
-				<div>
+				<div ref={body}>
 					<RowHeading>{say("moveTo")}</RowHeading>
-					<div className={styles.places}>{places}</div>
+					{places}
 				</div>
 				{children}
 				<Button
@@ -203,6 +229,7 @@ function Frame({
 }
 
 type Choice = {
+	readonly source: WorkspaceId;
 	readonly to: WorkspaceId | undefined;
 	readonly check: Move["check"];
 	/** The place moved, if one is: it goes neither into itself nor into a session. */
@@ -211,14 +238,48 @@ type Choice = {
 	readonly refused?: WorkspaceId | undefined;
 	/** A move is out: the place it went to stays the one shown. */
 	readonly frozen: boolean;
-	readonly onChoose: (to: WorkspaceId) => void;
+	readonly onChoose: (to: WorkspaceId | undefined) => void;
 };
 
+// Count mounted projects, including nested ones, without reading the workspace tree twice.
+type Filter = { query: string; register: (visible: boolean) => () => void };
 function Places(choice: Choice) {
+	const { t } = useMessages(messages);
+	const [value, setValue] = useState("");
+	const [count, setCount] = useState(0);
+	const [matches, setMatches] = useState(0);
+	const register = useCallback((visible: boolean) => {
+		setCount((n) => n + 1);
+		if (visible) setMatches((n) => n + 1);
+		return () => {
+			setCount((n) => n - 1);
+			if (visible) setMatches((n) => n - 1);
+		};
+	}, []);
+	const query = value.trim().toLowerCase();
+	const filter = { query, register };
 	return (
-		<RowList>
-			<Place {...choice} depth={0} workspace={PI_WORKSPACE} />
-		</RowList>
+		<>
+			{count > 6 || value ? (
+				<SearchField
+					placeholder={t("findProject")}
+					value={value}
+					autoFocus={false}
+					onChange={(next) => {
+						if (!choice.frozen) {
+							choice.onChoose(undefined);
+							setValue(next);
+						}
+					}}
+				/>
+			) : null}
+			<div className={styles.places}>
+				<RowList>
+					<Place {...choice} filter={filter} depth={0} workspace={PI_WORKSPACE} />
+				</RowList>
+				{query && matches === 0 ? <RowNote>{t("noProjects")}</RowNote> : null}
+			</div>
+		</>
 	);
 }
 
@@ -227,14 +288,22 @@ function Place({
 	workspace,
 	depth,
 	present = true,
+	filter,
 	...choice
-}: Choice & { readonly workspace: WorkspaceId; readonly depth: number; readonly present?: boolean }) {
+}: Choice & { filter: Filter; readonly workspace: WorkspaceId; readonly depth: number; readonly present?: boolean }) {
 	const icon = useKindIcon();
 	const names = useNames();
+	const { t } = useMessages(messages);
 	const held = useWorkspace(workspace, LEVEL);
 	const { to, check, moving, refused, frozen, onChoose } = choice;
 	const children = held.kind === "ready" ? held.held.data.children : undefined;
 	const rows = useMemo(() => [...(children?.rows ?? [])].sort(compareNames), [children]);
+	const place = held.kind === "ready" ? held.held.data.info : undefined;
+	const name = place ? names.place(place.kind, place.name) : "";
+	const normalized = name.toLowerCase();
+	const ready = place !== undefined;
+	const visible = normalized.includes(filter.query);
+	useLayoutEffect(() => (ready ? filter.register(visible) : undefined), [filter.register, visible, ready]);
 	// The list without its first place is no list: it says why.
 	if (held.kind === "failed") return depth === 0 ? <ErrorLine text={held.error} /> : null;
 	if (held.kind !== "ready" || held.held.data.info === undefined) return null;
@@ -245,23 +314,32 @@ function Place({
 	const unfolded = to === info.workspace || sessions.some((row) => row.workspace === to);
 	return (
 		<>
-			<ChoiceRow
-				current={to === info.workspace}
-				data={{ "data-things-move-destination": info.workspace }}
-				depth={depth}
-				disabled={frozen || !free}
-				end={to === info.workspace ? <CheckIcon /> : undefined}
-				Icon={icon(info.kind)}
-				name={names.place(info.kind, info.name)}
-				onChoose={() => onChoose(info.workspace)}
-			/>
-			{unfolded
+			{visible ? (
+				<ChoiceRow
+					current={to === info.workspace}
+					data={{ "data-things-move-destination": info.workspace }}
+					depth={depth}
+					disabled={frozen || !free}
+					end={
+						to === info.workspace ? (
+							<CheckIcon />
+						) : choice.source === info.workspace ? (
+							t("currentPlace")
+						) : undefined
+					}
+					Icon={icon(info.kind)}
+					name={name}
+					onChoose={() => onChoose(info.workspace)}
+				/>
+			) : null}
+			{visible && unfolded
 				? sessions.map((row) => <Session {...choice} depth={depth + 1} key={row.workspace} row={row} />)
 				: null}
 			{rows
 				.filter((row) => !row.leaf && row.workspace !== moving)
 				.map((row) => (
 					<Place
+						filter={filter}
 						{...choice}
 						depth={depth + 1}
 						key={row.workspace}
@@ -274,6 +352,7 @@ function Place({
 }
 
 function Session({
+	source,
 	row,
 	depth,
 	to,
@@ -283,6 +362,7 @@ function Session({
 	onChoose,
 }: Choice & { readonly row: ChildRow; readonly depth: number }) {
 	const icon = useKindIcon();
+	const { t } = useMessages(messages);
 	const free =
 		row.presence.kind === "present" &&
 		refused !== row.workspace &&
@@ -293,7 +373,7 @@ function Session({
 			data={{ "data-things-move-destination": row.workspace }}
 			depth={depth}
 			disabled={frozen || !free}
-			end={to === row.workspace ? <CheckIcon /> : undefined}
+			end={to === row.workspace ? <CheckIcon /> : source === row.workspace ? t("currentPlace") : undefined}
 			Icon={icon(row.kind)}
 			name={cutName(row.name)}
 			onChoose={() => onChoose(row.workspace)}

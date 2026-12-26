@@ -12,6 +12,7 @@ import {
 	DownloadIcon,
 	ErrorLine,
 	OpenInNewIcon,
+	UploadFileIcon,
 	useAction,
 	useHeld,
 	useMessages,
@@ -22,6 +23,8 @@ import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "rea
 import { composerInSight } from "../conversation/composers.tsx";
 import { CopyIcon } from "../conversation/copy-icon.tsx";
 import { messages } from "../messages.ts";
+
+import styles from "./file-menu.module.css";
 
 const ROW = '[data-files-rows] [role="treeitem"][data-files-entry]';
 
@@ -37,31 +40,66 @@ type Listed = {
 
 export function FileMenu() {
 	const popup = usePopup();
+	const { t } = useMessages(messages);
+	const [notice, setNotice] = useState<{ ok: boolean }>();
+	useEffect(() => {
+		if (!notice) return;
+		const timer = setTimeout(() => setNotice(undefined), notice.ok ? 2200 : 5000);
+		return () => clearTimeout(timer);
+	}, [notice]);
+	const copy = async (path: string) => {
+		try {
+			await navigator.clipboard.writeText(path);
+			setNotice({ ok: true });
+		} catch {
+			setNotice({ ok: false });
+		}
+	};
 	/** Whether what was picked took the caret to the message. */
 	const written = useRef(false);
 	const trigger = useRef<HTMLSpanElement>(null);
 	const [file, setFile] = useState<Listed>();
-	const pressed = useEffectEvent((event: MouseEvent) => {
+	const pressed = useEffectEvent((event: MouseEvent | KeyboardEvent) => {
+		if (event instanceof KeyboardEvent && !["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+		const more =
+			event.target instanceof Element ? event.target.closest<HTMLElement>("[data-files-folder-menu]") : null;
+		const context = event.type === "contextmenu";
+		if (!context && (!more || !event.isTrusted)) return;
+		if (event instanceof MouseEvent && !context && event.button !== 0) return;
 		const row = event.target instanceof Element ? event.target.closest<HTMLElement>(ROW) : null;
-		const listed = row && listedOf(row);
+		if (!row) return;
+		if (!context && (event.type === "pointerdown" || event.type === "mousedown")) {
+			event.stopPropagation();
+			return;
+		}
+		const listed = listedOf(row);
 		if (!listed) return;
 		event.preventDefault();
+		if (!context) event.stopPropagation();
 		written.current = false;
 		setFile(listed);
 		// By the keyboard's menu key the row is where it opens, not a pointer.
 		const box = row.getBoundingClientRect();
-		const keyed = event.button !== 2;
-		const at = keyed
-			? { clientX: box.left + 32, clientY: box.bottom }
-			: { clientX: event.clientX, clientY: event.clientY };
+		const keyed = !(event instanceof MouseEvent) || event.button !== 2;
+		const at =
+			more && !context
+				? { clientX: more.getBoundingClientRect().left, clientY: box.bottom }
+				: keyed
+					? { clientX: box.left + 32, clientY: box.bottom }
+					: { clientX: event.clientX, clientY: event.clientY };
 		trigger.current?.dispatchEvent(
 			new MouseEvent("contextmenu", { bubbles: true, button: 2, cancelable: true, ...at }),
 		);
 	});
 	useEffect(() => {
-		const press = (event: MouseEvent) => pressed(event);
+		const press = (event: MouseEvent | KeyboardEvent) => pressed(event);
+		const actions = ["pointerdown", "mousedown", "click", "keydown"] as const;
+		for (const action of actions) document.addEventListener(action, press, true);
 		document.addEventListener("contextmenu", press);
-		return () => document.removeEventListener("contextmenu", press);
+		return () => {
+			document.removeEventListener("contextmenu", press);
+			for (const action of actions) document.removeEventListener(action, press, true);
+		};
 	}, []);
 	// Whose menu it is, as long as it is open.
 	useEffect(() => {
@@ -70,19 +108,26 @@ export function FileMenu() {
 		return () => file.row.removeAttribute("data-quangthai-menu-open");
 	}, [popup.open, file]);
 	return (
-		<ContextMenu.Root popup={popup}>
-			<ContextMenu.Trigger render={<span hidden ref={trigger} />} />
-			<ContextMenu.Portal>
-				<ContextMenu.Positioner>
-					<ContextMenu.Popup
-						data-quangthai-file-menu=""
-						finalFocus={() => (written.current ? false : (file?.row ?? null))}
-					>
-						{file ? <Items close={() => popup.onOpenChange(false)} file={file} written={written} /> : null}
-					</ContextMenu.Popup>
-				</ContextMenu.Positioner>
-			</ContextMenu.Portal>
-		</ContextMenu.Root>
+		<>
+			<output className={styles.notice} data-quangthai-path-status="">
+				{notice ? t(notice.ok ? "copied" : "copyFailed") : ""}
+			</output>
+			<ContextMenu.Root popup={popup}>
+				<ContextMenu.Trigger render={<span hidden ref={trigger} />} />
+				<ContextMenu.Portal>
+					<ContextMenu.Positioner>
+						<ContextMenu.Popup
+							data-quangthai-file-menu=""
+							finalFocus={() => (written.current ? false : (file?.row ?? null))}
+						>
+							{file ? (
+								<Items copy={copy} close={() => popup.onOpenChange(false)} file={file} written={written} />
+							) : null}
+						</ContextMenu.Popup>
+					</ContextMenu.Positioner>
+				</ContextMenu.Portal>
+			</ContextMenu.Root>
+		</>
 	);
 }
 
@@ -90,10 +135,12 @@ const NO_READ = [] as const;
 
 /** Drawn, and the machine's files held, only while the menu is open. */
 function Items({
+	copy,
 	file,
 	close,
 	written,
 }: {
+	readonly copy: (path: string) => void;
 	readonly file: Listed;
 	readonly close: () => void;
 	readonly written: RefObject<boolean>;
@@ -102,7 +149,7 @@ function Items({
 	const files = useMessages(filesMessages);
 	const hold = useHeld(Files, { workspace: file.from, machine: file.machine }, NO_READ);
 	const held = hold.kind === "ready" ? hold.held : undefined;
-	const copying = useAction();
+	const more = file.folder ? file.row.querySelector<HTMLButtonElement>("[data-files-folder-menu]") : null;
 	const saving = useAction(held);
 	const composer = composerInSight();
 	const download = async () => {
@@ -136,12 +183,14 @@ function Items({
 					{t("addToChat")}
 				</ContextMenu.Item>
 			)}
-			<ContextMenu.Item
-				icon={<CopyIcon />}
-				onClick={() => void copying.run(() => navigator.clipboard.writeText(file.path))}
-			>
+			<ContextMenu.Item icon={<CopyIcon />} onClick={() => copy(file.path)}>
 				{files.t("copyPath")}
 			</ContextMenu.Item>
+			{more ? (
+				<ContextMenu.Item icon={<UploadFileIcon />} onClick={() => uploadHere(more)}>
+					{files.t("uploadHere")}
+				</ContextMenu.Item>
+			) : null}
 			{file.folder ? null : (
 				<ContextMenu.Item
 					closeOnClick={false}
@@ -155,6 +204,20 @@ function Items({
 			<ErrorLine text={saving.error} />
 		</>
 	);
+}
+
+// Delegate to the original trigger. Pi supplies it only for a writable folder and owns the
+// picker, upload queue and error reporting. Scope the click to this trigger's popup.
+function uploadHere(button: HTMLButtonElement) {
+	requestAnimationFrame(() => {
+		if (!button.isConnected) return;
+		button.click();
+		requestAnimationFrame(() => {
+			const id = button.getAttribute("aria-controls");
+			const item = id ? document.getElementById(id)?.querySelector<HTMLElement>("[data-files-upload-here]") : null;
+			if (item && item.dataset.filesUploadHere === button.dataset.filesFolderMenu) item.click();
+		});
+	});
 }
 
 /** What `row` lists, read from the drag it would start. */

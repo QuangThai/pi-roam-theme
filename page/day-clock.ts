@@ -54,16 +54,17 @@ const english = (namespace: string, messages: Readonly<Record<string, (...params
 	messages,
 });
 
+export const chromeTimes = {
+	lastApplyValue: (seq: number, at: number) => `#${seq} · ${day(at)}`,
+	pageErrorFrom: (name: string, owner: boolean, at: number) =>
+		`From ${name === "" ? "someone" : name}${owner ? " (owner)" : ""} · last ${day(at)}`,
+	checkedAt: (at: number) => `Checked ${day(at)}`,
+	lastUsed: (at: number) => `Last used ${day(at)}`,
+	signOutOfWhat: (at: number) => `Last used ${day(at)}. It has to sign in again.`,
+};
+
 /** The rest, whole catalogs of times. */
 export const times = [
-	english("pi.chrome", {
-		lastApplyValue: (seq: number, at: number) => `#${seq} · ${day(at)}`,
-		pageErrorFrom: (name: string, owner: boolean, at: number) =>
-			`From ${name === "" ? "someone" : name}${owner ? " (owner)" : ""} · last ${day(at)}`,
-		checkedAt: (at: number) => `Checked ${day(at)}`,
-		lastUsed: (at: number) => `Last used ${day(at)}`,
-		signOutOfWhat: (at: number) => `Last used ${day(at)}. It has to sign in again.`,
-	}),
 	english("pi.sign-in", {
 		deviceLinkOpen: (end: number) =>
 			`Open this link on the other device before ${clock(end)}. It works once; a new link replaces it.`,

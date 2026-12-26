@@ -2,6 +2,10 @@
 
 ## [0.1.0] - unreleased
 
+- Folder menus in Files share Add to chat, Copy path and Upload here where available. Copy path reports success or failure.
+- The command menu finds Policy for owners and understands hotkeys, login, font size and dark mode. Appearance mode and Color themes have distinct names.
+- Move marks the current location, shows the full name on hover and filters destinations from six projects onward.
+
 - Colours, type, corners and control sizes, in light and dark.
 - The sidebar: Pi's mark, Search and Collapse in its first row, a group of sessions that need you, sessions of no project and projects each under a label, New as a button, places above their sessions in weight.
 - Inter and JetBrains Mono, 16px icons, one type and spacing scale; messages, Markdown and the composer drawn anew.

@@ -41,6 +41,11 @@ beforeEach(async () => {
 						children: [{ workspace: lesson, kind: ids.kind("pi.sessions.session"), name: "Lesson" }],
 					},
 					{ workspace: notes, kind: Project.name, name: "Notes" },
+					...[1, 2, 3, 4].map((n) => ({
+						workspace: ids.workspace(`extra${n}`),
+						kind: Project.name,
+						name: `Extra ${n}`,
+					})),
 				],
 			},
 			workspaceKinds: [Project],
@@ -487,13 +492,23 @@ it("lists every place a session can move to at once, the one it is in not to be 
 		/>,
 	);
 	await page.screen.findByText("School");
-	const here = page.screen.getByRole("button", { name: "School" });
+	const here = page.screen.getByRole("button", { name: /School/ });
+	assert.ok(here.textContent?.includes("Current"));
 	await page.screen.findByText("Notes");
 	const other = page.screen.getByRole("button", { name: "Notes" });
 	assert.ok(here.matches(":disabled, [aria-disabled='true']"));
 	assert.equal(page.screen.queryByRole("button", { name: "Lesson" }), null);
 	await page.user.click(other);
 	assert.equal(other.querySelectorAll("svg").length, 2, "its icon and the check");
+	const search = page.screen.getByPlaceholderText("Search projects");
+	await page.user.type(search, "sCH");
+	assert.equal(page.screen.queryByText("Notes"), null);
+	assert.ok(page.screen.getByText("School"));
+	await page.user.type(search, "xyz");
+	assert.ok(page.screen.getByText("No matching projects"));
+	await page.user.clear(search);
+	assert.equal(page.screen.getByRole("button", { name: "Notes" }).querySelectorAll("svg").length, 1);
+	assert.ok(document.querySelector("[data-things-move-confirm]")?.matches(":disabled,[aria-disabled=true]"));
 	assert.deepEqual(page.errors, []);
 });
 
