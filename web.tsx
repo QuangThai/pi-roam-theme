@@ -43,6 +43,7 @@ import { PaletteIcon } from "./palettes/palette-icon.tsx";
 import { PaletteSection } from "./palettes/palette-section.tsx";
 import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
+import { cutName } from "./session-bar/cut-name.ts";
 import { CutNames } from "./session-bar/cut-names.ts";
 import { SessionBranch, SessionRepository } from "./session-bar/session-bar.tsx";
 import { NotOpenWord } from "./session-bar/not-open-word.ts";
@@ -62,6 +63,7 @@ import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
 import { codingTimes, thingsTimes, times } from "./page/day-clock.ts";
+import { SettingsUp } from "./page/settings-up.tsx";
 import { SettingsCommands, settingsCommands } from "./page/settings-commands.ts";
 import { MoveAnywhere } from "./page/move-dialog.tsx";
 import { RenameField } from "./page/rename-field.ts";
@@ -113,6 +115,10 @@ const InComposer = (props: ComposerButtonProps) => (
 	</>
 );
 
+/** What Delete says of a session as of a project: Pi speaks of "the places and sessions below" for both. */
+const GOES =
+	"Everything in it goes too, with any sessions and things inside, even ones you can't see. This can't be undone.";
+
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
 		...messages.translations,
@@ -122,7 +128,18 @@ export default defineFacet((_host, self) => {
 			namespace: "pi.coding",
 			locale: "en",
 			override: true,
-			messages: { newThing: "New thing…", ...codingTimes },
+			messages: {
+				newThing: "New thing…",
+				...codingTimes,
+				removeTitle: (name: string) => `Delete “${cutName(name)}”?`,
+				removeWorkspace: GOES,
+			},
+		},
+		{
+			namespace: "pi.sessions",
+			locale: "en",
+			override: true,
+			messages: { deleteTitle: (name: string) => `Delete “${cutName(name)}”?`, deleteText: GOES },
 		},
 		// The dialog a thing is made in, over a session named by its whole first message.
 		{
@@ -234,6 +251,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, FileMenu);
 	settingsCommands(self);
 	pageHold(self, SettingsCommands);
+	pageHold(self, SettingsUp);
 	pageHold(self, CutNames);
 	pageHold(self, NotOpenWord);
 	pageHold(self, SaidTwice);

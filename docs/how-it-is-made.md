@@ -137,6 +137,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `rename-field.ts` | Rename in the command menu starts with the name there is, selected. |
 | `day-clock.ts` | Every time in English on the clock of 24 hours, as the conversation has it: Pi's own sentences with the time in them written so. |
 | `settings-commands.ts` | The pages of the settings in the command menu, each by its name: the person's, and those of Pi's things (Vault, Skills, Session defaults…). |
+| `settings-up.tsx` | "‹ Global Settings" over the Plugins and the Policy page, which Pi opens without the sidebar or a way back. |
 | `move-dialog.tsx` | Pi's Move with every place in one list, in place of its levels; its report and choices as they were. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |

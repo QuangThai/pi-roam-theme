@@ -127,3 +127,6 @@
 - Right click on a file or folder in Files: Open, Add to chat, Copy path, Download.
 - ↑ in an empty composer brings back what you sent last, and ↑ and ↓ go through what you sent before.
 - Try again sends your last message; in a conversation with several it sent the oldest of those read.
+- Plugins and Policy have a way back, "‹ Global Settings".
+- Delete ends a name Pi cut with "…", and says what goes in words true of a session and of a project, in English.
+- What the vault holds is a card, as every other list in the settings.

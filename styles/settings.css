@@ -175,15 +175,27 @@ h3:not([data-coding-rail] *, [data-text-context="prose"] *):is(
 	color: var(--th-text);
 }
 
-/* What the vault holds: a table on the cards' edges, its arrow on their arrows' line. */
+/* What the vault holds: a table that is a card, its words and arrows on the lines of the card over it. */
 div:has(> [data-secrets-inventory]) {
 	margin-inline: var(--th-card-inset, 0.375rem);
+	border: 1px solid var(--th-edge);
+	border-radius: 0.75rem;
+	background: var(--th-card, var(--th-surface));
 	overflow-x: clip;
 }
 
 [data-vault-settings] > [role="separator"] {
-	inline-size: auto;
-	margin-inline: var(--th-card-inset, 0.375rem);
+	display: none;
+}
+
+[data-secrets-inventory] {
+	& tr > :first-child {
+		padding-inline-start: 0.875rem;
+	}
+
+	& tbody > tr:last-child > * {
+		border-block-end: 0;
+	}
 }
 
 [data-secrets-inventory] td[data-align="end"] {
@@ -191,6 +203,24 @@ div:has(> [data-secrets-inventory]) {
 
 	& > [data-icon-button] {
 		margin-inline-end: 0;
+	}
+}
+
+/* The ways up over Plugins, Policy and a plugin's page look as the one over a thing's settings. */
+:is([data-quangthai-settings-up], [data-chrome-plugin-up])[data-density="compact"][data-hierarchy="tertiary"] {
+	min-block-size: 1.75rem;
+	margin-inline-start: -0.25rem;
+	padding-inline: 0.25rem 0.5rem;
+	color: var(--th-muted);
+	font: var(--semantic-typography-ui-secondary);
+
+	&:hover {
+		background: var(--th-hover);
+		color: var(--th-text);
+	}
+
+	@media (width < 48rem) {
+		min-block-size: 2.5rem;
 	}
 }
 
