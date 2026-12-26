@@ -40,7 +40,7 @@ import {
 	useMove,
 	useMoveRead,
 } from "@earendil-works/pi-roam/v1/web/kit";
-import { type ReactNode, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { messages } from "../messages.ts";
 import { cutName } from "../session-bar/cut-name.ts";
 import styles from "./move-dialog.module.css";
@@ -110,7 +110,9 @@ function MovePlace({
 			}
 			title={say("moveTitle", own.kind === "ready" ? own.held.data.info.name : "")}
 		>
-			{to === undefined ? null : <Takes chosen={chosen} frozen={action.pending} onChosen={choose} read={read} />}
+			{to === undefined ? null : (
+				<Takes chosen={chosen} frozen={action.pending || moved} onChosen={choose} read={read} />
+			)}
 		</Frame>
 	);
 }
@@ -241,6 +243,36 @@ type Choice = {
 	readonly onChoose: (to: WorkspaceId | undefined) => void;
 };
 
+// Move focus only. Choosing a row and confirming the move remain separate actions.
+function destinationKeys(event: KeyboardEvent<HTMLFieldSetElement>) {
+	const { target, key, currentTarget } = event;
+	if (
+		event.defaultPrevented ||
+		event.nativeEvent.isComposing ||
+		event.altKey ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey
+	)
+		return;
+	if (!(target instanceof HTMLElement)) return;
+	const field = target instanceof HTMLInputElement;
+	if (!field && !target.matches("[data-things-move-destination]")) return;
+	if (key !== "ArrowDown" && key !== "ArrowUp" && (field || (key !== "Home" && key !== "End"))) return;
+	const rows = Array.from(
+		currentTarget.querySelectorAll<HTMLElement>(
+			'[data-things-move-destination]:not(:disabled, [aria-disabled="true"])',
+		),
+	);
+	if (!rows.length) return;
+	const at = rows.indexOf(target);
+	event.preventDefault();
+	if (key === "Home") rows[0]?.focus();
+	else if (key === "End" || (field && key === "ArrowUp")) rows.at(-1)?.focus();
+	else if (key === "ArrowUp" && at === 0) currentTarget.querySelector("input")?.focus();
+	else rows[at + (key === "ArrowDown" ? 1 : -1)]?.focus();
+}
+
 // Count mounted projects, including nested ones, without reading the workspace tree twice.
 type Filter = { query: string; register: (visible: boolean) => () => void };
 function Places(choice: Choice) {
@@ -259,10 +291,11 @@ function Places(choice: Choice) {
 	const query = value.trim().toLowerCase();
 	const filter = { query, register };
 	return (
-		<>
+		<fieldset className={styles.destinations} aria-label={t("findProject")} onKeyDown={destinationKeys}>
 			{count > 6 || value ? (
 				<SearchField
 					placeholder={t("findProject")}
+					clearLabel={t("clearSearch")}
 					value={value}
 					autoFocus={false}
 					onChange={(next) => {
@@ -277,9 +310,9 @@ function Places(choice: Choice) {
 				<RowList>
 					<Place {...choice} filter={filter} depth={0} workspace={PI_WORKSPACE} />
 				</RowList>
-				{query && matches === 0 ? <RowNote>{t("noProjects")}</RowNote> : null}
+				<div aria-live="polite">{query && matches === 0 ? <RowNote>{t("noProjects")}</RowNote> : null}</div>
 			</div>
-		</>
+		</fieldset>
 	);
 }
 
@@ -306,6 +339,12 @@ function Place({
 	useLayoutEffect(() => (ready ? filter.register(visible) : undefined), [filter.register, visible, ready]);
 	// The list without its first place is no list: it says why.
 	if (held.kind === "failed") return depth === 0 ? <ErrorLine text={held.error} /> : null;
+	if (held.kind === "loading" && depth === 0)
+		return (
+			<div aria-live="polite">
+				<RowNote>{t("loadingProjects")}</RowNote>
+			</div>
+		);
 	if (held.kind !== "ready" || held.held.data.info === undefined) return null;
 	const { info } = held.held.data;
 	const here = { workspace: info.workspace, leaf: false, move: held.held.can.move !== undefined };
@@ -439,6 +478,7 @@ function Takes({
 					{offers.map((offer) => (
 						<CheckRow
 							checked={chosen.has(offer)}
+							disabled={frozen}
 							data={{ "data-things-move-option": offer.label.key }}
 							key={offer.label.key}
 							label={text(offer.label)}

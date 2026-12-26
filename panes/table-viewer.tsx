@@ -2,11 +2,12 @@
 // many rows are drawn: a page of a hundred thousand would stand still.
 
 import { type Context, withAbortSignal } from "@earendil-works/pi-roam/v1";
-import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useAction, useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { FileViewer, FileViewerProps, ViewerStatus } from "@earendil-works/pi-roam/v1/web/files";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { messages } from "../messages.ts";
 import { themePlugin } from "../plugin.ts";
+import { FindInFile } from "./file-find.tsx";
 import styles from "./table-viewer.module.css";
 import { isNumber, matchingRows, type Sort, type Table, tableOf } from "./table-words.ts";
 
@@ -39,7 +40,7 @@ function TableOfFile({ file, onStatus }: FileViewerProps) {
 		return () => left.abort();
 	}, [file]);
 	const text = read?.file === file ? read.text : undefined;
-	const table = useMemo(() => (text === undefined ? undefined : tableOf(text)), [text]);
+	const table = useMemo(() => (text === undefined ? undefined : tableOf(text, file.name)), [text, file.name]);
 	if (table === undefined) return null;
 	return <TableGrid key={file.name} name={file.name} table={table} />;
 }
@@ -49,7 +50,8 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 	const [query, filter] = useState("");
 	const [sort, order] = useState<Sort>();
 	const [page, turn] = useState(0);
-	const [draft, setDraft] = useState<string>();
+	const matches = useKeyMatch(FindInFile);
+	const search = useRef<HTMLInputElement>(null);
 	const box = useRef<HTMLDivElement>(null);
 	const head = table[0] ?? [];
 	const rows = useMemo(() => table.slice(1), [table]);
@@ -60,6 +62,10 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 	const found = useMemo(() => matchingRows(rows, query, sort), [rows, query, sort]);
 	const pages = Math.max(1, Math.ceil(found.length / PAGE));
 	const at = Math.min(page, pages - 1);
+	const changeFilter = (value: string) => {
+		filter(value);
+		go(0);
+	};
 	const go = (next: number) => {
 		turn(next);
 		if (box.current) box.current.scrollTop = 0;
@@ -75,21 +81,35 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 		go(0);
 	};
 	return (
-		<section aria-label={name} className={styles.grid} data-quangthai-table="">
+		<section
+			aria-label={name}
+			className={styles.grid}
+			data-quangthai-table=""
+			onKeyDown={(event) => {
+				if (event.defaultPrevented || event.nativeEvent.isComposing || !matches(event.nativeEvent)) return;
+				event.preventDefault();
+				search.current?.focus({ preventScroll: true });
+				search.current?.select();
+			}}
+		>
 			<input
+				ref={search}
 				type="search"
+				onKeyDown={(event) => {
+					if (event.key !== "Escape" || !query || event.defaultPrevented || event.nativeEvent.isComposing) return;
+					event.preventDefault();
+					event.stopPropagation();
+					changeFilter("");
+				}}
 				aria-label={t("filterRows")}
 				className={styles.filter}
 				placeholder={t("filterRows")}
 				value={query}
-				onChange={(e) => {
-					filter(e.currentTarget.value);
-					go(0);
-				}}
+				onChange={(e) => changeFilter(e.currentTarget.value)}
 			/>
 			{/* biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable by keyboard. */}
 			<div className={styles.box} tabIndex={0} ref={box}>
-				<table className={styles.table}>
+				<table className={styles.table} aria-label={name}>
 					<thead>
 						<tr>
 							{columns.map((column) => (
@@ -124,7 +144,7 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 						))}
 					</tbody>
 				</table>
-				{!found.length && <p className={styles.more}>{t("noFiles")}</p>}
+				{!found.length && <p className={styles.more}>{t(rows.length ? "noFiles" : "emptyTable")}</p>}
 			</div>
 			<div className={styles.foot}>
 				<output>{t("tableSize", found.length, rows.length, columns.length)}</output>
@@ -133,38 +153,7 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 						<button type="button" aria-label={t("previousPage")} disabled={!at} onClick={() => go(at - 1)}>
 							‹
 						</button>
-						<input
-							className={styles.page}
-							aria-label={t("pageNumber")}
-							inputMode="numeric"
-							value={draft ?? String(at + 1)}
-							onChange={(event) => setDraft(event.currentTarget.value)}
-							onFocus={(event) => event.currentTarget.select()}
-							onKeyDown={(event) => {
-								if (
-									event.defaultPrevented ||
-									event.nativeEvent.isComposing ||
-									event.ctrlKey ||
-									event.metaKey ||
-									event.altKey
-								)
-									return;
-								if (event.key === "Escape" || event.key === "Enter") {
-									event.preventDefault();
-									event.stopPropagation();
-									const field = event.currentTarget;
-									const number = Number(field.value);
-									const next =
-										event.key === "Enter" && Number.isSafeInteger(number) && number >= 1 && number <= pages
-											? number
-											: at + 1;
-									setDraft(undefined);
-									if (next !== at + 1) go(next - 1);
-									requestAnimationFrame(() => field.select());
-								}
-							}}
-							onBlur={() => setDraft(undefined)}
-						/>
+						<PageNumber at={at} pages={pages} go={go} />
 						<span>/ {pages}</span>
 						<button
 							type="button"
@@ -178,5 +167,51 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 				)}
 			</div>
 		</section>
+	);
+}
+
+// Keep edits local: entering a page number should not rebuild the visible cells.
+function PageNumber({ at, pages, go }: { at: number; pages: number; go: (page: number) => void }) {
+	const { t } = useMessages(messages);
+	const [draft, setDraft] = useState<string>();
+	return (
+		<input
+			className={styles.page}
+			aria-label={t("pageNumber")}
+			inputMode="numeric"
+			value={draft ?? String(at + 1)}
+			onChange={(event) => setDraft(event.currentTarget.value)}
+			onFocus={(event) => event.currentTarget.select()}
+			onKeyDown={(event) => {
+				if (
+					event.defaultPrevented ||
+					event.nativeEvent.isComposing ||
+					event.ctrlKey ||
+					event.metaKey ||
+					event.altKey
+				)
+					return;
+				if (event.key === "Escape" || event.key === "Enter") {
+					event.preventDefault();
+					event.stopPropagation();
+					const field = event.currentTarget;
+					const number = Number(field.value);
+					const next =
+						event.key === "Enter" &&
+						/^[0-9]+$/.test(field.value.trim()) &&
+						Number.isSafeInteger(number) &&
+						number >= 1 &&
+						number <= pages
+							? number
+							: at + 1;
+					setDraft(undefined);
+					if (next !== at + 1) go(next - 1);
+					requestAnimationFrame(() => {
+						if (document.activeElement === field) field.select();
+					});
+				}
+			}}
+			onBlur={() => setDraft(undefined)}
+		/>
 	);
 }

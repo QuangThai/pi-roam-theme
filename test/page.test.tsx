@@ -17,9 +17,11 @@ import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
 import { ComposerHere } from "../conversation/composers.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
+import { tryPalette } from "../palettes/palette-hold.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { closeFromKey } from "../panes/tab-close.ts";
+import { wheelAcross } from "../panes/tab-in-view.ts";
 import { TableGrid } from "../panes/table-viewer.tsx";
 import { TextSizePicker } from "../settings/code-type-settings.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
@@ -428,6 +430,8 @@ it("says a sidebar's row whole beside it where its name is cut, and no longer on
 	await page.user.hover(whole);
 	await page.user.hover(cut);
 	await waitFor(() => assert.equal(said()?.textContent, "A session of a cut name"), { timeout: 3000 });
+	cut.textContent = "Renamed while reading";
+	await waitFor(() => assert.equal(said()?.textContent, "Renamed while reading"));
 	await page.user.click(cut);
 	await waitFor(() => assert.ok(said() === null));
 	assert.deepEqual(page.errors, []);
@@ -612,12 +616,27 @@ it("lists every place a session can move to at once, the one it is in not to be 
 	await page.user.click(other);
 	assert.equal(other.querySelectorAll("svg").length, 2, "its icon and the check");
 	const search = page.screen.getByPlaceholderText("Search projects");
+	await page.user.type(search, "notes");
+	await page.user.keyboard("{ArrowDown}");
+	assert.equal(document.activeElement?.textContent, "Notes");
+	await page.user.keyboard("{ArrowUp}");
+	assert.equal(document.activeElement, search);
+	await page.user.keyboard("{Escape}");
+	assert.equal(document.activeElement, search);
+	assert.ok(page.screen.getByText("School"));
 	await page.user.type(search, "sCH");
 	assert.equal(page.screen.queryByText("Notes"), null);
 	assert.ok(page.screen.getByText("School"));
 	await page.user.type(search, "xyz");
 	assert.ok(page.screen.getByText("No matching projects"));
-	await page.user.clear(search);
+	await page.user.click(page.screen.getByRole("button", { name: "Clear search" }));
+	assert.equal(document.activeElement, search);
+	await page.user.keyboard("{ArrowUp}{Home}");
+	const first = document.activeElement;
+	assert.ok(first?.hasAttribute("data-things-move-destination"));
+	await page.user.keyboard("{End}");
+	assert.notEqual(document.activeElement, first);
+	assert.notEqual(document.activeElement, here);
 	assert.equal(page.screen.getByRole("button", { name: "Notes" }).querySelectorAll("svg").length, 1);
 	assert.ok(document.querySelector("[data-things-move-confirm]")?.matches(":disabled,[aria-disabled=true]"));
 	assert.deepEqual(page.errors, []);
@@ -726,7 +745,13 @@ it("filters Files without losing ancestors, then restores all entries on Escape"
 	await page.user.type(field, "MAIN");
 	const hidden = () => [...document.querySelectorAll("[data-quangthai-filtered]")].map((el) => el.textContent);
 	assert.deepEqual(hidden(), ["notes"]);
+	const notes = page.screen.getByText("notes");
+	const changes: MutationRecord[] = [];
+	const observer = new MutationObserver((records) => changes.push(...records));
+	observer.observe(notes, { attributes: true, attributeFilter: ["data-quangthai-filtered"] });
 	await page.user.type(field, "xyz");
+	observer.disconnect();
+	assert.equal(changes.length, 0, "a hidden row stays hidden through narrower queries");
 	assert.ok(page.screen.getByText("No matches"));
 	await page.user.keyboard("{Escape}");
 	assert.deepEqual(hidden(), []);
@@ -839,11 +864,21 @@ it("jumps to the last table page, rejects an invalid page and filters across pag
 	await page.user.keyboard("13{Enter}");
 	assert.equal(document.querySelector("tbody")?.textContent, "1201");
 	await page.user.clear(field);
+	await page.user.keyboard("1e1{Enter}");
+	assert.equal(document.querySelector("tbody")?.textContent, "1201");
+	await page.user.clear(field);
 	await page.user.keyboard("999{Enter}");
 	assert.equal(document.querySelector("tbody")?.textContent, "1201");
 	await page.user.type(page.screen.getByPlaceholderText("Filter rows"), "1111");
 	assert.equal(document.querySelector("tbody")?.textContent, "1111");
 	assert.equal(page.screen.queryByRole("textbox", { name: "Page number" }), null);
+	await page.user.keyboard("{Escape}");
+	assert.equal(document.querySelectorAll("tbody tr").length, 100);
+	await page.user.click(page.screen.getByRole("button", { name: "id" }));
+	await page.user.keyboard("{Control>}f{/Control}");
+	assert.equal(document.activeElement, page.screen.getByPlaceholderText("Filter rows"));
+	await page.user.keyboard("nothing");
+	assert.ok(page.screen.getByText("No matches"));
 	assert.deepEqual(page.errors, []);
 });
 
@@ -1258,4 +1293,75 @@ it("stops a batch when Pi asks about an unrelated terminal", async () => {
 	await page.user.click(warning);
 	assert.equal(warning.isConnected, false);
 	assert.deepEqual(page.errors, []);
+});
+
+it("distinguishes a header-only table from an unsuccessful search", async () => {
+	page.render(<TableGrid name="names.csv" table={[["Name"]]} />);
+	await page.screen.findByText("No data rows");
+	assert.ok(page.screen.getByRole("table", { name: "names.csv" }));
+	assert.equal(page.screen.queryByText("No matches"), null);
+});
+
+it("previews both schemes together and ignores late results even after returning to the same card", async () => {
+	page.render(<PaletteSection />);
+	await page.screen.findByText("Light mode");
+	const root = document.documentElement;
+	const first = tryPalette("dark", "ember");
+	const other = tryPalette("dark", "nightowl");
+	const last = tryPalette("dark", "ember");
+	const light = tryPalette("light", "nightowl");
+	assert.equal(first(), false);
+	assert.equal(other(), false);
+	await waitFor(() => {
+		assert.equal(root.getAttribute("data-quangthai-dark"), "ember");
+		assert.equal(root.getAttribute("data-quangthai-light"), "nightowl");
+	});
+	assert.equal(last(), true);
+	assert.equal(light(), true);
+	assert.equal(root.hasAttribute("data-quangthai-dark"), false);
+	assert.equal(root.hasAttribute("data-quangthai-light"), false);
+});
+
+it("scrolls overflow strips in reading order without taking zoom, touchpad or vertical scroll", () => {
+	const strip = document.createElement("div");
+	document.body.append(strip);
+	let left = 0;
+	let height = 40;
+	Object.defineProperties(strip, {
+		scrollWidth: { value: 400 },
+		clientWidth: { value: 200 },
+		clientHeight: { value: 40 },
+		scrollHeight: { get: () => height },
+		scrollLeft: {
+			get: () => left,
+			set: (value: number) => {
+				left = strip.dir === "rtl" ? Math.max(-200, Math.min(0, value)) : Math.max(0, Math.min(200, value));
+			},
+		},
+	});
+	const stop = wheelAcross(strip);
+	const wheel = (opts: WheelEventInit = {}) =>
+		!strip.dispatchEvent(new WheelEvent("wheel", { deltaY: 1, deltaMode: 1, cancelable: true, ...opts }));
+	try {
+		assert.equal(wheel({ deltaY: -1 }), false);
+		for (const options of [{ ctrlKey: true }, { shiftKey: true }, { altKey: true }, { metaKey: true }, { deltaX: 2 }])
+			assert.equal(wheel(options), false);
+		height = 200;
+		assert.equal(wheel(), false);
+		height = 40;
+		assert.equal(wheel(), true);
+		assert.equal(left, 16);
+		assert.equal(wheel({ deltaMode: 2 }), true);
+		assert.equal(left, 200);
+		assert.equal(wheel(), false);
+		strip.dir = "rtl";
+		left = 0;
+		assert.equal(wheel(), true);
+		assert.equal(left, -16);
+		stop();
+		assert.equal(wheel(), false);
+	} finally {
+		stop();
+		strip.remove();
+	}
 });

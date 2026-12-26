@@ -40,6 +40,16 @@ function Filter({ mount }: { mount: HTMLElement }) {
 	const { t } = useMessages(messages);
 	const [query, setQuery] = useState("");
 	const [count, setCount] = useState(0);
+	// Keep the previous visibility through edits. Clear only when leaving this tree or ending the filter.
+	const active = query.trim() !== "";
+	useLayoutEffect(() => {
+		const tree = mount.nextElementSibling;
+		if (!tree || !active) return;
+		return () => {
+			for (const row of tree.querySelectorAll("[data-quangthai-filtered]"))
+				row.removeAttribute("data-quangthai-filtered");
+		};
+	}, [mount, active]);
 	useLayoutEffect(() => {
 		const tree = mount.nextElementSibling;
 		const pane = mount.parentElement;
@@ -75,7 +85,7 @@ function Filter({ mount }: { mount: HTMLElement }) {
 			setCount(hits.length);
 		};
 		const keys = (event: KeyboardEvent) => {
-			if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+			if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
 			const from = event.target;
 			if (!(from instanceof HTMLElement) || (!mount.contains(from) && !from.matches(ENTRY))) return;
 			if (event.key === "Escape") {
@@ -90,7 +100,7 @@ function Filter({ mount }: { mount: HTMLElement }) {
 			if (event.key === "Enter" && mount.contains(from)) {
 				event.preventDefault();
 				event.stopPropagation();
-				rows[0]?.click();
+				if (!event.repeat) rows[0]?.click();
 				return;
 			}
 			if (event.key === "Enter") return;
@@ -117,7 +127,7 @@ function Filter({ mount }: { mount: HTMLElement }) {
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["data-files-entry"],
+			attributeFilter: ["data-files-entry", "aria-level"],
 		});
 		const moved = new MutationObserver(reset);
 		moved.observe(pane, { attributes: true, attributeFilter: ["data-files-path"] });
@@ -127,7 +137,6 @@ function Filter({ mount }: { mount: HTMLElement }) {
 			changed.disconnect();
 			moved.disconnect();
 			pane.removeEventListener("keydown", keys, true);
-			for (const row of entries()) row.removeAttribute("data-quangthai-filtered");
 		};
 	}, [query, mount]);
 	return (

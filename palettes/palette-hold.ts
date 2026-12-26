@@ -12,7 +12,7 @@ const CURRENT = ["current"] as const;
 
 /** The palette kept with the person, as last heard, and the one tried. */
 const kept = new Map<Scheme, PaletteId>();
-const tried = new Map<Scheme, PaletteId>();
+const tried = new Map<Scheme, { id: PaletteId }>();
 /** What was drawn before a try, for a page that hasn't heard what is kept. */
 const before = new Map<Scheme, string | null>();
 
@@ -22,26 +22,27 @@ let drawnAt = 0;
 let later: ReturnType<typeof setTimeout> | undefined;
 
 /** Draws `id` at once, or right after the one before it, whatever the server says meanwhile. */
-export function tryPalette(scheme: Scheme, id: PaletteId): void {
+export function tryPalette(scheme: Scheme, id: PaletteId): () => boolean {
 	if (!tried.has(scheme)) before.set(scheme, document.documentElement.getAttribute(attributeOf(scheme)));
-	tried.set(scheme, id);
+	const preview = { id };
+	tried.set(scheme, preview);
 	clearTimeout(later);
 	const wait = drawnAt + DRAW_EVERY_MS - performance.now();
-	if (wait > 0) later = setTimeout(() => drawTried(scheme), wait);
-	else drawTried(scheme);
+	if (wait > 0) later = setTimeout(drawTried, wait);
+	else drawTried();
+	// Even A -> B -> A is three distinct requests. Only the latest may end the preview.
+	return () => {
+		if (tried.get(scheme) !== preview) return false;
+		tried.delete(scheme);
+		if (kept.has(scheme)) drawNow(scheme);
+		else draw(scheme, before.get(scheme) ?? null);
+		return true;
+	};
 }
 
-function drawTried(scheme: Scheme) {
+function drawTried() {
 	drawnAt = performance.now();
-	drawNow(scheme);
-}
-
-/** The try of `id` is over, kept or refused: the person's own shows. */
-export function endTry(scheme: Scheme, id: PaletteId): void {
-	if (tried.get(scheme) !== id) return;
-	tried.delete(scheme);
-	if (kept.has(scheme)) drawNow(scheme);
-	else draw(scheme, before.get(scheme) ?? null);
+	for (const scheme of tried.keys()) drawNow(scheme);
 }
 
 export function PaletteHold() {
@@ -72,7 +73,7 @@ function usePalette(scheme: Scheme, preference: typeof LightPalette) {
 }
 
 function drawNow(scheme: Scheme) {
-	const id = tried.get(scheme) ?? kept.get(scheme);
+	const id = tried.get(scheme)?.id ?? kept.get(scheme);
 	if (id !== undefined) draw(scheme, id === DEFAULT_PALETTE ? null : id);
 }
 

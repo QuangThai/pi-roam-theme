@@ -11,7 +11,15 @@ export function ListKeys() {
 	useEffect(() => {
 		const pressed = (event: KeyboardEvent) => {
 			if (event.key !== "Enter" && event.key !== " ") return;
-			if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			if (
+				event.defaultPrevented ||
+				event.isComposing ||
+				event.altKey ||
+				event.ctrlKey ||
+				event.metaKey ||
+				event.shiftKey
+			)
+				return;
 			// The row itself: a key on the × in it is the ×'s.
 			const row = event.target;
 			if (!(row instanceof HTMLElement) || !row.matches(ROW)) return;

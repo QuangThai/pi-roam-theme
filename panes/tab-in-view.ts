@@ -46,69 +46,90 @@ export function TabInView() {
 		const resized = new ResizeObserver((entries) => {
 			for (const { target } of entries) show(target);
 		});
-		// A tab added or moved, or a dragged one's line gone.
-		const moved = new MutationObserver((records) => {
-			for (const list of new Set(records.map(({ target }) => target))) if (list instanceof Element) show(list);
-		});
-		const watched = new Map<Element, () => void>();
+		const watched = new Map<HTMLElement, { bar: HTMLElement; dispose: () => void }>();
 		const find = () => {
-			for (const [bar, dispose] of watched)
-				if (!bar.isConnected) {
-					dispose();
-					resized.unobserve(bar);
-					watched.delete(bar);
-				}
-			for (const list of document.querySelectorAll(LIST)) {
-				// Once each, however often it is asked.
-				moved.observe(list, { childList: true });
+			for (const [list, { bar, dispose }] of watched) {
+				if (list.isConnected && list.parentElement === bar && list.matches(LIST)) continue;
+				dispose();
+				resized.unobserve(bar);
+				watched.delete(list);
+			}
+			for (const list of document.querySelectorAll<HTMLElement>(LIST)) {
 				const bar = list.parentElement;
-				if (bar === null || watched.has(bar)) continue;
-				watched.set(bar, list.matches("[role=tablist]") ? scrollTabs(bar, list) : () => {});
+				if (!bar || watched.has(list)) continue;
+				// Watch only this list, and reveal once when selection and order change together.
+				const changes = new MutationObserver((records) => {
+					if (
+						records.some(({ target, type }) =>
+							type === "childList" ? target === list : target instanceof Element && target.matches(OPEN),
+						)
+					)
+						show(list);
+				});
+				changes.observe(list, { childList: true, subtree: true, attributeFilter: ["data-active", "data-current"] });
+				const stop = list.matches("[role=tablist]") ? scrollTabs(bar, list) : wheelAcross(list);
+				watched.set(list, {
+					bar,
+					dispose: () => {
+						changes.disconnect();
+						stop();
+					},
+				});
 				resized.observe(bar);
 			}
 		};
-		const opened = new MutationObserver((records) => {
-			for (const { target } of records)
-				if (target instanceof Element && target.matches(OPEN) && target.parentElement !== null)
-					show(target.parentElement);
-		});
 		find();
-		const stop = watchFor(LIST, find);
-		opened.observe(document.body, { attributeFilter: ["data-active", "data-current"], subtree: true });
+		const stop = watchFor('[role="tablist"], [data-terminals-list], [role="tree"]', find);
 		return () => {
 			stop();
-			opened.disconnect();
-			moved.disconnect();
 			resized.disconnect();
-			for (const dispose of watched.values()) dispose();
+			for (const { dispose } of watched.values()) dispose();
 		};
 	}, []);
 	return null;
 }
 
-/** Only consume a vertical wheel step if this strip actually moved. */
-function scrollTabs(bar: HTMLElement, list: Element) {
-	const edges = () => {
-		const left = bar.scrollLeft > 1;
-		const right = bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 1;
-		bar.toggleAttribute("data-quangthai-before", left);
-		bar.toggleAttribute("data-quangthai-after", right);
-	};
+/** Vertical wheels move horizontal strips. Keep native trackpad, zoom and vertical tree scrolling. */
+export function wheelAcross(bar: HTMLElement) {
 	const wheel = (event: WheelEvent) => {
-		if (event.ctrlKey || event.metaKey || event.shiftKey || event.deltaX || !event.deltaY || event.defaultPrevented)
+		if (
+			event.defaultPrevented ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.shiftKey ||
+			event.altKey ||
+			event.deltaX ||
+			!event.deltaY
+		)
 			return;
+		if (bar.scrollWidth <= bar.clientWidth || bar.scrollHeight > bar.clientHeight + 1) return;
 		const before = bar.scrollLeft;
-		bar.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bar.clientWidth : 1);
+		const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bar.clientWidth : 1;
+		bar.scrollLeft = before + event.deltaY * unit * (bar.matches(":dir(rtl)") ? -1 : 1);
 		if (bar.scrollLeft !== before) event.preventDefault();
+	};
+	bar.addEventListener("wheel", wheel, { passive: false });
+	return () => bar.removeEventListener("wheel", wheel);
+}
+
+function scrollTabs(bar: HTMLElement, list: Element) {
+	const stop = wheelAcross(bar);
+	const edges = () => {
+		const rtl = bar.matches(":dir(rtl)");
+		const offset = Math.abs(bar.scrollLeft);
+		const start = offset > 1;
+		const end = bar.scrollWidth - bar.clientWidth - offset > 1;
+		bar.toggleAttribute("data-quangthai-before", rtl ? end : start);
+		bar.toggleAttribute("data-quangthai-after", rtl ? start : end);
 	};
 	const sizes = new ResizeObserver(edges);
 	sizes.observe(bar);
 	sizes.observe(list);
-	bar.addEventListener("wheel", wheel, { passive: false });
+
 	bar.addEventListener("scroll", edges);
 	return () => {
 		sizes.disconnect();
-		bar.removeEventListener("wheel", wheel);
+		stop();
 		bar.removeEventListener("scroll", edges);
 		bar.removeAttribute("data-quangthai-before");
 		bar.removeAttribute("data-quangthai-after");
