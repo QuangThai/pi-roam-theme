@@ -3,11 +3,13 @@
 
 import { IconButton } from "@earendil-works/elanor-react";
 import { CheckIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
+import { Tip } from "../page/tip.tsx";
 import { watchFor } from "../page/watch.ts";
 import { CopyIcon } from "./copy-icon.tsx";
+import { Reuse } from "./reuse.tsx";
 
 /** The line in a bubble that holds its time; a message still waiting has none. */
 const LINE = "[data-transcript-user][data-time] > div:first-child > div:has(> time)";
@@ -26,27 +28,41 @@ const keyOf = (line: Element): string => {
 	return key;
 };
 
+type Problem = "draftBusy" | "draftFailed" | "messageCopyFailed";
 export function MessageCopy() {
+	const { t } = useMessages(messages);
+	const [notice, setNotice] = useState<{ key: Problem }>();
+	const report = useCallback((key?: Problem) => setNotice(key ? { key } : undefined), []);
+	useEffect(() => {
+		if (!notice) return;
+		const timer = setTimeout(() => setNotice(undefined), 4000);
+		return () => clearTimeout(timer);
+	}, [notice]);
 	const [lines, setLines] = useState<readonly Line[]>([]);
 	useLayoutEffect(() => {
 		const find = () =>
 			setLines((before) => {
+				const known = new Map(before.map((one) => [one.line, one]));
 				const next = [...document.querySelectorAll<HTMLElement>(LINE)].flatMap((line) => {
 					const words = line.parentElement?.querySelector<HTMLElement>(WORDS);
 					if (!words || line.closest("[data-quangthai-paper]")) return [];
-					return (
-						before.find((one) => one.line === line && one.words === words) ?? { line, words, key: keyOf(line) }
-					);
+					const prior = known.get(line);
+					return prior?.words === words ? prior : { line, words, key: keyOf(line) };
 				});
 				return next.length === before.length && next.every((one, at) => one === before[at]) ? before : next;
 			});
 		find();
 		return watchFor("[data-transcript-user]", find);
 	}, []);
-	return lines.map(({ line, words, key }) => createPortal(<Copy words={words} />, line, key));
+	return (
+		<>
+			<output data-quangthai-message-notice="">{notice ? t(notice.key) : ""}</output>
+			{lines.map(({ line, words, key }) => createPortal(<Copy words={words} report={report} />, line, key))}
+		</>
+	);
 }
 
-function Copy({ words }: { readonly words: HTMLElement }) {
+const Copy = memo(function Copy({ words, report }: { readonly words: HTMLElement; report: (key?: Problem) => void }) {
 	const { t } = useMessages(messages);
 	const [copied, setCopied] = useState(0);
 	useEffect(() => {
@@ -56,20 +72,29 @@ function Copy({ words }: { readonly words: HTMLElement }) {
 	}, [copied]);
 	return (
 		<span data-quangthai-copy="">
-			<IconButton
-				aria-label={t("copyMessage")}
-				density="compact"
-				hierarchy="tertiary"
-				onClick={() => {
-					if (copyWords(words)) setCopied((times) => times + 1);
-				}}
-			>
-				{copied > 0 ? <CheckIcon /> : <CopyIcon />}
-			</IconButton>
+			<Reuse words={words} report={report} />
+			<Tip says={t("copyMessage")}>
+				<IconButton
+					aria-label={t("copyMessage")}
+					density="compact"
+					hierarchy="tertiary"
+					onClick={() => {
+						if (copyWords(words)) {
+							report();
+							setCopied((times) => times + 1);
+						} else {
+							setCopied(0);
+							report("messageCopyFailed");
+						}
+					}}
+				>
+					{copied > 0 ? <CheckIcon /> : <CopyIcon />}
+				</IconButton>
+			</Tip>
 			<output data-quangthai-copied="">{copied > 0 ? t("copied") : ""}</output>
 		</span>
 	);
-}
+});
 
 /** Copies what `words` say, and leaves the reader's selection as it was. Whether it was copied. */
 export function copyWords(words: Element): boolean {
@@ -87,6 +112,8 @@ export function copyWords(words: Element): boolean {
 	try {
 		selection.selectAllChildren(words);
 		return document.execCommand("copy");
+	} catch {
+		return false;
 	} finally {
 		document.removeEventListener("copy", plain);
 		selection.removeAllRanges();

@@ -2,6 +2,9 @@
 
 ## [0.1.0] - unreleased
 
+- Use as draft restores a sent message with its file mentions into the same conversation's empty composer. A failed copy now shows a notice.
+- Arrow-key recall releases its history reader after loading. Try again can find the latest input after a long series of tool calls.
+
 - Find in file searches across syntax colors and steps through matches with Enter and Shift+Enter. Ctrl/Cmd+F stays local while the text pane has focus.
 - Files filters by relative path in the expanded tree, counts matches and skips context folders when navigating results.
 - Table page numbers accept direct entry. Sorting recognizes decimal commas across the column, including after filtering.

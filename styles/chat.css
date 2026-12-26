@@ -189,6 +189,7 @@
 }
 
 [data-quangthai-copy] {
+	gap: 0.125rem;
 	order: 1;
 	display: flex;
 }
@@ -917,4 +918,22 @@
 /* Beside the model in the composer the provider's name cut the model's own short; the list has it. */
 [data-composer-footer] [data-providers-name] + span {
 	display: none;
+}
+
+[data-quangthai-message-notice]:not(:empty) {
+	position: fixed;
+	z-index: 1000;
+	inset-block-start: max(3rem, env(safe-area-inset-top));
+	inset-inline: 0;
+	margin-inline: auto;
+	inline-size: fit-content;
+	max-inline-size: calc(100% - 2rem);
+	padding: 0.5rem 0.875rem;
+	border-radius: 0.75rem;
+	border: 1px solid var(--th-edge);
+	box-shadow: 0 4px 16px #0002;
+	background: var(--th-surface);
+	color: var(--th-text);
+	font-size: 0.875rem;
+	pointer-events: none;
 }

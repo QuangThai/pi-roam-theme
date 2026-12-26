@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import { CodeBlock } from "@earendil-works/elanor-markdown/react";
 import type { HighlightedLines } from "@earendil-works/elanor-react";
-import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
+import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
@@ -14,6 +15,7 @@ import { MoveDialog } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
+import { ComposerHere } from "../conversation/composers.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
@@ -542,6 +544,15 @@ it("copies a sent message's words, and gives the reader's selection back", async
 	copy.click();
 	await page.screen.findByText("Copied");
 	assert.deepEqual(copied, ["Say hi."]);
+	Object.defineProperty(document, "execCommand", {
+		configurable: true,
+		value: () => {
+			throw new Error("denied");
+		},
+	});
+	copy.click();
+	await page.screen.findByText(/Couldn’t copy/);
+	assert.equal(page.screen.queryByText("Copied"), null);
 	assert.equal(document.getSelection()?.toString(), "kept");
 	assert.deepEqual(page.errors, []);
 });
@@ -676,5 +687,53 @@ it("jumps to the last table page, rejects an invalid page and filters across pag
 	await page.user.type(page.screen.getByPlaceholderText("Filter rows"), "1111");
 	assert.equal(document.querySelector("tbody")?.textContent, "1111");
 	assert.equal(page.screen.queryByRole("textbox", { name: "Page number" }), null);
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps an existing draft, uses the matching composer and never offers another person's input", async () => {
+	const focused: string[] = [];
+	const pane = (id: string, who: string) => (
+		<div data-attach-drop="">
+			<div data-row-key="e:12">
+				<article data-time="" data-transcript-user={who}>
+					<div>
+						<div id={id}>Original</div>
+						<div>
+							<time>12:00</time>
+						</div>
+					</div>
+				</article>
+			</div>
+			<div data-composer="">
+				<div
+					data-message=""
+					ref={(node) => {
+						if (node)
+							Object.defineProperties(node, {
+								isContentEditable: { value: true, configurable: true },
+								checkVisibility: { value: () => true, configurable: true },
+							});
+					}}
+				>
+					Unsaved
+				</div>
+				<ComposerHere
+					where={{ workspace: lesson, session: lesson as SessionId, conversation: id as ConversationKey }}
+					insert={() => assert.fail("draft was overwritten")}
+					focus={() => focused.push(id)}
+				/>
+			</div>
+		</div>
+	);
+	page.render(
+		<>
+			{pane("1", "person")}
+			{pane("2", "own")}
+		</>,
+	);
+	const button = await page.screen.findByRole("button", { name: "Use as draft" });
+	await page.user.click(button);
+	await page.screen.findByText(/Your draft is still here/);
+	assert.deepEqual(focused, ["2"]);
 	assert.deepEqual(page.errors, []);
 });

@@ -24,3 +24,16 @@ export function ComposerHere(props: ComposerButtonProps) {
 	}, [mark, props]);
 	return <span hidden ref={setMark} />;
 }
+
+/** A transcript and its own composer share a drop zone, including in a subagent pane. */
+export function draftTarget(words: Element) {
+	const scope = words.closest("[data-attach-drop]");
+	if (!scope || !scope.isConnected) return;
+	for (const [mark, props] of composers) {
+		if (mark.closest("[data-attach-drop]") !== scope) continue;
+		const field = mark.closest("[data-composer]")?.querySelector<HTMLElement>("[data-message]");
+		const { session, conversation } = props.where;
+		if (field?.isContentEditable && field.checkVisibility() && session !== undefined && conversation !== undefined)
+			return { field, props, session, conversation };
+	}
+}

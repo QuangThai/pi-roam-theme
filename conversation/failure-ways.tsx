@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
 import styles from "./failure-ways.module.css";
-import { lastSaid } from "./said-again.ts";
+import { retryInput } from "./said-again.ts";
 
 const NOTICE = '[data-notice="negative"]';
 const MODEL = "button[data-providers-model-trigger]:not(:disabled, [aria-disabled='true'])";
@@ -62,9 +62,6 @@ function newest(mark: Element): Failure | undefined {
 }
 
 const NO_READ = [] as const;
-/** As far back as the message is looked for: past the steps of the run that failed. */
-const NEWEST = 100;
-
 function Ways({
 	session,
 	conversation,
@@ -89,9 +86,7 @@ function Ways({
 	const read = useEffectEvent(() =>
 		reading.overlap(async (ctx) => {
 			if (reader === undefined || person === undefined) return undefined;
-			const page = await reader.entries({ order: "descending", limit: NEWEST }, ctx);
-			// Pi gives the newest entries with the newest last.
-			return lastSaid((page.items as Parameters<typeof lastSaid>[0]).toReversed(), person);
+			return retryInput((query) => reader.entries(query, ctx), person);
 		}),
 	);
 	useEffect(() => {
