@@ -6,7 +6,7 @@
 // biome-ignore assist/source/organizeImports: the order of these imports is the order of the built stylesheet.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { Components, componentOf, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { Components, componentOf, MoveDialog, pageHold } from "@earendil-works/pi-roam/v1/web";
 import {
 	CodingRailRows,
 	CodingRailSections,
@@ -48,6 +48,7 @@ import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { AttachedPictures } from "./conversation/attached-pictures.tsx";
+import { MessageCopy } from "./conversation/message-copy.tsx";
 import { SentPictures } from "./conversation/sent-pictures.tsx";
 import { RecentModels } from "./conversation/recent-models.ts";
 import { SaidTwice } from "./conversation/said-twice.ts";
@@ -58,6 +59,8 @@ import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
+import { MoveAnywhere } from "./page/move-dialog.tsx";
+import { RenameField } from "./page/rename-field.ts";
 import { OnPaper } from "./page/on-paper.ts";
 import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
@@ -171,6 +174,7 @@ export default defineFacet((_host, self) => {
 		componentOf(CodingScreenTitle, ScreenTitle, { replaces: true }),
 		componentOf(SessionHere, SessionShare, { replaces: true }),
 		componentOf(SessionStripView, SessionStrip, { replaces: true }),
+		componentOf(MoveDialog, MoveAnywhere, { replaces: true }),
 	]);
 	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: InComposer });
 	composerPart(self, { slot: "footer", part: themePlugin.id("session-branch"), component: SessionBranch });
@@ -219,6 +223,8 @@ export default defineFacet((_host, self) => {
 	pageHold(self, RecentModels);
 	pageHold(self, SentPictures);
 	pageHold(self, AttachedPictures);
+	pageHold(self, MessageCopy);
+	pageHold(self, RenameField);
 	pageHold(self, WayHome);
 	pageHold(self, TabTitle);
 	pageHold(self, OnPaper);

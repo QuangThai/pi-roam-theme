@@ -1,0 +1,10 @@
+/* The places a move can go to, all at once: past some ten of them the list scrolls, and Move stays in sight. */
+.places {
+	max-block-size: min(24rem, 50dvh);
+	overflow-y: auto;
+}
+
+/* As tall for a finger as the rows over it. */
+.tall {
+	min-block-size: var(--semantic-dimension-size-x-large);
+}

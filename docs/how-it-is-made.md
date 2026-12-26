@@ -66,6 +66,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer told once, by the provider's sentence, its raw words behind Show details; the icon of a file named in a message. |
 | `attached-pictures.tsx`, `attached-files.ts` | The pictures attached to a message being written, small over its words, each with a × that takes its chip out of the field. |
 | `sent-pictures.tsx`, `sent-pictures.ts` | The pictures sent with a message, above its words; a press opens Pi's viewer. One that can't be had stays Pi's chip. |
+| `message-copy.tsx`, `copy-icon.tsx` | Copy beside a sent message's time, through Pi's own copy, so a file named in it goes as its path. |
 | `recent-models.ts`, `used-last.ts` | The models last used, first in the picker's list, and the provider's name left off its rows where there is only one. |
 | `failure-ways.tsx`, `said-again.ts` | Try again and Change model on the failure a conversation ends with: the reader's own last message sent once more, its mentions with it, and the composer's list of models. |
 
@@ -131,6 +132,8 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `tab-title.tsx`, `title-words.ts` | The browser's tab says the open session's name, and before it `?` where it needs an answer, `●` while it works, and `✓` or `!` where it ended out of sight, until it is seen. |
 | `on-paper.ts` | What is printed of a conversation: a still copy in the light colours, made as the print starts, before Pi draws its page anew for the paper's width. |
 | `search-groups.ts` | Messages found one after another in the same session, under its name once. |
+| `rename-field.ts` | Rename in the command menu starts with the name there is, selected. |
+| `move-dialog.tsx` | Pi's Move with every place in one list, in place of its levels; its report and choices as they were. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
 | `watch.ts` | The one observer of what comes and goes on the page; a part names a selector and looks again only when something of its own did. |

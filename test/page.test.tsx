@@ -6,9 +6,11 @@ import { afterEach, beforeEach, it } from "node:test";
 import { CodeBlock } from "@earendil-works/elanor-markdown/react";
 import type { HighlightedLines } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { MoveDialog } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
@@ -18,6 +20,7 @@ import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
 
 const pi = ids.workspace("pi");
+const [school, notes, lesson] = [ids.workspace("school"), ids.workspace("notes"), ids.workspace("lesson")];
 let page: PageStandIns;
 /** What jsdom has not: the page's custom highlights. */
 let highlights: Map<string, Set<Range>>;
@@ -25,7 +28,21 @@ let highlights: Map<string, Set<Range>>;
 beforeEach(async () => {
 	page = await pageStandIns(
 		{
-			tree: { workspace: pi, kind: ids.kind("pi.things.pi"), name: "Root" },
+			tree: {
+				workspace: pi,
+				kind: ids.kind("pi.things.pi"),
+				name: "Root",
+				children: [
+					{
+						workspace: school,
+						kind: Project.name,
+						name: "School",
+						children: [{ workspace: lesson, kind: ids.kind("pi.sessions.session"), name: "Lesson" }],
+					},
+					{ workspace: notes, kind: Project.name, name: "Notes" },
+				],
+			},
+			workspaceKinds: [Project],
 			builtIns: ["things", "chrome", "coding", "transcript", "mentions", "preferences", "sessions", "files"],
 			facets: [{ name: "quangthai.theme", facet: theme }],
 		},
@@ -456,4 +473,77 @@ it("prints a page read in the dark in the light colours, and takes the dark back
 		window.dispatchEvent(new Event("afterprint"));
 		assert.equal(root.getAttribute("data-color-scheme"), kept);
 	}
+});
+
+it("lists every place a session can move to at once, the one it is in not to be chosen", async () => {
+	page.render(
+		<MoveDialog
+			kind={ids.kind("pi.sessions.session")}
+			moving="workspace"
+			onClose={() => {}}
+			parent={school}
+			workspace={lesson}
+		/>,
+	);
+	await page.screen.findByText("School");
+	const here = page.screen.getByRole("button", { name: "School" });
+	await page.screen.findByText("Notes");
+	const other = page.screen.getByRole("button", { name: "Notes" });
+	assert.ok(here.matches(":disabled, [aria-disabled='true']"));
+	assert.equal(page.screen.queryByRole("button", { name: "Lesson" }), null);
+	await page.user.click(other);
+	assert.equal(other.querySelectorAll("svg").length, 2, "its icon and the check");
+	assert.deepEqual(page.errors, []);
+});
+
+it("copies a sent message's words, and gives the reader's selection back", async () => {
+	const copied: string[] = [];
+	Object.defineProperty(document, "execCommand", {
+		configurable: true,
+		value: () => {
+			copied.push(document.getSelection()?.toString() ?? "");
+			return true;
+		},
+	});
+	page.render(
+		<>
+			<p>kept</p>
+			<article data-time="" data-transcript-user="own">
+				<div>
+					<div id="said">
+						<p>Say hi.</p>
+					</div>
+					<div>
+						<time>10:00</time>
+					</div>
+				</div>
+			</article>
+		</>,
+	);
+	const copy = await page.screen.findByRole("button", { name: "Copy message" });
+	document.getSelection()?.selectAllChildren(page.screen.getByText("kept"));
+	copy.click();
+	await page.screen.findByText("Copied");
+	assert.deepEqual(copied, ["Say hi."]);
+	assert.equal(document.getSelection()?.toString(), "kept");
+	assert.deepEqual(page.errors, []);
+});
+
+it("starts Rename in the command menu with the name there is", async () => {
+	page.render(
+		<div data-command-menu="">
+			<button data-command-chip="page" type="button">
+				Rename session
+			</button>
+			<input placeholder="Search…" role="combobox" aria-controls="list" aria-expanded="true" />
+			<div data-command-group="" id="list">
+				<div>New name for “Lesson”</div>
+			</div>
+		</div>,
+	);
+	const field = await page.screen.findByRole<HTMLInputElement>("combobox");
+	await waitFor(() => assert.equal(field.value, "Lesson"));
+	assert.equal(field.placeholder, "New name");
+	assert.equal(field.selectionEnd, "Lesson".length);
+	assert.deepEqual(page.errors, []);
 });

@@ -46,6 +46,9 @@ export const messages = themePlugin.messages({
 		tableMore: (shown: number, all: number) => `The first ${shown} of ${all} rows. Text shows them all.`,
 		closeEnded: (count: number) => `Close ${count} ended`,
 		agent: "Agent",
+		copyMessage: "Copy message",
+		copied: "Copied",
+		newName: "New name",
 	},
 	de: {
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
@@ -92,5 +95,8 @@ export const messages = themePlugin.messages({
 		tableMore: (shown: number, all: number) => `Die ersten ${shown} von ${all} Zeilen. Text zeigt alle.`,
 		closeEnded: (count: number) => `${count} beendete schließen`,
 		agent: "Agent",
+		copyMessage: "Nachricht kopieren",
+		copied: "Kopiert",
+		newName: "Neuer Name",
 	},
 });

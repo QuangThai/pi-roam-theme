@@ -1,0 +1,95 @@
+// Copy on a message sent, beside its time, as Pi has it under an answer. It is copied as Pi copies a selection of it:
+// a file named in it as its whole path, and taken back as such by the composer it is pasted into.
+
+import { IconButton } from "@earendil-works/elanor-react";
+import { CheckIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { messages } from "../messages.ts";
+import { watchFor } from "../page/watch.ts";
+import { CopyIcon } from "./copy-icon.tsx";
+
+/** The line in a bubble that holds its time; a message still waiting has none. */
+const LINE = "[data-transcript-user][data-time] > div:first-child > div:has(> time)";
+/** A message's words, by the id its Show more names. */
+const WORDS = ":scope > div[id]";
+/** How long the check stands for the copy made. */
+const TOLD = 2000;
+
+type Line = { readonly line: HTMLElement; readonly words: HTMLElement; readonly key: string };
+
+const keys = new WeakMap<Element, string>();
+let last = 0;
+const keyOf = (line: Element): string => {
+	const key = keys.get(line) ?? String(++last);
+	keys.set(line, key);
+	return key;
+};
+
+export function MessageCopy() {
+	const [lines, setLines] = useState<readonly Line[]>([]);
+	useLayoutEffect(() => {
+		const find = () =>
+			setLines((before) => {
+				const next = [...document.querySelectorAll<HTMLElement>(LINE)].flatMap((line) => {
+					const words = line.parentElement?.querySelector<HTMLElement>(WORDS);
+					if (!words || line.closest("[data-quangthai-paper]")) return [];
+					return (
+						before.find((one) => one.line === line && one.words === words) ?? { line, words, key: keyOf(line) }
+					);
+				});
+				return next.length === before.length && next.every((one, at) => one === before[at]) ? before : next;
+			});
+		find();
+		return watchFor("[data-transcript-user]", find);
+	}, []);
+	return lines.map(({ line, words, key }) => createPortal(<Copy words={words} />, line, key));
+}
+
+function Copy({ words }: { readonly words: HTMLElement }) {
+	const { t } = useMessages(messages);
+	const [copied, setCopied] = useState(0);
+	useEffect(() => {
+		if (copied === 0) return;
+		const timer = setTimeout(() => setCopied(0), TOLD);
+		return () => clearTimeout(timer);
+	}, [copied]);
+	return (
+		<span data-quangthai-copy="">
+			<IconButton
+				aria-label={t("copyMessage")}
+				density="compact"
+				hierarchy="tertiary"
+				onClick={() => {
+					if (copyWords(words)) setCopied((times) => times + 1);
+				}}
+			>
+				{copied > 0 ? <CheckIcon /> : <CopyIcon />}
+			</IconButton>
+			<output data-quangthai-copied="">{copied > 0 ? t("copied") : ""}</output>
+		</span>
+	);
+}
+
+/** Copies what `words` say, and leaves the reader's selection as it was. Whether it was copied. */
+export function copyWords(words: Element): boolean {
+	const selection = document.getSelection();
+	if (selection === null) return false;
+	const kept = Array.from({ length: selection.rangeCount }, (_, at) => selection.getRangeAt(at).cloneRange());
+	// Pi's own answer to a copy comes first, for a message that names a file; any other goes as its words alone, without
+	// the page's colours.
+	const plain = (event: ClipboardEvent) => {
+		if (event.defaultPrevented) return;
+		event.clipboardData?.setData("text/plain", selection.toString().trimEnd());
+		event.preventDefault();
+	};
+	document.addEventListener("copy", plain);
+	try {
+		selection.selectAllChildren(words);
+		return document.execCommand("copy");
+	} finally {
+		document.removeEventListener("copy", plain);
+		selection.removeAllRanges();
+		for (const range of kept) selection.addRange(range);
+	}
+}

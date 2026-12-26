@@ -118,3 +118,6 @@
 - Faster: working out styles took 22ms for each letter typed and takes 2, 306ms for each session opened and takes 70, and 78ms for a menu opened and closed and takes 43.
 - The title of Move cuts a session's long name short.
 - Faster again: of the styles worked out as a session opens, a short one's (measured by itself) are 2200 elements instead of 5500, 29ms instead of 54, and the theme's own work on 300 frames of an answer being written takes 10ms instead of 22. The tabs no longer jump as a session opens.
+- Copy on the messages you sent, beside their time: a file named in one goes as its whole path, and comes back as a file in the composer.
+- Move lists every place at once, each chosen by one press, instead of "Up" and the project it is in.
+- Rename session and Rename project in the command menu start with the name there is, selected.
