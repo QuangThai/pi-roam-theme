@@ -6,6 +6,19 @@ const file = (name, tag) => ({ name, tag });
 const tags = (map) => [...map].map(([id, { tag }]) => `${id}:${tag}`).join(" ");
 const chip = (id, name = "image.png") => ({ id, name });
 
+test("old pastes expire from undo history while active pictures stay available", () => {
+	const files = new AttachedFiles();
+	const active = chip("active");
+	files.give([file("image.png", 0)], 0);
+	files.of([active]);
+	for (let i = 1; i <= 20; i++) {
+		files.give([file("image.png", i)], i);
+		files.of([active, chip(String(i))]);
+		files.of([active]);
+	}
+	assert.equal(tags(files.of([active, chip("1"), chip("20")])), "active:0 20:20");
+});
+
 test("pictures of one name keep their chips' order, also as each chip gives way to another", () => {
 	const files = new AttachedFiles();
 	files.give([file("image.png", 1), file("image.png", 2)], 0);

@@ -16,7 +16,7 @@
 	display: block;
 	box-sizing: border-box;
 	block-size: 10rem;
-	min-inline-size: 4rem;
+	inline-size: 16rem;
 	max-inline-size: 100%;
 	padding: 0;
 	overflow: clip;
@@ -25,6 +25,14 @@
 	background: var(--semantic-color-background-canvas);
 	cursor: zoom-in;
 
+	&[data-quangthai-picture="coming"] {
+		padding-inline: 0.75rem;
+		color: var(--th-muted);
+		font-size: 0.875rem;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
 	&:focus-visible {
 		outline: 2px solid var(--semantic-color-focus-halo);
 		outline-offset: 2px;
@@ -32,12 +40,9 @@
 
 	& > img {
 		display: block;
+		inline-size: 100%;
 		block-size: 100%;
 		max-inline-size: 100%;
 		object-fit: scale-down;
-	}
-
-	&[data-quangthai-picture="coming"] {
-		inline-size: 10rem;
 	}
 }

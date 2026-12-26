@@ -6,6 +6,7 @@ export type Chip = { readonly id: string; readonly name: string };
 
 /** Longer than a file takes to get its chip: one still without was refused. */
 const LATE = 5000;
+const UNDO_LIMIT = 16;
 
 export class AttachedFiles<F extends { readonly name: string }> {
 	#given: readonly { readonly file: F; readonly at: number }[] = [];
@@ -29,6 +30,9 @@ export class AttachedFiles<F extends { readonly name: string }> {
 			if (before === -1 && given !== -1) this.#given = this.#given.filter((_, at) => at !== given);
 			if (file !== undefined) this.#files.set(id, file);
 		}
+		// Keep recent removals for Undo without retaining every paste for the lifetime of the page.
+		const inactive = [...this.#files.keys()].filter((id) => !here.has(id));
+		for (const id of inactive.slice(0, -UNDO_LIMIT)) this.#files.delete(id);
 		this.#names = chips;
 		return new Map(chips.flatMap(({ id }) => (this.#files.has(id) ? [[id, this.#files.get(id) as F]] : [])));
 	}

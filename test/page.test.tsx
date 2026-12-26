@@ -66,6 +66,85 @@ beforeEach(async () => {
 });
 afterEach(() => page.close(context));
 
+it("keeps the same pasted preview through typing and upload completion", async (t) => {
+	let made = 0;
+	const revoked: string[] = [];
+	const original = globalThis.URL;
+	globalThis.URL = class extends original {
+		static override createObjectURL(value: Blob | MediaSource) {
+			if (!("type" in value) || value.type !== "image/png") return original.createObjectURL(value);
+			return `blob:preview-${++made}`;
+		}
+		static override revokeObjectURL(url: string) {
+			if (!url.startsWith("blob:preview-")) return original.revokeObjectURL(url);
+			revoked.push(url);
+		}
+	};
+	t.after(() => {
+		globalThis.URL = original;
+	});
+	page.render(
+		<div data-attach-drop="">
+			<div data-composer="">
+				<div data-message="" />
+				<button type="button" data-composer-send="">
+					Send
+				</button>
+			</div>
+			<div data-attach-drop="" data-other-chat="" />
+		</div>,
+	);
+	await waitFor(() => assert.ok(document.querySelector("[data-message]")));
+	const field = document.querySelector("[data-message]") as HTMLElement;
+	const paste = new Event("paste", { bubbles: true });
+	const file = { name: "image.png", type: "image/png" };
+	Object.defineProperty(paste, "clipboardData", { value: { files: [file, { ...file }] } });
+	field.dispatchEvent(paste);
+	const pending =
+		'<span data-chip-id="pending"><span data-chip-kind="upload"><i></i><i></i><i></i><span>image.png</span></span></span>';
+	field.innerHTML = pending + pending.replace("pending", "second");
+	const picture = () => document.querySelector<HTMLImageElement>("[data-quangthai-attached] img");
+	await waitFor(() => assert.ok(document.querySelector('[data-preview-for="second"] img[src]')));
+	const image = picture();
+	const count = made;
+	field.append("describe this");
+	field.firstElementChild!.outerHTML =
+		'<span data-chip-id="done"><span data-file-chip="place">Upload</span><span data-file-chip="name">image.png</span></span>';
+	await waitFor(() => assert.equal(picture()?.parentElement?.dataset.previewFor, "done"));
+	assert.ok(picture() === image);
+	assert.equal(made, count);
+	const composer = field.closest("[data-composer]") as HTMLElement;
+	const reserved = () => composer.hasAttribute("data-quangthai-sending-picture");
+	field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, shiftKey: true }));
+	assert.equal(reserved(), false);
+	const pressSend = () =>
+		field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true }));
+	field.setAttribute("data-popup-open", "");
+	pressSend();
+	assert.equal(reserved(), false);
+	field.removeAttribute("data-popup-open");
+	pressSend();
+	assert.equal(reserved(), true);
+	const previous = document.createElement("article");
+	previous.dataset.transcriptUser = "own";
+	composer.before(previous);
+	await Promise.resolve();
+	assert.equal(reserved(), false);
+	composer.querySelector<HTMLButtonElement>("[data-composer-send]")?.click();
+	assert.equal(reserved(), true);
+	field.replaceChildren();
+	const row = document.createElement("article");
+	row.dataset.transcriptUser = "own";
+	document.querySelector("[data-other-chat]")?.append(row);
+	await Promise.resolve();
+	assert.ok(!picture());
+	assert.equal(reserved(), true);
+	composer.before(row);
+	await Promise.resolve();
+	assert.equal(reserved(), false);
+	assert.equal(revoked.length, made);
+});
+
 const CODE = "const a = 'b';";
 const color = (name: string) => `var(--semantic-color-text-code-${name})`;
 /** The line as a page too slow for Shiki's half a second has it: its first word, and the rest in one colour. */
@@ -919,6 +998,45 @@ it("keeps the queue label with the original controls and clears it after deliver
 	await waitFor(() => assert.equal(label()?.parentElement?.tagName, "ARTICLE"));
 	page.render(row(null, false, false));
 	await waitFor(() => assert.equal(label() === null, true));
+	assert.deepEqual(page.errors, []);
+});
+
+it("reserves image space while queued and leaves other attachments and their actions intact", async () => {
+	let opened = "";
+	const attachment = (name: string) => (
+		<button
+			type="button"
+			data-mention-look=""
+			onClick={() => {
+				opened = name;
+			}}
+		>
+			<span data-file-chip="place">Upload</span>
+			<span data-file-chip="name">{name}</span>
+		</button>
+	);
+	page.render(
+		<div data-row-key="q:42">
+			<article data-transcript-user="own" data-pending="">
+				<div>
+					<div>
+						<p>
+							{attachment("log.txt")}
+							{attachment("image.png")}
+						</p>
+					</div>
+				</div>
+			</article>
+		</div>,
+	);
+	const preview = () => document.querySelector<HTMLButtonElement>('[data-quangthai-picture="coming"]');
+	await waitFor(() => assert.equal(preview()?.textContent, "image.png"));
+	assert.equal(document.querySelector("[data-quangthai-pictured]")?.textContent, "Uploadimage.png");
+	assert.equal(document.querySelectorAll("[data-quangthai-pictures-alone]").length, 0);
+	preview()?.click();
+	assert.equal(opened, "image.png");
+	page.render(<div />);
+	await waitFor(() => assert.ok(!preview()));
 	assert.deepEqual(page.errors, []);
 });
 

@@ -1,7 +1,9 @@
 /* Over the words, though it comes after them on the page: the composer is Pi's. */
 .pictures {
 	display: flex;
-	flex-wrap: wrap;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	min-inline-size: 0;
 	order: -1;
 	gap: 0.5rem;
 	margin: 0;
@@ -12,8 +14,7 @@
 .picture {
 	position: relative;
 	box-sizing: border-box;
-	min-inline-size: 3rem;
-	max-inline-size: 10rem;
+	flex: 0 0 4.5rem;
 	block-size: 4.5rem;
 	overflow: clip;
 	border: 1px solid var(--semantic-color-border-secondary);
@@ -23,8 +24,7 @@
 	& > img {
 		display: block;
 		block-size: 100%;
-		min-inline-size: 100%;
-		max-inline-size: 100%;
+		inline-size: 100%;
 		object-fit: cover;
 	}
 }

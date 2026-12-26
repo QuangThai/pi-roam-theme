@@ -2,34 +2,47 @@
 // and one sees which picture it was only after sending it. They are read from what was picked, pasted or dropped, so a
 // draft come back to after a reload has its chips alone.
 
-import { CloseIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useLayoutEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { CloseIcon, useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { messages } from "../messages.ts";
-import { watchWithin } from "../page/watch.ts";
+import { watchFor } from "../page/watch.ts";
 import { AttachedFiles, type Chip } from "./attached-files.ts";
 import styles from "./attached-pictures.module.css";
+import { draftThumbnail } from "./thumbnail.ts";
 
 const COMPOSER = "[data-composer]";
 const CHIP = `[data-chip-id]:has(:is([data-chip-kind="upload"], [data-file-chip="place"]))`;
 
-type Attached = { readonly id: string; readonly file: File };
+type Preview = { readonly name: string; readonly file: File; readonly key: number };
+type Attached = { readonly id: string; readonly preview: Preview };
 type Pictures = { readonly composer: Element; readonly pictures: readonly Attached[] };
 
 export function AttachedPictures() {
 	const [shown, setShown] = useState<readonly Pictures[]>([]);
+	// Reference Pi's registered commands by id. Pi owns their defaults and personal bindings.
+	const send = useKeyMatch({ id: "pi.transcript.send", title: messages.message("sendPictureDraft") });
+	const queue = useKeyMatch({ id: "pi.transcript.queue", title: messages.message("queuePictureDraft") });
+	const other = useKeyMatch({ id: "pi.transcript.send-other", title: messages.message("sendPictureOther") });
+	const matchesSend = useEffectEvent((event: KeyboardEvent) => send(event) || queue(event) || other(event));
 	useEffect(() => {
-		const files = new AttachedFiles<File>();
-		const give = (list: FileList | null | undefined) =>
-			files.give(
-				[...(list ?? [])].filter(({ type }) => type.startsWith("image/")),
-				Date.now(),
-			);
+		const files = new AttachedFiles<Preview>();
+		let key = 0;
+		const give = (list: FileList | null | undefined) => {
+			const images = [...(list ?? [])].filter(({ type }) => type.startsWith("image/"));
+			if (images.length)
+				files.give(
+					images.map((file) => ({ name: file.name, file, key: key++ })),
+					Date.now(),
+				);
+		};
 		const change = ({ target }: Event) => {
 			if (target instanceof HTMLInputElement && target.type === "file" && target.closest(COMPOSER))
 				give(target.files);
 		};
-		const paste = (event: ClipboardEvent) => give(event.clipboardData?.files);
+		const paste = (event: ClipboardEvent) => {
+			if (event.target instanceof Element && event.target.closest(COMPOSER)) give(event.clipboardData?.files);
+		};
 		const drop = (event: DragEvent) => give(event.dataTransfer?.files);
 		// Before Pi hears of them: it empties the field it takes them from.
 		const signal = new AbortController();
@@ -37,21 +50,52 @@ export function AttachedPictures() {
 		document.addEventListener("change", change, on);
 		document.addEventListener("paste", paste, on);
 		document.addEventListener("drop", drop, on);
-		const stop = watchWithin(COMPOSER, (composers) => {
+		let current: readonly Pictures[] = [];
+		let release: (() => void) | undefined;
+		const sending = (event: MouseEvent | KeyboardEvent) => {
+			if (!current.length || !(event.target instanceof Element)) return;
+			if (event instanceof KeyboardEvent) {
+				const field = event.target.closest("[data-message]");
+				if (
+					!field ||
+					field.hasAttribute("data-popup-open") ||
+					event.isComposing ||
+					event.defaultPrevented ||
+					!matchesSend(event)
+				)
+					return;
+			} else if (!event.target.closest("[data-composer-send]")) return;
+			const composer = event.target.closest(COMPOSER);
+			if (!composer || !current.some((item) => item.composer === composer)) return;
+			release?.();
+			release = reserveUntilMessage(composer, () => {
+				release = undefined;
+			});
+		};
+		document.addEventListener("keydown", sending, on);
+		document.addEventListener("click", sending, on);
+		const update = () => {
+			const composers = document.querySelectorAll(COMPOSER);
 			const chips = [...composers].flatMap((composer) =>
 				[...composer.querySelectorAll<HTMLElement>(CHIP)].map((chip) => ({ composer, chip: read(chip) })),
 			);
 			const found = files.of(chips.map(({ chip }) => chip));
 			const next = [...composers].flatMap((composer) => {
 				const pictures = chips.flatMap(({ composer: of, chip: { id } }) => {
-					const file = of === composer ? found.get(id) : undefined;
-					return file ? [{ id, file }] : [];
+					const preview = of === composer ? found.get(id) : undefined;
+					return preview ? [{ id, preview }] : [];
 				});
 				return pictures.length > 0 ? [{ composer, pictures }] : [];
 			});
-			setShown((last) => (same(last, next) ? last : next));
-		});
+			if (same(current, next)) return;
+			current = next;
+			// Commit in the chip's mutation callback, before Pi paints the editor at its old height.
+			flushSync(() => setShown(next));
+		};
+		// Pi can mount a chip's contents after its host. Typing and preview updates need no scan.
+		const stop = watchFor(`${COMPOSER}, [data-chip-id], [data-chip-kind="upload"], [data-file-chip="place"]`, update);
 		return () => {
+			release?.();
 			stop();
 			signal.abort();
 		};
@@ -59,14 +103,42 @@ export function AttachedPictures() {
 	return shown.map(({ composer, pictures }, at) =>
 		createPortal(
 			<ul className={styles.pictures} data-quangthai-attached="">
-				{pictures.map(({ id, file }) => (
-					<Picture composer={composer} file={file} id={id} key={id} />
+				{pictures.map(({ id, preview }) => (
+					<Picture composer={composer} preview={preview} id={id} key={preview.key} />
 				))}
 			</ul>,
 			composer,
 			String(at),
 		),
 	);
+}
+
+// The editor clears before the transcript gets its row. At the bottom of the chat,
+// reclaiming the strip in between shifts every visible row down, then back up.
+function reserveUntilMessage(composer: Element, done: () => void) {
+	const scope = composer.closest("[data-attach-drop]");
+	if (!scope) return;
+	const own = '[data-transcript-user="own"]';
+	const observer = new MutationObserver((records) => {
+		for (const { addedNodes } of records) {
+			for (const node of addedNodes) {
+				if (!(node instanceof Element)) continue;
+				const message = node.matches(own) ? node : node.querySelector(own);
+				if (message?.closest("[data-attach-drop]") === scope) return release();
+			}
+		}
+	});
+	const release = () => {
+		clearTimeout(timer);
+		observer.disconnect();
+		composer.removeAttribute("data-quangthai-sending-picture");
+		done();
+	};
+	// A cancelled send, a slow upload or a shortcut handled by a menu must not leave a gap.
+	const timer = setTimeout(release, 220);
+	composer.setAttribute("data-quangthai-sending-picture", "");
+	observer.observe(scope, { childList: true, subtree: true });
+	return release;
 }
 
 /** A chip as Pi draws it: "Upload › name", on its way and landed. */
@@ -87,22 +159,40 @@ const same = (a: readonly Pictures[], b: readonly Pictures[]): boolean =>
 		);
 	});
 
-function Picture({ id, file, composer }: Attached & { readonly composer: Element }) {
+function Picture({ id, preview: { file }, composer }: Attached & { readonly composer: Element }) {
 	const { t } = useMessages(messages);
-	const [source, setSource] = useState<string>();
+	const image = useRef<HTMLImageElement>(null);
 	const [failed, setFailed] = useState(false);
-	useLayoutEffect(() => {
-		const made = URL.createObjectURL(file);
-		setSource(made);
-		return () => URL.revokeObjectURL(made);
+	useEffect(() => {
+		const node = image.current;
+		if (!node) return;
+		let active = true;
+		let made: string | undefined;
+		void draftThumbnail(file, () => active).then((bytes) => {
+			if (!active) return;
+			made = URL.createObjectURL(bytes);
+			node.src = made;
+		});
+		const item = node.parentElement;
+		const strip = item?.parentElement;
+		if (strip && item === strip.lastElementChild && item.previousElementSibling) strip.scrollLeft = strip.scrollWidth;
+		return () => {
+			active = false;
+			if (made) URL.revokeObjectURL(made);
+		};
 	}, [file]);
 	// One the browser can't draw, as a phone's own format.
 	if (failed) return null;
 	return (
-		<li className={styles.picture}>
-			{source ? (
-				<img alt={file.name} draggable={false} onError={() => setFailed(true)} src={source} title={file.name} />
-			) : null}
+		<li className={styles.picture} data-preview-for={id}>
+			<img
+				ref={image}
+				alt={file.name}
+				decoding="async"
+				draggable={false}
+				onError={() => setFailed(true)}
+				title={file.name}
+			/>
 			<button
 				aria-label={t("removePicture", file.name)}
 				className={styles.remove}

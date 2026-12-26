@@ -11,6 +11,8 @@ const FILE = "pi.files.file";
 /** What Pi's viewer opens (its files/file-type.ts). */
 const PICTURE = /\.(png|jpe?g|gif|webp|avif|bmp|ico)$/i;
 
+export const pictureName = (name: string) => PICTURE.test(name);
+
 export function picturesOf(entry: unknown): readonly Sent[] {
 	return inputMentions(entry as Parameters<typeof inputMentions>[0]).flatMap(({ type, subject, label }) => {
 		const { machine, path } = (subject ?? {}) as { readonly machine?: unknown; readonly path?: unknown };

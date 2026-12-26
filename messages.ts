@@ -3,6 +3,9 @@ import { themePlugin } from "./plugin.ts";
 /** The texts people read. */
 export const messages = themePlugin.messages({
 	en: {
+		sendPictureDraft: "Send message",
+		queuePictureDraft: "Queue message",
+		sendPictureOther: "Send to the other recipient",
 		changedFiles: (count: number) => (count === 1 ? "1 file changed" : `${count} files changed`),
 		openChanges: "View changes",
 		terminal: "Terminal",
@@ -104,6 +107,9 @@ export const messages = themePlugin.messages({
 		addToChat: "Add to chat",
 	},
 	de: {
+		sendPictureDraft: "Nachricht senden",
+		queuePictureDraft: "Nachricht einreihen",
+		sendPictureOther: "An den anderen Empfänger senden",
 		changedFiles: (count: number) => (count === 1 ? "1 Datei geändert" : `${count} Dateien geändert`),
 		openChanges: "Änderungen ansehen",
 		terminal: "Terminal",
