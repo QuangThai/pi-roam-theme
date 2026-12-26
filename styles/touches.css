@@ -1223,11 +1223,11 @@ li[data-quangthai-not-open] {
 	}
 }
 
-/* Text entry uses a single neutral edge. Elanor Search draws it on the
-   enclosing span. Leave invalid fields and forced colours to the controls. */
+/* Keep the resting edge while typing. Elanor Search paints its frame on
+   the enclosing span. Leave validation and forced colours to the controls. */
 @media (forced-colors: none) {
 	:is(
-			textarea,
+			textarea:not([data-terminal-input]),
 			input:not([type]),
 			input:is(
 					[type="text"],
@@ -1237,14 +1237,26 @@ li[data-quangthai-not-open] {
 					[type="tel"],
 					[type="url"],
 					[type="number"]
-				)
+				),
+			[contenteditable="true"][role="textbox"]
 		):focus:not([aria-invalid="true"], [data-invalid]),
 	span[data-density]:has(
 			> span[aria-hidden="true"]
 				+ input:is([type="search"], [type="text"]):focus:not([aria-invalid="true"], [data-invalid])
 		) {
-		border-color: var(--th-strong);
+		--semantic-color-focus-ring: var(--semantic-color-border-edge);
 		outline: none;
+	}
+
+	/* Pi's inline settings fields have a dashed baseline even at rest. */
+	[data-iconless] > label[for] + span > input[id]:focus:not([aria-invalid="true"], [data-invalid]) {
+		border-block-end-style: dashed;
+		border-block-end-color: var(--semantic-color-border-primary);
+	}
+
+	/* The two in-place title editors use a shadow for their underline. */
+	input:is([data-things-rename], [data-things-row-rename]):not([aria-invalid="true"], [data-invalid]) {
+		box-shadow: none;
 	}
 }
 

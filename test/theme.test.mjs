@@ -308,10 +308,17 @@ test("an active phone tab fits its scrollport and keeps a 44px close target", ()
 	assert.ok(close.includes("min-block-size: 2.75rem"));
 });
 
-test("text focus keeps the composer neutral and preserves button and error indicators", () => {
-	const composer = touches.match(/\[data-composer\]\[data-composer\]:focus-within\s*\{([^}]+)\}/)?.[1];
-	assert.match(composer ?? "", /border-color: var\(--th-strong\)/);
-	assert.doesNotMatch(touches, /\[data-composer\][^{]*:has\(\[role="textbox"\]:focus-visible\)/);
-	assert.match(touches, /:focus:not\(\[aria-invalid="true"\], \[data-invalid\]\)/);
+test("typing keeps the resting border and preserves button, invalid and forced-colour focus", () => {
+	assert.doesNotMatch(
+		touches,
+		/\[data-composer\]\[data-composer\]:focus-within|\[data-composer\][^{]*:has\(\[role="textbox"\]:focus-visible\)/,
+	);
+	const fields = touches.split("/* Keep the resting edge")[1].split("textarea[rows]")[0];
+	assert.ok(fields.includes("@media (forced-colors: none)"));
+	assert.ok(fields.includes("textarea:not([data-terminal-input])"));
+	assert.ok(fields.includes("--semantic-color-focus-ring: var(--semantic-color-border-edge)"));
+	assert.ok(fields.includes("box-shadow: none"));
+	assert.doesNotMatch(fields, /border-color:|var\(--th-strong\)/);
+	assert.match(fields, /:focus:not\(\[aria-invalid="true"\], \[data-invalid\]\)/);
 	assert.match(touches, /\[data-composer-send\][^{]*:focus-visible/);
 });

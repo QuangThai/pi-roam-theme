@@ -353,11 +353,6 @@
 	flex: 0 0 5.125rem;
 }
 
-/* Where one types: its line a step clearer. */
-[data-composer][data-composer]:focus-within {
-	border-color: var(--th-strong);
-}
-
 [data-composer] [data-composer-field][data-composer-field] {
 	gap: 0.25rem;
 	padding: 0.5rem;
