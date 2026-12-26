@@ -1370,3 +1370,18 @@ textarea[rows] {
 [data-keys-group] [data-command-keys] {
 	column-gap: 0.375rem;
 }
+
+/* The model picker uses the command menu's group typography, including recents. */
+@media (min-width: 48rem) {
+	[data-providers-models] :is([data-providers-group], [data-quangthai-recent]) > div:first-child:not([role]) {
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1rem;
+		color: var(--th-muted);
+		padding-block: 0.5rem 0.25rem;
+	}
+
+	[data-providers-models] [data-providers-model] {
+		min-block-size: 2rem;
+	}
+}

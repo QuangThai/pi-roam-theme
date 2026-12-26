@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Tighten preference group spacing, separate hints from values, and align shortcut rows and model picker headings.
 - Scroll compact tabs and horizontal terminal lists with the wheel. Tab overflow fades follow the reading direction.
 - Sidebar tooltips follow live edits. Rapid palette changes keep the latest preview in each mode and ignore earlier save results.
 - Tables respect TSV delimiters, wrap long headers and support Find in file and Escape. Page input accepts decimal digits only and no longer redraws the table on each keystroke.

@@ -52,7 +52,11 @@ ul:not([role], [data-coding-rail] *, [data-text-context="prose"] *, [data-provid
 }
 
 /* A card's title, and the title of a part that is one line of words. */
-h3:not([data-coding-rail] *, [data-text-context="prose"] *):is(
+h3:not(
+		[data-coding-rail] *,
+		[data-text-context="prose"] *,
+		:where([data-preference-group] > h3, [data-keys-group] > h3)
+	):is(
 		:has(+ ul > li > :is(div, button, a)),
 		:has(+ * > ul:first-child > li > :is(div, button, a)),
 		:has(+ [data-things-manage-note])
@@ -411,5 +415,90 @@ div:has(> [data-secrets-inventory]) {
 
 	> [data-device-link-copy] {
 		flex: none;
+	}
+}
+
+/* Preference and shortcut groups share a baseline. Leave 12px above the heading
+   in addition to the card margin and the gap between groups. */
+[data-preferences] [data-preference-group] > h3,
+[data-keys-editor] [data-keys-group] > h3 {
+	padding: 0.75rem 0.375rem 0.5rem;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	font-weight: 600;
+	color: var(--th-name);
+}
+
+[data-preference-choice][data-iconless] > span:first-child {
+	font-weight: 500;
+	gap: 0.125rem;
+
+	& > span + span {
+		color: var(--th-muted);
+		text-wrap: pretty;
+	}
+}
+
+/* Let the description use the space left by short values like "14 px".
+   Reserve enough room for the value and its disclosure arrow at larger sizes. */
+[data-preference-choice][data-iconless]:not([data-narrow]) {
+	grid-template-columns: minmax(0, 1fr) fit-content(45%);
+	column-gap: 1rem;
+
+	& > span:first-child > span + span {
+		font-size: 0.75rem;
+		line-height: 1.125rem;
+	}
+}
+
+/* On desktop the keys column starts three quarters of the way across.
+   Give long chords half the row, keeping recording forms full width. */
+[data-keys-list] > [data-key-command] {
+	padding-block: 0.375rem;
+	border-radius: 0.375rem;
+
+	& [data-key-none] > span {
+		font-size: 0.75rem;
+		line-height: 1rem;
+		color: var(--th-muted);
+	}
+
+	&:focus-within {
+		background: var(--th-soft);
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--th-hover);
+		}
+	}
+}
+
+[data-preference-group],
+[data-keys-group] {
+	container-type: inline-size;
+}
+
+@container (min-width: 32rem) {
+	[data-keys-list] > [data-key-command] > :last-child:not(:has([data-key-form])) {
+		grid-column: 3 / -1;
+	}
+}
+
+/* At large text sizes the value and arrow need their own line. */
+@container (width < 16rem) {
+	[data-preference-group] [data-preference-choice][data-iconless] {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 0.25rem;
+
+		& span {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+
+		& > span:last-child {
+			justify-content: space-between;
+			text-align: start;
+		}
 	}
 }
