@@ -6,14 +6,17 @@
 // before New. The box is one for both forms: the button pressed is the same after it.
 
 import { Sidebar } from "@earendil-works/elanor-react";
+import { bool } from "@earendil-works/pi-roam/v1";
 import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
 import {
 	DockToRightIcon,
 	homePath,
 	PiMark,
+	plugin,
 	useLinkHref,
 	useMessages,
 	useNarrowViewport,
+	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -24,6 +27,12 @@ import { watchFor } from "../page/watch.ts";
 /** Inbox's word beside its icon in the foot, which styles/rail-head.css writes out: Pi has it in a tooltip only. */
 const INBOX = "--quangthai-inbox";
 
+// Pi stores the fold across reloads. Keep track of folds done for room, so the
+// next wide layout can undo them without opening a sidebar the user closed.
+const AutoFold = plugin("quangthai.theme").pageSlot("auto-fold", {
+	initial: false,
+	stored: { version: 1, schema: bool() },
+});
 const FOLDED = "[data-coding-compact-top]";
 const OPEN = "[data-coding-rail-actions]";
 
@@ -39,6 +48,9 @@ function Head() {
 	const [folded, setFolded] = useState(false);
 	/** Pressed, the button moves to the sidebar's other form, and the focus it has goes along. */
 	const pressed = useRef(false);
+	const [saved, save] = usePageSlot(AutoFold);
+	const automatic = useRef(saved);
+	const tight = useRef<boolean | undefined>(undefined);
 	useLayoutEffect(() => {
 		const sidebar = mark?.closest("[data-coding-sidebar]");
 		if (!sidebar) return;
@@ -62,6 +74,48 @@ function Head() {
 			head.remove();
 		};
 	}, [mark]);
+	useEffect(() => {
+		const sidebar = mark?.closest("[data-coding-sidebar]");
+		if (!sidebar) return;
+		const media = window.matchMedia("(min-width: 48rem) and (max-width: 70rem)");
+
+		let frame = 0;
+		const measure = () => {
+			const button = sidebar.querySelector<HTMLButtonElement>("[data-quangthai-collapse]");
+			if (!button) return;
+			const session = document.querySelector("[data-coding-session]");
+			const cramped =
+				media.matches &&
+				session &&
+				[...session.querySelectorAll("[data-pane-tabs]")].filter((tab) => tab.getClientRects().length > 0).length >=
+					3;
+			if (!!cramped === tight.current) return;
+			tight.current = !!cramped;
+			const expanded = button.getAttribute("aria-expanded") === "true";
+			if (tight.current && expanded) {
+				automatic.current = true;
+				save(true);
+				button.click();
+			} else if (!tight.current && automatic.current) {
+				automatic.current = false;
+				save(false);
+				if (!expanded) button.click();
+			}
+		};
+		const queue = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(measure);
+		};
+
+		media.addEventListener("change", queue);
+		const stop = watchFor("[data-pane-tabs], [data-quangthai-collapse]", queue);
+		queue();
+		return () => {
+			stop();
+			cancelAnimationFrame(frame);
+			media.removeEventListener("change", queue);
+		};
+	}, [mark, save]);
 	const inbox = t("inbox");
 	useEffect(() => {
 		const { style } = document.documentElement;
@@ -94,8 +148,12 @@ function Head() {
 								// biome-ignore lint/a11y/useValidAriaValues: as Pi's own: it says expanded or not, not pressed.
 								aria-pressed={undefined}
 								data-quangthai-collapse=""
-								onClick={() => {
-									pressed.current = true;
+								onClick={(event) => {
+									pressed.current = event.isTrusted;
+									if (event.isTrusted && automatic.current) {
+										automatic.current = false;
+										save(false);
+									}
 								}}
 							>
 								<DockToRightIcon aria-hidden="true" />

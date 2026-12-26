@@ -7,9 +7,9 @@ const BETWEEN = [",", ";", "\t"] as const;
 export function betweenOf(text: string): string {
 	let quoted = false;
 	const counts = new Map<string, number>(BETWEEN.map((each) => [each, 0]));
-	for (const letter of text) {
+	for (const letter of text.replace(/^[\r\n]+/, "")) {
 		if (letter === '"') quoted = !quoted;
-		else if (letter === "\n" && !quoted) break;
+		else if ((letter === "\n" || letter === "\r") && !quoted) break;
 		else if (!quoted && counts.has(letter)) counts.set(letter, (counts.get(letter) ?? 0) + 1);
 	}
 	return BETWEEN.reduce((most, each) => ((counts.get(each) ?? 0) > (counts.get(most) ?? 0) ? each : most));
@@ -41,8 +41,10 @@ export function tableOf(text: string): Table {
 		else if (letter === between) {
 			row.push(cell);
 			cell = "";
-		} else if (letter === "\n") endRow();
-		else if (letter !== "\r" || from[at + 1] !== "\n") cell += letter;
+		} else if (letter === "\n" || letter === "\r") {
+			endRow();
+			if (letter === "\r" && from[at + 1] === "\n") at++;
+		} else cell += letter;
 	}
 	if (cell !== "" || row.length > 0) endRow();
 	return rows;
@@ -50,3 +52,31 @@ export function tableOf(text: string): Table {
 
 /** Whether a cell is a number, set to the end of its column as numbers are: 12, -3.5, 1,200, 40%, $9. */
 export const isNumber = (cell: string): boolean => /^[-+]?[$€£]?\d[\d.,\s]*%?$/.test(cell.trim());
+
+export type Sort = { column: number; descending: boolean };
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+function decimal(value: string) {
+	const plain = value.trim().replace(/[$€£,\s%]/g, "");
+	return isNumber(value) && plain ? Number(plain) : Number.NaN;
+}
+
+/** Keep the original order available when sorting is cleared. */
+export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
+	const word = query.trim().toLowerCase();
+	const found = word ? rows.filter((row) => row.some((cell) => cell.toLowerCase().includes(word))) : rows;
+	if (!sort) return found;
+	const { column, descending } = sort;
+	const keyed = found.map((row) => {
+		const value = row[column] ?? "";
+		return { row, value, number: decimal(value) };
+	});
+	const numeric = keyed.every((item) => !item.value || Number.isFinite(item.number));
+	return keyed
+		.sort((a, b) => {
+			if (!a.value || !b.value) return Number(!a.value) - Number(!b.value);
+			const order = numeric ? a.number - b.number : collator.compare(a.value, b.value);
+			return descending ? -order : order;
+		})
+		.map((item) => item.row);
+}

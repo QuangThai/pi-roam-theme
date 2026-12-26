@@ -49,3 +49,76 @@
 	color: var(--th-muted);
 	font-size: 0.75rem;
 }
+
+.grid {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+	flex: 1;
+	gap: 0.375rem;
+}
+.filter {
+	font: inherit;
+	font-size: 0.875rem;
+	padding: 0.375rem 0.625rem;
+	min-width: 0;
+	color: var(--th-text);
+	background: var(--th-surface);
+	border: 1px solid var(--th-edge);
+	border-radius: 0.5rem;
+}
+.grid button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+	border-radius: 0.375rem;
+}
+.table th {
+	padding: 0;
+}
+.table th button {
+	width: 100%;
+	padding: 0.375rem 0.625rem;
+	text-align: inherit;
+}
+.table th button span {
+	margin-inline-start: 0.375rem;
+	color: var(--th-muted);
+}
+.grid button:hover:not(:disabled) {
+	background: var(--th-hover);
+}
+.grid button:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+.foot,
+.foot > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.25rem;
+	flex-wrap: wrap;
+	font-size: 0.75rem;
+	color: var(--th-muted);
+	font-variant-numeric: tabular-nums;
+}
+.foot button {
+	width: 1.875rem;
+	height: 1.875rem;
+	font-size: 1.125rem;
+	color: var(--th-text);
+}
+.foot button:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+@media (pointer: coarse) {
+	.foot button {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+}

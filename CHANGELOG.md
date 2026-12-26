@@ -2,6 +2,10 @@
 
 ## [0.1.0] - unreleased
 
+- The sidebar folds for three panes on narrow desktops. Overflowing tabs fade at the edges and scroll with the wheel.
+- Filter the open Files tree. File tabs can add a mention, copy a relative path, download or close tabs to their left. Both menus report clipboard errors.
+- CSV and TSV tables filter, sort and show 100 rows per page with totals. Blank lines before the header and CR line endings are accepted.
+
 - Folder menus in Files share Add to chat, Copy path and Upload here where available. Copy path reports success or failure.
 - The command menu finds Policy for owners and understands hotkeys, login, font size and dark mode. Appearance mode and Color themes have distinct names.
 - Move marks the current location, shows the full name on hover and filters destinations from six projects onward.

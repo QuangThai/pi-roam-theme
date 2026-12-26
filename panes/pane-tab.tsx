@@ -1,28 +1,32 @@
 // A pane's tab, as Pi draws it, with a menu on right click that says what a tab can do: keep a preview open, show a file
-// in Files, copy its path, and four ways to close. Pi's own menu holds Close alone while one tab is open. An item that
+// in Files, copy its path, and five ways to close. Pi's own menu holds Close alone while one tab is open. An item that
 // can't do anything now stays, greyed, so the menu is the same each time.
 
 import { IconButton, Tabs } from "@earendil-works/elanor-react";
-import { checkValue, segmentsPath } from "@earendil-works/pi-roam/v1";
+import { checkValue, lastName, type SessionId, segmentsPath } from "@earendil-works/pi-roam/v1";
 import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { messages as filesMessages } from "@earendil-works/pi-roam/v1/files";
+import type { MentionTypeName } from "@earendil-works/pi-roam/v1/mentions";
 import {
 	CloseIcon,
 	ContextMenu,
 	FolderOpenIcon,
 	KeepIcon,
-	useAction,
 	useMessages,
 	usePopup,
 } from "@earendil-works/pi-roam/v1/web";
+import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { messages as layoutMessages, type PaneId, type PaneTabProps } from "@earendil-works/pi-roam/v1/web/layout";
+import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
-import type { ReactNode } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import { readableName } from "../conversation/slack-words.ts";
 import { messages } from "../messages.ts";
 import { SessionBar } from "../session-bar/session-bar.tsx";
+import { FileActions } from "./file-menu.tsx";
 import styles from "./pane-tab.module.css";
+import { relativePath } from "./relative-path.ts";
 import { nameParts } from "./tab-name.ts";
 import { showsThing, ThingIcon } from "./thing-icon.tsx";
 
@@ -36,6 +40,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 	const { tab, tabs, actions } = props;
 	const { t, locale } = useMessages(layoutMessages);
 	const popup = usePopup();
+	const written = useRef(false);
 	const { pane, icon: Icon } = tab;
 	const title = readableName(tab.title, locale);
 	const parts = nameParts(
@@ -111,8 +116,15 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 			</ContextMenu.Trigger>
 			<ContextMenu.Portal>
 				<ContextMenu.Positioner>
-					<ContextMenu.Popup data-pane-menu={pane}>
-						<Items {...props} />
+					<ContextMenu.Popup
+						data-pane-menu={pane}
+						finalFocus={() => {
+							if (!written.current) return;
+							written.current = false;
+							return false;
+						}}
+					>
+						<Items {...props} written={written} close={() => popup.onOpenChange(false)} />
 					</ContextMenu.Popup>
 				</ContextMenu.Positioner>
 			</ContextMenu.Portal>
@@ -127,21 +139,29 @@ const iconBefore = (icon: ReactNode) => (
 );
 
 /** Drawn, and its panes counted, only while the menu is open. */
-function Items({ tab, index, tabs, actions }: PaneTabProps) {
+function Items({
+	tab,
+	index,
+	tabs,
+	actions,
+	written,
+	close,
+}: PaneTabProps & { written: RefObject<boolean>; close: () => void }) {
 	const { t } = useMessages(messages);
 	const layout = useMessages(layoutMessages);
 	const files = useMessages(filesMessages);
 	const side = useSessionSide();
-	const copying = useAction();
+	const session = useSessionTabs()?.area.current?.closest<HTMLElement>("[data-coding-session]")?.dataset
+		.codingSession as SessionId | undefined;
 	const spot = spotOf(tab.pane);
 	const closable = (among: PaneTabProps["tabs"]) => among.filter((one) => one.closable).map((one) => one.pane);
 	const closes = (
 		icon: ReactNode,
-		label: "closeTab" | "closeOthers" | "closeRight" | "closeAll",
+		label: "closeLeft" | "closeTab" | "closeOthers" | "closeRight" | "closeAll",
 		panes: readonly PaneId[],
 	) => (
 		<ContextMenu.Item disabled={panes.length === 0} icon={icon} onClick={() => actions.close(panes)}>
-			{layout.t(label)}
+			{label === "closeLeft" ? t("closeLeft") : layout.t(label)}
 		</ContextMenu.Item>
 	);
 	return (
@@ -156,17 +176,11 @@ function Items({ tab, index, tabs, actions }: PaneTabProps) {
 					{files.t("showInFiles")}
 				</ContextMenu.Item>
 			)}
-			{spot === undefined ? null : (
-				<ContextMenu.Item
-					icon={<CopyIcon />}
-					onClick={() => copying.run(() => navigator.clipboard.writeText(spot.path))}
-				>
-					{files.t("copyPath")}
-				</ContextMenu.Item>
-			)}
+			{spot && session ? <TabFile spot={spot} session={session} close={close} written={written} /> : null}
 			{tab.pending || spot !== undefined ? <ContextMenu.Separator /> : null}
 			{closes(<CloseIcon />, "closeTab", tab.closable ? [tab.pane] : [])}
 			{closes(<CloseOthersIcon />, "closeOthers", closable(tabs.filter((one) => one.pane !== tab.pane)))}
+			{closes(<CloseLeftIcon />, "closeLeft", closable(tabs.slice(0, index)))}
 			{closes(<CloseRightIcon />, "closeRight", closable(tabs.slice(index + 1)))}
 			{closes(<CloseAllIcon />, "closeAll", closable(tabs))}
 		</>
@@ -202,12 +216,40 @@ function Drawing({ children }: { readonly children: ReactNode }) {
 }
 const SHEET = <rect height="14" rx="2" ry="2" width="14" x="8" y="8" />;
 const BEHIND = <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />;
-const CopyIcon = () => (
+const CloseLeftIcon = () => (
 	<Drawing>
-		{SHEET}
-		{BEHIND}
+		<path d="M7 12h14M13 18l-6-6 6-6M3 5v14" />
 	</Drawing>
 );
+function TabFile({
+	spot,
+	session,
+	close,
+	written,
+}: {
+	spot: { path: string; machine: MachineId };
+	session: SessionId;
+	close: () => void;
+	written: RefObject<boolean>;
+}) {
+	const place = useConversationLocation(session, undefined);
+	const base = place.kind === "ready" ? place.chosen : null;
+	const name = lastName(spot.path);
+	return (
+		<FileActions
+			written={written}
+			close={close}
+			relative={base?.machine === spot.machine ? relativePath(base.folder, spot.path) : undefined}
+			file={{
+				...spot,
+				from: session,
+				folder: false,
+				name,
+				mention: { kind: "mention", type: "pi.files.file" as MentionTypeName, subject: spot, label: name },
+			}}
+		/>
+	);
+}
 const CloseOthersIcon = () => (
 	<Drawing>
 		<path d="m12 12 6 6M18 12l-6 6" />

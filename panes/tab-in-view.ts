@@ -18,10 +18,11 @@ export function TabInView() {
 		const moved = new MutationObserver((records) => {
 			for (const list of new Set(records.map(({ target }) => target))) if (list instanceof Element) show(list);
 		});
-		const watched = new Set<Element>();
+		const watched = new Map<Element, () => void>();
 		const find = () => {
-			for (const bar of watched)
+			for (const [bar, dispose] of watched)
 				if (!bar.isConnected) {
+					dispose();
 					resized.unobserve(bar);
 					watched.delete(bar);
 				}
@@ -30,7 +31,7 @@ export function TabInView() {
 				moved.observe(list, { childList: true });
 				const bar = list.parentElement;
 				if (bar === null || watched.has(bar)) continue;
-				watched.add(bar);
+				watched.set(bar, list.matches("[role=tablist]") ? scrollTabs(bar, list) : () => {});
 				resized.observe(bar);
 			}
 		};
@@ -47,7 +48,36 @@ export function TabInView() {
 			opened.disconnect();
 			moved.disconnect();
 			resized.disconnect();
+			for (const dispose of watched.values()) dispose();
 		};
 	}, []);
 	return null;
+}
+
+/** Only consume a vertical wheel step if this strip actually moved. */
+function scrollTabs(bar: HTMLElement, list: Element) {
+	const edges = () => {
+		const left = bar.scrollLeft > 1;
+		const right = bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 1;
+		bar.toggleAttribute("data-quangthai-before", left);
+		bar.toggleAttribute("data-quangthai-after", right);
+	};
+	const wheel = (event: WheelEvent) => {
+		if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY || event.defaultPrevented) return;
+		const before = bar.scrollLeft;
+		bar.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bar.clientWidth : 1);
+		if (bar.scrollLeft !== before) event.preventDefault();
+	};
+	const sizes = new ResizeObserver(edges);
+	sizes.observe(bar);
+	sizes.observe(list);
+	bar.addEventListener("wheel", wheel, { passive: false });
+	bar.addEventListener("scroll", edges);
+	return () => {
+		sizes.disconnect();
+		bar.removeEventListener("wheel", wheel);
+		bar.removeEventListener("scroll", edges);
+		bar.removeAttribute("data-quangthai-before");
+		bar.removeAttribute("data-quangthai-after");
+	};
 }

@@ -76,6 +76,7 @@ import { TableViewer } from "./panes/table-viewer.tsx";
 import { SkillRows } from "./settings/skill-rows.tsx";
 import { ThemeRow, THEMES } from "./settings/theme-row.ts";
 import { BarWidth } from "./settings/bar-width.ts";
+import { FileFilter } from "./panes/file-filter.tsx";
 import { FileMenu } from "./panes/file-menu.tsx";
 import { FileWrap } from "./panes/file-wrap.tsx";
 import { kindOfFile } from "./panes/file-kind.ts";
@@ -250,6 +251,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ListKeys);
 	pageHold(self, FileWrap);
 	pageHold(self, FileMenu);
+	pageHold(self, FileFilter);
 	settingsCommands(self);
 	pageHold(self, SettingsCommands);
 	pageHold(self, SettingsUp);

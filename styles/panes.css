@@ -660,3 +660,25 @@
 		min-block-size: 0;
 	}
 }
+
+/* A soft edge only over tabs that continue out of view. */
+[data-quangthai-before],
+[data-quangthai-after] {
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		black var(--th-tabs-start, 0),
+		black calc(100% - var(--th-tabs-end, 0px)),
+		transparent
+	);
+}
+[data-quangthai-before] {
+	--th-tabs-start: 1rem;
+}
+[data-quangthai-after] {
+	--th-tabs-end: 1rem;
+}
+
+[data-files-rows] [data-files-entry][data-quangthai-filtered] {
+	display: none;
+}

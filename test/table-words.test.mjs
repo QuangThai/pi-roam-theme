@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { betweenOf, isNumber, tableOf } from "../panes/table-words.ts";
+import { betweenOf, isNumber, matchingRows, tableOf } from "../panes/table-words.ts";
 
 test("cells in quotes hold separators, line ends and quotes", () => {
 	assert.deepEqual(tableOf('a,b\r\n"x, y","say ""hi""\nthere"\r\n'), [
@@ -25,4 +25,30 @@ test("empty lines are left out, and an empty file has no rows", () => {
 test("numbers are told from words and dates", () => {
 	for (const one of ["12", "-3.5", "1,200", "40%", "$9"]) assert.ok(isNumber(one), one);
 	for (const one of ["", "2026-12-26", "v2", "-"]) assert.ok(!isNumber(one), one);
+});
+
+test("blank lines before the header do not hide the separator; bare CR ends a record", () => {
+	assert.deepEqual(tableOf("\uFEFF\r\n\nid;name\r1;An\r2;Binh"), [
+		["id", "name"],
+		["1", "An"],
+		["2", "Binh"],
+	]);
+	assert.deepEqual(tableOf('\n\nname\tmark\r\n"An\rChi"\t82'), [
+		["name", "mark"],
+		["An\rChi", "82"],
+	]);
+});
+test("filter and stable numeric sort cover all pages without changing the source", () => {
+	const rows = Array.from({ length: 1200 }, (_, i) => [`Name ${i}`, String(i)]);
+	assert.deepEqual(matchingRows(rows, "nAME 1199"), [["Name 1199", "1199"]]);
+	assert.equal(matchingRows(rows, "", { column: 1, descending: true })[0][1], "1199");
+	assert.equal(rows[0][1], "0");
+	const values = [["1,200"], ["-2.6"], ["3.1"], ["3.10"], [""]];
+	assert.deepEqual(matchingRows(values, "", { column: 0, descending: false }), [
+		["-2.6"],
+		["3.1"],
+		["3.10"],
+		["1,200"],
+		[""],
+	]);
 });

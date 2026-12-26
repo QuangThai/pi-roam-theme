@@ -578,3 +578,32 @@ it("says times on the clock of 24 hours", () => {
 	assert.match(codingTimes.inboxClosedAt(midnight), /^Closed .*00:05$/);
 	assert.equal(thingsTimes.elevatedHere("Ann", null), "elevated here by Ann until taken back");
 });
+
+it("filters Files without losing ancestors, then restores all entries on Escape", async () => {
+	page.render(
+		<section data-files-path="/root">
+			<section data-files-rows="" data-files-drop="">
+				<div role="tree" aria-label="Files">
+					<div role="treeitem" tabIndex={-1} aria-level={1} aria-expanded="true" data-files-entry="app">
+						app
+					</div>
+					<div role="treeitem" tabIndex={-1} aria-level={2} data-files-entry="main.ts">
+						main.ts
+					</div>
+					<div role="treeitem" tabIndex={-1} aria-level={1} data-files-entry="notes">
+						notes
+					</div>
+				</div>
+			</section>
+		</section>,
+	);
+	const field = await page.screen.findByPlaceholderText("Filter files");
+	await page.user.type(field, "MAIN");
+	const hidden = () => [...document.querySelectorAll("[data-quangthai-filtered]")].map((el) => el.textContent);
+	assert.deepEqual(hidden(), ["notes"]);
+	await page.user.type(field, "xyz");
+	assert.ok(page.screen.getByText("No matches"));
+	await page.user.keyboard("{Escape}");
+	assert.deepEqual(hidden(), []);
+	assert.deepEqual(page.errors, []);
+});

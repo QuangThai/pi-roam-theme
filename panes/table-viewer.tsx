@@ -4,13 +4,13 @@
 import { type Context, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { FileViewer, FileViewerProps, ViewerStatus } from "@earendil-works/pi-roam/v1/web/files";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { messages } from "../messages.ts";
 import { themePlugin } from "../plugin.ts";
 import styles from "./table-viewer.module.css";
-import { isNumber, tableOf } from "./table-words.ts";
+import { isNumber, matchingRows, type Sort, type Table, tableOf } from "./table-words.ts";
 
-const MOST = 1000;
+const PAGE = 100;
 
 export const TableViewer: FileViewer = {
 	viewer: themePlugin.id("table"),
@@ -41,41 +41,111 @@ function TableOfFile({ file, onStatus }: FileViewerProps) {
 	const text = read?.file === file ? read.text : undefined;
 	const table = useMemo(() => (text === undefined ? undefined : tableOf(text)), [text]);
 	if (table === undefined) return null;
-	const [head = [], ...rows] = table;
-	const wide = table.reduce((most, row) => Math.max(most, row.length), 0);
-	const columns = Array.from({ length: wide }, (_, at) => at);
-	const drawn = rows.slice(0, MOST);
+	return <Grid key={file.name} name={file.name} table={table} />;
+}
+
+function Grid({ name, table }: { name: string; table: Table }) {
+	const { t } = useMessages(messages);
+	const [query, filter] = useState("");
+	const [sort, order] = useState<Sort>();
+	const [page, turn] = useState(0);
+	const box = useRef<HTMLDivElement>(null);
+	const head = table[0] ?? [];
+	const rows = useMemo(() => table.slice(1), [table]);
+	const columns = useMemo(
+		() => Array.from({ length: table.reduce((most, row) => Math.max(most, row.length), 0) }, (_, at) => at),
+		[table],
+	);
+	const found = useMemo(() => matchingRows(rows, query, sort), [rows, query, sort]);
+	const pages = Math.max(1, Math.ceil(found.length / PAGE));
+	const at = Math.min(page, pages - 1);
+	const go = (next: number) => {
+		turn(next);
+		if (box.current) box.current.scrollTop = 0;
+	};
+	const toggle = (column: number) => {
+		order(
+			sort?.column !== column
+				? { column, descending: false }
+				: sort.descending
+					? undefined
+					: { column, descending: true },
+		);
+		go(0);
+	};
 	return (
-		// biome-ignore lint/a11y/noNoninteractiveTabindex: what scrolls is reached by the keyboard.
-		<section aria-label={file.name} className={styles.box} data-quangthai-table="" tabIndex={0}>
-			<table className={styles.table}>
-				<thead>
-					<tr>
-						{columns.map((at) => (
-							<th
-								data-number={rows.length > 0 && isNumber(rows[0]?.[at] ?? "") ? "" : undefined}
-								key={at}
-								scope="col"
-							>
-								{head[at]}
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{drawn.map((row, line) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: the rows of a file stand where they stand.
-						<tr key={line}>
-							{columns.map((at) => (
-								<td data-number={isNumber(row[at] ?? "") ? "" : undefined} key={at}>
-									{row[at]}
-								</td>
+		<section aria-label={name} className={styles.grid} data-quangthai-table="">
+			<input
+				type="search"
+				aria-label={t("filterRows")}
+				className={styles.filter}
+				placeholder={t("filterRows")}
+				value={query}
+				onChange={(e) => {
+					filter(e.currentTarget.value);
+					go(0);
+				}}
+			/>
+			{/* biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable by keyboard. */}
+			<div className={styles.box} tabIndex={0} ref={box}>
+				<table className={styles.table}>
+					<thead>
+						<tr>
+							{columns.map((column) => (
+								<th
+									key={column}
+									scope="col"
+									aria-sort={
+										sort?.column === column ? (sort.descending ? "descending" : "ascending") : undefined
+									}
+									data-number={isNumber(rows[0]?.[column] ?? "") ? "" : undefined}
+								>
+									<button type="button" onClick={() => toggle(column)}>
+										{head[column] || column + 1}
+										<span aria-hidden="true">
+											{sort?.column === column ? (sort.descending ? "↓" : "↑") : "↕"}
+										</span>
+									</button>
+								</th>
 							))}
 						</tr>
-					))}
-				</tbody>
-			</table>
-			{rows.length > MOST ? <p className={styles.more}>{t("tableMore", MOST, rows.length)}</p> : null}
+					</thead>
+					<tbody>
+						{found.slice(at * PAGE, (at + 1) * PAGE).map((row, line) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: Read-only cells without state.
+							<tr key={line}>
+								{columns.map((column) => (
+									<td key={column} data-number={isNumber(row[column] ?? "") ? "" : undefined}>
+										{row[column]}
+									</td>
+								))}
+							</tr>
+						))}
+					</tbody>
+				</table>
+				{!found.length && <p className={styles.more}>{t("noFiles")}</p>}
+			</div>
+			<div className={styles.foot}>
+				<output>{t("tableSize", found.length, rows.length, columns.length)}</output>
+				{pages > 1 && (
+					<div>
+						<button type="button" aria-label={t("previousPage")} disabled={!at} onClick={() => go(at - 1)}>
+							‹
+						</button>
+						<span>
+							{at + 1} / {pages}
+						</span>
+						<button
+							type="button"
+							aria-label={t("nextPage")}
+							disabled={at + 1 >= pages}
+							onClick={() => go(at + 1)}
+						>
+							›
+						</button>
+					</div>
+				)}
+			</div>
 		</section>
 	);
 }

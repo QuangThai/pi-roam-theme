@@ -29,7 +29,7 @@ import styles from "./file-menu.module.css";
 const ROW = '[data-files-rows] [role="treeitem"][data-files-entry]';
 
 type Listed = {
-	readonly row: HTMLElement;
+	readonly row?: HTMLElement;
 	readonly name: string;
 	readonly folder: boolean;
 	readonly mention: MentionPart;
@@ -37,6 +37,18 @@ type Listed = {
 	readonly machine: MachineId;
 	readonly path: string;
 };
+
+const feedback = new Set<(result: { ok: boolean }) => void>();
+async function copy(path: string) {
+	let ok = false;
+	try {
+		await navigator.clipboard.writeText(path);
+		ok = true;
+	} catch {
+		/* Clipboard access may be denied. */
+	}
+	for (const tell of feedback) tell({ ok });
+}
 
 export function FileMenu() {
 	const popup = usePopup();
@@ -47,14 +59,12 @@ export function FileMenu() {
 		const timer = setTimeout(() => setNotice(undefined), notice.ok ? 2200 : 5000);
 		return () => clearTimeout(timer);
 	}, [notice]);
-	const copy = async (path: string) => {
-		try {
-			await navigator.clipboard.writeText(path);
-			setNotice({ ok: true });
-		} catch {
-			setNotice({ ok: false });
-		}
-	};
+	useEffect(() => {
+		feedback.add(setNotice);
+		return () => {
+			feedback.delete(setNotice);
+		};
+	}, []);
 	/** Whether what was picked took the caret to the message. */
 	const written = useRef(false);
 	const trigger = useRef<HTMLSpanElement>(null);
@@ -103,9 +113,9 @@ export function FileMenu() {
 	}, []);
 	// Whose menu it is, as long as it is open.
 	useEffect(() => {
-		if (!popup.open || file === undefined) return;
+		if (!popup.open || !file?.row) return;
 		file.row.setAttribute("data-quangthai-menu-open", "");
-		return () => file.row.removeAttribute("data-quangthai-menu-open");
+		return () => file.row?.removeAttribute("data-quangthai-menu-open");
 	}, [popup.open, file]);
 	return (
 		<>
@@ -121,7 +131,7 @@ export function FileMenu() {
 							finalFocus={() => (written.current ? false : (file?.row ?? null))}
 						>
 							{file ? (
-								<Items copy={copy} close={() => popup.onOpenChange(false)} file={file} written={written} />
+								<FileActions close={() => popup.onOpenChange(false)} file={file} written={written} />
 							) : null}
 						</ContextMenu.Popup>
 					</ContextMenu.Positioner>
@@ -134,13 +144,13 @@ export function FileMenu() {
 const NO_READ = [] as const;
 
 /** Drawn, and the machine's files held, only while the menu is open. */
-function Items({
-	copy,
+export function FileActions({
+	relative,
 	file,
 	close,
 	written,
 }: {
-	readonly copy: (path: string) => void;
+	readonly relative?: string | undefined;
 	readonly file: Listed;
 	readonly close: () => void;
 	readonly written: RefObject<boolean>;
@@ -149,7 +159,7 @@ function Items({
 	const files = useMessages(filesMessages);
 	const hold = useHeld(Files, { workspace: file.from, machine: file.machine }, NO_READ);
 	const held = hold.kind === "ready" ? hold.held : undefined;
-	const more = file.folder ? file.row.querySelector<HTMLButtonElement>("[data-files-folder-menu]") : null;
+	const more = file.folder ? file.row?.querySelector<HTMLButtonElement>("[data-files-folder-menu]") : null;
 	const saving = useAction(held);
 	const composer = composerInSight();
 	const download = async () => {
@@ -164,8 +174,8 @@ function Items({
 	};
 	return (
 		<>
-			{file.folder ? null : (
-				<ContextMenu.Item icon={<OpenInNewIcon />} onClick={() => file.row.click()}>
+			{file.folder || !file.row ? null : (
+				<ContextMenu.Item icon={<OpenInNewIcon />} onClick={() => file.row?.click()}>
 					{t("open")}
 				</ContextMenu.Item>
 			)}
@@ -186,6 +196,11 @@ function Items({
 			<ContextMenu.Item icon={<CopyIcon />} onClick={() => copy(file.path)}>
 				{files.t("copyPath")}
 			</ContextMenu.Item>
+			{!file.row ? (
+				<ContextMenu.Item icon={<CopyIcon />} disabled={!relative} onClick={() => relative && copy(relative)}>
+					{t("relativePath")}
+				</ContextMenu.Item>
+			) : null}
 			{more ? (
 				<ContextMenu.Item icon={<UploadFileIcon />} onClick={() => uploadHere(more)}>
 					{files.t("uploadHere")}
