@@ -44,7 +44,12 @@ export function IdlePreview({ idle }: { idle: boolean }) {
 		const list = mark.current
 			?.closest("[data-attach-drop]")
 			?.querySelector("[data-transcript-scroller][data-follows-end] > [data-selectable]");
-		if (!words.trim() || !list || list.querySelector('[data-row-key^="q:"], [data-transcript-handed-row]')) return;
+		if (
+			!words.trim() ||
+			!list ||
+			list.querySelector('[data-row-key^="q:"]:not([data-quangthai-withdrawn]), [data-transcript-handed-row]')
+		)
+			return;
 		candidate.current = { list, words, tail: list.lastElementChild };
 	});
 	useLayoutEffect(() => {

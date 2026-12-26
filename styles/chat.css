@@ -929,6 +929,10 @@
 		}
 	}
 }
+[data-row-key][data-quangthai-withdrawn] {
+	display: none;
+}
+
 [data-quangthai-echo] {
 	padding-block: var(--semantic-dimension-space-gap-small);
 }

@@ -2251,3 +2251,48 @@ it("navigates only the open message's pictures and leaves zoom and modified keys
 	assert.deepEqual(visited, ["A", "B", "A"]);
 	assert.deepEqual(page.errors, []);
 });
+
+it("retires only the cancelled queue row whose words Pi returned to its own composer", async () => {
+	const row = (id: number) => (
+		<div data-row-key={`q:${id}`} data-testid={`row-${id}`}>
+			<article data-transcript-user="own" data-pending="">
+				<div>
+					<div>Line {id}</div>
+				</div>
+				<div data-transcript-actions="">
+					<button type="button" data-transcript-action="cancel">
+						Cancel {id}
+					</button>
+				</div>
+			</article>
+		</div>
+	);
+	page.render(
+		<div data-attach-drop="">
+			{row(1)}
+			{row(2)}
+			{row(3)}
+			<div data-composer="">
+				<div data-testid="draft" data-message="">
+					Draft
+				</div>
+			</div>
+		</div>,
+	);
+	const field = await page.screen.findByTestId("draft");
+	const hidden = (n: number) => page.screen.getByTestId(`row-${n}`).hasAttribute("data-quangthai-withdrawn");
+	await page.user.click(page.screen.getByText("Cancel 1"));
+	assert.ok(!hidden(1));
+	field.textContent = "Line 1\nDraft";
+	await waitFor(() => assert.ok(hidden(1)));
+	assert.ok(!hidden(2));
+	await page.user.click(page.screen.getByText("Cancel 2"));
+	field.textContent = "Line 1\nLine 2\nDraft";
+	await waitFor(() => assert.ok(hidden(2)));
+	await page.user.click(page.screen.getByText("Cancel 3"));
+	field.dispatchEvent(new Event("beforeinput"));
+	field.textContent = "Line 1\nLine 2\nLine 3\nDraft";
+	await Promise.resolve();
+	assert.ok(!hidden(3));
+	assert.deepEqual(page.errors, []);
+});

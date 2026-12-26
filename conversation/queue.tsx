@@ -8,7 +8,62 @@ const NOTE = "[data-transcript-note]";
 const ACTIONS = "[data-transcript-actions]";
 type Item = { host: Element; label: string };
 
+// Pi may leave the last withdrawn row in its live view after restoring the draft.
+// Never infer success from a click alone or take over the withdrawal itself.
+function watchCancel() {
+	const pending = new Set<() => void>();
+	const cancel = (event: MouseEvent) => {
+		if (event.defaultPrevented || !(event.target instanceof Element)) return;
+		const button = event.target.closest<HTMLButtonElement>('button[data-transcript-action="cancel"]:enabled');
+		const row = button?.closest<HTMLElement>('[data-row-key^="q:"]');
+		const field = row?.closest("[data-attach-drop]")?.querySelector<HTMLElement>("[data-composer] [data-message]");
+		const body = row?.querySelector('[data-transcript-user="own"][data-pending] > div:first-child > div:first-child');
+		if (
+			!button ||
+			!row ||
+			!field ||
+			!body ||
+			body.querySelector("button, img, [data-chip-kind]") ||
+			field.querySelector("[data-chip-kind]")
+		)
+			return;
+		const words = body.textContent;
+		if (!words.trim() || words.includes("\n")) return;
+		const before = field.textContent;
+		const key = row.dataset.rowKey;
+		const stop = () => {
+			observer.disconnect();
+			field.removeEventListener("beforeinput", stop);
+			window.clearTimeout(timeout);
+			pending.delete(stop);
+		};
+		const observer = new MutationObserver(() => {
+			if (!row.isConnected || !field.isConnected || row.dataset.rowKey !== key || body.textContent !== words)
+				return stop();
+			const after = field.textContent;
+			if (after === before) return;
+			stop();
+			// A restored line can come before a new draft or after earlier withdrawals.
+			const lines = after.split("\n");
+			if (lines.some((line, i) => line === words && lines.toSpliced(i, 1).join("\n") === before))
+				row.setAttribute("data-quangthai-withdrawn", "");
+		});
+		const timeout = window.setTimeout(stop, 5000);
+		pending.add(stop);
+		field.addEventListener("beforeinput", stop);
+		observer.observe(field, { subtree: true, childList: true, characterData: true });
+	};
+	document.addEventListener("click", cancel, true);
+	return () => {
+		document.removeEventListener("click", cancel, true);
+		for (const stop of pending) stop();
+		for (const row of document.querySelectorAll("[data-quangthai-withdrawn]"))
+			row.removeAttribute("data-quangthai-withdrawn");
+	};
+}
+
 export function QueueStatus() {
+	useLayoutEffect(watchCancel, []);
 	const [items, setItems] = useState<Item[]>([]);
 	useLayoutEffect(() => {
 		const titles = new Map<Element, string>();
