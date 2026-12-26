@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Keep terminal names, session links and the Kill button visible in narrow device settings and at large text sizes.
 - Keep skill names, plugin switches and update actions readable in narrow settings. Keyboard activation works even with skill text selected.
 - Keep numbered lists and compact tables readable in narrow Markdown previews and documents. Show keyboard focus on links and scrollable regions.
 - Show complete recent folder paths and give project and session defaults room for model and provider names at large text sizes.
