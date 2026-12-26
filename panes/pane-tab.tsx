@@ -1,6 +1,5 @@
 // A pane's tab, as Pi draws it, with a menu on right click that says what a tab can do: keep a preview open, show a file
-// in Files, copy its path, and five ways to close. Pi's own menu holds Close alone while one tab is open. An item that
-// can't do anything now stays, greyed, so the menu is the same each time.
+// in Files, copy its path, and five ways to close. Group actions appear only when there is a group.
 
 import { IconButton, Tabs } from "@earendil-works/elanor-react";
 import { checkValue, lastName, type SessionId, segmentsPath } from "@earendil-works/pi-roam/v1";
@@ -48,10 +47,14 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 		tabs.map((one) => readableName(one.title, locale)),
 	);
 	// A file says where it is: two of one name are told apart by it.
-	const whole = spotOf(pane)?.path ?? (title.length > SHORT ? title : undefined);
+	const file = spotOf(pane);
+	const whole = file?.path ?? (title.length > SHORT ? title : undefined);
 	return (
-		// Chat alone has nothing to offer: no menu of grey words.
-		<ContextMenu.Root disabled={!tabs.some((one) => one.closable)} popup={popup}>
+		// A lone file or preview still has useful actions beyond Close.
+		<ContextMenu.Root
+			disabled={!tabs.some((one) => one.closable) || (tabs.length === 1 && !tab.pending && !file)}
+			popup={popup}
+		>
 			{pane === CONVERSATION ? <SessionBar /> : null}
 			<ContextMenu.Trigger
 				render={
@@ -179,10 +182,14 @@ function Items({
 			{spot && session ? <TabFile spot={spot} session={session} close={close} written={written} /> : null}
 			{tab.pending || spot !== undefined ? <ContextMenu.Separator /> : null}
 			{closes(<CloseIcon />, "closeTab", tab.closable ? [tab.pane] : [])}
-			{closes(<CloseOthersIcon />, "closeOthers", closable(tabs.filter((one) => one.pane !== tab.pane)))}
-			{closes(<CloseLeftIcon />, "closeLeft", closable(tabs.slice(0, index)))}
-			{closes(<CloseRightIcon />, "closeRight", closable(tabs.slice(index + 1)))}
-			{closes(<CloseAllIcon />, "closeAll", closable(tabs))}
+			{tabs.length > 1 && (
+				<>
+					{closes(<CloseOthersIcon />, "closeOthers", closable(tabs.filter((one) => one.pane !== tab.pane)))}
+					{closes(<CloseLeftIcon />, "closeLeft", closable(tabs.slice(0, index)))}
+					{closes(<CloseRightIcon />, "closeRight", closable(tabs.slice(index + 1)))}
+					{closes(<CloseAllIcon />, "closeAll", closable(tabs))}
+				</>
+			)}
 		</>
 	);
 }

@@ -519,6 +519,24 @@ body * {
 	}
 }
 
+/* Pi's group menu contains just Close for a lone tab. Only remove it
+ * when the strip already provides that action. Keep the actual tab button
+ * visible even if a long name would otherwise scroll it out of the pane. */
+[data-pane-tabs][data-pane-solo]:has([data-pane-close]) > [data-pane-group-menu],
+[data-pane-chips]:has(> [data-pane-chip]:only-child [data-pane-close]) ~ [data-pane-group-menu] {
+	display: none;
+}
+[data-pane-tabs][data-pane-solo] [role="tablist"]:not(:has(> [data-pane-insert])) {
+	min-inline-size: 0;
+	grid-auto-columns: minmax(0, max-content);
+	& > [data-pane-tab][data-pane-tab][data-active] {
+		min-inline-size: 0;
+		& [data-pane-title] {
+			flex: 0 1 auto;
+		}
+	}
+}
+
 /* In the narrowest pane the open tab's × needs the room of its icon: the name says as much. */
 [data-pane-tabs] {
 	container-type: inline-size;

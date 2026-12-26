@@ -8,9 +8,10 @@
 		padding-block-start: 0;
 	}
 
+	[data-pane-chips] [data-pane-chip] [data-pane-close],
 	[data-coding-strip] :is([data-coding-add], [data-pane-group-menu])[data-icon-button] {
-		inline-size: 2.5rem;
-		block-size: 2.5rem;
+		min-inline-size: 2.75rem;
+		min-block-size: 2.75rem;
 	}
 
 	/* Back to the end: a round button at the side, off the middle of the words. */

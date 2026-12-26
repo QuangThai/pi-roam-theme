@@ -285,3 +285,23 @@ test("the way back to the end wears the chevron icons.css draws", () => {
 	const button = read("../styles/chat.css").split("[data-transcript-to-end] > [data-icon-button]")[1];
 	assert.ok(button.includes(`--th-icon: ${chevron};`));
 });
+
+test("only a solo tab with its own close control can drop the group menu", () => {
+	const rules = touches.match(
+		/\[data-pane-tabs\]\[data-pane-solo\]:has\(\[data-pane-close\]\) > \[data-pane-group-menu\],[^{]+\{[^}]+\}/,
+	)?.[0];
+	assert.ok(rules);
+	assert.ok(
+		rules.includes("[data-pane-chips]:has(> [data-pane-chip]:only-child [data-pane-close]) ~ [data-pane-group-menu]"),
+	);
+	assert.match(rules, /display: none/);
+});
+
+test("an active phone tab fits its scrollport and keeps a 44px close target", () => {
+	const strip = readFileSync(new URL("../session-bar/session-strip.module.css", import.meta.url), "utf8");
+	assert.ok(strip.includes("max-inline-size: min(12rem, 100%)"));
+	assert.ok(strip.includes("calc(100% - 2 * var(--fade))"));
+	const close = strip.split(".tab .close {")[1].split("}")[0];
+	assert.ok(close.includes("min-inline-size: 2.75rem"));
+	assert.ok(close.includes("min-block-size: 2.75rem"));
+});

@@ -60,12 +60,18 @@
 	position: relative;
 	display: flex;
 	flex: none;
-	block-size: 2.25rem;
+	block-size: 2.75rem;
 	color: var(--semantic-color-text-secondary);
 }
 
 .views .tab {
-	max-inline-size: 12rem;
+	/* A tab wider than the scrollport stays clipped even when selected, hiding its close button. */
+	max-inline-size: min(12rem, 100%);
+
+	/* A step to another tab scrolls through two fades. Keep the close control clear of both. */
+	&:not(:only-child) {
+		max-inline-size: min(12rem, calc(100% - 2 * var(--fade)));
+	}
 }
 
 .tab[data-active] {
@@ -117,8 +123,8 @@
 
 .tab .close {
 	align-self: center;
-	min-inline-size: 2.25rem;
-	min-block-size: 2.25rem;
+	min-inline-size: 2.75rem;
+	min-block-size: 2.75rem;
 }
 
 /* Scrolled half away, a tab leaves no lone × beside Chat. */

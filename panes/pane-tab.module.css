@@ -136,7 +136,8 @@
 		grid-area: 1 / 1;
 	}
 
-	.tab:not(:hover, :focus-within):is(:not([data-active]), :has(.unseen)) .close {
+	.tab:not(:hover, :focus-within):not([data-active]) .close,
+	[data-pane-tabs]:not([data-pane-solo]) .tab:not(:hover, :focus-within):has(.unseen) .close {
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -155,7 +156,12 @@
 		mask-image: linear-gradient(to left, transparent 1rem, #000 2rem);
 	}
 
-	.tab:is(:hover, :focus-within) .trail:has(.close) > .unseen {
+	/* No overflow menu on a lone tab. Keep its unread dot and close button side by side. */
+	[data-pane-solo] .trail {
+		display: flex;
+		gap: 0.25rem;
+	}
+	[data-pane-tabs]:not([data-pane-solo]) .tab:is(:hover, :focus-within) .trail:has(.close) > .unseen {
 		opacity: 0;
 	}
 }

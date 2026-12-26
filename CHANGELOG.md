@@ -2,6 +2,8 @@
 
 ## [0.1.0] - unreleased
 
+- A lone tab closes with its own ×. Only groups of tabs need the extra tab menu. File and preview actions remain on right click.
+
 - Each queued message in a group shows its mode. Retry stays on the latest failure, and only the matching end-of-run duplicate is hidden.
 - Expand provider errors to read formatted details or copy the original text. Long details scroll independently.
 
