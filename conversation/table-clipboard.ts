@@ -1,7 +1,7 @@
 // Plain TSV for pasting into spreadsheets. Keep a cell on one line and
 // prevent formula-looking message text from executing when pasted.
-function field(cell: HTMLTableCellElement) {
-	const text = (cell.innerText ?? cell.textContent ?? "").replace(/[\t\r\n]+/g, " ").trim();
+function field(value: string) {
+	const text = value.replace(/[\t\r\n]+/g, " ").trim();
 	if (/^[=+@-]/.test(text) && !/^[-+]\d+(?:[.,]\d+)?%?$/.test(text)) return `'${text}`;
 	return text.startsWith('"') ? `"${text.replaceAll('"', '""')}"` : text;
 }
@@ -20,7 +20,7 @@ export function tableText(table: HTMLTableElement) {
 			skip();
 			const end = cells.length + cell.colSpan;
 			for (let i = cells.length; i < end; i++) until[i] = lines.length + cell.rowSpan;
-			cells.push(field(cell));
+			cells.push(field(cell.innerText ?? cell.textContent ?? ""));
 			while (cells.length < end) cells.push("");
 		}
 		skip();
@@ -28,5 +28,16 @@ export function tableText(table: HTMLTableElement) {
 		if (slots > 1000000) throw new RangeError("Table too large");
 		lines.push(cells.join("\t"));
 	}
+	return lines.join("\n");
+}
+
+// File views only mount one page. Serialize the filtered data on demand,
+// including the header once and reserving missing fields in ragged rows.
+export function rowsText(head: readonly string[], rows: readonly (readonly string[])[], width: number) {
+	if ((rows.length + 1) * width > 1000000) throw new RangeError("Table too large");
+	const line = (row: readonly string[]) =>
+		row.map(field).join("\t") + "\t".repeat(Math.max(0, width - Math.max(1, row.length)));
+	const lines = [line(head)];
+	for (const row of rows) lines.push(line(row));
 	return lines.join("\n");
 }

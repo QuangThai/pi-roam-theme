@@ -62,7 +62,29 @@
 	flex: 1;
 	gap: 0.375rem;
 }
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	color: var(--th-muted);
+}
+.toolbar button {
+	display: grid;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	flex: none;
+}
+.toolbar svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+.toolbar button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
 .filter {
+	flex: 1;
 	font: inherit;
 	font-size: 0.875rem;
 	padding: 0.375rem 0.625rem;
@@ -140,6 +162,7 @@
 	.page {
 		min-height: 2.75rem;
 	}
+	.toolbar button,
 	.foot button {
 		width: 2.75rem;
 		height: 2.75rem;
