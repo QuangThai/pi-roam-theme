@@ -333,7 +333,8 @@
 		line-height: 1.25rem;
 	}
 
-	& > section + section {
+	/* Outrank Pi's adjacent section classes regardless of stylesheet order. */
+	&[data-figure-detail] > section + section {
 		margin-block-start: 1rem;
 	}
 
@@ -848,6 +849,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	gap: 0.5rem;
 	inline-size: 100%;
 	min-block-size: 2.5rem;
 	margin-block: 0.75rem -0.5rem;
