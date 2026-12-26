@@ -20,6 +20,7 @@ import { PaneTabMenu } from "@earendil-works/pi-roam/v1/web/layout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { readableName } from "../conversation/slack-words.ts";
 import { closeFromButton, closeFromKey } from "../panes/tab-close.ts";
+import { wheelAcross } from "../panes/tab-in-view.ts";
 import { filePrefix } from "../panes/tab-name.ts";
 import { canAdd } from "./session-add.tsx";
 import { BarShare } from "./session-share.tsx";
@@ -236,8 +237,10 @@ function useRow(views: readonly SessionTab[], shown: SessionTabs["shown"]) {
 		});
 		resized.observe(list);
 		for (const tab of list.children) resized.observe(tab);
+		const stopWheel = wheelAcross(list);
 		list.addEventListener("scroll", mark, { passive: true });
 		return () => {
+			stopWheel();
 			resized.disconnect();
 			list.removeEventListener("scroll", mark);
 		};

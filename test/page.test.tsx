@@ -21,6 +21,7 @@ import { tryPalette } from "../palettes/palette-hold.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { closeFromKey } from "../panes/tab-close.ts";
+import { wheelAcross } from "../panes/tab-in-view.ts";
 import { TableGrid } from "../panes/table-viewer.tsx";
 import { TextSizePicker } from "../settings/code-type-settings.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
@@ -1201,4 +1202,48 @@ it("previews both schemes together and ignores late results even after returning
 	assert.equal(light(), true);
 	assert.equal(root.hasAttribute("data-quangthai-dark"), false);
 	assert.equal(root.hasAttribute("data-quangthai-light"), false);
+});
+
+it("scrolls overflow strips in reading order without taking zoom, touchpad or vertical scroll", () => {
+	const strip = document.createElement("div");
+	document.body.append(strip);
+	let left = 0;
+	let height = 40;
+	Object.defineProperties(strip, {
+		scrollWidth: { value: 400 },
+		clientWidth: { value: 200 },
+		clientHeight: { value: 40 },
+		scrollHeight: { get: () => height },
+		scrollLeft: {
+			get: () => left,
+			set: (value: number) => {
+				left = strip.dir === "rtl" ? Math.max(-200, Math.min(0, value)) : Math.max(0, Math.min(200, value));
+			},
+		},
+	});
+	const stop = wheelAcross(strip);
+	const wheel = (opts: WheelEventInit = {}) =>
+		!strip.dispatchEvent(new WheelEvent("wheel", { deltaY: 1, deltaMode: 1, cancelable: true, ...opts }));
+	try {
+		assert.equal(wheel({ deltaY: -1 }), false);
+		for (const options of [{ ctrlKey: true }, { shiftKey: true }, { altKey: true }, { metaKey: true }, { deltaX: 2 }])
+			assert.equal(wheel(options), false);
+		height = 200;
+		assert.equal(wheel(), false);
+		height = 40;
+		assert.equal(wheel(), true);
+		assert.equal(left, 16);
+		assert.equal(wheel({ deltaMode: 2 }), true);
+		assert.equal(left, 200);
+		assert.equal(wheel(), false);
+		strip.dir = "rtl";
+		left = 0;
+		assert.equal(wheel(), true);
+		assert.equal(left, -16);
+		stop();
+		assert.equal(wheel(), false);
+	} finally {
+		stop();
+		strip.remove();
+	}
 });

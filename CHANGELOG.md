@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Scroll compact tabs and horizontal terminal lists with the wheel. Tab overflow fades follow the reading direction.
 - Sidebar tooltips follow live edits. Rapid palette changes keep the latest preview in each mode and ignore earlier save results.
 - Tables respect TSV delimiters, wrap long headers and support Find in file and Escape. Page input accepts decimal digits only and no longer redraws the table on each keystroke.
 - Navigate Move destinations with arrows, Home and End. Long move options wrap. Clear project and Slack thread searches with Escape. Narrowing a Files filter leaves hidden rows in place.
