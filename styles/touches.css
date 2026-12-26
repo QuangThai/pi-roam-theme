@@ -1044,6 +1044,39 @@ li[data-quangthai-not-open] {
 	}
 }
 
+/* Returning Home only. The hills fade into the current palette's canvas.
+ * Keep the sun with the greeting so it stays clear of the interactive rows. */
+@media (forced-colors: none) {
+	[data-home-view]:has([data-home-back]) {
+		--th-edge: color-mix(in srgb, var(--th-text) 13%, transparent);
+		--sky: color-mix(in srgb, var(--th-canvas), #82abd4 21%);
+		--horizon: color-mix(in srgb, var(--th-canvas), #719bbd 14%);
+
+		background:
+			linear-gradient(transparent, var(--horizon) 78%),
+			radial-gradient(
+				ellipse 78% 35% at 24% 86%,
+				color-mix(in srgb, var(--horizon) 60%, transparent) 99.5%,
+				transparent 100%
+			),
+			radial-gradient(
+				ellipse 88% 45% at 89% 88%,
+				color-mix(in srgb, var(--horizon) 48%, transparent) 99.5%,
+				transparent 100%
+			), var(--sky);
+	}
+
+	@media (width >= 48rem) {
+		[data-home-back] [data-home-welcome] {
+			background: radial-gradient(
+				circle at 89% 54%,
+				color-mix(in srgb, var(--th-canvas), #e0a361 68%) min(4.6vw, 3.5rem),
+				transparent calc(min(4.6vw, 3.5rem) + 1px)
+			);
+		}
+	}
+}
+
 /* Home's tiles are the same card as everywhere, its part no louder than a page's section. */
 [data-map] [data-app-tile] {
 	border-radius: 0.75rem;

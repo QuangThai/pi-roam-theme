@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Add a palette-aware landscape to returning Home, with a warm sun on wide screens.
 - Keep new-session controls in view on short screens by trimming the header when vertical space is limited.
 - Keep terminal names, session links and the Kill button visible in narrow device settings and at large text sizes.
 - Keep skill names, plugin switches and update actions readable in narrow settings. Keyboard activation works even with skill text selected.
