@@ -15,15 +15,19 @@ export function TableTools() {
 		let last = 0;
 		const find = () => {
 			let changed = false;
+			// A replacement can reuse the bar's delegated listeners. The new key
+			// still remounts the controls and drops the old table's copy state.
+			const spare: HTMLDivElement[] = [];
 			for (const [table, { bar }] of known)
 				if (!table.isConnected || table.parentElement?.nextElementSibling !== bar) {
 					bar.remove();
+					spare.push(bar);
 					known.delete(table);
 					changed = true;
 				}
 			for (const table of document.querySelectorAll<HTMLTableElement>(`[data-transcript-markdown] ${TABLE}`)) {
 				if (known.has(table) || table.closest("[data-quangthai-paper]")) continue;
-				const bar = document.createElement("div");
+				const bar = spare.pop() ?? document.createElement("div");
 				bar.dataset.inkTableTools = "";
 				table.parentElement?.after(bar);
 				known.set(table, { table, bar, key: String(++last) });

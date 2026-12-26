@@ -24,15 +24,27 @@ type List = {
 	readonly total: number;
 };
 
+// A badge or a batch button can come or go without changing how many
+// terminals can be closed. The list's direct children also include its head.
+function affectsControls({ target, type, addedNodes, removedNodes }: MutationRecord) {
+	if (type === "attributes" || (target instanceof Element && target.matches(LIST))) return true;
+	for (const nodes of [addedNodes, removedNodes]) {
+		for (const node of nodes) {
+			if (node instanceof Element && (node.matches(ALL) || node.querySelector(ALL))) return true;
+		}
+	}
+	return false;
+}
+
 export function EndedTerminals() {
 	const [lists, setLists] = useState<readonly List[]>([]);
 	useEffect(() => {
 		// Closing a neighbouring pane must not reset a confirmation or a batch in progress.
 		const keys = new WeakMap<Element, number>();
 		let nextKey = 0;
-		const find = () =>
+		const find = (found: NodeListOf<Element>) =>
 			setLists((last) => {
-				const next = [...document.querySelectorAll(LIST)].flatMap((list) => {
+				const next = [...found].flatMap((list) => {
 					const head = list.firstElementChild;
 					if (!head) return [];
 					let key = keys.get(head);
@@ -52,12 +64,15 @@ export function EndedTerminals() {
 					? last
 					: next;
 			});
-		const observer = new MutationObserver(find);
+		const observer = new MutationObserver((records) => {
+			if (records.some(affectsControls)) find(document.querySelectorAll(LIST));
+		});
 		const attach = () => {
 			observer.disconnect();
-			for (const list of document.querySelectorAll(LIST))
+			const found = document.querySelectorAll(LIST);
+			for (const list of found)
 				observer.observe(list, { subtree: true, childList: true, attributeFilter: ["data-terminals-ended"] });
-			find();
+			find(found);
 		};
 		attach();
 		const stop = watchFor(LIST, attach);

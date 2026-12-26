@@ -27,7 +27,8 @@ const SHOWN = "[data-coding-row][data-active], [data-quangthai-needs-you-row] [d
 const rowOf = (element: Element) => element.closest("li")?.querySelector("[data-coding-row]") ?? undefined;
 const idOf = (row: Element | undefined) => row?.getAttribute("data-coding-row") ?? "";
 
-function read(): Failed {
+function read(affected: Set<string>): Failed {
+	affected.clear();
 	const statuses = document.querySelectorAll(`${MARK}, [${NAMED}]`);
 	if (!statuses.length) return NONE;
 	const shown = new Set([...document.querySelectorAll(SHOWN)].map(idOf));
@@ -42,13 +43,21 @@ function read(): Failed {
 	const count = (group: Group, besides: ReadonlySet<string>) => {
 		const failed = new Set<string>();
 		for (const status of byGroup[group]) {
-			if (status.matches(MARK)) failed.add(idOf(rowOf(status)));
+			if (status.matches(MARK)) {
+				const id = idOf(rowOf(status));
+				affected.add(id);
+				failed.add(id);
+			}
 			if (status.hasAttribute(NAMED)) {
 				const place = rowOf(status);
+				affected.add(idOf(place));
 				const folded = place?.parentElement?.querySelector('[data-coding-fold][aria-expanded="false"]');
 				// The project open in the page keeps its row, and its row the status.
 				if (folded && place?.hasAttribute("data-active")) continue;
-				for (const session of status.getAttribute(NAMED)?.split(" ") ?? []) failed.add(session);
+				for (const session of status.getAttribute(NAMED)?.split(" ") ?? []) {
+					affected.add(session);
+					failed.add(session);
+				}
 			}
 		}
 		return [...failed].filter((session) => !besides.has(session)).length;
@@ -65,21 +74,19 @@ const same = (one: Failed, other: Failed) =>
 export function useFailed(): Failed {
 	const [failed, setFailed] = useState(NONE);
 	useEffect(() => {
-		const look = () =>
-			setFailed((was) => {
-				const now = read();
-				return same(was, now) ? was : now;
-			});
+		// Switching between healthy sessions cannot change a count. Remember IDs, not rows:
+		// a failed session may be active in another copy of the list, or hidden by its project.
+		const affected = new Set<string>();
+		const look = () => {
+			const now = read(affected);
+			setFailed((was) => (same(was, now) ? was : now));
+		};
 		look();
 		const unwatch = watchFor(`[data-session-mark], [data-coding-row], [${NAMED}]`, look);
 		// A mark may turn into another in its place, and another session open, with nothing coming or going.
 		const turned = new MutationObserver((records) => {
 			for (const { attributeName, target } of records) {
-				if (
-					attributeName === "data-active" &&
-					!(target instanceof Element && target.hasAttribute("data-coding-row"))
-				)
-					continue;
+				if (attributeName === "data-active" && !(target instanceof Element && affected.has(idOf(target)))) continue;
 				look();
 				break;
 			}
@@ -87,7 +94,7 @@ export function useFailed(): Failed {
 		turned.observe(document.body, {
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["data-session-mark", "data-active", NAMED],
+			attributeFilter: ["data-session-mark", "data-active", "data-coding-row", "data-coding-status", NAMED],
 		});
 		return () => {
 			unwatch();

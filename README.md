@@ -121,6 +121,24 @@ Each JSON line records one switch. Exclude round 0 when comparing returns. Profi
 through the settle delay and a heap, DOM node and listener sample after garbage collection at the end of each
 round. Compare runs with the same options. See [benchmark notes](docs/benchmark.md) for limitations.
 
+For additional screens, pick a quiet chat containing a code block and a project session with Files and
+Terminals available. Use a disposable lab with no active shells. These captures include visible file names
+and account information. Keep them under the ignored `shots/` directory.
+
+```sh
+node scripts/visual-surfaces.mjs baseline "chat title" "--pane-title=project session"
+npm run lab -- apply
+node scripts/visual-surfaces.mjs compare "chat title" "--pane-title=project session"
+```
+
+This checks Settings, Files, the terminal pane, Inbox, code and the composer in both schemes at 1360 px.
+Use the same `--surfaces=settings,inbox` or `--widths=1360,940,390` options on both runs to customize coverage.
+The script checks that each requested view is visible and reports pixel differences, including live data.
+
+To sample idle work, run `node scripts/bench-idle.mjs "chat title" 8 15` on a visible sidebar entry.
+This prints eight 15-second browser counter samples. For local bundle captures with `js` and `css` fields,
+run `node scripts/bench-bundle.mjs shots/base.json shots/next.json` to compare decoded sizes and gzip estimates.
+
 `npm run check` checks types, lint and Pi's own rules for a plugin (`pi-roam plugin check`). `npm run test:page` runs the
 theme on Pi's page stand-ins, under React's StrictMode. `npm test` checks that every token and attribute named still exists in the
 installed Pi Roam and that text meets WCAG AA (4.5:1) in every palette: run it after every Pi Roam update.

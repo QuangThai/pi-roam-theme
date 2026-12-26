@@ -99,42 +99,56 @@ function watchColors(block: Element, right: Lines | undefined, ready: () => void
 		return () => watch.disconnect();
 	}
 
-	let undo: (() => void) | undefined;
-	const repaired = new Set<Element>();
+	const repaired = new Map<Element, Painted[]>();
+	let release: (() => void) | undefined;
+	const erase = (line: Element) => {
+		const ranges = repaired.get(line);
+		if (!ranges) return;
+		for (const [highlight, range] of ranges) highlight.delete(range);
+		repaired.delete(line);
+	};
+	const syncSheet = () => {
+		if (repaired.size) release ??= showColors();
+		if (!release) return;
+		for (const color of CODE_COLORS)
+			if (CSS.highlights.get(nameIn(color))?.size === 0) CSS.highlights.delete(nameIn(color));
+		if (!repaired.size) {
+			release();
+			release = undefined;
+		}
+	};
 	let lines: Element[] = [];
 	const draw = (records: MutationRecord[]) => {
 		const code = block.querySelector("code");
-		// Removing old ranges also undoes repairs on unchanged lines. Include
-		// those in the next pass, keeping a sparse repair off the full-block path.
-		undo?.();
-		if (code && records.length && records.length < lines.length && repaired.size <= SPARSE_LIMIT) {
-			const changed = changedLines(code, records);
-			if (changed) {
-				for (const line of repaired) changed.add(line);
-				repaired.clear();
-				const subset = [...changed];
-				undo = drawOver(
-					subset,
-					subset.map((line) => right[lines.indexOf(line)] ?? []),
-					repaired,
-				);
-				return;
-			}
+		// Each range belongs to just one line. Keep the others intact while Pi fills in
+		// late tokens. A change to the list itself can shift every line number.
+		const changed = code && records.length && records.length < lines.length ? changedLines(code, records) : undefined;
+		if (changed) {
+			for (const line of changed) erase(line);
+			const subset = [...changed];
+			drawOver(
+				subset,
+				subset.map((line) => right[lines.indexOf(line)] ?? []),
+				repaired,
+			);
+		} else {
+			for (const line of repaired.keys()) erase(line);
+			lines = [...(code?.children ?? [])];
+			drawOver(lines, right, repaired);
 		}
-		repaired.clear();
-		lines = [...(code?.children ?? [])];
-		undo = drawOver(lines, right, repaired);
+		syncSheet();
 	};
 	draw([]);
 	const watch = new MutationObserver(draw);
 	watch.observe(root, { childList: true, subtree: true, characterData: true, attributeFilter: ["style"] });
 	return () => {
 		watch.disconnect();
-		undo?.();
+		for (const line of repaired.keys()) erase(line);
+		syncSheet();
 	};
 }
 
-// Limit both indexOf scans and the number of previous repairs retained.
+// Limit indexOf scans even during a bulk recolour.
 const SPARSE_LIMIT = 16;
 
 function changedLines(code: Element, records: MutationRecord[]) {
@@ -166,17 +180,17 @@ function piecesOf(line: Element, wanted: readonly Piece[] = []): readonly Piece[
 	return pieces ?? (index === wanted.length ? wanted : wanted.slice(0, index));
 }
 
-function drawOver(lines: readonly Element[], right: Lines, repaired: Set<Element>): (() => void) | undefined {
+type Painted = readonly [Highlight, Range];
+
+function drawOver(lines: readonly Element[], right: Lines, repaired: Map<Element, Painted[]>) {
 	const drawn = lines.map((line, index) => piecesOf(line, right[index]));
-	const added: (readonly [Highlight, Range])[] = [];
-	let current = -1;
+	let current: Element | undefined;
 	let locate: ReturnType<typeof rangesIn> | undefined;
 	for (const { line, from, to, color } of repairsOf(drawn, right)) {
-		if (current !== line) {
-			current = line;
-			const element = lines[line];
-			// One extra entry signals a full pass on the next mutation.
-			if (element && repaired.size <= SPARSE_LIMIT) repaired.add(element);
+		const element = lines[line];
+		if (!element) continue;
+		if (current !== element) {
+			current = element;
 			locate = rangesIn(element);
 		}
 		const range = locate?.(from, to);
@@ -184,16 +198,10 @@ function drawOver(lines: readonly Element[], right: Lines, repaired: Set<Element
 		const highlight = highlightOf(color);
 		if (highlight === undefined) continue;
 		highlight.add(range);
-		added.push([highlight, range]);
+		const ranges = repaired.get(element);
+		if (ranges) ranges.push([highlight, range]);
+		else repaired.set(element, [[highlight, range]]);
 	}
-	if (added.length === 0) return;
-	const release = showColors();
-	return () => {
-		release();
-		for (const [highlight, range] of added) highlight.delete(range);
-		for (const color of CODE_COLORS)
-			if (CSS.highlights.get(nameIn(color))?.size === 0) CSS.highlights.delete(nameIn(color));
-	};
 }
 
 const nameIn = (color: string) => `quangthai-code-${color}`;

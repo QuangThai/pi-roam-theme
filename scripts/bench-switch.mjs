@@ -32,6 +32,7 @@ try {
 	});
 	await p.goto("http://127.0.0.1:8840/?app=pi.coding.app");
 	await p.locator("[data-coding-places] [data-coding-row]").first().waitFor({ state: "attached" });
+	const origin = timed ? await p.evaluate(() => performance.timeOrigin) : undefined;
 	const verify = async () => {
 		if ((await p.evaluate(() => getComputedStyle(document.body).fontFamily.includes("Inter Variable"))) !== enabled)
 			throw Error("Unexpected theme state");
@@ -143,6 +144,8 @@ try {
 				listeners: m.JSEventListeners,
 			};
 			if (timed) {
+				if ((await p.evaluate(() => performance.timeOrigin)) !== origin)
+					throw Error("Lab reloaded during memory profiling. Start a fresh run.");
 				r.elapsedMs = Math.round(performance.now() - start);
 				// Round zero opens chats for the first time, before their caches settle.
 				if (i >= names.length) {

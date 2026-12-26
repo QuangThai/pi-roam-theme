@@ -5,7 +5,15 @@
 import { ErrorLine, RowList, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages as chromeMessages, Theme } from "@earendil-works/pi-roam/v1/web/chrome";
 import { PreferenceChoice, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { type CSSProperties, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+	type CSSProperties,
+	memo,
+	useEffectEvent,
+	useLayoutEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { messages } from "../messages.ts";
 import { DarkPalette, LightPalette } from "./choice.ts";
 import { tryPalette } from "./palette-hold.ts";
@@ -180,7 +188,8 @@ function Palettes({
 	);
 }
 
-function Swatch({ id, scheme }: { readonly id: PaletteId; readonly scheme: Scheme }) {
+// Selection and save status change the radio, but the colour sample only depends on its palette and mode.
+const Swatch = memo(function Swatch({ id, scheme }: { readonly id: PaletteId; readonly scheme: Scheme }) {
 	const { canvas, text, accent, hues } = PALETTES[id][scheme];
 	const colors = { "--canvas": canvas, "--ink": text, "--accent": accent } as CSSProperties;
 	return (
@@ -197,7 +206,7 @@ function Swatch({ id, scheme }: { readonly id: PaletteId; readonly scheme: Schem
 			</span>
 		</span>
 	);
-}
+});
 
 /** Whether the page is light or dark now: the person's choice, else the device's. */
 function useScheme(): Scheme {

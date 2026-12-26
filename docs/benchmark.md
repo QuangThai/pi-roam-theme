@@ -1,5 +1,84 @@
 # Pi Roam theme performance
 
+## Transcript controls, streaming and session activity after 39b68e7
+
+The comparison uses a clean snapshot of 39b68e7 plus the performance changes alone. Other sessions were
+changing the checkout and the shared lab. For browser runs we captured both compiled theme builds and served
+the corresponding JS and CSS locally to each test context on Edge 159.0.4402.78, Windows. Browser timings
+include concurrent work on the same machine. The Node runs used Node 26.15.1 and jsdom.
+
+### Focused measurements
+
+| Workload | Before | After |
+| --- | ---: | ---: |
+| React portal listener registrations, 100 replacements of 50 messages | 497,000 | 4,970 |
+| Six streamed replacements with 32 outstanding repairs, 10,000 lines | 458.11 ms | 61.75 ms |
+| Updating 50 attachment chips in sequence | 416.15 ms | 187.95 ms |
+| Removing those chips in sequence | 185.35 ms | 81.71 ms |
+| Switching palettes, median per choice across 500 choices | 23.10 ms | 11.26 ms |
+| Terminal pane lifecycle, median per cycle across 500 cycles | 8.35 ms | 5.70 ms |
+| Healthy session activity, 1,000 sidebar rows with 10 failures | 55.81 ms | 0.12 ms |
+| Excerpt text update with 36 search results | 1.47 ms | 0.57 ms |
+
+These are isolated measurements. No live model, browser paint, terminal processes or attachment uploads
+were involved. Each 50-message window mounted 25 message controls, five code toolbars and five table toolbars.
+Both builds registered 4,970 listeners on first mount. Only hosts detached and replaced in the same batch
+are reused, with new control state. This measures cumulative registrations, not the live listener count.
+The sidebar skips recounts only when the changed active row cannot affect a failure count.
+
+The continuous stream ran for 600.054 seconds with 9,353 single-line updates of a 10,000-line block with
+two tokens per line. It checked 32 active repairs on each update and zero remaining ranges on teardown.
+Median update time was 15.16 ms and p95 was 49.48 ms with the observer and checks included. Four hundred
+randomized batches matched the old range contents and offsets. The attachment test mocked image decoding
+and object URLs. All 50 previews kept identity and released their URLs. The simulated typing, IME and paste
+batch did not show a reliable speedup. Terminal tests used widths 320, 390, 430, 768 and 1360 px. Neither
+build retained a detached pane in the forced-GC check. The palette tests verified all checked values.
+
+### Terminal CSS and visual parity
+
+The narrow terminal rule now tests Pi's work container before looking for its list. A forced restyle
+on 7,810 elements without a terminal reduced that selector's attempts from 7,994 to 450 and all theme
+attempts from 1,336,809 to 1,329,265. Both matched zero terminal containers. With a terminal added,
+the final compiled sheets took 41.26 and 41.56 ms median in 16 alternating pairs, eight wins each.
+There is no clear elapsed-time gain. All computed properties tested on 50 nodes and pseudo-elements
+matched across light and dark at 320, 420, 639, 640, 641 and 910 px and in the narrow mobile variant.
+
+After waiting for project controls to arrive, all 12 additional screenshots matched at 1360 × 820
+(Settings, Files, empty Terminal, Inbox, code and composer in both schemes). The first captures had
+different Git counters or title controls, so the script waits for those before taking a screenshot.
+The three-page control used two baseline pages and one candidate. Visible element bounds, order and
+sampled styles matched for all 126 palette, scheme and width combinations. Strict pixel parity held in
+122 cases. In light Dusk, light Dracula and dark Tide at 1360 px, four to 19 avatar edge pixels differed
+by a single channel step. Light Rose at 390 px had four differing pixels within a table link. The same
+Rose and Dracula differences appeared between baseline pages. There is no masking or tolerance.
+
+### Browser cost and bundle size
+
+[Eight startup pairs](portal-startup.csv) alternate the order of two fresh contexts after one warm-up pair.
+The desktop composer became visible in a median 2,089 ms on the baseline and 2,112.5 ms on the candidate.
+First contentful paint was 1,318 and 1,300 ms. Routing from local captures excludes real transfer cost.
+[Eight 15-second idle samples per build](portal-idle.csv) recorded median task time of 33.09 and 31.71 ms.
+Each page had 3,387 DOM nodes and 5,919 listeners during sampling. Neither test establishes a clear speedup.
+These CPU counters do not measure battery use.
+
+The JS facet and theme stylesheet together grew from 846,999 to 847,847 decoded bytes. Their separate
+gzip-9 estimates total 200,209 and 200,689 bytes. Embedded CSS maps accounted for 37,427 compressed bytes
+on the candidate. Pi emits those maps. The theme leaves the host's build and all font and icon assets intact.
+
+Across equal windows of 38 three-session rounds, excluding the first three opens, the first transcript frame
+took a median 428 ms before and 369 ms after. Browser tasks through the settle delay took 641 and 551 ms,
+including 301 and 255 ms of style recalculation. The runs were sequential with changing machine load, so
+these numbers describe the samples only. Both recorded a median 17 ms p95 interval on the scroll sweeps.
+
+### One-hour memory run
+
+[All 875 rounds](memory-60min.csv) used the same candidate page for 3,602.972 seconds. Every one of the
+2,625 switches settled at the bottom. Each round sampled memory after a scroll sweep and explicit GC.
+From the first warm round to the final sample, DOM nodes remained at 6,965 and listeners went from 7,721
+to 7,715. JS heap grew from 61.32 to 68.65 MiB with a peak of 68.69 MiB. The nearest 30-minute sample
+was 68.18 MiB. Growth slowed to 0.47 MiB in the last half hour. This test does not identify the source
+of the retained memory or establish the absence of leaks in other workflows.
+
 ## Startup, touch and palette checks against 43a18d0
 
 On Windows with Edge 159.0.4402.78, each test page used its own captured plugin bundle.

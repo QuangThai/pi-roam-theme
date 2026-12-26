@@ -24,7 +24,12 @@ function wordsOf(line: HTMLElement) {
 /** How long the check stands for the copy made. */
 const TOLD = 2000;
 
-type Line = { readonly line: HTMLElement; readonly words: HTMLElement; readonly key: string };
+type Line = {
+	readonly line: HTMLElement;
+	readonly words: HTMLElement;
+	readonly key: string;
+	readonly place: HTMLElement;
+};
 
 const keys = new WeakMap<Element, string>();
 let last = 0;
@@ -48,7 +53,14 @@ export function MessageCopy() {
 	useLayoutEffect(() => {
 		const find = () =>
 			setLines((before) => {
-				const known = new Map(before.map((one) => [one.line, one]));
+				// Keep the portal's listeners on our own span, never on Pi's time row.
+				// Recycle only detached rows in this batch. Keys and controls belong to the new row.
+				const known = new Map<HTMLElement, Line>();
+				const spare: HTMLElement[] = [];
+				for (const entry of before) {
+					if (entry.line.isConnected) known.set(entry.line, entry);
+					else spare.push(entry.place);
+				}
 				const next: Line[] = [];
 				const seen = new Set<HTMLElement>();
 				for (const time of document.querySelectorAll(TIME)) {
@@ -58,7 +70,11 @@ export function MessageCopy() {
 					const words = wordsOf(line);
 					if (!words || line.closest("[data-quangthai-paper]")) continue;
 					const prior = known.get(line);
-					next.push(prior?.words === words ? prior : { line, words, key: keyOf(line) });
+					if (prior?.words === words) next.push(prior);
+					else {
+						const place = prior?.place ?? spare.pop() ?? document.createElement("span");
+						next.push({ line, words, place, key: keyOf(line) });
+					}
 				}
 				return next.length === before.length && next.every((one, at) => one === before[at]) ? before : next;
 			});
@@ -68,12 +84,20 @@ export function MessageCopy() {
 	return (
 		<>
 			<output data-quangthai-message-notice="">{notice ? t(notice.key) : ""}</output>
-			{lines.map(({ line, words, key }) => createPortal(<Copy words={words} report={report} />, line, key))}
+			{lines.map((entry) => (
+				<Copy key={entry.key} entry={entry} report={report} />
+			))}
 		</>
 	);
 }
 
-const Copy = memo(function Copy({ words, report }: { readonly words: HTMLElement; report: (key?: Problem) => void }) {
+const Copy = memo(function Copy({ entry, report }: { readonly entry: Line; report: (key?: Problem) => void }) {
+	const { line, place, words } = entry;
+	useLayoutEffect(() => {
+		place.dataset.quangthaiCopy = "";
+		line.append(place);
+		return () => place.remove();
+	}, [line, place]);
 	const { t } = useMessages(messages);
 	const [copied, setCopied] = useState(0);
 	useEffect(() => {
@@ -81,8 +105,8 @@ const Copy = memo(function Copy({ words, report }: { readonly words: HTMLElement
 		const timer = setTimeout(() => setCopied(0), TOLD);
 		return () => clearTimeout(timer);
 	}, [copied]);
-	return (
-		<span data-quangthai-copy="">
+	return createPortal(
+		<>
 			<Reuse words={words} report={report} />
 			<Tip says={t("copyMessage")}>
 				<IconButton
@@ -103,7 +127,8 @@ const Copy = memo(function Copy({ words, report }: { readonly words: HTMLElement
 				</IconButton>
 			</Tip>
 			<output data-quangthai-copied="">{copied > 0 ? t("copied") : ""}</output>
-		</span>
+		</>,
+		place,
 	);
 });
 

@@ -649,7 +649,7 @@
 
 @container quangthai-terminals (width < 40rem) {
 	/* The keyboard goes through them as they are seen, where the browser can. */
-	:has(> [data-terminals-list]) {
+	:where([data-terminals-pane]) > [class]:where(div:has(> [data-terminals-list])) {
 		flex-direction: column-reverse;
 		/* biome-ignore lint/correctness/noUnknownProperty: newer than its list. */
 		reading-flow: flex-visual;

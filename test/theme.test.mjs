@@ -157,7 +157,11 @@ test("the touches name only attributes this Pi Roam draws", () => {
 	})
 		.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"))
 		.join("\n");
-	for (const name of names) if (name.startsWith("data-quangthai-") && mine.includes(name)) names.delete(name);
+	// Both Pi and the theme also create attributes with DOMStringMap assignments.
+	const written = (name) => `dataset.${name.slice(5).replace(/-(.)/g, (_, letter) => letter.toUpperCase())} =`;
+	for (const name of names)
+		if (name.startsWith("data-quangthai-") && (mine.includes(name) || mine.includes(written(name))))
+			names.delete(name);
 	// The pending first prompt belongs to this plugin too. Check its actual JSX declaration.
 	if (mine.includes('data-first-send=""')) names.delete("data-first-send");
 	// Set on the page by Pi's own script, not in a component.
@@ -165,8 +169,6 @@ test("the touches name only attributes this Pi Roam draws", () => {
 	// Set on the page by its server (`dist/main.js`), not in a component.
 	names.delete("data-pi-roam-signed-out");
 	assert.ok(names.size > 0);
-	// Pi writes some on an element of its own making: `dataset.titleBarItem`.
-	const written = (name) => `dataset.${name.slice(5).replace(/-(.)/g, (_, letter) => letter.toUpperCase())} =`;
 	assert.deepEqual(
 		[...names].filter((name) => !code.includes(name) && !code.includes(written(name))),
 		[],

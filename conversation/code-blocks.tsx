@@ -38,18 +38,24 @@ export function CodeBlocks() {
 		const places = new Map<Element, Block>();
 		const read = (show: (found: readonly Block[]) => void) => {
 			const found: Block[] = [];
+			// Reuse only hosts discarded in this update, never their Wrap state.
+			// React already installed its delegated listeners on these spans.
+			const previousSize = places.size;
+			const spare: HTMLElement[] = [];
+			for (const { element, place } of places.values()) {
+				if (element.isConnected && element.contains(place)) continue;
+				places.delete(element);
+				place.remove();
+				spare.push(place);
+			}
 			// Index each remounted row at most once, including snippets without Copy.
 			const rows = wrapped.size ? new Map<Element, Set<Element>>() : undefined;
 			for (const element of document.querySelectorAll(BLOCK)) {
-				const prior = places.get(element);
-				const block = prior && element.contains(prior.place) ? prior : blockAt(element, rows);
+				const block = places.get(element) ?? blockAt(element, rows, spare);
 				if (block !== undefined) found.push(block);
 			}
-			const same = found.length === places.size && found.every((block) => places.get(block.element) === block);
+			const same = found.length === previousSize && found.every((block) => places.get(block.element) === block);
 			if (same) return;
-			for (const block of places.values()) {
-				if (!block.element.isConnected || !block.element.contains(block.place)) block.place.remove();
-			}
 			places.clear();
 			for (const block of found) places.set(block.element, block);
 			show(found);
@@ -70,10 +76,14 @@ export function CodeBlocks() {
 
 let last = 0;
 /** `element` with a place for the button before Pi's Copy; none for a block without Copy. */
-function blockAt(element: Element, rows?: Map<Element, Set<Element>>): Block | undefined {
+function blockAt(
+	element: Element,
+	rows: Map<Element, Set<Element>> | undefined,
+	spare: HTMLElement[],
+): Block | undefined {
 	const copy = element.querySelector(":scope > span > [data-copy-state]");
 	if (copy === null) return undefined;
-	const place = document.createElement("span");
+	const place = spare.pop() ?? document.createElement("span");
 	copy.before(place);
 	const initial = localWrap.has(element) || (rows !== undefined && isWrapped(element, rows));
 	return { element, place, key: String(++last), initial };

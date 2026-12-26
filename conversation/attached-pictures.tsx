@@ -3,7 +3,7 @@
 // draft come back to after a reload has its chips alone.
 
 import { CloseIcon, useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { memo, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
@@ -182,7 +182,8 @@ const same = (a: readonly Pictures[], b: readonly Pictures[]): boolean =>
 		);
 	});
 
-function Picture({ id, preview: { file }, composer }: Attached & { readonly composer: Element }) {
+// Uploads land one by one. Only the picture whose chip changed needs a new removal target.
+const Picture = memo(function Picture({ id, preview: { file }, composer }: Attached & { readonly composer: Element }) {
 	const { t } = useMessages(messages);
 	const image = useRef<HTMLImageElement>(null);
 	const [failed, setFailed] = useState(false);
@@ -227,7 +228,7 @@ function Picture({ id, preview: { file }, composer }: Attached & { readonly comp
 			</button>
 		</li>
 	);
-}
+});
 
 /** Takes chip `id` out of the field as a person does, selected and deleted: Pi hears of it, and Undo brings it back. */
 function remove(composer: Element, id: string): void {
