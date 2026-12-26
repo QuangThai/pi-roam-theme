@@ -1066,8 +1066,24 @@ li[data-quangthai-not-open] {
 			), var(--sky);
 	}
 
+	/* Alternate palettes can have much less contrast to spare than Ink. */
+	:root:is([data-quangthai-light], [data-quangthai-dark]) [data-home-view]:has([data-home-back]) {
+		--sky: color-mix(in srgb, var(--th-canvas), #82abd4 10%);
+		--horizon: color-mix(in srgb, var(--th-canvas), #719bbd 6%);
+	}
+
 	@media (width >= 48rem) {
 		[data-home-back] [data-home-welcome] {
+			contain: none;
+
+			& > div {
+				max-inline-size: 62%;
+			}
+
+			& h1 {
+				overflow-wrap: anywhere;
+			}
+
 			background: radial-gradient(
 				circle at 89% 54%,
 				color-mix(in srgb, var(--th-canvas), #e0a361 68%) min(4.6vw, 3.5rem),
