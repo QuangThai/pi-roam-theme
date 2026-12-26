@@ -75,6 +75,10 @@ label:has([data-coding-answer]) {
 }
 
 /* The Inbox: one card, a request a row. */
+[data-coding-inbox-list] {
+	container: quangthai-inbox / inline-size;
+}
+
 [data-coding-inbox-list] > ul {
 	overflow: clip;
 	inline-size: auto;
@@ -96,7 +100,8 @@ label:has([data-coding-answer]) {
 }
 
 /* Where it comes from is a small line above the request. */
-[data-coding-inbox-list] :is([data-coding-inbox-title], time) {
+[data-coding-inbox-list] :is([data-coding-inbox-title], [data-coding-inbox-workspace], time) {
+	line-height: 1.125rem;
 	color: var(--th-muted);
 	font-size: 0.75rem;
 	font-weight: 400;
@@ -158,6 +163,21 @@ label:has([data-coding-answer]) {
 	margin-block-start: 0.25rem;
 }
 
+/* The detail button stretches over the whole row. Keep its focus ring
+   inside the card, including the first and last rounded corners. */
+[data-coding-inbox-item] [data-coding-inbox-row]:focus-visible::after {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+[data-coding-inbox-item]:first-child [data-coding-inbox-row]::after {
+	border-start-start-radius: calc(0.75rem - 1px);
+	border-start-end-radius: calc(0.75rem - 1px);
+}
+[data-coding-inbox-item]:last-child [data-coding-inbox-row]::after {
+	border-end-start-radius: calc(0.75rem - 1px);
+	border-end-end-radius: calc(0.75rem - 1px);
+}
+
 /* Which of the Inbox's two lists shows. */
 [data-coding-inbox] [role="tab"] {
 	color: var(--th-muted);
@@ -203,4 +223,54 @@ label:has([data-coding-answer]) {
 
 [data-coding-inbox] [role="tab"]:first-child {
 	padding-inline-start: 0;
+}
+
+/* Keep the request's origin legible beside its time and menu. */
+@container quangthai-inbox (width < 30rem) {
+	[data-coding-inbox-list] [data-coding-inbox-item] {
+		padding: 0.625rem 0.75rem 0.75rem;
+	}
+	[data-coding-inbox-item] :is([data-coding-inbox-title], [data-coding-inbox-workspace]) {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+@container quangthai-inbox (width < 18rem) {
+	[data-coding-inbox-list] [data-coding-inbox-item] {
+		padding-inline: 0.5rem;
+	}
+	[data-coding-inbox-list] [data-coding-inbox-icon] {
+		display: none;
+	}
+	[data-coding-inbox-item] div:has(> [data-coding-inbox-icon]) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	[data-coding-inbox-item] [data-coding-inbox-icon] ~ [data-coding-inbox-workspace] {
+		grid-column: 1;
+	}
+}
+
+/* A request's description may be long, but its actions must stay legible. */
+[data-coding-inbox-drawer] :is(h2, h3) {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+[data-coding-inbox-drawer] li > :is(a, button) {
+	grid-template-columns: auto minmax(0, 1fr);
+
+	& > span:nth-child(2) {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	& > span:last-child:empty {
+		display: none;
+	}
 }

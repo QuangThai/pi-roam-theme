@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Fit the returning Home greeting and app tiles to narrow screens. Give Inbox sources and actions room at larger text sizes.
 - Stack names and roles in narrow Share sheets. Give mobile search results two lines and show their project underneath.
 - Keep file names and change counts readable in tight panes, give file details their own line and preserve room for phone tab labels at large text sizes.
 - Keep the model picker clear of attachment and send controls at large phone text sizes. Balance the start heading and show focus on the message editor.
