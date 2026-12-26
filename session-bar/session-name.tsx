@@ -45,14 +45,21 @@ export function SessionNameBeside({
 		onSession(whole.closest<HTMLElement>("[data-coding-session]")?.dataset.codingSession as SessionId | undefined);
 		const root = document.documentElement;
 		const controls = document.querySelector('[data-title-bar-slot="items"]');
+		// Only the title slot and its spacer need these inherited values. The controls change
+		// width several times while a session opens, often with a long transcript already mounted.
+		const bar =
+			controls?.closest<HTMLElement>("[data-title-bar]") ??
+			document.querySelector<HTMLElement>("[data-title-bar]") ??
+			root;
+		const { style } = bar;
 		const measure = () => {
 			const { left, width } = whole.getBoundingClientRect();
 			// Hidden behind another screen it has no width: what was said stays.
 			if (width === 0) return;
 			root.toggleAttribute(VIEWS, views);
-			if (controls) root.style.setProperty(CONTROLS, `${Math.ceil(controls.getBoundingClientRect().width)}px`);
-			if (root.style.getPropertyValue(START) !== `${left}px`) {
-				root.style.setProperty(START, `${left}px`);
+			if (controls) style.setProperty(CONTROLS, `${Math.ceil(controls.getBoundingClientRect().width)}px`);
+			if (style.getPropertyValue(START) !== `${left}px`) {
+				style.setProperty(START, `${left}px`);
 				// The row looks again when a place in it comes or goes, not when one moves: this one is no place at all.
 				row?.take(mark)();
 			}

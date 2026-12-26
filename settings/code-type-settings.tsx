@@ -104,11 +104,12 @@ export function CodeTypeHold() {
 		const { style } = document.documentElement;
 		// Chosen in pixels of their own: the page's text size, which rem follows, is taken out again.
 		const own = (size: number) => `${(size / 16) * (TEXT_SIZE / text)}rem`;
-		const set = {
-			"--th-code-font": CODE_FONTS[font],
-			"--th-code-size": own(code),
-			"--th-terminal-size": own(terminal),
-		};
+		// The stylesheets already use these defaults as fallbacks. Avoid invalidating the
+		// entire page for the provisional defaults while preferences are loading.
+		const set: Record<string, string> = {};
+		if (font !== "SF Mono") set["--th-code-font"] = CODE_FONTS[font];
+		if (code !== 13 || text !== TEXT_SIZE) set["--th-code-size"] = own(code);
+		if (terminal !== 12 || text !== TEXT_SIZE) set["--th-terminal-size"] = own(terminal);
 		for (const [name, value] of Object.entries(set)) style.setProperty(name, value);
 		const stop = remeasure();
 		return () => {
@@ -152,6 +153,7 @@ function scaleText(scale: number): (() => void) | undefined {
  */
 function remeasure(): () => void {
 	const screens = [...document.querySelectorAll<HTMLElement>("[data-terminal-screen]")];
+	if (screens.length === 0) return () => {};
 	const restore = () => {
 		for (const screen of screens) screen.style.removeProperty("block-size");
 	};

@@ -118,12 +118,14 @@ function Head() {
 	}, [mark, save]);
 	const inbox = t("inbox");
 	useEffect(() => {
-		const { style } = document.documentElement;
+		const sidebar = mark?.closest<HTMLElement>("[data-coding-sidebar]");
+		if (!sidebar) return;
+		const { style } = sidebar;
 		style.setProperty(INBOX, JSON.stringify(inbox));
 		return () => {
 			style.removeProperty(INBOX);
 		};
-	}, [inbox]);
+	}, [inbox, mark]);
 	const collapse = t(folded ? "expandRail" : "collapseRail");
 	return (
 		<>

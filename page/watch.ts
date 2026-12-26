@@ -55,9 +55,9 @@ export function watchWithin(selector: string, changed: (found: NodeListOf<Elemen
 	const within = new MutationObserver(look);
 	const find = () => {
 		within.disconnect();
-		for (const element of document.querySelectorAll(selector))
-			within.observe(element, { characterData: true, childList: true, subtree: true });
-		look();
+		const found = document.querySelectorAll(selector);
+		for (const element of found) within.observe(element, { characterData: true, childList: true, subtree: true });
+		changed(found);
 	};
 	find();
 	const stop = watchFor(selector, find);

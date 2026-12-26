@@ -240,6 +240,21 @@ test("the bar opens views Pi still has", () => {
 	}
 });
 
+test("code and terminal defaults render without inline properties on the page root", () => {
+	const sheets = ["theme", "markdown", "panes"]
+		.map((name) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), "utf8"))
+		.join("\n");
+	for (const [key, fallback] of [
+		["--th-code-font", '"SF Mono"'],
+		["--th-code-size", "0.8125rem"],
+		["--th-terminal-size", "0.75rem"],
+	]) {
+		const uses = [...sheets.matchAll(new RegExp(`var\\(${key}([^)]*)\\)`, "g"))];
+		assert.ok(uses.length > 0, key);
+		for (const use of uses) assert.equal(use[1], `, ${fallback}`, key);
+	}
+});
+
 test("every font and size offered is one the server takes, and every setting has its words", async () => {
 	const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
 	const type = read("settings/code-type.ts");

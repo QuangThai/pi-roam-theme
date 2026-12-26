@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { watchWithin } from "../page/watch.ts";
 import { apart, isCut } from "./cut-name.ts";
 
-const ROWS = "[data-coding-sidebar] :is([data-coding-row-name], [data-coding-archived-name])";
+const ROWS = "[data-coding-row-name], [data-coding-archived-name]";
 const LABEL = "[data-command-row] [data-command-label]";
 const CUT = "data-quangthai-cut";
 
@@ -35,9 +35,9 @@ export function CutNames() {
 		const forget = () => {
 			for (const text of given.keys()) if (!text.isConnected) given.delete(text);
 		};
-		const stopRows = watchWithin("[data-coding-sidebar]", () => {
+		const stopRows = watchWithin("[data-coding-sidebar]", (sidebars) => {
 			forget();
-			for (const name of document.querySelectorAll(ROWS)) setApart(name);
+			for (const sidebar of sidebars) for (const name of sidebar.querySelectorAll(ROWS)) setApart(name);
 		});
 		// A row keeps its place while what it names changes with each letter typed.
 		const stopLabels = watchWithin("[data-command-menu]", (menus) => {
