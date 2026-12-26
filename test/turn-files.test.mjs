@@ -122,6 +122,22 @@ test("out-of-order lookups keep the newest duplicate timestamp across page bound
 	assert.deepEqual(await history.read("a:156"), turnOf(rows, "a:156", true));
 });
 
+test("a newest page replaces matching IDs but keeps skipped entries and previously returned turns", async () => {
+	const answer = (id) => ({ id, kind: "pi.assistant", model: [{ timestamp: id, content: [] }] });
+	const input = (id, text) => ({ id, kind: "pi.harness.input", model: [{ text }] });
+	for (const skip of [false, true]) {
+		const initial = [answer(1), input(2, "original"), answer(3), input(4, "kept"), answer(5)];
+		const fresh = [input(2, "replacement"), answer(3), ...(skip ? [] : [initial[3]]), answer(5), answer(6)];
+		const pages = [initial, fresh];
+		const history = new TurnHistory({ entries: async () => ({ items: pages.shift(), more: false }) });
+		const first = await history.read("a:3");
+		assert.deepEqual(await history.read("a:6"), []);
+		assert.deepEqual(await history.read("a:5"), [initial[3]]);
+		assert.deepEqual(first, [input(2, "original")]);
+		assert.deepEqual(initial[1], input(2, "original"));
+	}
+});
+
 test("a page replacing an existing entry invalidates offsets and prefers the replacement", async () => {
 	const answer = (id, timestamp) => ({ id, kind: "pi.assistant", model: [{ timestamp, content: [] }] });
 	const pages = [

@@ -14,7 +14,7 @@ const PAGES = 8;
 
 export class TurnHistory {
 	readonly #reader: EntriesReader;
-	#entries: readonly Entry[] = [];
+	#entries: Entry[] = [];
 	#whole = false;
 	// Offsets from the end stay valid when an older page is prepended.
 	readonly #offsets = new Map<string, number>();
@@ -86,7 +86,7 @@ export class TurnHistory {
 		await this.#page({}, context);
 		const first = this.#entries[0]?.id;
 		if (first !== undefined && held.length && held[held.length - 1].id >= first) {
-			this.#entries = merged(held, this.#entries);
+			this.#entries = refreshed(held, this.#entries);
 			this.#whole ||= whole;
 		}
 	}
@@ -96,12 +96,12 @@ export class TurnHistory {
 		// Durable's entries, as the feed declares them.
 		const items = page.items as readonly Entry[];
 		const oldest = this.#entries[0];
-		// The normal older page is already ordered. Overlap, duplicate IDs or a
-		// newest-page refresh require a fresh index and the full merge.
-		if (oldest && items.every((item, i) => item.id < oldest.id && (i === 0 || items[i - 1].id < item.id))) {
-			this.#entries = items.concat(this.#entries);
-		} else {
-			this.#entries = merged(this.#entries, items);
+		// Ordered pages can be copied directly. Only prepending preserves offsets.
+		const ordered = items.every(
+			(item, i) => (!oldest || item.id < oldest.id) && (i === 0 || items[i - 1].id < item.id),
+		);
+		this.#entries = ordered ? items.concat(this.#entries) : merged(this.#entries, items);
+		if (!oldest || !ordered) {
 			this.#offsets.clear();
 			this.#scanned = 0;
 		}
@@ -109,6 +109,19 @@ export class TurnHistory {
 	}
 }
 
-function merged(a: readonly Entry[], b: readonly Entry[]): readonly Entry[] {
+// A new answer usually replaces a short suffix with the same IDs and appends
+// a few entries. Only discard that suffix if the new page covers every ID.
+function refreshed(held: Entry[], page: readonly Entry[]): Entry[] {
+	let start = held.length;
+	while (start > 0 && held[start - 1].id >= page[0].id) start--;
+	for (let i = start; i < held.length; i++) {
+		if (held[i].id !== page[i - start]?.id) return merged(held, page);
+	}
+	// The history owns this array. Readers only receive slices from turnBefore.
+	for (const entry of page) held[start++] = entry;
+	return held;
+}
+
+function merged(a: readonly Entry[], b: readonly Entry[]): Entry[] {
 	return [...new Map([...a, ...b].map((entry) => [entry.id, entry])).values()].sort((x, y) => x.id - y.id);
 }
