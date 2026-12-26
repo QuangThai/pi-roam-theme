@@ -4,10 +4,10 @@
 import { type Context, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { useAction, useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { FileViewer, FileViewerProps, ViewerStatus } from "@earendil-works/pi-roam/v1/web/files";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { messages } from "../messages.ts";
 import { themePlugin } from "../plugin.ts";
-import { FindInFile } from "./file-find.tsx";
+import { FindInFile, tabOf } from "./file-find.tsx";
 import styles from "./table-viewer.module.css";
 import { isNumber, matchingRows, type Sort, type Table, tableOf } from "./table-words.ts";
 
@@ -45,11 +45,16 @@ function TableOfFile({ file, onStatus }: FileViewerProps) {
 	return <TableGrid key={file.name} name={file.name} table={table} />;
 }
 
+type Position = { page: number; top: number; left: number };
+type View = Position & { query: string; sort?: Sort; before?: Position };
+// Pi detaches the viewer on tab changes. Keep just the view, never the table data.
+const views = new WeakMap<Element, View>();
+const start: View = { page: 0, top: 0, left: 0, query: "" };
+
 export function TableGrid({ name, table }: { name: string; table: Table }) {
 	const { t } = useMessages(messages);
-	const [query, filter] = useState("");
-	const [sort, order] = useState<Sort>();
-	const [page, turn] = useState(0);
+	const [view, setView] = useState<View>(start);
+	const { query, sort, page } = view;
 	const matches = useKeyMatch(FindInFile);
 	const search = useRef<HTMLInputElement>(null);
 	const box = useRef<HTMLDivElement>(null);
@@ -59,26 +64,58 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 		() => Array.from({ length: table.reduce((most, row) => Math.max(most, row.length), 0) }, (_, at) => at),
 		[table],
 	);
-	const found = useMemo(() => matchingRows(rows, query, sort), [rows, query, sort]);
+	// A keystroke filters the existing order without sorting the whole column again.
+	const ordered = useMemo(() => matchingRows(rows, "", sort), [rows, sort]);
+	const found = useMemo(() => matchingRows(ordered, query), [ordered, query]);
 	const pages = Math.max(1, Math.ceil(found.length / PAGE));
 	const at = Math.min(page, pages - 1);
-	const changeFilter = (value: string) => {
-		filter(value);
-		go(0);
+	const tab = useRef<Element | null>(null);
+	useLayoutEffect(() => {
+		if (!box.current) return;
+		const key = tabOf(box.current);
+		tab.current = key;
+		const saved = views.get(key);
+		if (saved) setView({ ...saved });
+	}, []);
+	useLayoutEffect(() => {
+		const key = tab.current;
+		const el = box.current;
+		if (!key || !el || view === start) return;
+		views.set(key, { ...view, page: at });
+		el.scrollTop = view.top;
+		el.scrollLeft = view.left;
+	}, [view, at]);
+	const position = (): Position => ({
+		page: at,
+		top: box.current?.scrollTop ?? 0,
+		left: box.current?.scrollLeft ?? 0,
+	});
+	const remember = () => {
+		const key = tab.current;
+		const el = box.current;
+		if (!key || !el?.clientHeight) return;
+		const saved = views.get(key);
+		if (saved) {
+			saved.top = el.scrollTop;
+			saved.left = el.scrollLeft;
+		} else views.set(key, { ...view, ...position() });
 	};
-	const go = (next: number) => {
-		turn(next);
-		if (box.current) box.current.scrollTop = 0;
+	const changeFilter = (value: string) => {
+		const before = view.before ?? position();
+		if (!value.trim()) setView({ ...before, sort, query: value });
+		else setView({ ...view, query: value, page: 0, top: 0, left: position().left, before });
+	};
+	const go = (next: number, bottom = false) => {
+		setView({ ...view, page: next, top: bottom ? Number.MAX_SAFE_INTEGER : 0, left: position().left });
 	};
 	const toggle = (column: number) => {
-		order(
+		const next =
 			sort?.column !== column
 				? { column, descending: false }
 				: sort.descending
 					? undefined
-					: { column, descending: true },
-		);
-		go(0);
+					: { column, descending: true };
+		setView({ query, sort: next, page: 0, top: 0, left: position().left });
 	};
 	return (
 		<section
@@ -86,10 +123,31 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 			className={styles.grid}
 			data-quangthai-table=""
 			onKeyDown={(event) => {
-				if (event.defaultPrevented || event.nativeEvent.isComposing || !matches(event.nativeEvent)) return;
+				if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+				if (matches(event.nativeEvent)) {
+					event.preventDefault();
+					search.current?.focus({ preventScroll: true });
+					search.current?.select();
+					return;
+				}
+
+				if (
+					!box.current ||
+					event.target !== box.current ||
+					event.shiftKey ||
+					event.altKey ||
+					event.metaKey ||
+					event.ctrlKey
+				)
+					return;
+				const el = box.current;
+				const down =
+					event.key === "PageDown" && at + 1 < pages && el.scrollHeight - el.clientHeight - el.scrollTop <= 1;
+				const up = event.key === "PageUp" && at > 0 && el.scrollTop <= 1;
+				if (!down && !up) return;
 				event.preventDefault();
-				search.current?.focus({ preventScroll: true });
-				search.current?.select();
+				event.stopPropagation();
+				if (!event.repeat) go(at + (down ? 1 : -1), up);
 			}}
 		>
 			<input
@@ -108,7 +166,7 @@ export function TableGrid({ name, table }: { name: string; table: Table }) {
 				onChange={(e) => changeFilter(e.currentTarget.value)}
 			/>
 			{/* biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable by keyboard. */}
-			<div className={styles.box} tabIndex={0} ref={box}>
+			<div className={styles.box} tabIndex={0} ref={box} onScroll={remember}>
 				<table className={styles.table} aria-label={name}>
 					<thead>
 						<tr>

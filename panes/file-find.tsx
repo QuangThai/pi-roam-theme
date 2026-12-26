@@ -28,7 +28,7 @@ type SearchState = { open: boolean; query: string; exact: boolean; index: number
 const fresh: SearchState = { open: false, query: "", exact: false, index: 0 };
 // Pi detaches file views on tab changes. Keep only the small search state for the lifetime of its tab.
 const searches = new WeakMap<Element, SearchState>();
-function tabOf(body: HTMLElement) {
+export function tabOf(body: HTMLElement) {
 	const pane = body.closest<HTMLElement>("[data-pane-body]")?.dataset.pane;
 	if (!pane) return body;
 	const group = body.closest("[data-pane-group]");

@@ -873,8 +873,9 @@ it("jumps to the last table page, rejects an invalid page and filters across pag
 	assert.equal(document.querySelector("tbody")?.textContent, "1111");
 	assert.equal(page.screen.queryByRole("textbox", { name: "Page number" }), null);
 	await page.user.keyboard("{Escape}");
-	assert.equal(document.querySelectorAll("tbody tr").length, 100);
+	assert.equal(document.querySelector("tbody")?.textContent, "1201", "Escape returns to the page before filtering");
 	await page.user.click(page.screen.getByRole("button", { name: "id" }));
+	assert.equal(document.querySelectorAll("tbody tr").length, 100);
 	await page.user.keyboard("{Control>}f{/Control}");
 	assert.equal(document.activeElement, page.screen.getByPlaceholderText("Filter rows"));
 	await page.user.keyboard("nothing");
@@ -1507,5 +1508,55 @@ it("guides a pasted path through a collapsed folder and skips hidden siblings", 
 	assert.equal(document.querySelectorAll("[data-quangthai-filtered]").length, 0);
 	await page.user.keyboard("{Escape}");
 	assert.equal(field.value, "");
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps table sorting, filter and page within the same tab and pages only at scroll edges", async () => {
+	const table = [["ID"], ...Array.from({ length: 301 }, (_, i) => [`row ${i + 1}`])];
+	function Pane() {
+		const [show, change] = useState(true);
+		return (
+			<div data-pane-group="">
+				<button type="button" data-pane-tab="file" onClick={() => change(!show)}>
+					Toggle tab
+				</button>
+				<div data-pane-body="" data-pane="file">
+					{show ? <TableGrid name="demo.csv" table={table} /> : null}
+				</div>
+			</div>
+		);
+	}
+	page.render(<Pane />);
+	await page.user.type(await page.screen.findByPlaceholderText("Filter rows"), "row");
+	const sort = page.screen.getByRole("button", { name: "ID" });
+	await page.user.click(sort);
+	await page.user.click(sort);
+	const box = document.querySelector("table")?.parentElement;
+	assert.ok(box);
+	Object.defineProperties(box, { scrollHeight: { value: 900 }, clientHeight: { value: 400 } });
+	box.focus();
+	const first = () => document.querySelector("td")?.textContent;
+	await page.user.keyboard("{PageDown}");
+	assert.equal(first(), "row 301");
+	box.scrollTop = 500;
+	await page.user.keyboard("{PageDown}");
+	assert.equal(first(), "row 201");
+	box.scrollTop = 145;
+	box.scrollLeft = 80;
+	box.dispatchEvent(new window.Event("scroll"));
+	const tab = page.screen.getByText("Toggle tab");
+	await page.user.click(tab);
+	assert.ok(!document.querySelector("table"));
+	await page.user.click(tab);
+	await waitFor(() => assert.equal(first(), "row 201"));
+	const restored = document.querySelector("table")?.parentElement;
+	assert.ok(restored);
+	assert.equal(restored.scrollTop, 145);
+	assert.equal(restored.scrollLeft, 80);
+	assert.equal((page.screen.getByPlaceholderText("Filter rows") as HTMLInputElement).value, "row");
+	restored.focus();
+	restored.scrollTop = 0;
+	await page.user.keyboard("{PageUp}");
+	assert.equal(first(), "row 301");
 	assert.deepEqual(page.errors, []);
 });
