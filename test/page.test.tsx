@@ -2384,3 +2384,36 @@ it("a recent model resolves the current row for the right provider after a list 
 	assert.equal(document.querySelectorAll('[aria-selected="true"]').length, 1);
 	assert.deepEqual(page.errors, []);
 });
+it("refreshes a reused Slack row and keeps accent-insensitive subagent searches", async () => {
+	page.render(
+		<div>
+			<input data-subagents-filter="" placeholder="Filter by name" />
+			<div data-subagents-rows="">
+				<div data-subagents-group="done">
+					<div data-subagents-row="slack-1798084836-049499" data-testid="thread" />
+					<div data-subagents-row="Kiểm tra giao diện" data-testid="review" />
+				</div>
+			</div>
+		</div>,
+	);
+	const field = await page.screen.findByRole("searchbox");
+	const hidden = (id: string) => page.screen.getByTestId(id).hasAttribute("data-quangthai-out");
+	await page.user.type(field, "dec");
+	assert.equal(hidden("thread"), false);
+	page.screen.getByTestId("thread").dataset.subagentsRow = "slack-1768478400-123456";
+	// Keep the same trimmed query so only the row rename can change the match.
+	await page.user.type(field, " ");
+	assert.ok(hidden("thread"));
+	await page.user.clear(field);
+	await page.user.type(field, "jan");
+	assert.equal(hidden("thread"), false);
+	await page.user.clear(field);
+	await page.user.type(field, "KIEM dien");
+	assert.equal(hidden("review"), false);
+	assert.ok(hidden("thread"));
+	await page.user.clear(field);
+	await page.user.type(field, "...");
+	assert.equal(hidden("thread"), false);
+	assert.equal(hidden("review"), false);
+	assert.deepEqual(page.errors, []);
+});

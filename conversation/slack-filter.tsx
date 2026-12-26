@@ -2,7 +2,7 @@
 // threads in the list this field stands in place of Pi's, in Pi's words, and finds a thread by what is shown, "Dec 24".
 // Pi's own field stays empty, so its list stays whole; the rows that don't match are hidden (styles/chat.css).
 
-import { matchesWords } from "@earendil-works/pi-roam/v1";
+import { matches, wordsOf } from "@earendil-works/pi-roam/v1";
 import { SearchField, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -56,19 +56,46 @@ export function SlackFilter() {
 	return place === undefined ? null : createPortal(<Field {...place} />, place.box);
 }
 
+// A thread's label depends on the current time zone as well as Pi's language.
+// Keep only the last label for each mounted row, without retaining removed rows.
+function threadLabels() {
+	let labels = new WeakMap<Element, { raw: string; label: string }>();
+	let zone: string | undefined;
+	let language: string | undefined;
+	return (locale: string | undefined) => {
+		const current = new Intl.DateTimeFormat(locale).resolvedOptions();
+		const changed = zone !== current.timeZone || language !== current.locale;
+		if (changed) labels = new WeakMap();
+		zone = current.timeZone;
+		language = current.locale;
+		return (row: Element) => {
+			const raw = row.getAttribute(ROW) ?? "";
+			if (!raw.startsWith("slack-")) return raw;
+			const previous = labels.get(row);
+			if (previous?.raw === raw) return previous.label;
+			const label = readableName(raw, locale);
+			labels.set(row, { raw, label });
+			return label;
+		};
+	};
+}
+
 function Field({ list, placeholder }: Place) {
 	const { locale, t } = useMessages(messages);
 	const [typed, setTyped] = useState("");
 	const [empty, setEmpty] = useState(false);
+	const [labels] = useState(threadLabels);
 	useLayoutEffect(() => {
 		const sift = () => {
 			const query = typed.trim();
+			const words = wordsOf(query);
+			const name = words.length ? labels(locale) : undefined;
 			list.toggleAttribute(TYPED, query !== "");
 			let any = false;
 			for (const group of list.querySelectorAll(GROUP)) {
 				let left = false;
 				for (const row of group.querySelectorAll(`[${ROW}]`)) {
-					const found = query === "" || matchesWords(readableName(row.getAttribute(ROW) ?? "", locale), query);
+					const found = !name || matches(name(row), words);
 					row.toggleAttribute(OUT, !found);
 					left ||= found;
 				}
@@ -80,7 +107,7 @@ function Field({ list, placeholder }: Place) {
 		};
 		sift();
 		return watchFor(`[${ROW}]`, sift);
-	}, [list, typed, locale]);
+	}, [list, typed, locale, labels]);
 	useEffect(
 		() => () => {
 			list.removeAttribute(TYPED);
