@@ -1,6 +1,6 @@
 // Filter the open tree in place. Files keeps its native rows, context menus and expansion state.
 import { useKeyMatch, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
@@ -14,6 +14,41 @@ const ENTRY = '[role="treeitem"][data-files-entry]';
 function hasElement(nodes: NodeList): boolean {
 	for (const node of nodes) if (node instanceof Element) return true;
 	return false;
+}
+
+type Entry = {
+	row: HTMLElement;
+	parent: Entry | undefined;
+	name: string;
+	path: string;
+	collapsed: boolean;
+	inside: boolean;
+	visible: boolean;
+};
+
+// Keep the flattened tree only while filtering. Pi replaces rows as folders open.
+function entriesOf(tree: Element) {
+	const entries: Entry[] = [];
+	const parents: Entry[] = [];
+	for (const row of tree.querySelectorAll<HTMLElement>(ENTRY)) {
+		const level = Number(row.getAttribute("aria-level")) || 1;
+		while (parents.length >= level && parents.length) parents.pop();
+		const parent = parents.at(-1);
+		const name = row.dataset.filesEntry ?? "";
+		const path = parent ? `${parent.path}/${name}` : name;
+		const entry = {
+			row,
+			parent,
+			name,
+			path,
+			collapsed: row.getAttribute("aria-expanded") === "false",
+			inside: false,
+			visible: false,
+		};
+		entries.push(entry);
+		parents.push(entry);
+	}
+	return entries;
 }
 
 type Place = { mount: HTMLElement; key: string };
@@ -70,64 +105,49 @@ function Filter({ mount }: { mount: HTMLElement }) {
 	const [query, setQuery] = useState("");
 	const [suggestion, suggest] = useState("");
 	const [count, setCount] = useState(0);
-	// Keep the previous visibility through edits. Clear only when leaving this tree or ending the filter.
+	const filter = useRef<((value: string) => void) | undefined>(undefined);
 	const active = query.trim() !== "";
-	useLayoutEffect(() => {
-		const tree = mount.nextElementSibling;
-		if (!tree || !active) return;
-		return () => {
-			for (const row of tree.querySelectorAll("[data-quangthai-filtered]"))
-				row.removeAttribute("data-quangthai-filtered");
-		};
-	}, [mount, active]);
 	useLayoutEffect(() => {
 		const tree = mount.nextElementSibling;
 		const pane = mount.parentElement;
 		if (!tree || !pane) return;
-		if (!query.trim()) {
+		if (!active) {
 			setCount(0);
 			suggest("");
 			return;
 		}
-		const match = fileQuery(query, pane.dataset.filesPath ?? "");
+		let entries: Entry[] | undefined;
+		let term = "";
 		const reset = () => setQuery("");
 		// Ancestors keep the result in context. They are not themselves keyboard hits.
 		let hits: HTMLElement[] = [];
 		let preferred: HTMLElement | undefined;
 		let children = new Map<HTMLElement, HTMLElement>();
 		const apply = () => {
-			const rows = tree.querySelectorAll<HTMLElement>(ENTRY);
-			const parents: { row: HTMLElement; path: string; inside: boolean }[] = [];
-			const visible = new Set<HTMLElement>();
+			const match = fileQuery(term, pane.dataset.filesPath ?? "");
+			entries ??= entriesOf(tree);
 			hits = [];
 			children = new Map();
 			let folder: HTMLElement | undefined;
 			let exact: HTMLElement | undefined;
-			for (const row of rows) {
-				const level = Number(row.getAttribute("aria-level")) || 1;
-				while (parents.length >= level && parents.length) parents.pop();
-				const parent = parents.at(-1);
-				const name = row.dataset.filesEntry ?? "";
-				const path = parent ? `${parent.path}/${name}` : name;
-				const result = match(name, path, row.getAttribute("aria-expanded") === "false");
+			for (const entry of entries) {
+				const { row, name, path, parent, collapsed } = entry;
+				const result = match(name, path, collapsed);
 				if (result === "expand") folder = row;
 				if (result === "exact") exact ??= row;
-				const inside = parent?.inside || result === "exact";
-				if (inside || result) {
-					if (result !== "expand") hits.push(row);
-					let child = row;
-					for (let i = parents.length - 1; i >= 0; i--) {
-						const ancestor = parents[i];
-						if (!ancestor || children.has(ancestor.row)) break;
-						children.set(ancestor.row, child);
-						child = ancestor.row;
-					}
-					visible.add(row);
-					for (const ancestor of parents) visible.add(ancestor.row);
+				entry.inside = parent?.inside || result === "exact";
+				entry.visible = entry.inside || !!result;
+				if (!entry.visible) continue;
+				if (result !== "expand") hits.push(row);
+				// The first visible child already connected its ancestors.
+				let child = row;
+				for (let ancestor = parent; ancestor && !children.has(ancestor.row); ancestor = ancestor.parent) {
+					ancestor.visible = true;
+					children.set(ancestor.row, child);
+					child = ancestor.row;
 				}
-				parents.push({ row, path, inside });
 			}
-			for (const row of rows) row.toggleAttribute("data-quangthai-filtered", !visible.has(row));
+			for (const { row, visible } of entries) row.toggleAttribute("data-quangthai-filtered", !visible);
 			setCount(hits.length);
 			suggest(!hits.length && folder ? (folder.dataset.filesEntry ?? "") : "");
 			if (!hits.length && folder) hits.push(folder);
@@ -207,25 +227,38 @@ function Filter({ mount }: { mount: HTMLElement }) {
 					({ type, addedNodes, removedNodes }) =>
 						type === "attributes" || hasElement(addedNodes) || hasElement(removedNodes),
 				)
-			)
+			) {
+				entries = undefined;
 				apply();
+			}
 		});
 		changed.observe(tree, {
 			childList: true,
 			subtree: true,
 			attributes: true,
-			attributeFilter: ["data-files-entry", "aria-level", "aria-expanded"],
+			attributeFilter: ["data-files-entry", "aria-level", "aria-expanded", "role"],
 		});
 		const moved = new MutationObserver(reset);
 		moved.observe(pane, { attributes: true, attributeFilter: ["data-files-path"] });
 		pane.addEventListener("keydown", keys, true);
-		apply();
+		filter.current = (value) => {
+			term = value;
+			// A keystroke can precede delivery of the latest tree mutation.
+			if (changed.takeRecords().length) entries = undefined;
+			apply();
+		};
 		return () => {
+			filter.current = undefined;
 			changed.disconnect();
+			for (const row of tree.querySelectorAll("[data-quangthai-filtered]"))
+				row.removeAttribute("data-quangthai-filtered");
 			moved.disconnect();
 			pane.removeEventListener("keydown", keys, true);
 		};
-	}, [query, mount]);
+	}, [active, mount]);
+	useLayoutEffect(() => {
+		filter.current?.(query);
+	}, [query]);
 	return (
 		<>
 			<div className={styles.search}>
