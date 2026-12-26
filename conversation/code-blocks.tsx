@@ -66,8 +66,11 @@ function Wrap({ block: { element } }: { readonly block: Block }) {
 	const [on, setOn] = useState(() => wrapped.has(nameOf(element)));
 	useLayoutEffect(() => {
 		element.toggleAttribute(WRAPPED, on);
+		restore.current?.();
+		restore.current = undefined;
 		return () => element.removeAttribute(WRAPPED);
 	}, [element, on]);
+	const restore = useRef<(() => void) | undefined>(undefined);
 	return (
 		<IconButton
 			aria-label={t("wrapLines")}
@@ -75,6 +78,7 @@ function Wrap({ block: { element } }: { readonly block: Block }) {
 			onClick={() => {
 				if (on) wrapped.delete(nameOf(element));
 				else wrapped.add(nameOf(element));
+				restore.current = readingLine(element);
 				setOn(!on);
 			}}
 			// Someone writing meanwhile keeps the caret, and a phone its keyboard.
@@ -126,4 +130,28 @@ export function AnswerFootNamingCode(props: AnswerFootProps) {
 			<AnswerFootWithFiles {...props} />
 		</>
 	);
+}
+
+// Only measure on a Wrap press inside a scrolled block. A collapsed range
+// follows syntax tokens through reflow without moving the user's selection.
+function readingLine(block: Element) {
+	const list = block.closest<HTMLElement>("[data-transcript-scroller]");
+	const head = block.querySelector(":scope > span:last-child");
+	if (!list || !head || !document.caretPositionFromPoint) return;
+	const rect = block.getBoundingClientRect();
+	if (rect.top >= list.getBoundingClientRect().top) return;
+	const y = head.getBoundingClientRect().bottom + 12;
+	if (y >= rect.bottom) return;
+	const caret = document.caretPositionFromPoint(rect.left + 18, y);
+	if (!caret || !block.contains(caret.offsetNode) || caret.offsetNode.nodeType !== Node.TEXT_NODE) return;
+	const mark = document.createRange();
+	mark.setStart(caret.offsetNode, caret.offset);
+	mark.collapse(true);
+	const before = mark.getBoundingClientRect();
+	if (!before.height) return;
+	return () => {
+		if (!block.contains(mark.startContainer)) return;
+		const after = mark.getBoundingClientRect();
+		if (after.height && Math.abs(after.top - before.top) >= 1) list.scrollTop += after.top - before.top;
+	};
 }

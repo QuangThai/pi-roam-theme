@@ -205,6 +205,52 @@ it("puts one Wrap lines beside Pi's Copy, which leaves the caret where it is", a
 	assert.deepEqual(page.errors, []);
 });
 
+it("keeps the code line under the pinned toolbar while toggling wrap", async () => {
+	page.render(
+		<div data-transcript-scroller="">
+			<div data-row-key="sticky-example">
+				<Code lines={CUT} />
+			</div>
+		</div>,
+	);
+	const wrap = await page.screen.findByRole("button", { name: "Wrap lines" });
+	const block = wrap.closest<HTMLElement>("[data-code-snippet]");
+	const list = block?.closest<HTMLElement>("[data-transcript-scroller]");
+	assert.ok(block && list);
+	list.scrollTop = 600;
+	block.getBoundingClientRect = () => new window.DOMRect(0, -450, 360, 1800);
+	const original = Object.getOwnPropertyDescriptor(window.Range.prototype, "getBoundingClientRect");
+	const caret = Object.getOwnPropertyDescriptor(document, "caretPositionFromPoint");
+	try {
+		Object.defineProperty(document, "caretPositionFromPoint", {
+			configurable: true,
+			value: () => ({ offsetNode: document.createTreeWalker(block, NodeFilter.SHOW_TEXT).nextNode(), offset: 0 }),
+		});
+		Object.defineProperty(window.Range.prototype, "getBoundingClientRect", {
+			configurable: true,
+			value: () =>
+				new window.DOMRect(
+					20,
+					(block.hasAttribute("data-quangthai-wrapped") ? 900 : 600) - list.scrollTop + 44,
+					0,
+					20,
+				),
+		});
+		await page.user.click(wrap);
+		assert.deepEqual(page.errors, []);
+		assert.ok(block.hasAttribute("data-quangthai-wrapped"));
+		assert.equal(list.scrollTop, 900);
+		await page.user.click(wrap);
+		assert.equal(list.scrollTop, 600);
+		assert.deepEqual(page.errors, []);
+	} finally {
+		if (original) Object.defineProperty(window.Range.prototype, "getBoundingClientRect", original);
+		else Reflect.deleteProperty(window.Range.prototype, "getBoundingClientRect");
+		if (caret) Object.defineProperty(document, "caretPositionFromPoint", caret);
+		else Reflect.deleteProperty(document, "caretPositionFromPoint");
+	}
+});
+
 it("tells a failure in a sentence once its notice comes, and leaves with it", async () => {
 	const notice = (
 		<div data-transcript-scroller="">
