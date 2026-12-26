@@ -713,10 +713,58 @@
 	color: var(--semantic-color-text-negative);
 }
 
+[data-quangthai-confirm-terminals] {
+	& p {
+		margin: 0 0 0.75rem;
+		color: var(--th-muted);
+	}
+	& label {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-block-size: 2.5rem;
+		cursor: pointer;
+		padding-inline: 0.5rem;
+		border-radius: 0.5rem;
+	}
+	& label:hover {
+		background: var(--th-soft);
+	}
+	& input {
+		margin: 0;
+		flex: none;
+		inline-size: 1rem;
+		block-size: 1rem;
+		accent-color: var(--th-accent);
+	}
+	& small {
+		margin-inline-start: auto;
+		color: var(--th-muted);
+		white-space: nowrap;
+	}
+}
 [data-quangthai-terminal-names] {
-	margin: 0;
-	padding-inline-start: 1.25rem;
-	max-block-size: 25vh;
+	max-block-size: 32vh;
 	overflow: auto;
 	overflow-wrap: anywhere;
+	border-block: 1px solid var(--th-edge);
+}
+[data-quangthai-terminal-actions] {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+	margin-block-start: 1rem;
+}
+[data-quangthai-terminal-progress],
+[data-quangthai-terminal-error] {
+	font-size: 0.75rem;
+	align-self: center;
+	color: var(--th-muted);
+}
+[data-quangthai-terminal-error] {
+	color: var(--semantic-color-text-negative);
+	background: none;
+	border: 0;
+	cursor: pointer;
 }

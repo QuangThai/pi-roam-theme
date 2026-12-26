@@ -2,7 +2,8 @@
 // Each is closed by its own × in turn, so what may be closed, and what Pi says of it, stays Pi's.
 
 import { Button, IconButton } from "@earendil-works/elanor-react";
-import { ConfirmSheet, DeleteIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { DeleteIcon, SheetFrame, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useDialog } from "@earendil-works/pi-roam/v1/web/kit";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
@@ -55,47 +56,63 @@ export function EndedTerminals() {
 
 function Batch({ list, count, total }: List) {
 	const { t } = useMessages(messages);
-	const [closing, setClosing] = useState(false);
-	const [asked, ask] = useState<readonly { id: string; name: string }[]>();
-	const confirmed = useRef(false);
+	const [progress, setProgress] = useState<string>();
+	const [interrupted, setInterrupted] = useState(false);
+	const [asked, ask] = useState<readonly Target[]>();
 	const snapshot = (selector: string) =>
 		[...list.querySelectorAll<HTMLElement>(selector)].map((one) => one.dataset.terminalsKill ?? "").filter(Boolean);
 	const close = async (ids: readonly string[], ended: boolean) => {
-		setClosing(true);
+		setInterrupted(false);
 		try {
-			for (const id of ids) if (!(await closeOne(list, id, ended))) break;
+			for (const [index, id] of ids.entries()) {
+				setProgress(`${index + 1}/${ids.length}`);
+				if (!(await closeOne(list, id, ended))) {
+					setInterrupted(true);
+					break;
+				}
+			}
 		} finally {
-			setClosing(false);
+			setProgress(undefined);
 		}
 	};
 	const label = t("closeTerminals", total);
 	return (
 		<>
-			{count >= 2 ? (
+			{progress ? (
+				<output data-quangthai-terminal-progress="">
+					{t("terminalClosing")} {progress}
+				</output>
+			) : null}
+			{interrupted ? (
+				<button type="button" data-quangthai-terminal-error="" onClick={() => setInterrupted(false)}>
+					{t("terminalInterrupted")} ×
+				</button>
+			) : null}
+			{!progress && count >= 2 ? (
 				<Button
 					data-quangthai-close-ended=""
 					density="compact"
 					hierarchy="tertiary"
 					onClick={() => void close(snapshot(CLOSE), true)}
-					disabled={closing}
 					semantic="neutral"
 				>
 					{t("closeEnded", count)}
 				</Button>
 			) : null}
-			{total >= 2 && count < total ? (
+			{!progress && total >= 2 && count < total ? (
 				<IconButton
 					aria-label={label}
 					title={label}
 					data-quangthai-close-terminals=""
-					disabled={closing}
 					onClick={() =>
 						ask(
 							snapshot(ALL).map((id) => {
 								const row = list.querySelector<HTMLElement>(`[data-terminals-item="${CSS.escape(id)}"]`);
 								return {
 									id,
-									name: row?.querySelector<HTMLElement>("[title]")?.title || row?.innerText.trim() || id,
+									current: row?.hasAttribute("data-current") ?? false,
+									ended: row?.hasAttribute("data-terminals-ended") ?? false,
+									name: row?.querySelector<HTMLElement>("[title]")?.title || row?.textContent?.trim() || id,
 								};
 							}),
 						)
@@ -105,33 +122,87 @@ function Batch({ list, count, total }: List) {
 				</IconButton>
 			) : null}
 			{asked ? (
-				<ConfirmSheet
-					title={t("closeTerminals", asked.length)}
-					text={t("terminalWarning")}
-					act={t("stopTerminals")}
-					data={{ "data-quangthai-confirm-terminals": "" }}
-					onConfirm={async () => {
-						confirmed.current = true;
-					}}
-					onClose={() => {
+				<ChooseTerminals
+					targets={asked}
+					done={(ids) => {
 						ask(undefined);
-						if (confirmed.current) {
-							confirmed.current = false;
-							void close(
-								asked.map((item) => item.id),
-								false,
-							);
-						}
+						if (ids.length) void close(ids, false);
 					}}
-				>
-					<ul data-quangthai-terminal-names="">
-						{asked.map((item) => (
-							<li key={item.id}>{item.name}</li>
-						))}
-					</ul>
-				</ConfirmSheet>
+				/>
 			) : null}
 		</>
+	);
+}
+
+type Target = { readonly id: string; readonly name: string; readonly current: boolean; readonly ended: boolean };
+
+function ChooseTerminals({
+	targets,
+	done,
+}: {
+	readonly targets: readonly Target[];
+	readonly done: (ids: readonly string[]) => void;
+}) {
+	const { t } = useMessages(messages);
+	const approved = useRef<readonly string[]>([]);
+	const { sheet, open } = useDialog(() => done(approved.current));
+	const [selected, select] = useState(() => new Set(targets.map((item) => item.id)));
+	if (!open) return null;
+	const all = selected.size === targets.length;
+	return (
+		<SheetFrame title={t("terminalTitle")} onClose={sheet.close}>
+			<div data-quangthai-confirm-terminals="">
+				<p>{t("terminalWarning")}</p>
+				<label>
+					<input
+						type="checkbox"
+						checked={all}
+						ref={(node) => {
+							if (node) node.indeterminate = !all && selected.size > 0;
+						}}
+						onChange={() => select(new Set(all ? [] : targets.map((item) => item.id)))}
+					/>
+					{t("terminalAll")}
+					<small aria-live="polite">
+						{selected.size} / {targets.length}
+					</small>
+				</label>
+				<div data-quangthai-terminal-names="">
+					{targets.map((item) => (
+						<label key={item.id}>
+							<input
+								type="checkbox"
+								checked={selected.has(item.id)}
+								onChange={() => {
+									const next = new Set(selected);
+									if (!next.delete(item.id)) next.add(item.id);
+									select(next);
+								}}
+							/>
+							<span>{item.name}</span>
+							{item.ended || item.current ? (
+								<small>{item.ended ? t("terminalEnded") : t("terminalCurrent")}</small>
+							) : null}
+						</label>
+					))}
+				</div>
+				<div data-quangthai-terminal-actions="">
+					<Button hierarchy="secondary" onClick={sheet.close}>
+						{t("terminalCancel")}
+					</Button>
+					<Button
+						semantic="negative"
+						disabled={!selected.size}
+						onClick={() => {
+							approved.current = targets.filter((item) => selected.has(item.id)).map((item) => item.id);
+							sheet.close();
+						}}
+					>
+						{all ? t("stopTerminals") : t("terminalSelected")}
+					</Button>
+				</div>
+			</div>
+		</SheetFrame>
 	);
 }
 

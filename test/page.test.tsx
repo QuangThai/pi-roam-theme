@@ -999,6 +999,11 @@ it("only closes the terminals named at confirmation and leaves new ones running"
 	const add = await page.screen.findByText("New shell");
 	const close = await page.screen.findByRole("button", { name: "Close 2 terminals" });
 	await page.user.click(close);
+	const all = await page.screen.findByRole("checkbox", { name: /Select all/ });
+	await page.user.click(all);
+	assert.equal(page.screen.getByText("Close selected").closest("button")?.disabled, true);
+	await page.user.click(await page.screen.findByRole("checkbox", { name: "two" }));
+	assert.equal((all as HTMLInputElement).indeterminate, true);
 	await page.user.click(await page.screen.findByText("Cancel"));
 	assert.deepEqual(closed, []);
 	await page.user.click(close);
@@ -1008,5 +1013,82 @@ it("only closes the terminals named at confirmation and leaves new ones running"
 	await page.user.click(confirm);
 	await waitFor(() => assert.deepEqual(closed, ["one", "two"]));
 	assert.ok(page.screen.getByText("three"));
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps the unchecked current shell while closing the other two", async () => {
+	const closed: string[] = [];
+	page.render(
+		<nav data-terminals-list="">
+			<div>
+				<span>Actions</span>
+			</div>
+			{["alpha", "beta", "gamma"].map((id, index) => (
+				<div key={id} data-terminals-item={id} data-current={index === 0 ? "" : undefined}>
+					<span title={id}>{id}</span>
+					<button
+						type="button"
+						data-terminals-kill={id}
+						onClick={(event) => {
+							closed.push(id);
+							event.currentTarget.remove();
+						}}
+					>
+						Stop {id}
+					</button>
+				</div>
+			))}
+		</nav>,
+	);
+	await page.user.click(await page.screen.findByRole("button", { name: "Close 3 terminals" }));
+	await page.user.click(await page.screen.findByRole("checkbox", { name: /alpha.*Current/ }));
+	await page.user.click(page.screen.getByText("Close selected"));
+	await waitFor(() => assert.deepEqual(closed, ["beta", "gamma"]));
+	assert.deepEqual(page.errors, []);
+});
+
+it("stops a batch when Pi asks about an unrelated terminal", async () => {
+	const actions: string[] = [];
+	function Shells() {
+		const [busy, setBusy] = useState(false);
+		return (
+			<>
+				<nav data-terminals-list="">
+					<div>
+						<span>Actions</span>
+					</div>
+					{["one", "two"].map((id) => (
+						<div data-terminals-item={id} key={id}>
+							<span title={id}>{id}</span>
+							<button
+								type="button"
+								data-terminals-kill={id}
+								onClick={() => {
+									actions.push(id);
+									setBusy(true);
+								}}
+							>
+								Stop {id}
+							</button>
+						</div>
+					))}
+				</nav>
+				{busy ? (
+					<div data-terminals-busy="third">
+						<button type="button" data-things-confirm-go="" onClick={() => actions.push("wrong")}>
+							Kill
+						</button>
+					</div>
+				) : null}
+			</>
+		);
+	}
+	page.render(<Shells />);
+	await page.user.click(await page.screen.findByRole("button", { name: "Close 2 terminals" }));
+	await page.user.click(await page.screen.findByText("Kill and close all"));
+	const warning = await page.screen.findByText(/Close interrupted/);
+	assert.deepEqual(actions, ["one"]);
+	await page.user.click(warning);
+	assert.equal(warning.isConnected, false);
 	assert.deepEqual(page.errors, []);
 });
