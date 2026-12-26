@@ -100,25 +100,30 @@ function watchColors(block: Element, right: Lines | undefined, ready: () => void
 	}
 
 	let undo: (() => void) | undefined;
+	const repaired = new Set<Element>();
 	let lines: Element[] = [];
 	const draw = (records: MutationRecord[]) => {
 		const code = block.querySelector("code");
-		// With no outstanding repairs, a small update only needs to check
-		// the affected lines. A structural change can shift every index.
-		if (!undo && code && records.length && records.length < lines.length) {
+		// Removing old ranges also undoes repairs on unchanged lines. Include
+		// those in the next pass, keeping a sparse repair off the full-block path.
+		undo?.();
+		if (code && records.length && records.length < lines.length && repaired.size <= SPARSE_LIMIT) {
 			const changed = changedLines(code, records);
 			if (changed) {
+				for (const line of repaired) changed.add(line);
+				repaired.clear();
 				const subset = [...changed];
 				undo = drawOver(
 					subset,
 					subset.map((line) => right[lines.indexOf(line)] ?? []),
+					repaired,
 				);
 				return;
 			}
 		}
-		undo?.();
+		repaired.clear();
 		lines = [...(code?.children ?? [])];
-		undo = drawOver(lines, right);
+		undo = drawOver(lines, right, repaired);
 	};
 	draw([]);
 	const watch = new MutationObserver(draw);
@@ -129,6 +134,9 @@ function watchColors(block: Element, right: Lines | undefined, ready: () => void
 	};
 }
 
+// Limit both indexOf scans and the number of previous repairs retained.
+const SPARSE_LIMIT = 16;
+
 function changedLines(code: Element, records: MutationRecord[]) {
 	const changed = new Set<Element>();
 	for (const { target } of records) {
@@ -136,8 +144,7 @@ function changedLines(code: Element, records: MutationRecord[]) {
 		while (line && line !== code && line.parentNode !== code) line = line.parentNode;
 		if (line === code || !(line instanceof Element)) return;
 		changed.add(line);
-		// Bound the number of indexOf scans even during a bulk recolour.
-		if (changed.size > 16) return;
+		if (changed.size > SPARSE_LIMIT) return;
 	}
 	return changed;
 }
@@ -159,7 +166,7 @@ function piecesOf(line: Element, wanted: readonly Piece[] = []): readonly Piece[
 	return pieces ?? (index === wanted.length ? wanted : wanted.slice(0, index));
 }
 
-function drawOver(lines: readonly Element[], right: Lines): (() => void) | undefined {
+function drawOver(lines: readonly Element[], right: Lines, repaired: Set<Element>): (() => void) | undefined {
 	const drawn = lines.map((line, index) => piecesOf(line, right[index]));
 	const added: (readonly [Highlight, Range])[] = [];
 	let current = -1;
@@ -167,7 +174,10 @@ function drawOver(lines: readonly Element[], right: Lines): (() => void) | undef
 	for (const { line, from, to, color } of repairsOf(drawn, right)) {
 		if (current !== line) {
 			current = line;
-			locate = rangesIn(lines[line]);
+			const element = lines[line];
+			// One extra entry signals a full pass on the next mutation.
+			if (element && repaired.size <= SPARSE_LIMIT) repaired.add(element);
+			locate = rangesIn(element);
 		}
 		const range = locate?.(from, to);
 		if (range === undefined) continue;

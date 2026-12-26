@@ -35,9 +35,24 @@ export function CutNames() {
 		const forget = () => {
 			for (const text of given.keys()) if (!text.isConnected) given.delete(text);
 		};
-		const stopRows = watchWithin("[data-coding-sidebar]", (sidebars) => {
+		const stopRows = watchWithin("[data-coding-sidebar]", (sidebars, records) => {
 			forget();
-			for (const sidebar of sidebars) for (const name of sidebar.querySelectorAll(ROWS)) setApart(name);
+			if (!records) {
+				for (const sidebar of sidebars) for (const name of sidebar.querySelectorAll(ROWS)) setApart(name);
+				return;
+			}
+			// Switching sessions changes status marks and times beside otherwise untouched names.
+			// Only a direct text edit, a change of children or an inserted subtree can change a name.
+			for (const { target, addedNodes } of records) {
+				const parent = target instanceof Element ? target : target.parentElement;
+				if (!parent || !parent.isConnected || !parent.closest("[data-coding-sidebar]")) continue;
+				if (parent.matches(ROWS)) setApart(parent);
+				for (const node of addedNodes) {
+					if (!(node instanceof Element) || node.parentElement !== parent) continue;
+					if (node.matches(ROWS)) setApart(node);
+					if (node.firstElementChild) for (const name of node.querySelectorAll(ROWS)) setApart(name);
+				}
+			}
 		});
 		// A row keeps its place while what it names changes with each letter typed.
 		const stopLabels = watchWithin("[data-command-menu]", (menus) => {

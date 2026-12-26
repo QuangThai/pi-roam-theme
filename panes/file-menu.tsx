@@ -29,7 +29,9 @@ import styles from "./file-menu.module.css";
 const ROW = '[data-files-rows] [role="treeitem"][data-files-entry]';
 
 type Listed = {
-	readonly row?: HTMLElement;
+	// The last menu stays mounted across pane changes. Keep its focus target
+	// available while connected without retaining an entire detached tree.
+	readonly row?: WeakRef<HTMLElement>;
 	readonly name: string;
 	readonly folder: boolean;
 	readonly mention: MentionPart;
@@ -124,8 +126,8 @@ export function FileMenu() {
 	// Whose menu it is, as long as it is open.
 	useEffect(() => {
 		if (!popup.open || !file?.row) return;
-		file.row.setAttribute("data-quangthai-menu-open", "");
-		return () => file.row?.removeAttribute("data-quangthai-menu-open");
+		file.row.deref()?.setAttribute("data-quangthai-menu-open", "");
+		return () => file.row?.deref()?.removeAttribute("data-quangthai-menu-open");
 	}, [popup.open, file]);
 	return (
 		<>
@@ -138,7 +140,7 @@ export function FileMenu() {
 					<ContextMenu.Positioner>
 						<ContextMenu.Popup
 							data-quangthai-file-menu=""
-							finalFocus={() => (written.current ? false : (file?.row ?? null))}
+							finalFocus={() => (written.current ? false : (file?.row?.deref() ?? null))}
 						>
 							{file ? (
 								<FileActions close={() => popup.onOpenChange(false)} file={file} written={written} />
@@ -169,7 +171,7 @@ export function FileActions({
 	const files = useMessages(filesMessages);
 	const hold = useHeld(Files, { workspace: file.from, machine: file.machine }, NO_READ);
 	const held = hold.kind === "ready" ? hold.held : undefined;
-	const more = file.folder ? file.row?.querySelector<HTMLButtonElement>("[data-files-folder-menu]") : null;
+	const more = file.folder ? file.row?.deref()?.querySelector<HTMLButtonElement>("[data-files-folder-menu]") : null;
 	const saving = useAction(held);
 	const composer = composerInSight();
 	const download = async () => {
@@ -185,7 +187,7 @@ export function FileActions({
 	return (
 		<>
 			{file.folder || !file.row ? null : (
-				<ContextMenu.Item icon={<OpenInNewIcon />} onClick={() => file.row?.click()}>
+				<ContextMenu.Item icon={<OpenInNewIcon />} onClick={() => file.row?.deref()?.click()}>
 					{t("open")}
 				</ContextMenu.Item>
 			)}
@@ -246,7 +248,7 @@ function uploadHere(button: HTMLButtonElement) {
 }
 
 /** What `row` lists, read from the drag it would start. */
-function listedOf(row: HTMLElement): Listed | undefined {
+export function listedOf(row: HTMLElement): Listed | undefined {
 	const data = new DataTransfer();
 	row.dispatchEvent(new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer: data }));
 	row.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: data }));
@@ -256,7 +258,7 @@ function listedOf(row: HTMLElement): Listed | undefined {
 	const { machine, path } = mention.subject as { readonly machine?: unknown; readonly path?: unknown };
 	if (checkValue(MachineId, machine) !== undefined || typeof path !== "string") return undefined;
 	return {
-		row,
+		row: new WeakRef(row),
 		name: row.getAttribute("data-files-entry") ?? "",
 		folder: mention.label.endsWith("/"),
 		mention,
