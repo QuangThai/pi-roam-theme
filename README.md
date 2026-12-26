@@ -15,6 +15,13 @@ npm install --ignore-scripts
 npm run deploy              # copies the theme into your default Pi and applies it; `-- <name>`: another Pi
 ```
 
+For a live Pi, deploy from a Git checkout containing local `main`, the last fetched `origin/main` (when available)
+and the commit last deployed to that Pi. Fetch and merge the missing changes if deployment is blocked.
+The check uses local Git history and records `HEAD` in the installed theme's `.inkwell-revision`.
+Commit changes you want other worktrees to preserve. Uncommitted edits are copied but have no revision of their own.
+Use `npm run lab -- apply` to try older branches in `theme-lab`. Older checkouts must update their deploy script
+before using a live Pi.
+
 Turn it off, and on again, on Pi's Plugins page. The files are copied: Pi's own `plugin install` links them, which Windows
 refuses without Developer Mode.
 

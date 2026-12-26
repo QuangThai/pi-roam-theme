@@ -3,8 +3,8 @@
 //   npm run deploy [-- <name>]: into the Pi people work with ("default", or the one named), and applies it when it runs
 // `link` prints a new sign-in link; `on` and `off` switch the theme. `start` and `apply` copy the plugin into that Pi's own plugins folder first.
 
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nodeForPi } from "./pi-node.mjs";
@@ -38,6 +38,34 @@ function pi(args, read = false) {
 	return spawnSync(node, [bin, ...args, "--pi", PI], { encoding: "utf8", stdio: ["inherit", io, io] });
 }
 
+function git(...args) {
+	return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+}
+
+// A newer timestamp or a clean checkout doesn't mean this branch contains the live changes.
+function checkSource(folder) {
+	const head = git("rev-parse", "--verify", "HEAD^{commit}");
+	const branches = git("for-each-ref", "--format=%(refname)", "refs/heads/main", "refs/remotes/origin/main")
+		.split("\n")
+		.filter(Boolean);
+	if (!branches.length) throw new Error("Cannot verify main. Fetch main before deploying.");
+	const marker = join(folder, ".inkwell-revision");
+	if (existsSync(marker)) {
+		const live = readFileSync(marker, "utf8").trim();
+		if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(live)) throw new Error(`Invalid deployment revision in ${marker}`);
+		branches.push(live);
+	}
+	for (const ref of branches) {
+		const check = spawnSync("git", ["merge-base", "--is-ancestor", ref, head], { cwd: root });
+		if (check.status !== 0) {
+			throw new Error(
+				`Deploy blocked for ${PI}. Cannot confirm that ${head.slice(0, 8)} includes ${ref}. Fetch and integrate the missing history or use npm run lab -- apply.`,
+			);
+		}
+	}
+	return head;
+}
+
 function copy() {
 	const plugins = /^plugins\s+(.+?)\s*$/m.exec(pi(["paths"], true).stdout ?? "")?.[1];
 	if (!plugins || (PI === "theme-lab" && !plugins.includes(PI)))
@@ -45,6 +73,21 @@ function copy() {
 	const folder = join(plugins, "quangthai-theme");
 	if (existsSync(folder) && JSON.parse(readFileSync(join(folder, "plugin.json"), "utf8")).name !== "quangthai.theme")
 		throw new Error(`${folder} is not this plugin`);
+	if (PI === "theme-lab") return replace(folder);
+	mkdirSync(plugins, { recursive: true });
+	// Serialize the revision check and copy across worktrees targeting this Pi.
+	const lock = join(plugins, ".quangthai-theme-deploy.lock");
+	mkdirSync(lock);
+	try {
+		const head = checkSource(folder);
+		replace(folder);
+		writeFileSync(join(folder, ".inkwell-revision"), `${head}\n`);
+	} finally {
+		rmdirSync(lock);
+	}
+}
+
+function replace(folder) {
 	rmSync(folder, { recursive: true, force: true });
 	mkdirSync(folder, { recursive: true });
 	for (const file of readdirSync(root))
