@@ -1,179 +1,136 @@
 # Changelog
 
-## [0.1.0] - unreleased
+This file tracks user-visible changes and deployment requirements for Inkwell (`quangthai.theme`).
+Ink is the default palette.
 
-- Add a palette-aware landscape to returning Home, with a warm sun on wide screens.
-- Keep new-session controls in view on short screens by trimming the header when vertical space is limited.
-- Keep terminal names, session links and the Kill button visible in narrow device settings and at large text sizes.
-- Keep skill names, plugin switches and update actions readable in narrow settings. Keyboard activation works even with skill text selected.
-- Keep numbered lists and compact tables readable in narrow Markdown previews and documents. Show keyboard focus on links and scrollable regions.
-- Show complete recent folder paths and give project and session defaults room for model and provider names at large text sizes.
-- Fit the returning Home greeting and app tiles to narrow screens. Give Inbox sources and actions room at larger text sizes.
-- Stack names and roles in narrow Share sheets. Give mobile search results two lines and show their project underneath.
-- Keep file names and change counts readable in tight panes, give file details their own line and preserve room for phone tab labels at large text sizes.
-- Keep the model picker clear of attachment and send controls at large phone text sizes. Balance the start heading and show focus on the message editor.
-- Tighten preference group spacing, separate hints from values, and align shortcut rows and model picker headings.
-- Scroll compact tabs and horizontal terminal lists with the wheel. Tab overflow fades follow the reading direction.
-- Sidebar tooltips follow live edits. Rapid palette changes keep the latest preview in each mode and ignore earlier save results.
-- Tables respect TSV delimiters, wrap long headers and support Find in file and Escape. Page input accepts decimal digits only and no longer redraws the table on each keystroke.
-- Navigate Move destinations with arrows, Home and End. Long move options wrap. Clear project and Slack thread searches with Escape. Narrowing a Files filter leaves hidden rows in place.
-- Find in file uses selected text, remembers each tab’s query and position, and offers case-sensitive matching.
-- Choose individual terminals to close, see which one is current, and track progress or an interrupted batch.
-- The top-right × hides the terminal panel without stopping shells. The trash button closes multiple terminals after one confirmation listing the affected sessions.
-- Same-named files show their nearest distinct folders in tabs and pickers. Delete closes a focused tab and keeps keyboard navigation in its group. The context menu lists each close action once.
-- A lone tab closes with its own ×. Only groups of tabs need the extra tab menu. File and preview actions remain on right click.
+## [0.1.0] - Unreleased
 
-- Each queued message in a group shows its mode. Retry stays on the latest failure, and only the matching end-of-run duplicate is hidden.
-- Expand provider errors to read formatted details or copy the original text. Long details scroll independently.
+Inkwell targets Pi Roam 1.11.0.
 
-- The button back to the end of a conversation is a small pill with a chevron and its words; on a phone it stays a round button.
+### Added
 
-- Waiting messages have an unfilled dashed outline. Queue status, Edit and Cancel share a footer. Uploads and sends show progress, and failed answers show when a retry is in progress.
+#### Appearance and preferences
 
-- Use as draft restores a sent message with its file mentions into the same conversation's empty composer. A failed copy now shows a notice.
-- Arrow-key recall releases its history reader after loading. Try again can find the latest input after a long series of tool calls.
+- Choose from 21 palettes for the interface, syntax highlighting and terminals.
+  Light and dark modes remember separate choices and follow Pi's System, Light or Dark setting.
+- Preview palettes by scrolling or dragging the rows in Settings → Themes.
+  The browser toolbar on supported phones follows the active palette.
+- Adjust page, code and terminal text sizes independently and choose a code font.
+  Inkwell includes Inter, JetBrains Mono, Lucide icons and file type icons.
+- Returning Home shows a landscape tinted by the palette, with a sun on wide screens.
+  The first-run setup keeps its original artwork.
 
-- Find in file searches across syntax colors and steps through matches with Enter and Shift+Enter. Ctrl/Cmd+F stays local while the text pane has focus.
-- Files filters by relative path in the expanded tree, counts matches and skips context folders when navigating results.
-- Table page numbers accept direct entry. Sorting recognizes decimal commas across the column, including after filtering.
+#### Sessions and navigation
 
-- The sidebar folds for three panes on narrow desktops. Overflowing tabs fade at the edges and scroll with the wheel.
-- Filter the open Files tree. File tabs can add a mention, copy a relative path, download or close tabs to their left. Both menus report clipboard errors.
-- CSV and TSV tables filter, sort and show 100 rows per page with totals. Blank lines before the header and CR line endings are accepted.
+- Group sessions by project, pin them and fold sidebar sections. **Needs you** brings pending
+  requests to the top. Session labels distinguish working, unread and failed states.
+  Folded groups show failures, and Archive scrolls independently above Inbox.
+- See the active session and its status in the browser tab. The session bar groups the branch
+  and change counts with shortcuts to Terminal and Share.
+- Find settings from the command menu, including keyboard shortcuts, sign-in, text size,
+  appearance and colour themes. Owners can also find Policy.
+- The Move dialog lists destinations together, marks the current location and adds a filter for longer lists.
+  Use the arrow keys, Home and End to navigate destinations.
+- Rename session and Rename project open with the current name selected. Unavailable pages offer a way back to Home.
+- Recognise Slack threads by readable names in the sidebar, search results and subagent filters.
+  Expand setup details when needed.
 
-- Folder menus in Files share Add to chat, Copy path and Upload here where available. Copy path reports success or failure.
-- The command menu finds Policy for owners and understands hotkeys, login, font size and dark mode. Appearance mode and Color themes have distinct names.
-- Move marks the current location, shows the full name on hover and filters destinations from six projects onward.
+#### Conversations
 
-- Colours, type, corners and control sizes, in light and dark.
-- The sidebar: Pi's mark, Search and Collapse in its first row, a group of sessions that need you, sessions of no project and projects each under a label, New as a button, places above their sessions in weight.
-- Inter and JetBrains Mono, 16px icons, one type and spacing scale; messages, Markdown and the composer drawn anew.
-- Lucide's icons; settings lists as cards.
-- Changes, terminals, error notices and attached files in the same look.
-- Files, steps, documents, boards and a session's settings beside the conversation, on a desktop and a phone.
-- Development pins marked-cjk-friendly 0.1.3: with 0.1.4 Pi Roam 1.11.0 shows bold and italic text as written.
-- An icon per file type; a card under an answer with the files it changed.
-- A session's status in a word in the sidebar: Working, Unread, Failed.
-- A failure told once and in a sentence, a folded project's status, file icons on files named in messages.
-- Terminal colours of the theme's own, readable in light and dark, prompts included.
-- A session's project and name in the top bar, always; its branch and changes in one button, Terminal, Share and the account as icons.
-- Code font and Terminal text size in a person's settings; terminals at 12px, Changes and tool output at 13px.
-- Icon buttons light up whole, 28px in bars and 24px in rows, instead of only behind their icon.
-- Rows of menus and of the "@" list stand 2px apart, as in every other list: the one in use and the one under the pointer no longer touch.
-- Menus at least 176px wide; dialogs of one make: 16px titles, 24px of room, 16px corners, their buttons at the end.
-- The add menu's "New…" reads "New thing…", in English.
-- Files named among words: a 22px label with room around, 6px corners. Thinking levels start with a capital; "xhigh" reads "Extra High".
-- A tab's menu: Keep open, Show in Files, Copy path, and every way to close it, greyed where there is nothing to close.
-- A long tab in a narrow pane shortens its name and keeps its ×.
-- The composer keeps one shape in a pane as in the whole window: Attach, model, level, figures and Send on one row.
-- What Pi says above the field (an archived subagent comes back, no model answers) is the card's head, in calm colours.
-- Share, and who else is here, in the top bar instead of over the conversation's last lines; above the composer on a phone.
-- What an agent asks for: a card like the others, its choices a row each; the Inbox one card with the request before where it comes from.
-- A session whose request waits for the reader says "Needs you" in the sidebar, and so does its folded project.
-- Text size (12–18px, the whole page) and Code text size in a person's settings, beside Code font and Terminal text size.
-- With a view beside the conversation, the top row names the project and the session where it stood empty; without the sidebar too, first in the row instead of between Share and the account.
-- Tabs keep their names longer: a tab that isn't open leaves its ×'s room to the name, and the open one is cut last.
-- On a tablet, and a phone on its side, what is pressed takes about 40px; the sidebar's rows and the tabs are taller there.
-- In Changes a file's name is whole however long; on a tablet the model, the thinking level and the figures under the composer take 40px of a finger.
-- German keeps Pi's words in the conversation: the theme's one word had put the rest back to English.
-- A file's name in Changes is read whole on a phone; in a narrow pane a file's head is one or two lines and Refresh stands beside the scopes.
-- One line height for questions, answers and tables; file names no longer push lines apart.
-- Badges 20px tall, 12px, 8px each side; a focused field has a soft ring inside its line instead of a second frame.
-- What a run did is one small line, 28px instead of 40px, with the time and the arrow right after them and no bar under the pointer; steps sit closer.
-- Subagents, widgets, queued messages, Stop, search, moving things and the signed-out page.
-- The source in folders by subject (styles, icons, fonts, one per feature); the look is the same.
-- Named Inkwell, `quangthai.theme`; Ink is its first palette.
-- Changes: the scopes and the tools on one row; the branch and what it is compared with only on Branch. Settings no longer say "Global" twice; times, row menus and Share's arrows sit on their lines.
-- The sidebar's rows stand 2px apart; the file card's buttons have the rows' room around their words.
-- The same room at both ends of what lights up in Changes, steps and the path above the files; New, the switches, Viewed, the Inbox's tabs, files in messages and the home page's tiles answer the pointer.
-- Search shows its key at the row's end, and a found session its project; "CH 99%" reads "Cache 99%"; the home page writes the thinking level with a capital.
-- `npm run deploy` puts the theme into the Pi people work with.
-- Words are 14px or 12px everywhere, 13px is left to code: the line of a run, steps, file names among words and settings' titles were 13px beside 14px answers. On a phone they are the answer's 16px.
-- Code in a sentence, a heading or a table is 0.85 of the text around it, whatever text size is chosen; Code text size is for blocks. Headings are sized by their text too, so on a phone none is smaller than it.
-- Copy, Quote and the time are 14px marks that show for the answer pointed at or focused, and always under the newest one and on touch screens; links have a quieter line, quotes the text's own colour.
-- Code in an answer has a head: its language, Wrap lines and Copy, always in view. The language shows once the answer is finished.
-- The composer: a quieter line around it, two lines of room at an answer's line height, the model and its level at 14px, Attach at 28px, Stop in red.
-- The time of a message stands under its bubble, shown for the one pointed at, and always under the newest and on touch screens; an answer to a question has it at the end of that question's line.
-- The Pi logo at the sidebar's foot lights up like the buttons beside it.
-- Keyboard focus is a clear line inside a button, white on a filled one; buttons give a little when pressed, and disabled ones are easier to read.
-- Quieter icons in menus and outlined buttons, clearer lines around text fields, smaller tooltips, no grey rim on filled buttons.
-- Fixed: the pencil beside a new project's name showed part of another icon.
-- The sidebar in three tones: places, then names, then times and labels. The open session is the one framed row; New is a plain first row again.
-- Every name in the sidebar starts on one line, and times, keys, arrows and Settings end on one. New and Search stay while the list scrolls; it fades out under them and above the foot, which has no line. Groups stand further apart.
-- The folded sidebar has no box in its corner; on a phone the rows' menus are quieter than the names.
-- The composer stands on the same edges and the same middle as the messages and cards above it, whether or not there is a scrollbar.
-- On a phone the composer has two rows instead of three: the model, its level and the figures stand between Attach and Send.
-- Changes, Terminal and Share in the top bar are words with an icon, no boxes; the open one has a ground.
-- Home's tiles are cards like the others, "Models" a title of 16px; the file card's line is as quiet as the other cards'.
-- Names of groups in Search and in the composer's lists, and Viewed and All lines in Changes, are 12px labels; the files there end where the bar above them does.
-- Fixed: "Search messages for …" stood small at the far end of its row.
-- Pressed is a shade of its own on rows, tabs, the top bar's buttons, switches and the tools of Changes; a file named in a message has a clear focus ring.
-- A row reached by the keyboard never stops under New and Search or under the foot.
-- A narrow composer keeps the model's name whole and lets the figures go first.
-- Copy and Quote under an answer are no longer faded on touch screens; a shortened file name in Changes no longer runs under its counts; the Inbox's card and Search's keys end where the rest of theirs do; the list of models has the theme's scrollbar.
-- On a phone the row of tabs shows once something is open beside the conversation; until then its + is in the top bar, with Share. The session's name has the bar's width, its project in small letters over it.
-- On a phone Changes starts two rows sooner, with a file's head on one line; models and thinking levels rise from the bottom; every sheet has the same title and ×.
-- Attach, Send, the model and the +: 40px or more for a finger. The phone's composer is one line until there is more to say; how full the context is shows there once it warns.
-- Row sheets (a key, a member's role) of the dialogs' make; a list of models inside its card, not a second card; the vault's table without a sideways scroll.
-- Focus rings drawn whole in Changes, tabs, titles and switches; stronger edges when the system asks for more contrast.
-- From session to session nothing jumps: the composer's card and the top bar stay in place, the placeholders stand at the conversation's end and only once a load takes a moment, and a session's changes show at once on the way back. On a phone Share is there from the first moment too.
-- Changes has one sign everywhere; its refresh is within reach in the narrowest pane, and phones keep a file's name before its folder.
-- Tab walks the top bar in the order it is seen, on a phone too: Share, then the +.
-- So does the head of Changes, in Chrome and Edge: Uncommitted and Branch, then the tools.
-- Tabs whose names start alike are cut where they differ ("s…events.ts"), and a tab under the pointer says its file's whole path.
-- In Safari a conversation opens at its end each time; in Firefox the files in Changes and the composer stand on the edges of what is around them.
-- A reload or Back in the middle of a conversation comes back to the line it was left at: the cards of changed files have their place from the start.
-- In the narrowest pane the open tab leaves its icon out, so its × is whole.
-- On a phone a run's line keeps "1 failed" and cuts the words before it; a block of code says "code" until its language is known. In Safari and Firefox a long run's line no longer leaves the page.
-- An answer's code keeps its right colours on a slow phone and in Safari, where Pi cut a line's colouring short.
-- The theme's icon on the Plugins page. Wrap lines leaves the caret in the message being written.
-- `npm run check` asks Pi's own plugin check too, and `npm run test:page` runs the theme on Pi's page stand-ins.
-- A phone on its side, or half a screen, beside the open sidebar: Changes, Terminal and Share are icons, so the tabs stay in the top row.
-- With larger text the sidebar no longer drops a row when a view opens; on a phone a preference's choice is read whole.
-- In a high-contrast mode the open one of Uncommitted and Branch is told by a line; Changes says its counts aloud.
-- A folded group in the sidebar says when a session in it failed, and how many when more than one did.
-- In large type on a phone a setting's choice is read whole: "Browser language" takes a second line where it has to.
-- On a phone Archive's arrow is in the column of the sidebar's other arrows.
-- A pinned session that needs you is in that group alone while it waits, and back in Pinned once answered.
-- Slack: a thread's readable name in every language, in tooltips, for screen readers and in Search's list of subagents too; the subagents' filter finds a thread by it; what the Slack plugin asks an agent to set up a thread is one sentence, its own words behind Show details.
-- Enter and Space on a terminal in the list, or on a file in Files, open it, as a press does.
-- An opened file has Wrap lines at its foot, remembered for the next one; a page and a PDF take the pane's whole height.
-- An opened file says "JSON · 169 bytes" at its foot, in English; a session's name Pi cut ends in "…" in the top bar and in Search; Text size speaks of Ctrl only where there is one.
-- Archive stands at the sidebar's end, over Inbox, wherever the list is scrolled to; open, it scrolls by itself in at most half of the height.
-- A name cut in the sidebar is said whole beside it, on pointing at it or reaching it by the keyboard. The lines changed and the branch show at once in a session seen before, so the top bar's buttons stay where they are.
-- In a very narrow pane the model and its level have a row of their own over Attach and Send, and the time of an answer to a question goes under that question.
-- The menu of a + says which of its rows are things of the session that aren't open, what its dot is about, and the + in the top bar has a tooltip. A page that is "Not available" says why it may be and has a button home. The list "@" opens no longer says "Board" twice in a row.
-- The browser's tab says the open session and how it goes; a failed answer has Try again and Change model.
-- Themes in a person's settings: twenty-one palettes, eight of the theme's own and thirteen well-known (Dracula, Catppuccin, Tokyo Night, Gruvbox, Nord and others), each light and dark, one picked for light and one for dark out of a row that slides sideways under the wheel, a drag or a finger; the page takes each palette the row comes to. Code and open terminals take their colours too, and a page starts in them.
-- The browser's bar on a phone takes the palette's colour. A conversation prints alone, over the paper's whole width and in light colours. The times in the sidebar and the composer's model can be read in every palette.
-- A file named in an answer is a link among its words, its icon before it, in no box; .diff and .patch files have an icon.
-- Pictures sent with a message show above its words, 160px high, and open in Pi's viewer.
-- The list of models starts with the four last used on this device; a provider's name is on each row only where there are several.
-- A session named after a message that starts with a file has a space after the file's name.
-- Pictures attached to a message show small in the composer, with a × each, before they are sent.
-- "Stopped" at a conversation's end can be read whole; rows of the sidebar scrolled under New end short of it.
-- "Theme" in Preferences opens Themes, where light, dark and the palettes are chosen together.
-- Skills in Settings: a row each, the name first, two lines of what it does, the rest after a press. Words over a settings card stand 12px from it.
-- A .csv or .tsv file opens as a table, its first row staying while the rest scrolls; Text is the choice after it.
-- Terminals that ended close all at once. The tabs of documents, boards and widgets have their icon, and a board's tools go into a second row where one is too narrow.
-- Messages found in one session stand under its name once. Archive opening leaves the open session in sight. Keyboard shortcuts start with those used daily, in browsers where the Tab key follows (Chrome, Edge).
-- Share says plainly what a session's agent may do to others, and which row is an agent. The dialog for a new thing isn't titled with a whole message.
-- Faster: working out styles took 22ms for each letter typed and takes 2, 306ms for each session opened and takes 70, and 78ms for a menu opened and closed and takes 43.
-- The title of Move cuts a session's long name short.
-- Faster again: of the styles worked out as a session opens, a short one's (measured by itself) are 2200 elements instead of 5500, 29ms instead of 54, and the theme's own work on 300 frames of an answer being written takes 10ms instead of 22. The tabs no longer jump as a session opens.
-- Copy on the messages you sent, beside their time: a file named in one goes as its whole path, and comes back as a file in the composer.
-- Move lists every place at once, each chosen by one press, instead of "Up" and the project it is in.
-- Rename session and Rename project in the command menu start with the name there is, selected.
-- "Sign in another device" is a card: a row for each way there is, pressed as a whole, and the link made with its Copy on one line.
-- Times in settings, the Inbox and requests are on the clock of 24 hours, as in the conversation, in English.
-- The command menu finds every page of the settings by its name: Preferences, Keyboard shortcuts, Themes, Sign-ins, Vault, Skills, Session defaults and more.
-- Right click on a file or folder in Files: Open, Add to chat, Copy path, Download.
-- ↑ in an empty composer brings back what you sent last, and ↑ and ↓ go through what you sent before.
-- Try again sends your last message; in a conversation with several it sent the oldest of those read.
-- Plugins and Policy have a way back, "‹ Global Settings".
-- Delete ends a name Pi cut with "…", and says what goes in words true of a session and of a project, in English.
-- What the vault holds is a card, as every other list in the settings.
-- A conversation's last row stands 40px clear of the composer, 32px on a phone, instead of 8px.
-- The subagents' line and the way back to the end stand 16px off the composer, instead of 8 and 6.
-- On a phone, a step gone by leaves no specks over the line that took its place.
-- Things that light up side by side stand at least 2px apart everywhere: a group's word and the row under it (4px), Copy and Quote, the composer's figures, a file's tools, a shortcut's buttons, New and Search on a phone.
+- Copy a sent message with full file paths or choose **Use as draft** to restore its file mentions in the same
+  conversation's empty composer. Use ↑ and ↓ to browse recent messages without editing the originals.
+- Preview or remove images before sending. Open sent images in Pi's viewer.
+  Follow file links in answers and inspect the changed files listed below each answer.
+- See each queued message's delivery mode, progress and available Edit or Cancel actions.
+  Failed answers offer **Try again** and **Change model**. Expand provider errors to read
+  details or copy the original error.
+- Wrap or copy code from its block header. Print the conversation in a light layout
+  with file cards and icons, without the surrounding workspace.
+- Access the four most recently used models at the top of the model list on the current device.
+
+#### Files, tables and terminals
+
+- Filter expanded folders by file name or relative path. Use the arrow keys and Enter to
+  open a match. File and folder menus offer actions such as Add to chat, Copy path,
+  Download and Upload here where available.
+- Use **Find in file** in a focused text pane. The configurable shortcut defaults to
+  Command+F on Apple devices and Ctrl+F elsewhere. Search starts with selected text,
+  supports case-sensitive matches and remembers the query and position per tab.
+  Enter and Shift+Enter step through matches. Escape closes search.
+- Open CSV and TSV files as sortable tables with a sticky header, totals and 100 rows
+  per page. Filter across all rows, use Find in file to focus the filter, or enter a
+  page number to jump directly to it.
+- View the file type and size in the footer. Wrap lines remembers the setting for the next file.
+  Web and PDF previews use the full pane height.
+- Identify same-named files by their nearest distinct folders. Tab menus include Keep open,
+  Show in Files, Copy path and actions to close neighbouring tabs.
+- Close a single pane directly with ? or press Delete on a focused tab. Keyboard focus stays in the tab group.
+- Hide the terminal panel with × while shells keep running. Select terminals to close,
+  review the affected sessions before confirming and see progress or interruption details.
+
+### Changed
+
+- Aligned typography, spacing and controls across messages, Markdown, the composer,
+  settings cards, menus and dialogs. Code inside a sentence scales with the surrounding text.
+- Kept the session bar and composer in place while conversations load. Short start screens
+  reserve more space for the model picker and Send button.
+- Hid Changes in sessions without a repository. In repositories, the Branch view shows the comparison target.
+- Simplified the phone layout with a single top bar, bottom sheets and larger touch targets.
+  Compact tab strips and horizontal terminal lists support wheel scrolling.
+- Improved contrast for touch keyboard modifiers in Terminal and made active keys easier to distinguish.
+- Grouped message search results by session. Inbox shows each request before its source.
+  Share explains agent permissions and makes participant identities easier to read.
+- Made skill descriptions expandable, grouped device sign-in options and added navigation
+  back to Global Settings from Plugins and Policy.
+- English timestamps in settings, Inbox and requests use the same 24-hour format as conversations.
+- **Scroll to the end** dismisses as scrolling finishes, respects reduced motion and
+  stops intercepting clicks when hidden.
+
+### Fixed
+
+- Image previews stay associated with the correct attachment through upload and delivery,
+  including different screenshots of the same size. Removing an image skips pending
+  thumbnail work. Preview failures preserve the original file.
+- Draft recall and retry stay in the correct conversation. Retry targets the latest failure
+  even after long tool runs. Duplicate end-of-run errors no longer obscure other failures.
+- Returning to a conversation preserves the reading position as the layout changes.
+  The first scroll gesture stops automatic repositioning.
+- Sidebar tooltips update after live renames. Pinned sessions waiting for input appear
+  only in Needs you and return to Pinned after the request is answered.
+- Rapid palette changes preserve the latest preview in each mode. Failed saves restore
+  the saved selection. Scrolling the page over a palette row no longer changes the palette.
+- Long greetings stay clear of the sun. Alternate palettes use a subtler background tint
+  to maintain text contrast. Forced-colour mode omits the decorative landscape.
+- Long file names, paths, model choices, plugin controls and terminal actions remain
+  readable in narrow panes and at large text sizes. Markdown tables and numbered lists
+  fit narrow readers without losing list markers.
+- Keyboard focus follows the visible order in the session bar and Changes. Files and
+  terminals open with Enter or Space. Focus indicators remain visible on links,
+  switches, tab controls and terminal actions.
+- Keyboard shortcuts for file search and text size use Pi's platform conventions.
+- Text fields and the composer retain their border while typing. High-contrast mode
+  distinguishes the selected Changes scope, and screen readers announce change counts.
+- Table parsing respects tab delimiters, leading blank lines and CR line endings.
+  Sorting handles decimal commas consistently after filtering. Page input accepts digits only.
+- German conversations retain Pi's translations. The development dependency
+  `marked-cjk-friendly` is pinned to 0.1.3 to preserve Markdown emphasis in Pi Roam 1.11.0.
+
+### Performance
+
+- Scoped style updates and DOM queries to reduce browser work during typing, session
+  changes and menu interactions. See the [benchmark results and methodology](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/benchmark.md).
+- Large pasted images decode one at a time. File filtering skips unnecessary work in
+  hidden rows, and editing a page number no longer redraws the table on every keystroke.
+
+### Deployment and testing
+
+- Live deployments check the current commit against local `main`, the last fetched
+  `origin/main` when available and the last recorded deployment. A stale checkout is
+  rejected before the installed theme is replaced. Concurrent deployments to the same
+  Pi are guarded by a lock. Update older checkouts before deploying from them.
+- The installed theme records `HEAD` in `.inkwell-revision`. Uncommitted edits are copied
+  but have no revision of their own. See the [deployment instructions](README.md#install).
+- The isolated `theme-lab` instance uses port 8840. `npm run check` includes Pi's plugin
+  validation, and `npm run test:page` exercises page behaviour using Pi's test environment.
+
+[0.1.0]: https://github.com/QuangThai/pi-roam-theme/commits/main/
