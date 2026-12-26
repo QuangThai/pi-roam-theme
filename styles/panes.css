@@ -325,6 +325,11 @@
 /* What a figure under the composer is made of. */
 [data-figure-detail] {
 	padding: 0.75rem 0.875rem;
+	overflow-wrap: anywhere;
+
+	& > section {
+		min-inline-size: min(15rem, 100%);
+	}
 }
 
 [data-figure-detail] :is(h2, h3) {
@@ -824,4 +829,36 @@
 	background: none;
 	border: 0;
 	cursor: pointer;
+}
+
+[data-figure-detail] [data-quangthai-cost] {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	inline-size: 100%;
+	min-block-size: 2.25rem;
+	margin-block-start: 0.625rem;
+	padding: 0;
+	border: 0;
+	border-block-start: 1px solid var(--th-edge);
+	background: transparent;
+	color: var(--th-text);
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+	text-align: start;
+	cursor: pointer;
+
+	&::after {
+		content: "\203A";
+		color: var(--th-muted);
+	}
+
+	&:hover {
+		color: var(--th-link);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: 1px;
+	}
 }

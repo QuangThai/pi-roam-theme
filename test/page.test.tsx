@@ -582,6 +582,35 @@ it("gives the browser's bar the colour of the page, ahead of Pi's own tags", asy
 	pi.remove();
 });
 
+it("shows the live cost from the footer that opened Context and returns focus there", async () => {
+	let opened = 0;
+	page.render(
+		<>
+			<div>
+				<button type="button" data-figure="context" />
+				<button type="button" data-figure="cost" aria-label="Other conversation" />
+			</div>
+			<div>
+				<button type="button" data-figure="context" aria-controls="usage" aria-label="Context" />
+				<button type="button" data-figure="cost" aria-label="Cost" onClick={() => opened++} />
+			</div>
+			<div id="usage" data-figure-detail="context" />
+		</>,
+	);
+	const button = await page.screen.findByText("Cost");
+	const cost = document.querySelector('[aria-label="Cost"]');
+	assert.ok(cost);
+	cost.setAttribute("aria-label", "Cost $0.18");
+	await page.screen.findByText("Cost $0.18");
+	button.click();
+	assert.equal(opened, 1);
+	const detail = document.createElement("div");
+	detail.dataset.figureDetail = "cost";
+	document.body.append(detail);
+	detail.remove();
+	await waitFor(() => assert.equal(document.activeElement?.getAttribute("aria-label"), "Context"));
+});
+
 it("prints a page read in the dark in the light colours, and takes the dark back after", async () => {
 	const root = document.documentElement;
 	page.render(<p>Drawn</p>);

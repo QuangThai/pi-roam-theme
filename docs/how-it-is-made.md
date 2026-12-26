@@ -64,6 +64,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `failed-count.ts` | "1 failed" held at the end of a run's line, where a narrow page cut it off. |
 | `open-at-end.ts`, `reading-place.ts` | A conversation opens at its end in Safari too, and a reload comes back to the line it was left at. |
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer shows the provider's sentence and a disclosure. Formatting preserves JSON keys and numbers. Copy details reads Pi's original text. Only a matching run failure immediately after a failed answer is hidden. Also the icon of a file named in a message. |
+| `usage-details.tsx` | Links the open Context popup to its own composer through `aria-controls`. Pi supplies the cost label and breakdown. |
 | `attached-pictures.tsx`, `attached-files.ts` | The pictures attached to a message being written, small over its words, each with a × that takes its chip out of the field. |
 | `sent-pictures.tsx`, `sent-pictures.ts` | The pictures sent with a message, above its words; a press opens Pi's viewer. One that can't be had stays Pi's chip. |
 | `reuse.tsx` | Use as draft reads one input by its exact entry ID on demand. The author, conversation, field identity and empty state are checked before inserting. |
@@ -79,7 +80,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | --- | --- |
 | `not-open-word.ts` | What the dot on a + is about: "In this session, not open" over those things in its menu. |
 | `cut-name.ts`, `cut-names.ts` | A session's name as it is read: "…" where Pi cut it at 100 characters, in the top bar and in Search, and a space after a file it starts with, in the sidebar too. |
-| `session-bar.tsx` | Changes (with the lines not committed yet) and Terminal in the top bar, on a desktop, and the session's branch under the composer's field. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
+| `session-bar.tsx` | Changes shows the branch and uncommitted line counts beside Terminal on the desktop title bar. The lines are read as a session opens, a turn ends and the person comes back to the page: a commit made in a terminal shows then. |
 | `session-name.tsx` | The project and the session, first in the top row. It takes the row, so the tabs of views open beside the conversation have one of their own under it. |
 | `session-add.tsx` | The + in the top bar while the conversation is alone; with views open each row of tabs ends in Pi's own. |
 | `session-share.tsx` | Share and who else is in a session, in the top bar in place of Pi's button above the composer (`SessionHere`), whichever view shows; in the tour it stays there. |
