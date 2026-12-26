@@ -339,6 +339,45 @@ it("says a Slack thread's name in a sentence of Pi's, and a request to an agent 
 	assert.deepEqual(page.errors, []);
 });
 
+it("reports empty Slack filters, updates live matches and leaves Archived independent", async () => {
+	page.render(
+		<div>
+			<input data-subagents-filter="" placeholder="Filter by name" />
+			<div data-subagents-rows="">
+				<div data-subagents-group="done">
+					<div data-subagents-row="slack-1798084836-049499" />
+					<div data-subagents-row="Reviewer" />
+				</div>
+				<div data-subagents-archived="">
+					<div data-subagents-row="Old" />
+				</div>
+			</div>
+		</div>,
+	);
+	const field = await page.screen.findByRole("searchbox");
+	const group = document.querySelector("[data-subagents-group]");
+	assert.ok(group);
+	await page.user.type(field, "dec");
+	assert.equal(group.firstElementChild?.hasAttribute("data-quangthai-out"), false);
+	assert.equal(group.lastElementChild?.hasAttribute("data-quangthai-out"), true);
+	await page.user.clear(field);
+	await page.user.type(field, "Tester");
+	const status = page.screen.getByText(/No matching subagents/);
+	assert.equal(status.tagName, "OUTPUT");
+	assert.ok(group.hasAttribute("data-quangthai-out"));
+	assert.equal(document.querySelector('[data-subagents-row="Old"]')?.hasAttribute("data-quangthai-out"), false);
+	const row = document.createElement("div");
+	row.dataset.subagentsRow = "Tester";
+	group.append(row);
+	await waitFor(() => assert.equal(status.textContent, ""));
+	row.remove();
+	await waitFor(() => assert.ok(group.hasAttribute("data-quangthai-out")));
+	await page.user.keyboard("{Escape}");
+	assert.equal(status.textContent, "");
+	assert.equal(document.querySelector("[data-quangthai-out]"), null);
+	assert.deepEqual(page.errors, []);
+});
+
 it("opens a terminal of the list and a file by Enter and Space, and leaves alone the × in a row and a key Pi answers", async () => {
 	const shown: string[] = [];
 	const row = (name: string, answers = false, file = false) => (

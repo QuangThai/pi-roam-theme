@@ -1144,6 +1144,42 @@
 	}
 }
 
+/* The trailing time shares its column with Archive or Restore. Let names,
+ * model labels and failure details wrap without displacing those controls. */
+[data-subagents-row] > button:first-child {
+	row-gap: 0.25rem;
+	padding-block: 0.375rem;
+
+	& > span:first-child {
+		flex-wrap: wrap;
+	}
+
+	& > span:first-child > span,
+	& > span:nth-child(3) {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
+[data-subagents-list] :is([data-subagents-row] > button, [data-subagents-archived-fold]):focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+
+[data-quangthai-agent-status]:not(:empty) {
+	display: block;
+	padding: 0.5rem var(--subagents-line);
+	color: var(--th-muted);
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
+
+/* No visible group above Archived needs the usual section gap. */
+[data-subagents-rows]:not(:has(> [data-subagents-group]:not([data-quangthai-out])))
+	> :has(> [data-subagents-archived-fold]) {
+	margin-block-start: 0;
+}
+
 /* The subagents' filter by the names shown (slack-filter.tsx), in place of Pi's; Archive all would take the hidden too. */
 [data-quangthai-filter] > :has([data-subagents-filter]),
 [data-quangthai-filter] > [data-subagents-filter],
