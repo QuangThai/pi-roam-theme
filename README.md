@@ -6,6 +6,8 @@ Plugins page, Pi looks as it did.
 
 [![A conversation with its changes beside it, in Ink](docs/images/chat-light.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/chat-light.png)
 
+[Changelog](CHANGELOG.md)
+
 ## Install
 
 Made for Pi Roam 1.11.0. In a clone of this repository:
