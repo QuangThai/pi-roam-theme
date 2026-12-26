@@ -330,6 +330,33 @@ it("puts one Wrap lines beside Pi's Copy, which leaves the caret where it is", a
 	assert.deepEqual(page.errors, []);
 });
 
+it("restores only the wrapped snippet after rebuilding a row with a missing Copy control", async () => {
+	const row = (
+		<div data-row-key="wrap-restore">
+			<Code lines={CUT} />
+			<div data-transcript-markdown="">
+				<div data-code-snippet="" />
+			</div>
+			<Code lines={CUT} />
+		</div>
+	);
+	page.render(row);
+	const buttons = () => page.screen.getAllByRole("button", { name: "Wrap lines" });
+	await waitFor(() => assert.equal(buttons().length, 2));
+	await page.user.click(buttons()[1]!);
+	page.render(<p>away</p>);
+	await page.screen.findByText("away");
+	page.render(row);
+	await waitFor(() =>
+		assert.deepEqual(
+			buttons().map((b) => b.getAttribute("aria-pressed")),
+			["false", "true"],
+		),
+	);
+	await page.user.click(buttons()[1]!);
+	assert.equal(document.querySelectorAll("[data-quangthai-wrapped]").length, 0);
+});
+
 it("keeps the code line under the pinned toolbar while toggling wrap", async () => {
 	page.render(
 		<div data-transcript-scroller="">
@@ -1851,6 +1878,27 @@ it("edits percentages without saving invalid values and returns focus after rese
 	await waitFor(() => assert.equal(slider.value, "50"));
 	assert.equal(document.activeElement, slider);
 	assert.deepEqual(page.errors, []);
+});
+
+it("keeps a focused table control mounted when the previous row leaves", async () => {
+	const tables = (ids: string[]) => (
+		<div data-transcript-markdown="">
+			{ids.map((id) => (
+				<div key={id} data-row-key={id}>
+					<div data-fade="">
+						<table data-reveal="with-next" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+	page.render(tables(["a", "b"]));
+	const buttons = await page.screen.findAllByRole("button", { name: "Copy table" });
+	assert.equal(buttons.length, 2);
+	buttons[1]!.focus();
+	page.render(tables(["b"]));
+	await waitFor(() => assert.equal(page.screen.getAllByRole("button", { name: "Copy table" }).length, 1));
+	assert.ok(document.activeElement === buttons[1]);
 });
 
 it("copies only the chosen Markdown table, leaving text and merged columns intact", async () => {

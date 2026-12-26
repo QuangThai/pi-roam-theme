@@ -20,10 +20,15 @@ const LANGUAGE = "data-quangthai-language";
 const WRAPPED = "data-quangthai-wrapped";
 
 /** A block on the page: where its button goes, and its name while the page lives. */
-type Block = { readonly element: Element; readonly place: HTMLElement; readonly key: string };
+type Block = {
+	readonly element: Element;
+	readonly place: HTMLElement;
+	readonly key: string;
+	readonly initial: boolean;
+};
 
 /** The blocks a person wrapped, by name: a row scrolled away and back is drawn anew. */
-const wrapped = new Set<string>();
+const wrapped = new Map<string | undefined, Set<number>>();
 
 export function CodeBlocks() {
 	const [blocks, setBlocks] = useState<readonly Block[]>([]);
@@ -31,8 +36,10 @@ export function CodeBlocks() {
 		const places = new Map<Element, Block>();
 		const read = () => {
 			const found: Block[] = [];
+			// Index each remounted row at most once, including snippets without Copy.
+			const rows = wrapped.size ? new Map<Element, Set<Element>>() : undefined;
 			for (const element of document.querySelectorAll(BLOCK)) {
-				const block = places.get(element) ?? blockAt(element);
+				const block = places.get(element) ?? blockAt(element, rows);
 				if (block !== undefined) found.push(block);
 			}
 			const same = found.length === places.size && found.every((block) => places.has(block.element));
@@ -53,18 +60,19 @@ export function CodeBlocks() {
 
 let last = 0;
 /** `element` with a place for the button before Pi's Copy; none for a block without Copy. */
-function blockAt(element: Element): Block | undefined {
+function blockAt(element: Element, rows?: Map<Element, Set<Element>>): Block | undefined {
 	const copy = element.querySelector(":scope > span > [data-copy-state]");
 	if (copy === null) return undefined;
 	const place = document.createElement("span");
 	copy.before(place);
-	return { element, place, key: String(++last) };
+	const initial = rows !== undefined && isWrapped(element, rows);
+	return { element, place, key: String(++last), initial };
 }
 
 // Loading older messages keeps the existing blocks and their button hosts.
-const Wrap = memo(function Wrap({ block: { element } }: { readonly block: Block }) {
+const Wrap = memo(function Wrap({ block: { element, initial } }: { readonly block: Block }) {
 	const { t } = useMessages(messages);
-	const [on, setOn] = useState(() => wrapped.size > 0 && wrapped.has(nameOf(element)));
+	const [on, setOn] = useState(initial);
 	useLayoutEffect(() => {
 		element.toggleAttribute(WRAPPED, on);
 		restore.current?.();
@@ -77,8 +85,7 @@ const Wrap = memo(function Wrap({ block: { element } }: { readonly block: Block 
 			aria-label={t("wrapLines")}
 			aria-pressed={on}
 			onClick={() => {
-				if (on) wrapped.delete(nameOf(element));
-				else wrapped.add(nameOf(element));
+				remember(element, !on);
 				restore.current = readingLine(element);
 				setOn(!on);
 			}}
@@ -91,10 +98,34 @@ const Wrap = memo(function Wrap({ block: { element } }: { readonly block: Block 
 	);
 });
 
-/** A block's name: its row's key, the same while the answer is written and after, and its place in the row. */
-function nameOf(element: Element): string {
+/** A click uses the live order, which can change as the answer streams. */
+function remember(element: Element, on: boolean) {
 	const row = element.closest<HTMLElement>("[data-row-key]");
-	return `${row?.dataset.rowKey}#${row === null ? -1 : [...row.querySelectorAll(BLOCK)].indexOf(element)}`;
+	const key = row?.dataset.rowKey;
+	const index = row ? [...row.querySelectorAll(BLOCK)].indexOf(element) : -1;
+	const positions = wrapped.get(key) ?? new Set<number>();
+	if (on) positions.add(index);
+	else positions.delete(index);
+	if (positions.size) wrapped.set(key, positions);
+	else wrapped.delete(key);
+}
+
+function isWrapped(element: Element, rows: Map<Element, Set<Element>>): boolean {
+	const row = element.closest<HTMLElement>("[data-row-key]");
+	const positions = wrapped.get(row?.dataset.rowKey);
+	if (!positions) return false;
+	if (!row) return positions.has(-1);
+	let selected = rows.get(row);
+	if (!selected) {
+		selected = new Set();
+		const blocks = row.querySelectorAll(BLOCK);
+		for (const index of positions) {
+			const block = blocks[index];
+			if (block) selected.add(block);
+		}
+		rows.set(row, selected);
+	}
+	return selected.has(element);
 }
 
 /** A block of an answer with its language known. */

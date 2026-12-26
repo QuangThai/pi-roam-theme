@@ -1,5 +1,23 @@
 # Pi Roam theme performance
 
+## Returning with Wrap enabled
+
+Compared default at 60747ac and the local controls in Edge on Windows with identical theme CSS. The Files filter landed on main during the run, so both final builds include it.
+
+[Wrap fixture](wrap-restore.csv) measures insertion of one hidden row until the Wrap controls appear, excluding paint. The last snippet was wrapped before five timed remounts at each size. Each remount restored exactly one pressed button. The theme now looks up snippets once per affected row and skips rows with no saved positions. Median times in ms for 30, 150 and 500 snippets went from 5.2, 16.4 and 59.1 to 7.1, 14.4 and 44.9 respectively. This stress test measures one answer with many snippets.
+
+[Eight alternating pairs](wrap-switch.csv) used the warmed chat procedure below, with Wrap enabled on the last snippet. Each return had 31 rows, 30 Wrap controls, one wrapped snippet, 47 table tools, 40,213 px height and no end gap. After settling, 25 animation frames moved the scroller from the end to the top and back.
+
+| Median ms | Previous | Revised |
+| --- | ---: | ---: |
+| Script during return | 195 | 171 |
+| Frame containing transcript DOM | 702.5 | 708 |
+| Browser tasks through 600 ms after that frame | 1,131.5 | 1,183 |
+| Scroll sweep | 483 | 499.5 |
+| Browser tasks during sweep | 445 | 453 |
+
+The full chat did not open or scroll faster in these samples. The measured gain was in restoring many controls in one row. The table regression test separately checks that removing a preceding row preserves the focused button.
+
 ## CSS spacing in long chats
 
 [Six alternating pairs](css-switch.csv) on Edge 159 with the same local JavaScript on a5d8b6f, including the code colour changes below. The baseline restores the previous Markdown and sidebar selectors in the compiled CSS. Each return to the warmed transcript had 31 rows, 30 Wrap buttons, 47 table copy buttons, height 40,213 px and no end gap. The timing method is described under Long chat with a fixed transcript. The first content frame is a DOM observation, not a paint timestamp.

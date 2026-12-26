@@ -7,11 +7,12 @@ import { CopyIcon } from "./copy-icon.tsx";
 import { tableText } from "./table-clipboard.ts";
 
 const TABLE = "[data-fade] > table[data-reveal]";
-type Target = { table: HTMLTableElement; bar: HTMLDivElement };
+type Target = { table: HTMLTableElement; bar: HTMLDivElement; key: string };
 export function TableTools() {
 	const [targets, setTargets] = useState<Target[]>([]);
 	useLayoutEffect(() => {
 		const known = new Map<HTMLTableElement, Target>();
+		let last = 0;
 		const find = () => {
 			let changed = false;
 			for (const [table, { bar }] of known)
@@ -25,7 +26,7 @@ export function TableTools() {
 				const bar = document.createElement("div");
 				bar.dataset.inkTableTools = "";
 				table.parentElement?.after(bar);
-				known.set(table, { table, bar });
+				known.set(table, { table, bar, key: String(++last) });
 				changed = true;
 			}
 			if (changed) setTargets([...known.values()]);
@@ -37,7 +38,8 @@ export function TableTools() {
 			for (const { bar } of known.values()) bar.remove();
 		};
 	}, []);
-	return targets.map(({ table, bar }) => createPortal(<Controls table={table} />, bar));
+	// Removing an earlier row must not remount every remaining toolbar.
+	return targets.map(({ table, bar, key }) => createPortal(<Controls table={table} />, bar, key));
 }
 
 const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) {
@@ -48,10 +50,14 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 	useLayoutEffect(() => {
 		const box = table.parentElement;
 		if (!box) return;
+		let previous = -1;
 		const update = () => {
 			const end = box.scrollWidth - box.clientWidth;
-			const x = box.matches(":dir(rtl)") ? end + box.scrollLeft : box.scrollLeft;
-			show((x > 1 ? 1 : 0) | (end - x > 1 ? 2 : 0));
+			const x = end === 0 ? 0 : box.matches(":dir(rtl)") ? end + box.scrollLeft : box.scrollLeft;
+			const next = (x > 1 ? 1 : 0) | (end - x > 1 ? 2 : 0);
+			if (next === previous) return;
+			previous = next;
+			show(next);
 		};
 		const resize = new ResizeObserver(update);
 		resize.observe(box);
