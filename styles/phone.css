@@ -193,14 +193,48 @@
 		margin: -0.5rem;
 	}
 
-	/* A long name gives way to what stands after it. */
-	[data-command-menu] [data-command-row] > [data-command-label] {
-		flex: 0 1 auto;
-		min-inline-size: 0;
+	/* Two readable lines for a destination, with the project below.
+	   Keep the search icon on its own side of the text. */
+	[data-command-menu] [role="option"][data-command-row] {
+		min-block-size: 3rem;
+		padding-block: 0.375rem;
+	}
+	[data-command-menu] [role="listbox"],
+	[data-command-menu] [data-command-group] {
+		gap: 0.125rem;
+	}
+
+	[data-command-menu] a[data-command-row] > div:has(> [data-command-hint]) {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.125rem;
+
+		& > [data-command-hint] {
+			margin-inline-start: 0;
+			padding-inline-start: 0;
+			max-inline-size: 100%;
+			line-height: 1.125rem;
+			color: var(--th-muted);
+		}
 	}
 
 	[data-command-menu] [data-command-row] > [data-command-hint] {
-		flex: none;
+		flex: 0 1 auto;
+		max-inline-size: 40%;
+		font-size: 0.75rem;
+	}
+
+	[data-command-menu] [data-command-row] > [data-command-label],
+	[data-command-menu] a[data-command-row] > div > [data-command-label] {
+		min-inline-size: 0;
+		flex: 0 1 auto;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		line-height: 1.25rem;
 	}
 
 	[data-suggestions] [data-suggestion] {
