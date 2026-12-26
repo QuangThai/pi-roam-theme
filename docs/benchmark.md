@@ -1,5 +1,26 @@
 # Pi Roam theme performance
 
+## Updating syntax colours in batches
+
+Compared edc76c4 with the local code colour observer on Edge 159.0.4402.78. Both theme builds used the same CSS.
+
+[Isolated samples](code-line-micro.csv) used the observer and repair functions from each revision on a detached code block with 16 matching token spans per line. Each of eight alternating pairs measured the initial check, 20 individual line replacements separated by microtasks and a full replacement of the tokens in all lines in one batch. Two warm-up pairs were excluded. Timings include DOM changes and omit Shiki and paint.
+
+| Median ms | Previous | Revised |
+| --- | ---: | ---: |
+| Initial check, 100 lines | 0.45 | 0.55 |
+| 20 partial updates, 100 lines | 7.65 | 0.95 |
+| Full replacement, 100 lines | 3.85 | 5.20 |
+| Initial check, 1,000 lines | 5.40 | 5.70 |
+| 20 partial updates, 1,000 lines | 88.95 | 1.05 |
+| Full replacement, 1,000 lines | 43.10 | 40.20 |
+
+[Mounted block samples](code-line-live.csv) used the largest named snippet by span count in the warmed lab transcript. It had five tokenized lines and 38 token spans. In eight alternating pairs, 100 simulated updates reinserted existing text nodes in their original token, with a microtask between updates. Median elapsed time was 3.3 vs 1.9 ms. The markup, scroll height, scroll offset and highlight count stayed unchanged. This measures an update path, not normal message throughput. Blocks with active repairs or structural changes still get a full check.
+
+[Long chat samples](code-stable-ab.csv) used six alternating pairs with Wrap off, a 1,000 ms settling interval and the scroll sweep described below. All samples had 31 rows, 30 code blocks, 47 table tools, 40,213 px height and zero end gap. Median time to transcript DOM was 977 vs 899.5 ms, but only three pairs improved. Median sweep time was 425 vs 408.5 ms while sweep task duration was 307.5 vs 327.5 ms. These results do not establish a consistent improvement in switching or scrolling.
+
+An earlier run stopped when one return had no wrapped snippet and a different height. A separate check tracked the selected row key, snippet index and code text across four returns per build. All eight restored the intended snippet. Dark and light screenshots after toggling Wrap on and off matched at 390, 940 and 1360 px. These browser comparisons predate the separate focus and layout changes in 3d26425.
+
 ## Slack thread names and incoming paragraphs
 
 Compared the default theme at a108f30 with the local changes in headless Edge on Windows. Both lab contexts used identical compiled theme CSS. Each workload ran in eight pairs, alternating which build went first.

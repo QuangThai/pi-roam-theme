@@ -314,6 +314,43 @@ it("repairs adjacent tokens across split spans and within the last span", async 
 	assert.equal(document.querySelector("code")?.textContent, CODE);
 });
 
+it("repairs late tokens and drops obsolete ranges when lines move or change", async () => {
+	const block = document.createElement("div");
+	const code = document.createElement("code");
+	block.append(code);
+	const lines = ["// before", CODE, "// after", "// end"];
+	const rows = lines.map((text) => {
+		const row = document.createElement("span");
+		row.textContent = text;
+		code.append(row);
+		return row;
+	});
+	page.render(<RightColors block={block} code={lines.join("\n")} language="javascript" />);
+	const line = rows[1]!;
+	const pieces = CUT[0]!.map(({ content, color }) => {
+		const piece = document.createElement("span");
+		piece.style.color = color ?? "";
+		piece.textContent = content;
+		return piece;
+	});
+	const expected = ["punctuation:;", "punctuation:=", "string:'b'"];
+	line.replaceChildren(...pieces);
+	await waitFor(() => assert.deepEqual(drawnOver(), expected));
+	code.prepend(line);
+	await waitFor(() => assert.equal(highlights.size, 0));
+	rows[0]!.after(line);
+	await waitFor(() => assert.deepEqual(drawnOver(), expected));
+	const tail = pieces[1]!.firstChild!;
+	const text = tail.nodeValue;
+	tail.nodeValue = " changed";
+	await waitFor(() => assert.equal(highlights.size, 0));
+	tail.nodeValue = text;
+	await waitFor(() => assert.deepEqual(drawnOver(), expected));
+	line.remove();
+	await waitFor(() => assert.equal(highlights.size, 0));
+	assert.deepEqual(page.errors, []);
+});
+
 it("puts one Wrap lines beside Pi's Copy, which leaves the caret where it is", async () => {
 	page.render(
 		<>

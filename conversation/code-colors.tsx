@@ -42,24 +42,7 @@ function Repaired({ block, code, language }: Props) {
 	const [right, setRight] = useState(() => known.get(name));
 	const [colored, setColored] = useState(false);
 	const [passes, setPasses] = useState<{ readonly count: number; readonly last?: Lines }>({ count: 0 });
-	useLayoutEffect(() => {
-		let undo = () => {};
-		const draw = () => {
-			undo();
-			const lines = linesOf(block);
-			if (lines === undefined) return;
-			if (right === undefined) setColored(true);
-			else undo = drawOver(lines, right);
-		};
-		draw();
-		// Pi colours a block after it drew it.
-		const watch = new MutationObserver(draw);
-		watch.observe(block.querySelector("code") ?? block, { childList: true, subtree: true });
-		return () => {
-			watch.disconnect();
-			undo();
-		};
-	}, [block, right]);
+	useLayoutEffect(() => watchColors(block, right, () => setColored(true)), [block, right]);
 	if (right !== undefined || !colored || passes.count >= PASSES) return null;
 	return (
 		<Pass
@@ -101,10 +84,62 @@ function same(one: Lines, other: Lines): boolean {
 	return repairsOf(one, other).length === 0;
 }
 
-/** The block's lines; `undefined` until Pi coloured them. */
-function linesOf(block: Element): readonly Element[] | undefined {
-	const lines = [...(block.querySelector("code")?.children ?? [])];
-	return lines.some((line) => line.firstElementChild !== null) ? lines : undefined;
+/** Pi may colour a block in batches. Before our own pass, only the first token matters. */
+function watchColors(block: Element, right: Lines | undefined, ready: () => void) {
+	const root = block.querySelector("code") ?? block;
+	if (!right) {
+		const check = () => {
+			if (!block.querySelector("code > * > *")) return;
+			watch.disconnect();
+			ready();
+		};
+		const watch = new MutationObserver(check);
+		watch.observe(root, { childList: true, subtree: true });
+		check();
+		return () => watch.disconnect();
+	}
+
+	let undo: (() => void) | undefined;
+	let lines: Element[] = [];
+	const draw = (records: MutationRecord[]) => {
+		const code = block.querySelector("code");
+		// With no outstanding repairs, a small update only needs to check
+		// the affected lines. A structural change can shift every index.
+		if (!undo && code && records.length && records.length < lines.length) {
+			const changed = changedLines(code, records);
+			if (changed) {
+				const subset = [...changed];
+				undo = drawOver(
+					subset,
+					subset.map((line) => right[lines.indexOf(line)] ?? []),
+				);
+				return;
+			}
+		}
+		undo?.();
+		lines = [...(code?.children ?? [])];
+		undo = drawOver(lines, right);
+	};
+	draw([]);
+	const watch = new MutationObserver(draw);
+	watch.observe(root, { childList: true, subtree: true, characterData: true, attributeFilter: ["style"] });
+	return () => {
+		watch.disconnect();
+		undo?.();
+	};
+}
+
+function changedLines(code: Element, records: MutationRecord[]) {
+	const changed = new Set<Element>();
+	for (const { target } of records) {
+		let line: Node | null = target;
+		while (line && line !== code && line.parentNode !== code) line = line.parentNode;
+		if (line === code || !(line instanceof Element)) return;
+		changed.add(line);
+		// Bound the number of indexOf scans even during a bulk recolour.
+		if (changed.size > 16) return;
+	}
+	return changed;
 }
 
 // Reuse matching tokens. Usually Pi got the whole line right.
@@ -124,7 +159,7 @@ function piecesOf(line: Element, wanted: readonly Piece[] = []): readonly Piece[
 	return pieces ?? (index === wanted.length ? wanted : wanted.slice(0, index));
 }
 
-function drawOver(lines: readonly Element[], right: Lines): () => void {
+function drawOver(lines: readonly Element[], right: Lines): (() => void) | undefined {
 	const drawn = lines.map((line, index) => piecesOf(line, right[index]));
 	const added: (readonly [Highlight, Range])[] = [];
 	let current = -1;
@@ -141,7 +176,7 @@ function drawOver(lines: readonly Element[], right: Lines): () => void {
 		highlight.add(range);
 		added.push([highlight, range]);
 	}
-	if (added.length === 0) return () => {};
+	if (added.length === 0) return;
 	const release = showColors();
 	return () => {
 		release();
