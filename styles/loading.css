@@ -116,6 +116,28 @@ div:has(> [data-transcript-loading]) {
 	}
 }
 
+/* The first prompt already has a bubble while the session resolves its conversation. */
+div:has(> div > [data-transcript-loading] > [data-quangthai-handoff]) {
+	mask: none;
+}
+
+[data-transcript-loading][data-transcript-loading]:has(> [data-quangthai-handoff]) {
+	animation: none;
+	justify-content: flex-start;
+	/* Leave room for the incoming Start of conversation row. */
+	padding-block-start: 5.5rem;
+
+	&::before,
+	& > :not([data-quangthai-handoff]) {
+		display: none;
+	}
+
+	& > [data-quangthai-handoff] {
+		inline-size: 100%;
+		overflow: hidden;
+	}
+}
+
 @keyframes quangthai-loading {
 	from {
 		opacity: 0;

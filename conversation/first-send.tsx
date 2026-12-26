@@ -15,6 +15,7 @@ export function FirstSend() {
 	const matches = useEffectEvent((event: KeyboardEvent) => send(event) || queue(event));
 	const candidate = useRef<string | undefined>(undefined);
 	const [pending, setPending] = useState<{ head: Element; words: string }>();
+	const preview = useRef<HTMLDivElement>(null);
 	const text = useMessageText();
 	const label = (key: string) => text({ namespace: "pi.transcript", key, params: [] });
 
@@ -54,12 +55,51 @@ export function FirstSend() {
 			?.querySelector("[data-coding-start-places]")?.parentElement;
 		setPending(empty && words?.trim() && head ? { head, words } : undefined);
 	}, [empty]);
+	useLayoutEffect(() => {
+		const row = preview.current;
+		if (!pending || !row) return;
+		const start = pending.head.closest("[data-coding-start-composer]");
+		if (!start) return;
+		const existing = new Set(
+			Array.from(document.querySelectorAll("[data-coding-row]"), (item) => item.getAttribute("data-coding-row")),
+		);
+		// Only bridge an automatic transition. A click, shortcut or Back may instead open another chat.
+		let cancelled = false;
+		const cancel = () => {
+			cancelled = true;
+		};
+		const events = ["pointerdown", "keydown", "popstate", "click"];
+		for (const event of events) window.addEventListener(event, cancel, true);
+		return () => {
+			for (const event of events) window.removeEventListener(event, cancel, true);
+			if (cancelled) return;
+			const copy = row.cloneNode(true) as HTMLElement;
+			queueMicrotask(() => {
+				if (start.isConnected) return;
+				const loaders = document.querySelectorAll(
+					'[data-coding-session] :is([data-pane="transcript"], [data-coding-strip-body="transcript"]) [data-transcript-loading]',
+				);
+				const loader = loaders[0];
+				const session = loader?.closest("[data-coding-session]")?.getAttribute("data-coding-session");
+				if (loaders.length !== 1 || !loader || !session || existing.has(session)) return;
+				// Keep the visual copy local to this loading node. Pi removes both in the same
+				// commit on success, error or navigation. Never register another message or send.
+				copy.inert = true;
+				copy.setAttribute("aria-hidden", "true");
+				copy.removeAttribute("data-first-send");
+				copy.setAttribute("data-quangthai-handoff", "");
+				for (const child of copy.querySelectorAll("[id]")) child.removeAttribute("id");
+				loader.append(copy);
+				window.setTimeout(() => copy.remove(), 1200);
+			});
+		};
+	}, [pending]);
 	return (
 		<>
 			<span hidden ref={mark} />
 			{pending
 				? createPortal(
-						<div data-first-send="" data-transcript-handed-row="">
+						<div ref={preview} data-first-send="" data-transcript-handed-row="">
 							<Message.Root
 								align="end"
 								aria-label={label("you")}

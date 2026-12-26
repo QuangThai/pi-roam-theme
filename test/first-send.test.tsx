@@ -58,9 +58,29 @@ it("only echoes a cleared first draft, leaving submission, rejection and unmount
 		await page.user.keyboard("{Enter}");
 		assert.equal(sends, 3);
 		assert.ok(pending());
+		const loading = (
+			<div data-coding-session="new">
+				<div data-pane="transcript">
+					<div data-transcript-loading="" data-testid="loading" />
+				</div>
+			</div>
+		);
+		page.render(loading);
+		await page.screen.findByTestId("loading");
+		assert.ok(!pending());
+		const handoff = document.querySelector("[data-quangthai-handoff]");
+		assert.ok(handoff?.textContent?.includes(words));
+		assert.equal(handoff?.getAttribute("aria-hidden"), "true");
 		page.render(<div>Session</div>);
 		await page.screen.findByText("Session");
-		assert.ok(!pending());
+		assert.ok(!handoff?.isConnected);
+		page.render(<Start />);
+		await page.user.click(await page.screen.findByRole("button", { name: "Send" }));
+		assert.ok(pending());
+		window.dispatchEvent(new window.PopStateEvent("popstate"));
+		page.render(loading);
+		await page.screen.findByTestId("loading");
+		assert.ok(!document.querySelector("[data-quangthai-handoff]"));
 		assert.deepEqual(page.errors, []);
 	} finally {
 		await page.close(context);

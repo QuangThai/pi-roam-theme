@@ -7,6 +7,7 @@ import { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { messages as filesMessages } from "@earendil-works/pi-roam/v1/files";
 import type { MentionTypeName } from "@earendil-works/pi-roam/v1/mentions";
 import {
+	ChatBubbleIcon,
 	CloseIcon,
 	ContextMenu,
 	FolderOpenIcon,
@@ -43,7 +44,8 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 	const popup = usePopup();
 	const written = useRef(false);
 	const titleRef = useRef<HTMLSpanElement>(null);
-	const { pane, icon: Icon } = tab;
+	const { pane } = tab;
+	const Icon = tab.icon ?? (pane === CONVERSATION ? ChatBubbleIcon : undefined);
 	const prefix = filePrefix(
 		pane,
 		tabs.map((t) => t.pane),
