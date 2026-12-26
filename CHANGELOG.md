@@ -121,3 +121,5 @@
 - Copy on the messages you sent, beside their time: a file named in one goes as its whole path, and comes back as a file in the composer.
 - Move lists every place at once, each chosen by one press, instead of "Up" and the project it is in.
 - Rename session and Rename project in the command menu start with the name there is, selected.
+- "Sign in another device" is a card: a row for each way there is, pressed as a whole, and the link made with its Copy on one line.
+- Times in settings, the Inbox and requests are on the clock of 24 hours, as in the conversation, in English.

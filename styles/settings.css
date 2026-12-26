@@ -194,11 +194,6 @@ div:has(> [data-secrets-inventory]) {
 	}
 }
 
-/* Another device's sign-in: its links and its button under their words. */
-[data-device-link] :is(a[data-variant], [data-device-link-make]) {
-	margin-inline-start: 0.375rem;
-}
-
 /* The plugins' arrows on the line of the row over them. */
 @media (min-width: 48rem) {
 	[data-chrome-plugins-list] > li > a[data-aside] {
@@ -273,5 +268,118 @@ div:has(> [data-secrets-inventory]) {
 		& + [data-keys-group]:not(:has([data-key-command^="pi.canvas."], [data-key-command^="pi.onboarding."])) {
 			margin-block-start: 0;
 		}
+	}
+}
+
+/*
+ * "Sign in another device", in a person's settings and in Public address's: one card, a row for each way there is, where
+ * Pi has links and sentences one under the other. A way that leads to a page is a row pressed as a whole, its name over
+ * what it does; the link made here ends the card, its field and Copy on one line.
+ */
+[data-device-link][data-device-link] {
+	gap: 0;
+	margin-inline: var(--th-card-inset, 0.375rem);
+	border: 1px solid var(--th-edge);
+	border-radius: 0.75rem;
+	background: var(--th-card, var(--th-surface));
+	overflow: clip;
+
+	/* Its words stand on the rows' edge, not a step in from it. */
+	& :is([data-public-address-part], [data-device-link-made]) div:has(> span:only-child) {
+		padding: 0;
+	}
+
+	> * {
+		margin-inline: 0.875rem;
+	}
+
+	> [data-public-address-part] {
+		position: relative;
+		margin: 0;
+		padding: 0.5rem 0.875rem;
+		border-block-end: 1px solid var(--th-edge);
+
+		&:empty {
+			display: none;
+		}
+
+		/* Room for a finger. */
+		@media (width < 48rem) {
+			padding-block: 0.75rem;
+		}
+	}
+
+	> [data-device-link-make] {
+		margin-block: 0.5rem 0.75rem;
+	}
+}
+
+/* The note before the button, or the link made, after the ways. */
+[data-device-link] > :is([data-device-link-made], div:has(+ [data-device-link-make])):not([data-public-address-part]) {
+	margin-inline: 0;
+	padding: 0.625rem 0.875rem 0;
+}
+
+[data-public-address-part] > :is(a[data-radius-remote-offer], [data-public-address-offer]) {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: stretch;
+	gap: 0;
+	padding-inline-end: 1.5rem;
+}
+
+[data-public-address-part] :is(a[data-radius-remote-offer], [data-public-address-offer] > a) {
+	color: var(--th-text);
+	line-height: 1.25rem;
+	text-decoration: none;
+
+	/* The whole row is the link. */
+	&::before {
+		position: absolute;
+		inset: 0;
+		content: "";
+	}
+
+	&:hover::before {
+		background: var(--th-hover);
+	}
+
+	&:focus-visible {
+		outline: none;
+	}
+
+	&:focus-visible::before {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: -2px;
+	}
+
+	/* The arrow of a row that leads on. */
+	&::after {
+		position: absolute;
+		inset-block-start: calc(50% - 0.1875rem);
+		inset-inline-end: 1.125rem;
+		inline-size: 0.375rem;
+		block-size: 0.375rem;
+		border: solid var(--th-muted);
+		border-width: 1.5px 1.5px 0 0;
+		rotate: 45deg;
+		content: "";
+	}
+}
+
+[data-device-link-made][data-device-link-made] {
+	flex-flow: row wrap;
+	align-items: center;
+
+	> * {
+		flex-basis: 100%;
+	}
+
+	> [data-device-link-url] {
+		flex: 1 1 12rem;
+	}
+
+	> [data-device-link-copy] {
+		flex: none;
 	}
 }

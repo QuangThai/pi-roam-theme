@@ -59,6 +59,7 @@ import { readableName } from "./conversation/slack-words.ts";
 import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
+import { codingTimes, thingsTimes, times } from "./page/day-clock.ts";
 import { MoveAnywhere } from "./page/move-dialog.tsx";
 import { RenameField } from "./page/rename-field.ts";
 import { OnPaper } from "./page/on-paper.ts";
@@ -109,14 +110,21 @@ const InComposer = (props: ComposerButtonProps) => (
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, [
 		...messages.translations,
+		...times,
 		// The add menu's last item is "New…" in English, which reads as cut off: named as the sidebar's menu names it.
-		{ namespace: "pi.coding", locale: "en", override: true, messages: { newThing: "New thing…" } },
+		{
+			namespace: "pi.coding",
+			locale: "en",
+			override: true,
+			messages: { newThing: "New thing…", ...codingTimes },
+		},
 		// The dialog a thing is made in, over a session named by its whole first message.
 		{
 			namespace: "pi.things.page",
 			locale: "en",
 			override: true,
 			messages: {
+				...thingsTimes,
 				newIn: (name: string) => (name.length > 32 ? "New thing here" : `New in ${name}`),
 				moveTitle: (name: string) => (name.length > 32 ? `Move “${name.slice(0, 32).trimEnd()}…”` : `Move ${name}`),
 			},

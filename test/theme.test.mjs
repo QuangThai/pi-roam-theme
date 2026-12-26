@@ -146,7 +146,7 @@ test("the touches name only attributes this Pi Roam draws", () => {
 	const code = ["pi-roam/plugins", "pi-roam/src", "elanor-react/dist", "elanor-markdown/dist"]
 		.flatMap((part) =>
 			readdirSync(new URL(part, folder), { recursive: true, withFileTypes: true })
-				.filter((file) => file.isFile() && /\.(tsx|js)$/.test(file.name))
+				.filter((file) => file.isFile() && /\.(tsx?|js)$/.test(file.name))
 				.map((file) => readFileSync(join(file.parentPath, file.name), "utf8")),
 		)
 		.join("\n");

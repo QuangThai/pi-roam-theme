@@ -14,6 +14,7 @@ import { MoveDialog } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
+import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { useFailed } from "../sidebar/failed-sessions.ts";
@@ -546,4 +547,19 @@ it("starts Rename in the command menu with the name there is", async () => {
 	assert.equal(field.placeholder, "New name");
 	assert.equal(field.selectionEnd, "Lesson".length);
 	assert.deepEqual(page.errors, []);
+});
+
+it("says times on the clock of 24 hours", () => {
+	assert.deepEqual(["9:15 PM", "12:05 AM", "12:30 PM", "9:15\u202fAM", "21:15"].map(in24), [
+		"21:15",
+		"00:05",
+		"12:30",
+		"09:15",
+		"21:15",
+	]);
+	const evening = new Date(2026, 11, 25, 21, 5).getTime();
+	const midnight = new Date(2026, 11, 25, 0, 5).getTime();
+	assert.match(thingsTimes.signInsLastUsed(evening), /^Last used .*21:05$/);
+	assert.match(codingTimes.inboxClosedAt(midnight), /^Closed .*00:05$/);
+	assert.equal(thingsTimes.elevatedHere("Ann", null), "elevated here by Ann until taken back");
 });

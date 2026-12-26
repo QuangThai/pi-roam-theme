@@ -133,6 +133,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `on-paper.ts` | What is printed of a conversation: a still copy in the light colours, made as the print starts, before Pi draws its page anew for the paper's width. |
 | `search-groups.ts` | Messages found one after another in the same session, under its name once. |
 | `rename-field.ts` | Rename in the command menu starts with the name there is, selected. |
+| `day-clock.ts` | Every time in English on the clock of 24 hours, as the conversation has it: Pi's own sentences with the time in them written so. |
 | `move-dialog.tsx` | Pi's Move with every place in one list, in place of its levels; its report and choices as they were. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |
