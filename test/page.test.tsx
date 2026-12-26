@@ -1608,3 +1608,31 @@ it("uses Pi menus for widths and labels the glass opacity slider", async () => {
 	await page.user.keyboard("{Escape}");
 	assert.deepEqual(page.errors, []);
 });
+
+it("edits percentages without saving invalid values and returns focus after reset", async () => {
+	page.render(
+		<ul>
+			<GlassPicker label="Glass opacity" description="Surface" />
+		</ul>,
+	);
+	const entry = (await page.screen.findByRole("textbox", { name: "Glass opacity (%)" })) as HTMLInputElement;
+	const slider = page.screen.getByRole("slider") as HTMLInputElement;
+	await page.user.click(entry);
+	await page.user.keyboard("108{Enter}");
+	assert.equal(entry.getAttribute("aria-invalid"), "true");
+	assert.equal(slider.value, "50");
+	await page.user.keyboard("{Escape}");
+	assert.equal(entry.value, "50%");
+	await page.user.clear(entry);
+	await page.user.keyboard(" seventy{Tab}");
+	assert.equal(entry.value, "50%");
+	await page.user.clear(entry);
+	await page.user.keyboard("74%{Enter}");
+	const reset = await page.screen.findByRole("button", { name: "Reset Glass opacity" });
+	assert.equal(slider.value, "74");
+	reset.focus();
+	await page.user.keyboard("{Enter}");
+	await waitFor(() => assert.equal(slider.value, "50"));
+	assert.equal(document.activeElement, slider);
+	assert.deepEqual(page.errors, []);
+});

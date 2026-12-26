@@ -10,9 +10,20 @@ import {
 import { type PreferenceControlProps, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { messages } from "../messages.ts";
-import { ChatWidth, Contrast, dimensions, Glass, PreviewWidth, type Width, widths } from "./appearance.ts";
+import {
+	ChatWidth,
+	Contrast,
+	dimensions,
+	Glass,
+	type Level,
+	PreviewWidth,
+	percent,
+	ranges,
+	type Width,
+	widths,
+} from "./appearance.ts";
 
-function paint(kind: "contrast" | "glass", value: number) {
+function paint(kind: Level, value: number) {
 	const style = document.documentElement.style;
 	if (kind === "glass") style.setProperty("--ink-glass", `${value}%`);
 	else {
@@ -75,7 +86,14 @@ function Row({
 								type="button"
 								title={t("resetAppearance")}
 								aria-label={`${t("resetAppearance")} ${label}`}
-								onClick={reset}
+								onClick={(event) => {
+									// The reset button disappears as soon as the default is restored.
+									event.currentTarget
+										.closest("[data-ink-setting]")
+										?.querySelector<HTMLElement>("[data-ink-choice],[data-ink-slider]")
+										?.focus({ preventScroll: true });
+									reset();
+								}}
 							>
 								<svg
 									aria-hidden="true"
@@ -146,12 +164,81 @@ function WidthPicker({ pref, ...props }: PreferenceControlProps & { pref: typeof
 	);
 }
 
-function Slider({ kind, ...props }: PreferenceControlProps & { kind: "contrast" | "glass" }) {
+// Keep incomplete edits out of the live preview and the preference store.
+function Percentage({
+	kind,
+	label,
+	value,
+	commit,
+}: {
+	kind: Level;
+	label: string;
+	value: number;
+	commit: (value: number) => void;
+}) {
+	const [text, edit] = useState<string>();
+	const [error, invalid] = useState(false);
+	const { min, max } = ranges[kind];
+	const hint = `${min}–${max}%`;
+	const finish = (field: HTMLInputElement, enter: boolean) => {
+		if (text === undefined) return;
+		const next = percent(text, kind);
+		if (next === undefined && enter) {
+			invalid(true);
+			field.select();
+			return;
+		}
+		edit(undefined);
+		invalid(false);
+		if (next !== undefined && next !== value) commit(next);
+	};
+	return (
+		<span data-ink-percentage="">
+			<input
+				aria-label={`${label} (%)`}
+				title={hint}
+				inputMode="numeric"
+				autoComplete="off"
+				spellCheck={false}
+				aria-invalid={error || undefined}
+				value={text ?? `${value}%`}
+				onFocus={(event) => event.currentTarget.select()}
+				onChange={(event) => {
+					edit(event.currentTarget.value);
+					invalid(false);
+				}}
+				onBlur={(event) => finish(event.currentTarget, false)}
+				onKeyDown={(event) => {
+					if (
+						event.defaultPrevented ||
+						event.nativeEvent.isComposing ||
+						event.ctrlKey ||
+						event.metaKey ||
+						event.altKey
+					)
+						return;
+					if (event.key !== "Escape" && event.key !== "Enter") return;
+					event.preventDefault();
+					event.stopPropagation();
+					if (event.key === "Escape") {
+						edit(undefined);
+						invalid(false);
+					} else finish(event.currentTarget, true);
+					const field = event.currentTarget;
+					requestAnimationFrame(() => {
+						if (document.activeElement === field) field.select();
+					});
+				}}
+			/>
+			{error && <span role="alert">{hint}</span>}
+		</span>
+	);
+}
+
+function Slider({ kind, ...props }: PreferenceControlProps & { kind: Level }) {
 	const glass = kind === "glass";
 	const [value, set] = usePreference(glass ? Glass : Contrast);
-	const initial = glass ? 50 : 100;
-	const min = glass ? 40 : 80;
-	const max = glass ? 100 : 140;
+	const { min, max, initial } = ranges[kind];
 	const [draft, show] = useState<number>();
 	const action = useAction();
 	const pending = useRef<number | undefined>(undefined);
@@ -180,7 +267,7 @@ function Slider({ kind, ...props }: PreferenceControlProps & { kind: "contrast" 
 	);
 	return (
 		<Row {...props} error={error} reset={value === initial ? undefined : () => void save(initial)}>
-			<output>{draft ?? value}%</output>
+			<Percentage kind={kind} label={props.label} value={draft ?? value} commit={(next) => void save(next)} />
 			<input
 				type="range"
 				data-ink-slider={kind}
