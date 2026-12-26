@@ -72,6 +72,66 @@ beforeEach(async () => {
 });
 afterEach(() => page.close(context));
 
+it("clears model filters before dismissing and exposes just one selected model", async () => {
+	function Picker() {
+		const [query, filter] = useState("");
+		const rows = Array.from({ length: 12 }, (_, i) => String(i)).map((id) => (
+			<div key={id} tabIndex={-1} role="option" aria-selected={id === "8"} data-providers-model={id}>
+				Model {id}
+				<span>Provider</span>
+			</div>
+		));
+		return (
+			<div data-providers-models="">
+				<div>
+					<input
+						data-providers-search=""
+						aria-label="Model search"
+						value={query}
+						onChange={(e) => filter(e.currentTarget.value)}
+					/>
+				</div>
+				<div role="listbox" aria-label="Models">
+					{query ? (
+						rows.slice(0, query === "z" ? 0 : 2)
+					) : (
+						<div data-providers-group="">
+							<div>Provider</div>
+							{rows}
+						</div>
+					)}
+				</div>
+			</div>
+		);
+	}
+	page.render(<Picker />);
+	const field = (await page.screen.findByLabelText("Model search")) as HTMLInputElement;
+	const box = await page.screen.findByRole("listbox", { name: "Models" });
+	await waitFor(() => assert.equal(box.querySelectorAll("[data-quangthai-recent]").length, 1));
+	assert.equal(box.querySelectorAll('[aria-selected="true"]').length, 1);
+	await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+	box.scrollTop = 260;
+	await page.user.type(field, "a");
+	const clear = await page.screen.findByRole("button", { name: "Clear search" });
+	await waitFor(() => assert.equal(document.querySelector("[data-quangthai-model-search] output")?.textContent, "2"));
+	box.scrollTop = 0;
+	await page.user.click(clear);
+	assert.equal(field.value, "");
+	assert.equal(document.activeElement, field);
+	assert.equal(box.scrollTop, 260);
+	assert.equal(box.querySelectorAll("[role=option]").length, 12);
+	await page.user.keyboard("{Control>}a{/Control}z");
+	assert.equal(document.querySelector("[data-quangthai-model-search] output")?.textContent, "0");
+	await page.user.keyboard("{Escape}");
+	assert.equal(field.value, "");
+	assert.equal(document.activeElement, field);
+	assert.equal(page.screen.queryByRole("button", { name: "Clear search" }), null);
+	assert.equal(
+		field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })),
+		true,
+	);
+});
+
 it("refreshes the shared selector after subscriptions change and reports moved subtrees once", async () => {
 	const box = document.createElement("div");
 	const child = document.createElement("span");
