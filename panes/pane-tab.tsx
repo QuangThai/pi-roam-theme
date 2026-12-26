@@ -16,17 +16,19 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
-import { messages as layoutMessages, type PaneId, type PaneTabProps } from "@earendil-works/pi-roam/v1/web/layout";
+import { messages as layoutMessages, type PaneTabProps } from "@earendil-works/pi-roam/v1/web/layout";
 import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type ReactNode, type RefObject, useRef } from "react";
+import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { readableName } from "../conversation/slack-words.ts";
 import { messages } from "../messages.ts";
 import { SessionBar } from "../session-bar/session-bar.tsx";
 import { FileActions } from "./file-menu.tsx";
 import styles from "./pane-tab.module.css";
 import { relativePath } from "./relative-path.ts";
-import { nameParts } from "./tab-name.ts";
+import { closeFromButton, closeFromKey } from "./tab-close.ts";
+import { closeChoices, filePrefix, nameParts } from "./tab-name.ts";
 import { showsThing, ThingIcon } from "./thing-icon.tsx";
 
 const MIDDLE = 1;
@@ -40,14 +42,22 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 	const { t, locale } = useMessages(layoutMessages);
 	const popup = usePopup();
 	const written = useRef(false);
+	const titleRef = useRef<HTMLSpanElement>(null);
 	const { pane, icon: Icon } = tab;
-	const title = readableName(tab.title, locale);
-	const parts = nameParts(
-		title,
-		tabs.map((one) => readableName(one.title, locale)),
+	const prefix = filePrefix(
+		pane,
+		tabs.map((t) => t.pane),
 	);
+	const title = prefix + readableName(tab.title, locale);
+	const parts = prefix
+		? undefined
+		: nameParts(
+				title,
+				tabs.map((one) => readableName(one.title, locale)),
+			);
 	// A file says where it is: two of one name are told apart by it.
 	const file = spotOf(pane);
+	const closeTab = () => actions.close([pane]);
 	const whole = file?.path ?? (title.length > SHORT ? title : undefined);
 	return (
 		// A lone file or preview still has useful actions beyond Close.
@@ -68,6 +78,9 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 			>
 				<Tabs.Tab
 					className={styles.button}
+					onKeyDown={(event) => {
+						if (tab.closable) closeFromKey(event, closeTab);
+					}}
 					onAuxClick={(event) => {
 						if (event.button === MIDDLE && tab.closable) actions.close([pane]);
 					}}
@@ -84,7 +97,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 					) : showsThing(pane) ? (
 						<ThingIcon pane={pane}>{iconBefore}</ThingIcon>
 					) : null}
-					<span className={styles.title} data-pane-title="">
+					<span ref={titleRef} className={styles.title} data-pane-title="">
 						{parts === undefined ? (
 							title
 						) : (
@@ -109,7 +122,7 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 								aria-label={t("close", title)}
 								className={styles.close}
 								data-pane-close={pane}
-								onClick={() => actions.close([pane])}
+								onClick={(event) => closeFromButton(event, closeTab)}
 							>
 								<CloseIcon />
 							</IconButton>
@@ -117,6 +130,9 @@ export function PaneTabWithMenu(props: PaneTabProps) {
 					</span>
 				) : null}
 			</ContextMenu.Trigger>
+			{pane === "side:pi.terminals.pane" && tab.active && tab.closable ? (
+				<HideTerminals anchor={titleRef} close={closeTab} />
+			) : null}
 			<ContextMenu.Portal>
 				<ContextMenu.Positioner>
 					<ContextMenu.Popup
@@ -157,16 +173,17 @@ function Items({
 	const session = useSessionTabs()?.area.current?.closest<HTMLElement>("[data-coding-session]")?.dataset
 		.codingSession as SessionId | undefined;
 	const spot = spotOf(tab.pane);
-	const closable = (among: PaneTabProps["tabs"]) => among.filter((one) => one.closable).map((one) => one.pane);
-	const closes = (
-		icon: ReactNode,
-		label: "closeLeft" | "closeTab" | "closeOthers" | "closeRight" | "closeAll",
-		panes: readonly PaneId[],
-	) => (
-		<ContextMenu.Item disabled={panes.length === 0} icon={icon} onClick={() => actions.close(panes)}>
-			{label === "closeLeft" ? t("closeLeft") : layout.t(label)}
-		</ContextMenu.Item>
-	);
+	const choices = closeChoices(tabs, index);
+	const closes = (icon: ReactNode, label: keyof typeof choices) => {
+		const panes = choices[label];
+		if (!panes.length) return null;
+		return (
+			<ContextMenu.Item icon={icon} onClick={() => actions.close(panes)}>
+				{label === "closeLeft" ? t("closeLeft") : layout.t(label)}
+			</ContextMenu.Item>
+		);
+	};
+
 	return (
 		<>
 			{tab.pending ? (
@@ -181,15 +198,11 @@ function Items({
 			)}
 			{spot && session ? <TabFile spot={spot} session={session} close={close} written={written} /> : null}
 			{tab.pending || spot !== undefined ? <ContextMenu.Separator /> : null}
-			{closes(<CloseIcon />, "closeTab", tab.closable ? [tab.pane] : [])}
-			{tabs.length > 1 && (
-				<>
-					{closes(<CloseOthersIcon />, "closeOthers", closable(tabs.filter((one) => one.pane !== tab.pane)))}
-					{closes(<CloseLeftIcon />, "closeLeft", closable(tabs.slice(0, index)))}
-					{closes(<CloseRightIcon />, "closeRight", closable(tabs.slice(index + 1)))}
-					{closes(<CloseAllIcon />, "closeAll", closable(tabs))}
-				</>
-			)}
+			{closes(<CloseIcon />, "closeTab")}
+			{closes(<CloseOthersIcon />, "closeOthers")}
+			{closes(<CloseLeftIcon />, "closeLeft")}
+			{closes(<CloseRightIcon />, "closeRight")}
+			{closes(<CloseAllIcon />, "closeAll")}
 		</>
 	);
 }
@@ -275,3 +288,30 @@ const CloseAllIcon = () => (
 		<path d="m15 9-6 6M9 9l6 6" />
 	</Drawing>
 );
+
+// The far edge stays in reach beside the terminal list, even when tabs scroll.
+function HideTerminals({
+	anchor,
+	close,
+}: {
+	readonly anchor: RefObject<HTMLElement | null>;
+	readonly close: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const [bar, setBar] = useState<Element | null>(null);
+	useLayoutEffect(() => setBar(anchor.current?.closest("[data-pane-tabs]") ?? null), [anchor]);
+	return (
+		bar &&
+		createPortal(
+			<IconButton
+				data-quangthai-hide-terminals=""
+				aria-label={t("hideTerminals")}
+				title={t("hideTerminals")}
+				onClick={(event) => closeFromButton(event, close)}
+			>
+				<CloseIcon />
+			</IconButton>,
+			bar,
+		)
+	);
+}

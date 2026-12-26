@@ -692,3 +692,31 @@
 	background-color: var(--th-accent);
 	color: var(--th-on-accent);
 }
+
+[data-pane-pick] [data-quangthai-folder]::before {
+	content: attr(data-quangthai-folder);
+	color: var(--th-muted);
+}
+
+[data-pane-tabs] > [data-quangthai-hide-terminals] {
+	margin-inline-start: auto;
+	flex: none;
+	--app-region: no-drag;
+}
+
+[data-terminals-list] > :has([data-quangthai-close-terminals]) {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+[data-quangthai-close-terminals]:hover {
+	color: var(--semantic-color-text-negative);
+}
+
+[data-quangthai-terminal-names] {
+	margin: 0;
+	padding-inline-start: 1.25rem;
+	max-block-size: 25vh;
+	overflow: auto;
+	overflow-wrap: anywhere;
+}

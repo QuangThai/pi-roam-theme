@@ -19,12 +19,15 @@ import type { SessionTab, SessionTabs } from "@earendil-works/pi-roam/v1/web/cod
 import { PaneTabMenu } from "@earendil-works/pi-roam/v1/web/layout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { readableName } from "../conversation/slack-words.ts";
+import { closeFromButton, closeFromKey } from "../panes/tab-close.ts";
+import { filePrefix } from "../panes/tab-name.ts";
 import { canAdd } from "./session-add.tsx";
 import { BarShare } from "./session-share.tsx";
 import styles from "./session-strip.module.css";
 
 export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
 	const { t, locale } = useMessages(codingMessages);
+	const names = tabs.views.map((tab) => tab.pane);
 	const [chat, ...views] = tabs.views;
 	const row = useRow(views, tabs.shown);
 	if (chat === undefined) return null;
@@ -55,7 +58,10 @@ export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
 					else tabs.show(pane);
 				}}
 				shown={tabs.shown}
-				tabs={tabs.views.map((view) => ({ ...view, title: readableName(view.title, locale) }))}
+				tabs={tabs.views.map((view) => ({
+					...view,
+					title: filePrefix(view.pane, names) + readableName(view.title, locale),
+				}))}
 			/>
 		</div>
 	);
@@ -63,7 +69,12 @@ export function SessionStrip({ tabs }: { readonly tabs: SessionTabs }) {
 
 function Tab({ tab, tabs }: { readonly tab: SessionTab; readonly tabs: SessionTabs }) {
 	const { t, locale } = useMessages(codingMessages);
-	const title = readableName(tab.title, locale);
+	const closeTab = () => tabs.close([tab.pane]);
+	const title =
+		filePrefix(
+			tab.pane,
+			tabs.views.map((view) => view.pane),
+		) + readableName(tab.title, locale);
 	return (
 		<span
 			className={styles.tab}
@@ -76,6 +87,9 @@ function Tab({ tab, tabs }: { readonly tab: SessionTab; readonly tabs: SessionTa
 				onClick={(event) => {
 					if (tab.shown) reveal(event.currentTarget.parentElement);
 					else tabs.show(tab.pane);
+				}}
+				onKeyDown={(event) => {
+					if (tab.closable) closeFromKey(event, closeTab);
 				}}
 				onDoubleClick={() => tabs.keep(tab.pane)}
 				title={title}
@@ -97,7 +111,7 @@ function Tab({ tab, tabs }: { readonly tab: SessionTab; readonly tabs: SessionTa
 					onClick={(event) => {
 						// The second tap of a double tap, which keeps a tab, can land on the × that just came under it.
 						if (event.detail > 1) tabs.keep(tab.pane);
-						else tabs.close([tab.pane]);
+						else closeFromButton(event, closeTab);
 					}}
 				>
 					<CloseIcon />

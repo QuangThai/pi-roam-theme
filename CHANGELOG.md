@@ -2,6 +2,8 @@
 
 ## [0.1.0] - unreleased
 
+- The top-right × hides the terminal panel without stopping shells. The trash button closes multiple terminals after one confirmation listing the affected sessions.
+- Same-named files show their nearest distinct folders in tabs and pickers. Delete closes a focused tab and keeps keyboard navigation in its group. The context menu lists each close action once.
 - A lone tab closes with its own ×. Only groups of tabs need the extra tab menu. File and preview actions remain on right click.
 
 - Each queued message in a group shows its mode. Retry stays on the latest failure, and only the matching end-of-run duplicate is hidden.

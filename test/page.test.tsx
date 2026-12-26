@@ -19,6 +19,7 @@ import { ComposerHere } from "../conversation/composers.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
+import { closeFromKey } from "../panes/tab-close.ts";
 import { TableGrid } from "../panes/table-viewer.tsx";
 import { TextSizePicker } from "../settings/code-type-settings.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
@@ -928,5 +929,84 @@ it("only hides a matching run echo and refreshes a replaced failure in place", a
 	await page.screen.findByText("Timeout");
 	assert.equal(document.querySelectorAll("[data-quangthai-repeated]").length, 0);
 	assert.equal(document.querySelectorAll("[data-quangthai-explanation]").length, 3);
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps focus on the selected tab after Delete and ignores modified Delete", async () => {
+	function Strip() {
+		const [open, setOpen] = useState(true);
+		return (
+			<div data-coding-strip="">
+				<div role="tablist">
+					<button type="button" role="tab" aria-selected={!open}>
+						Chat
+					</button>
+					{open && (
+						<button
+							type="button"
+							role="tab"
+							aria-selected="true"
+							onKeyDown={(event) => closeFromKey(event, () => setOpen(false))}
+						>
+							File
+						</button>
+					)}
+				</div>
+			</div>
+		);
+	}
+	page.render(<Strip />);
+	const file = await page.screen.findByRole("tab", { name: "File" });
+	file.focus();
+	await page.user.keyboard("{Shift>}{Delete}{/Shift}");
+	assert.equal(document.activeElement, file);
+	await page.user.keyboard("{Delete}");
+	await waitFor(() => assert.equal(document.activeElement?.textContent, "Chat"));
+	assert.equal(file.isConnected, false);
+	assert.deepEqual(page.errors, []);
+});
+
+it("only closes the terminals named at confirmation and leaves new ones running", async () => {
+	const closed: string[] = [];
+	function Rows() {
+		const [ids, setIds] = useState(["one", "two"]);
+		return (
+			<nav data-terminals-list="">
+				<div>
+					<button type="button" onClick={() => setIds((current) => [...current, "three"])}>
+						New shell
+					</button>
+				</div>
+				{ids.map((id) => (
+					<div key={id} data-terminals-item={id}>
+						<span title={id}>{id}</span>
+						<button
+							type="button"
+							data-terminals-kill={id}
+							onClick={() => {
+								closed.push(id);
+								setIds((current) => current.filter((other) => other !== id));
+							}}
+						>
+							Stop {id}
+						</button>
+					</div>
+				))}
+			</nav>
+		);
+	}
+	page.render(<Rows />);
+	const add = await page.screen.findByText("New shell");
+	const close = await page.screen.findByRole("button", { name: "Close 2 terminals" });
+	await page.user.click(close);
+	await page.user.click(await page.screen.findByText("Cancel"));
+	assert.deepEqual(closed, []);
+	await page.user.click(close);
+	const confirm = await page.screen.findByText("Kill and close all");
+	add.click();
+	await page.screen.findByText("three");
+	await page.user.click(confirm);
+	await waitFor(() => assert.deepEqual(closed, ["one", "two"]));
+	assert.ok(page.screen.getByText("three"));
 	assert.deepEqual(page.errors, []);
 });

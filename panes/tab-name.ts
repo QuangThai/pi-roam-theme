@@ -22,3 +22,49 @@ const isLetter = (one: string | undefined) => one !== undefined && /[\p{L}\p{N}]
 
 /** A capital after a small letter: "useMarks" has two words. */
 const startsWord = (name: string, at: number) => /\p{Ll}\p{Lu}/u.test(name.slice(at - 1, at + 1));
+
+/** Qualify only colliding file names. Compare encoded path components before
+ * decoding so a separator in a display name cannot change the comparison. */
+export function filePrefix(pane: string, peers: readonly string[]): string {
+	if (!pane.startsWith("side:pi.files.file/")) return "";
+	const parts = pane.split("/");
+	const suffix = `/${parts.at(-1)}`;
+	const parents = parts.slice(2, -1);
+	let depth = 0;
+	for (const other of peers) {
+		if (other === pane || !other.endsWith(suffix) || !other.startsWith("side:pi.files.file/")) continue;
+		const path = other.split("/");
+
+		const folders = path.slice(2, -1);
+		let shared = 0;
+		while (shared < parents.length && parents.at(-1 - shared) === folders.at(-1 - shared)) shared++;
+		if (shared === parents.length && shared === folders.length) {
+			return `${peers.indexOf(pane) + 1} · `;
+		}
+		depth = Math.max(depth, shared + 1);
+	}
+	if (!depth) return "";
+	try {
+		const prefix = parents.slice(-depth).map(decodeURIComponent).join("/");
+		return (depth > parents.length ? "/" : "") + prefix + (prefix ? "/" : "");
+	} catch {
+		return "";
+	}
+}
+
+type Tab<T> = { readonly pane: T; readonly closable: boolean };
+export function closeChoices<T>(tabs: readonly Tab<T>[], index: number) {
+	const targets = (list: readonly Tab<T>[]) => list.filter((item) => item.closable).map((item) => item.pane);
+	const all = targets(tabs);
+	const here = tabs[index];
+	const left = targets(tabs.slice(0, index));
+	const right = targets(tabs.slice(index + 1));
+	// At either edge, Close others already covers the entire opposite side.
+	return {
+		closeTab: here?.closable ? [here.pane] : [],
+		closeOthers: here?.closable ? [...left, ...right] : [],
+		closeLeft: left.length && right.length ? left : [],
+		closeRight: left.length && right.length ? right : [],
+		closeAll: here?.closable && all.length === 1 ? [] : all,
+	};
+}

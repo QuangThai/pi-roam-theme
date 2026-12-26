@@ -67,6 +67,11 @@ export const messages = themePlugin.messages({
 		relativePath: "Copy relative path",
 		tableSize: (shown: number, total: number, cols: number) =>
 			`${shown === total ? total : `${shown} / ${total}`} ${total === 1 ? "row" : "rows"} · ${cols} ${cols === 1 ? "column" : "columns"}`,
+		hideTerminals: "Hide terminal panel (keep sessions running)",
+		closeTerminals: (count: number) => `Close ${count} terminals`,
+		stopTerminals: "Kill and close all",
+		terminalWarning:
+			"This will kill all running programs in the listed terminals and remove their history. Unsaved work will be lost.",
 		closeEnded: (count: number) => `Close ${count} ended`,
 		agent: "Agent",
 		copyMessage: "Copy message",
@@ -155,6 +160,11 @@ export const messages = themePlugin.messages({
 		relativePath: "Relativen Pfad kopieren",
 		tableSize: (shown: number, total: number, cols: number) =>
 			`${shown === total ? total : `${shown} / ${total}`} ${total === 1 ? "Zeile" : "Zeilen"} · ${cols} ${cols === 1 ? "Spalte" : "Spalten"}`,
+		hideTerminals: "Terminalbereich ausblenden (Sitzungen laufen weiter)",
+		closeTerminals: (count: number) => `${count} Terminals schließen`,
+		stopTerminals: "Alle beenden und schließen",
+		terminalWarning:
+			"Alle laufenden Programme in diesen Terminals werden beendet und ihre Verläufe entfernt. Ungespeicherte Arbeit geht verloren.",
 		closeEnded: (count: number) => `${count} beendete schließen`,
 		agent: "Agent",
 		copyMessage: "Nachricht kopieren",

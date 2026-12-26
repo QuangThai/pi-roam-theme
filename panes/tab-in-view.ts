@@ -3,12 +3,44 @@
 // does the list of terminals, a row like it in a narrow pane (styles/panes.css).
 
 import { useEffect } from "react";
-import { watchFor } from "../page/watch.ts";
+import { watchFor, watchWithin } from "../page/watch.ts";
+import { filePrefix } from "./tab-name.ts";
 
 const LIST = '[data-pane-tabs] [role="tablist"], [data-terminals-list] > [role="tree"]';
 const OPEN = "[data-pane-tab][data-active], [data-terminals-item][data-current]";
 
+// The desktop picker is drawn by Pi. Keep its labels in step with the tab strip.
+function pickerNames() {
+	const attr = "data-quangthai-folder";
+	const marked = new Set<Element>();
+	const clear = () => {
+		for (const label of marked) label.removeAttribute(attr);
+		marked.clear();
+	};
+	const stop = watchWithin("[data-pane-menu]", (menus) => {
+		clear();
+		for (const menu of menus) {
+			const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"][data-pane-pick]'));
+			const peers = items.map((item) => item.dataset.panePick ?? "");
+			for (const item of items) {
+				const prefix = filePrefix(item.dataset.panePick ?? "", peers);
+				if (!prefix) continue;
+				const label = Array.from(item.children).find((child) => child.textContent === item.title);
+				if (label) {
+					label.setAttribute(attr, prefix);
+					marked.add(label);
+				}
+			}
+		}
+	});
+	return () => {
+		stop();
+		clear();
+	};
+}
+
 export function TabInView() {
+	useEffect(pickerNames, []);
 	useEffect(() => {
 		const show = (list: Element) => list.querySelector(OPEN)?.scrollIntoView({ block: "nearest", inline: "nearest" });
 		const resized = new ResizeObserver((entries) => {
