@@ -4,10 +4,7 @@ A calm look for [Pi Roam](https://www.npmjs.com/package/@earendil-works/pi-roam)
 font and one accent, on a desktop and a phone, in twenty-one palettes that each come in light and dark. Turned off on the
 Plugins page, Pi looks as it did.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
-  <img alt="A conversation with its changes beside it, in Ink" src="docs/images/chat-light.png">
-</picture>
+[![A conversation with its changes beside it, in Ink](docs/images/chat-light.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/chat-light.png)
 
 ## Install
 
@@ -36,13 +33,13 @@ refuses without Developer Mode.
 Settings, Themes. System, Light or Dark stays Pi's own choice; each mode keeps a palette of its own. Scroll a row and the
 page takes each palette it comes to.
 
-![Six of the twenty-one palettes: Dracula, Tokyo Night, Gruvbox, Catppuccin Latte, Solarized and Rosé Pine Dawn](docs/images/palettes.png)
+[![Six of the twenty-one palettes: Dracula, Tokyo Night, Gruvbox, Catppuccin Latte, Solarized and Rosé Pine Dawn](docs/images/palettes.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/palettes.png)
 
 - **Inkwell's own**: Ink, Tide, Moss, Ember, Clay, Rose, Dusk, Slate.
 - **Well-known**: Dracula, Catppuccin, Tokyo Night, Gruvbox, Nord, Solarized, One, Rosé Pine, Everforest, Kanagawa, Ayu,
   GitHub, Night Owl.
 
-![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)
+[![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/themes.png)
 
 ## Keys for what you do most
 
@@ -61,7 +58,7 @@ on a Mac), as Pi's keys for panes do, so no browser takes them:
 
 ## On a phone
 
-![A conversation in dark and in light, and Themes](docs/images/phone.png)
+[![A conversation in dark and in light, and Themes](docs/images/phone.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/phone.png)
 
 ## Work on it
 
