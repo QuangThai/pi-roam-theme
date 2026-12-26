@@ -1,0 +1,127 @@
+import { CheckIcon, ChevronLeftIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { messages } from "../messages.ts";
+import { watchFor } from "../page/watch.ts";
+import { CopyIcon } from "./copy-icon.tsx";
+import { tableText } from "./table-clipboard.ts";
+
+const TABLE = "[data-fade] > table[data-reveal]";
+type Target = { table: HTMLTableElement; bar: HTMLDivElement };
+export function TableTools() {
+	const [targets, setTargets] = useState<Target[]>([]);
+	useLayoutEffect(() => {
+		const known = new Map<HTMLTableElement, Target>();
+		const find = () => {
+			let changed = false;
+			for (const [table, { bar }] of known)
+				if (!table.isConnected || table.parentElement?.nextElementSibling !== bar) {
+					bar.remove();
+					known.delete(table);
+					changed = true;
+				}
+			for (const table of document.querySelectorAll<HTMLTableElement>(`[data-transcript-markdown] ${TABLE}`)) {
+				if (known.has(table) || table.closest("[data-quangthai-paper]")) continue;
+				const bar = document.createElement("div");
+				bar.dataset.inkTableTools = "";
+				table.parentElement?.after(bar);
+				known.set(table, { table, bar });
+				changed = true;
+			}
+			if (changed) setTargets([...known.values()]);
+		};
+		find();
+		const stop = watchFor("table[data-reveal]", find);
+		return () => {
+			stop();
+			for (const { bar } of known.values()) bar.remove();
+		};
+	}, []);
+	return targets.map(({ table, bar }) => createPortal(<Controls table={table} />, bar));
+}
+
+const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) {
+	const { t } = useMessages(messages);
+	const [edges, show] = useState(0);
+	const [result, report] = useState<{ key: "copied" | "messageCopyFailed" }>();
+	const latest = useRef(0);
+	useLayoutEffect(() => {
+		const box = table.parentElement;
+		if (!box) return;
+		const update = () => {
+			const end = box.scrollWidth - box.clientWidth;
+			const x = box.matches(":dir(rtl)") ? end + box.scrollLeft : box.scrollLeft;
+			show((x > 1 ? 1 : 0) | (end - x > 1 ? 2 : 0));
+		};
+		const resize = new ResizeObserver(update);
+		resize.observe(box);
+		resize.observe(table);
+		box.addEventListener("scroll", update);
+		update();
+		return () => {
+			resize.disconnect();
+			box.removeEventListener("scroll", update);
+		};
+	}, [table]);
+	useEffect(() => {
+		if (!result) return;
+		const timer = setTimeout(() => report(undefined), result?.key === "copied" ? 1800 : 4000);
+		return () => clearTimeout(timer);
+	}, [result]);
+	const copy = async () => {
+		const mine = ++latest.current;
+		try {
+			await navigator.clipboard.writeText(tableText(table));
+			if (mine === latest.current) report({ key: "copied" });
+		} catch {
+			if (mine === latest.current) report({ key: "messageCopyFailed" });
+		}
+	};
+	const arrow = (right: boolean) => {
+		const label = t(right ? "tableRight" : "tableLeft");
+		const enabled = Boolean(edges & (right ? 2 : 1));
+		return (
+			<button
+				type="button"
+				aria-label={label}
+				title={label}
+				aria-disabled={!enabled}
+				tabIndex={enabled ? 0 : -1}
+				data-ink-direction={right ? "right" : "left"}
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => {
+					const box = table.parentElement;
+					if (box && enabled)
+						box.scrollBy({
+							left: (right ? 1 : -1) * box.clientWidth * 0.8,
+							behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+						});
+				}}
+			>
+				<ChevronLeftIcon />
+			</button>
+		);
+	};
+	const label = t(result?.key === "copied" ? "copied" : "copyTable");
+	return (
+		<>
+			{edges !== 0 && (
+				<>
+					{arrow(false)}
+					{arrow(true)}
+				</>
+			)}
+			<button
+				type="button"
+				data-ink-copy-table=""
+				aria-label={label}
+				title={label}
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={() => void copy()}
+			>
+				{result?.key === "copied" ? <CheckIcon /> : <CopyIcon />}
+			</button>
+			{result && createPortal(<output data-quangthai-message-notice="">{t(result.key)}</output>, document.body)}
+		</>
+	);
+});

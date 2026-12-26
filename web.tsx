@@ -60,6 +60,7 @@ import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { AttachedPictures } from "./conversation/attached-pictures.tsx";
 import { QueueStatus } from "./conversation/queue.tsx";
+import { TableTools } from "./conversation/table-tools.tsx";
 import { MessageCopy } from "./conversation/message-copy.tsx";
 import { SentPictures } from "./conversation/sent-pictures.tsx";
 import { RecentModels } from "./conversation/recent-models.ts";
@@ -304,6 +305,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SentPictures);
 	pageHold(self, AttachedPictures);
 	pageHold(self, MessageCopy);
+	pageHold(self, TableTools);
 	pageHold(self, QueueStatus);
 	pageHold(self, RenameField);
 	pageHold(self, WayHome);

@@ -1721,3 +1721,71 @@ it("edits percentages without saving invalid values and returns focus after rese
 	assert.equal(document.activeElement, slider);
 	assert.deepEqual(page.errors, []);
 });
+
+it("copies only the chosen Markdown table, leaving text and merged columns intact", async () => {
+	const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+	const copies: string[] = [];
+	try {
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: {
+				writeText: async (text: string) => {
+					if (copies.length) throw Error("denied");
+					copies.push(text);
+				},
+			},
+		});
+		page.render(
+			<div data-transcript-markdown="">
+				<div data-text-context="prose">
+					<div data-fade="">
+						<table data-reveal="with-next">
+							<thead>
+								<tr>
+									<th>A</th>
+									<th colSpan={2}>B</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td rowSpan={2}>Name</td>
+									<td>
+										<strong>12</strong>
+									</td>
+									<td>-3.5</td>
+								</tr>
+								<tr>
+									<td>{"two\nwords"}</td>
+									<td>=1+1</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<div data-fade="">
+						<table data-reveal="with-next">
+							<tbody>
+								<tr>
+									<td>Other</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>,
+		);
+		const buttons = await page.screen.findAllByRole("button", { name: "Copy table" });
+		assert.equal(buttons.length, 2);
+		const root = document.querySelector("[data-transcript-markdown]");
+		const previous = root?.textContent;
+		await page.user.click(buttons[0]!);
+		await page.screen.findByText("Copied");
+		assert.deepEqual(copies, ["A\tB\t\nName\t12\t-3.5\n\ttwo words\t'=1+1"]);
+		assert.equal(root?.textContent, previous);
+		await page.user.click(buttons[1]!);
+		await page.screen.findByText(/Couldn’t copy/);
+		assert.deepEqual(page.errors, []);
+	} finally {
+		if (original) Object.defineProperty(navigator, "clipboard", original);
+		else Reflect.deleteProperty(navigator, "clipboard");
+	}
+});
