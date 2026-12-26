@@ -70,6 +70,32 @@
 		mask-image: none;
 	}
 
+	/* A printed table has no horizontal scroll. Give long paths and inline
+	 * code a chance to wrap before they push the last columns off the page. */
+	[data-quangthai-paper] [data-text-context="prose"] {
+		& div:has(> table) {
+			overflow: visible;
+			mask-image: none;
+		}
+
+		& table {
+			inline-size: 100%;
+		}
+
+		& :is(th, td) {
+			max-inline-size: 14em;
+			padding: 0.375rem;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			vertical-align: top;
+		}
+
+		& :is(th, td) :is(code, a):not(pre *) {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+
 	[data-quangthai-paper] pre,
 	[data-quangthai-paper] pre * {
 		overflow: visible;
