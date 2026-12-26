@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Keep the model picker clear of attachment and send controls at large phone text sizes. Balance the start heading and show focus on the message editor.
 - Tighten preference group spacing, separate hints from values, and align shortcut rows and model picker headings.
 - Scroll compact tabs and horizontal terminal lists with the wheel. Tab overflow fades follow the reading direction.
 - Sidebar tooltips follow live edits. Rapid palette changes keep the latest preview in each mode and ignore earlier save results.

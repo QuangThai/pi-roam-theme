@@ -358,6 +358,13 @@
 	border-color: var(--th-strong);
 }
 
+/* The editor has no outline of its own. Only ring the card while typing;
+ the toolbar buttons keep their individual focus indicators. */
+[data-composer][data-composer]:has([role="textbox"]:focus-visible) {
+	border-color: color-mix(in srgb, var(--semantic-color-focus-ring) 75%, var(--th-edge));
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--semantic-color-focus-ring) 12%, transparent);
+}
+
 [data-composer] [data-composer-field][data-composer-field] {
 	gap: 0.25rem;
 	padding: 0.5rem;
