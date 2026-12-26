@@ -9,7 +9,7 @@ import {
 	useKeyMatch,
 	useMessages,
 } from "@earendil-works/pi-roam/v1/web";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { highlightSheet } from "../page/highlight-sheet.ts";
@@ -77,6 +77,19 @@ export function FileFind({ body }: { body: HTMLElement }) {
 		change({ open: true });
 	}, [body, change]);
 	const trigger = useRef<HTMLButtonElement>(null);
+	// Clicking back into the file must not hand F3 to the browser. Only
+	// resume an existing query, and leave other controls and panes alone.
+	const readKey = useEffectEvent((event: KeyboardEvent) => {
+		if (event.target !== body && event.target !== trigger.current) return;
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		if (event.key === "Escape" && open && !event.shiftKey) {
+			change({ open: false });
+		} else if (event.key === "F3" && state.query) {
+			change({ open: true, index: state.index + (event.shiftKey ? -1 : 1) });
+		} else return;
+		event.preventDefault();
+		event.stopPropagation();
+	});
 	const sheet = body.parentElement;
 	useEffect(() => {
 		if (!sheet || typeof Highlight === "undefined" || !("highlights" in CSS)) return;
@@ -93,7 +106,8 @@ export function FileFind({ body }: { body: HTMLElement }) {
 		if (prior === null) body.tabIndex = 0;
 		body.addEventListener("click", activate);
 		const handle = (event: KeyboardEvent) => {
-			if (event.defaultPrevented || event.isComposing || !matches(event)) return;
+			if (event.defaultPrevented || event.isComposing) return;
+			if (!matches(event)) return readKey(event);
 			event.preventDefault();
 			show();
 		};
@@ -128,6 +142,10 @@ export function FileFind({ body }: { body: HTMLElement }) {
 	);
 }
 
+function wrapped(index: number, length: number) {
+	return length ? ((index % length) + length) % length : 0;
+}
+
 function Search({
 	body,
 	input,
@@ -146,9 +164,10 @@ function Search({
 	const { query, exact, index } = state;
 	const [hits, replace] = useState(empty);
 	useLayoutEffect(showMatches, []);
-	const current = hits.length ? index % hits.length : 0;
+	// F3 can resume a closed search before its matches have been indexed.
+	const current = wrapped(index, hits.length);
 	const step = (by: number) => {
-		if (hits.length) change({ index: (current + by + hits.length) % hits.length });
+		if (hits.length) change({ index: index + by });
 	};
 	useLayoutEffect(() => {
 		if (!query) {
@@ -186,7 +205,8 @@ function Search({
 		return paint(MATCH, preview);
 	}, [from, hits]);
 	useLayoutEffect(() => {
-		const range = hits.at(current);
+		// Revisit a lone match even after the reader has scrolled away.
+		const range = hits.at(wrapped(index, hits.length));
 		if (!range) return;
 		const clear = paint(CURRENT, [range]);
 		const text = body.querySelector<HTMLElement>(":scope > :not([hidden]) [data-files-text]");
@@ -200,7 +220,7 @@ function Search({
 				text.scrollLeft += match.left - line.left - line.width / 3;
 		}
 		return clear;
-	}, [body, current, hits]);
+	}, [body, hits, index]);
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: Pi’s test DOM does not recognize the search element.
 		<div
