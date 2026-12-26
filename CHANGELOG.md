@@ -130,3 +130,4 @@
 - Plugins and Policy have a way back, "‹ Global Settings".
 - Delete ends a name Pi cut with "…", and says what goes in words true of a session and of a project, in English.
 - What the vault holds is a card, as every other list in the settings.
+- A conversation's last row stands 40px clear of the composer, 32px on a phone, instead of 8px.

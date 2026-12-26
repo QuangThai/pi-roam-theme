@@ -587,9 +587,18 @@
 	}
 }
 
-/* "Stopped", as a conversation's last word, stands clear of the fade below: an answer has its row of buttons there. */
-[data-transcript-scroller] [data-row-key^="stop:"]:last-child {
-	padding-block-end: 1.5rem;
+/*
+ * The conversation's last row, whatever it is, ends clear of the composer and of the fade over it: 40px with the row's own
+ * 8px, 32px on a phone. Where a line stands over the list's end (Share's, the subagents'), Pi's room for it and 16px.
+ */
+[data-transcript-scroller] > [data-selectable] {
+	padding-block-end: max(1.5rem, var(--transcript-dock-overlap, 0px) + 1rem);
+}
+
+@media (min-width: 48rem) {
+	[data-transcript-scroller] > [data-selectable] {
+		padding-block-end: max(2rem, var(--transcript-dock-overlap, 0px) + 1rem);
+	}
 }
 
 /* The rows fade out behind the composer instead of being cut at its edge. */
