@@ -1,0 +1,6 @@
+profile,cpu,width,height,latencyMs,downKbps,upKbps,readyMs,fcpMs,taskMs,scriptMs,styleMs,resourceKiB,errors
+desktop,1,1360,820,,,,1410,1560,1175,859,109,2410,0
+laptop,4,1360,820,,,,6250,4012,6181,4558,676,2410,0
+mobile,6,390,844,,,,8643,6364,8676,6968,551,2316,0
+fast3g,1,1360,820,400,1600,750,15023,14220,1139,787,98,2316,0
+slow4g,1,1360,820,150,3000,1000,8457,7656,1191,825,102,2410,0

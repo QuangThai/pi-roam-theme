@@ -30,6 +30,16 @@
 		"typescript": "7.1.1-rc"
 	},
 	"scripts": {
+		"verify": "npm run check && npm test && npm run test:page",
+		"bench:startup": "node scripts/measure.mjs startup",
+		"bench:performance": "node scripts/measure.mjs performance",
+		"bench:memory": "node scripts/measure.mjs memory",
+		"bench:mobile": "node scripts/measure.mjs mobile",
+		"bench:css": "node scripts/measure.mjs css",
+		"bench:background": "node scripts/measure.mjs background",
+		"bench:idle": "node scripts/measure.mjs idle",
+		"test:visual": "node scripts/check-visual.mjs",
+		"report": "node scripts/report.mjs",
 		"format": "biome check --write .",
 		"check": "tsc -p . && biome check --error-on-warnings . && npm run check:plugin",
 		"check:plugin": "node scripts/pi-node.mjs --import ./scripts/junctions.mjs node_modules/@earendil-works/pi-roam/dist/pi-roam.js plugin check .",

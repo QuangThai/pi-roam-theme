@@ -65,15 +65,15 @@ const has = (element: Element, selector: string): boolean =>
 
 /**
  * Calls `changed` with the elements `selector` matches, now and after each change of what is in them (a list whose rows
- * keep their place while their words change with each letter typed), until what this returns is called. Records are
- * supplied only for changes inside the observed elements, not when the elements themselves come or go.
+ * keep their place while their words change with each letter typed), until what this returns is called. An optional
+ * `edited` handles changes inside those elements directly, avoiding a document query for each batch.
  */
 export function watchWithin(
 	selector: string,
-	changed: (found: NodeListOf<Element>, records?: readonly MutationRecord[]) => void,
+	changed: (found: NodeListOf<Element>) => void,
+	edited?: (records: readonly MutationRecord[]) => void,
 ): () => void {
-	const look = (records: MutationRecord[]) => changed(document.querySelectorAll(selector), records);
-	const within = new MutationObserver(look);
+	const within = new MutationObserver(edited ?? (() => changed(document.querySelectorAll(selector))));
 	const find = () => {
 		within.disconnect();
 		const found = document.querySelectorAll(selector);

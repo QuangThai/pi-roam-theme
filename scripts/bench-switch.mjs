@@ -2,6 +2,7 @@
 // node scripts/bench-switch.mjs [--off] [--scroll] [--profile] [rounds|--minutes=30] [title1 title2 title3]
 // --profile records CPU through the settle delay and samples heap after GC once per round.
 // --minutes implies --profile, finishes the current round and reports drift from the first warm round.
+// --allocations samples surviving JS allocations after two warm-up rounds. Use separate runs for timing.
 // --off verifies an already disabled theme. --scroll sweeps the last chat each round.
 // The first round opens each chat. Later rounds measure returns in the same tab.
 // content is the first animation frame with the new transcript, next the following frame.
@@ -15,10 +16,12 @@ const timed = durations.length > 0;
 const durationMs = timed ? Number(durations[0].slice("--minutes=".length)) * 60000 : 0;
 if (timed && (durations.length !== 1 || !Number.isFinite(durationMs) || durationMs <= 0))
 	throw Error("Expected one positive duration in minutes");
-const profile = timed || args.includes("--profile");
+const allocations = args.includes("--allocations");
+const profile = timed || allocations || args.includes("--profile");
 const enabled = !args.includes("--off");
-const titles = args.filter((arg) => !["--off", "--scroll", "--profile", ...durations].includes(arg));
+const titles = args.filter((arg) => !["--off", "--scroll", "--profile", "--allocations", ...durations].includes(arg));
 const rounds = timed ? Infinity : Number(titles.shift() ?? 5);
+if (allocations && (timed || rounds < 3)) throw Error("Use --allocations with at least three fixed rounds");
 const names = titles.length ? titles : ["Say only: hi.", "List the files", "Use a subagent"];
 if (names.length !== 3 || (!timed && (!Number.isInteger(rounds) || rounds < 1)))
 	throw Error("Expected rounds or --minutes=N, optionally followed by three session titles");
@@ -137,6 +140,12 @@ try {
 		const sweep = scroll && idx === names.length - 1 ? await sweepChat(p) : undefined;
 		if (client && idx === names.length - 1) {
 			await client.send("HeapProfiler.collectGarbage");
+			if (allocations && i === names.length * 2 - 1)
+				await client.send("HeapProfiler.startSampling", { samplingInterval: 8192 });
+			if (allocations && i === names.length * rounds - 1) {
+				const { profile } = await client.send("HeapProfiler.stopSampling");
+				r.sampledBytes = allocationGroups(profile.head);
+			}
 			const m = await metrics();
 			r.memory = {
 				heapMiB: +(m.JSHeapUsedSize / 1048576).toFixed(2),
@@ -165,6 +174,19 @@ try {
 	}
 } finally {
 	await browser.close();
+}
+
+// Keep filenames, user data and stack frames out of the saved report. A shared bundle
+// includes every plugin, so this split alone cannot identify a specific plugin as owner.
+function allocationGroups(root) {
+	const totals = { plugins: 0, page: 0, unattributed: 0 };
+	const visit = ({ callFrame, children, selfSize }, parent) => {
+		const group = !callFrame.url ? parent : /\/plugins\.\w+\.js$/.test(callFrame.url) ? "plugins" : "page";
+		totals[group] += selfSize;
+		for (const child of children) visit(child, group);
+	};
+	visit(root, "unattributed");
+	return totals;
 }
 
 // Record how much history is drawn. Scrolling to the top can load earlier pages,

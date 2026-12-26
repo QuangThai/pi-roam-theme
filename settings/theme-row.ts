@@ -33,19 +33,29 @@ export function ThemeRow() {
 				return;
 			if (ARROWS.includes(event.key) && on(event.target)) event.stopImmediatePropagation();
 		};
-		// It opens no menu any more: not said to one who hears the page.
-		const say = () => {
-			for (const row of document.querySelectorAll(ROW))
-				for (const name of ["aria-haspopup", "aria-expanded"]) row.removeAttribute(name);
-		};
-		say();
-		const stop = watchFor("[data-preference-choice]", say);
-		for (const type of OPENS) document.addEventListener(type, press, true);
-		document.addEventListener("keydown", key, true);
-		return () => {
-			stop();
+		// Listen only while Preferences offers this choice. Ordinary chat presses need no lookup.
+		let listening = false;
+		const stopListening = () => {
+			if (!listening) return;
 			for (const type of OPENS) document.removeEventListener(type, press, true);
 			document.removeEventListener("keydown", key, true);
+			listening = false;
+		};
+		const sync = () => {
+			const rows = document.querySelectorAll(ROW);
+			if (!rows.length) return stopListening();
+			// The choice links to Themes and no longer opens a menu.
+			for (const row of rows) for (const name of ["aria-haspopup", "aria-expanded"]) row.removeAttribute(name);
+			if (listening) return;
+			for (const type of OPENS) document.addEventListener(type, press, true);
+			document.addEventListener("keydown", key, true);
+			listening = true;
+		};
+		sync();
+		const stop = watchFor("[data-preference-choice]", sync);
+		return () => {
+			stop();
+			stopListening();
 		};
 	}, []);
 	return null;

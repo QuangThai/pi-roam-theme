@@ -1,5 +1,79 @@
 # Pi Roam theme performance
 
+## Idle controls and constrained devices after 8a983b7
+
+The comparison used Edge 159 on Windows with an isolated copy of 8a983b7 and only this round's theme
+changes. Each page used its own captured plugins and theme stylesheet, except for the network runs that
+needed real transfers. Timed runs shared the machine with other work. No production instance was changed.
+
+### Live listeners and DOM queries
+
+- In Node 26 Pi stand-ins, 200 successive windows each contained 24 file-only bubbles, one image and
+  25 replies. SentPictures registrations on the mounted attachment hosts fell from 3,550 to 142 per
+  window, 710,000 to 28,400 in total over 10,000 messages. The conversation reads and actual picture
+  controls remain. These counts cover this component alone. They do not predict total browser listeners.
+- Four or eight panes mixing non-text files and single-terminal lists previously registered 568 or
+  1,136 listeners on unused portal hosts. The new version registered none there. When controls were
+  needed both builds registered the same counts. Neither retained any of the 240 tested hosts after GC.
+  A host which has already received controls can keep React listeners until the host is detached.
+- Before Preferences opened, 500 batches of four simulated events triggered 2,000 ThemeRow ancestor
+  lookups before and zero after. Median time per 2,000 events was 29.69 and 18.84 ms in eight pairs.
+  Twelve sidebar updates triggered 24 document-wide sidebar queries before and zero after. Updates now
+  use the observer's mutation records. Remounts still find the whole list.
+
+### Startup, scrolling and style
+
+[Eight alternating desktop startup pairs](startup-983.csv) with fresh contexts and local bundles yielded
+median composer visibility at 2,243.5 and 2,193 ms. First contentful paint was 1,428 and 1,438 ms.
+These small differences do not establish a speedup. The two gzip-9 estimates for the JS facet plus theme
+CSS were 201,413 and 201,483 bytes, excluding external assets. [Five direct cold loads](network-983.csv)
+include a single sample per profile. Fast 3G and Slow 4G are explicit simulated throughput and latency
+budgets on loopback. The mobile profile also changes the viewport, so CPU is not the only variable.
+
+[Touch samples](mobile-983.csv) use 320, 390 and 430 px, two rounds per width with CPU rates reversed
+on the second pass. The median 40-frame sweep p95 was 17 ms at normal speed on both builds. At 4× and
+6× slowdown the candidate measured 117 and 191.5 ms. The baseline measured 108.5 and 350 ms in a
+separate batch. Load varied and the device is emulated. Slow CPU scrolling still stalls. The candidate
+had no page or drawer overflow, and the bottom distance was zero throughout the 18 samples.
+
+Edge selector tracing forced a restyle of Home, a chat and Settings. Grouping the sizing declarations
+with the existing rules removed one pass of the last-child selector over spans. Attempts fell from 220
+to 165, 1,964 to 1,473 and 1,084 to 813 respectively. Chat-wide theme selector attempts fell from
+450,100 to 449,564. A trace counts selector spellings shared by Pi and the theme. It is not a timing
+benchmark. The theme keeps off-screen content, typography and animations unchanged.
+
+### Screen comparisons
+
+The 12 additional screen pairs matched pixel for pixel. For the 126 conversation comparisons, six desktop
+pairs differed on 4–11 avatar edge pixels by one step out of 255 per channel. All other pairs matched.
+An initial zoom pass caught a faint border and scrollbar differences. At 150% zoom two baseline contexts
+also had different off-screen height estimates. After scrolling through the transcript all four control
+contexts agreed on the same height and visible row positions. The zoom suite now measures the history
+before comparing the bottom. All ten warmed pairs matched with the composer visible and no horizontal
+page overflow. The test models zoom via viewport and DPR. It does not alter browser preferences.
+
+### Background work
+
+The [hidden tab run](hidden-983.csv) checked document visibility and its change count throughout 30
+one-minute samples, with one foreground sample at either end. Median browser task time was 1.575 ms
+per hidden minute. One 1,132.79 ms sample accounted for most of the 1,325.31 ms total. Post-GC heap
+was 47.96 MiB before hiding and 49.10 MiB after showing the tab again. These counters cannot attribute
+the spike to the theme or measure energy consumption.
+
+### Session memory and allocation sampling
+
+[879 rounds in one hour](heap-983.csv) completed 2,637 switches, each settling at the bottom.
+The median of the sweep p95 intervals was 17 ms. From the first warm sample to the end, nodes stayed at
+6,965, listeners went from 7,721 to 7,715 and post-GC heap went from 61.26 to 68.51 MiB. It measured
+68.35 MiB at 30 minutes and peaked at 68.70 MiB. The last half hour added 0.16 MiB.
+
+Separate 12-round allocation runs sampled surviving allocations after the first two rounds. The baseline
+and candidate both ended at 63.08 MiB. About 0.30 and 0.34 MB of sampled bytes respectively were attributed
+to the shared plugin bundle versus 6.89 and 6.67 MB to other scripts. An additional 60-round candidate
+sample attributed 0.48 MB to the plugin bundle and 9.10 MB to other scripts. Stack attribution and sampling
+are approximate. They do not identify the retaining object, establish a leak or isolate this theme from
+other plugins. Keep these instrumented runs separate from latency tests.
+
 ## Transcript controls, streaming and session activity after 39b68e7
 
 The comparison uses a clean snapshot of 39b68e7 plus the performance changes alone. Other sessions were

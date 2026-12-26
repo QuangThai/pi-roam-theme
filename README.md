@@ -90,6 +90,41 @@ npm run lab -- stop
 
 ### Checking visual and performance regressions
 
+Use Node 26 and Microsoft Edge on Windows. Run `npm run verify` for the compiler, Biome, plugin check,
+unit tests and page stand-ins. The browser runs below are separate. They require a signed-in, disposable
+theme-lab and a session visible in the sidebar. Replace the sample titles with unique fragments of your own.
+
+```sh
+npm run test:visual -- baseline "chat with code" "--pane-title=project session"
+npm run lab -- apply
+npm run test:visual -- compare "chat with code" "--pane-title=project session"
+npm run bench:startup
+npm run bench:performance -- 8 "first" "second" "scrollable chat"
+npm run bench:mobile -- "scrollable chat" --rounds=2
+npm run bench:css -- "chat with code"
+npm run bench:idle -- "quiet chat"
+npm run bench:background -- "quiet chat" --minutes=30 --sample=60
+npm run bench:memory -- --minutes=60 "first" "second" "scrollable chat"
+npm run report
+```
+
+The combined visual suite runs all palettes, six additional views and simulated zoom at 80%, 100%, 125%,
+150% and 200%. Zoom scales the CSS viewport and device pixel ratio together. A nonzero exit from comparison
+means the run needs inspection. Check that all three suites completed before relying on a report.
+The single-suite commands below are useful for focused checks.
+
+The benchmark commands keep the last complete JSONL for each metric under `shots/metrics/`. To compare
+timings, copy the reference JSONL files into `shots/metrics-baseline/` before testing the next build.
+Keep CPU, network, session order, application data and browser version fixed. With five or more samples
+per group on each side, the report flags median regressions above 20% for startup, warm session returns
+and mobile frame p95. These flags prompt investigation and do not fail a build. Rebuild
+`shots/report.html` after each batch. The report includes the current local screenshots and may contain
+private content. Keep it out of version control. The Chrome tracing counters depend on the Edge version.
+CPU throttling and network budgets are simulations. For a separate post-GC allocation sample, run
+`node scripts/bench-switch.mjs --allocations --scroll 12 "first" "second" "scrollable chat"`.
+The final row groups sampled bytes by the closest script on the stack. The shared plugin bundle includes
+other plugins. Avoid interpreting these samples as a theme-only leak or reusing their timings for comparisons.
+
 Use a signed-in, quiet lab with the theme enabled. Run `npm run shots` first if the local sign-in is missing.
 Capture the original before applying the candidate. Use a unique, stable session title fragment in both commands.
 

@@ -54,7 +54,7 @@ export function FileWrap() {
 			for (const { place } of places.values()) place.remove();
 		};
 	}, []);
-	return feet.map((foot) => createPortal(<Wrap body={foot.body} />, foot.place, foot.key));
+	return feet.map((foot) => <Wrap key={foot.key} body={foot.body} place={foot.place} />);
 }
 
 let last = 0;
@@ -67,7 +67,7 @@ function footAt(download: Element): Foot | undefined {
 	return { body, place, key: String(++last) };
 }
 
-function Wrap({ body }: { readonly body: HTMLElement }) {
+function Wrap({ body, place }: Pick<Foot, "body" | "place">) {
 	const { t } = useMessages(messages);
 	const [on, setOn] = usePageSlot(Wrapped);
 	const [text, setText] = useState(false);
@@ -79,8 +79,9 @@ function Wrap({ body }: { readonly body: HTMLElement }) {
 		return () => watch.disconnect();
 	}, [body]);
 	useLayoutEffect(() => (on ? wrap(body) : undefined), [body, on]);
+	// Mounting an empty portal would attach delegated listeners even for images and PDFs.
 	if (!text) return null;
-	return (
+	return createPortal(
 		<>
 			{" "}
 			<FileFind body={body} />{" "}
@@ -95,7 +96,8 @@ function Wrap({ body }: { readonly body: HTMLElement }) {
 					<WrapIcon />
 				</IconButton>
 			</Tip>
-		</>
+		</>,
+		place,
 	);
 }
 

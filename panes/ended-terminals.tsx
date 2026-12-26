@@ -81,10 +81,10 @@ export function EndedTerminals() {
 			observer.disconnect();
 		};
 	}, []);
-	return lists.map((props) => createPortal(<Batch {...props} />, props.head, String(props.portalId)));
+	return lists.map((props) => <Batch key={props.portalId} {...props} />);
 }
 
-function Batch({ list, count, total }: List) {
+function Batch({ list, head, count, total }: List) {
 	const { t } = useMessages(messages);
 	const [progress, setProgress] = useState<string>();
 	const [interrupted, setInterrupted] = useState(false);
@@ -119,8 +119,10 @@ function Batch({ list, count, total }: List) {
 			setProgress(undefined);
 		}
 	};
+	// Keep state through a shrinking list but skip React's delegated listeners on unused headers.
+	if (total < 2 && !asked && !progress && !interrupted) return null;
 	const label = t("closeTerminals", total);
-	return (
+	return createPortal(
 		<>
 			{progress ? (
 				<output data-quangthai-terminal-progress="">
@@ -181,7 +183,8 @@ function Batch({ list, count, total }: List) {
 					}}
 				/>
 			) : null}
-		</>
+		</>,
+		head,
 	);
 }
 

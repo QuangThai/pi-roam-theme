@@ -24,12 +24,14 @@ const ALONE = "data-quangthai-pictures-alone";
 
 /** A message with pictures: its bubble, which session it is of, and its entry there. */
 type Message = { readonly bubble: HTMLElement; readonly session: SessionId; readonly entry: number };
-type Pending = { readonly bubble: HTMLElement; readonly entry: undefined; readonly row: string };
+type Pending = { readonly bubble: HTMLElement; readonly entry: undefined };
+type Mounted = (Message | Pending) & { readonly key: number };
 
 export function SentPictures() {
-	const [found, setFound] = useState<readonly (Message | Pending)[]>([]);
+	const [found, setFound] = useState<readonly Mounted[]>([]);
 	useLayoutEffect(() => {
-		let last: readonly (Message | Pending)[] = [];
+		let last: readonly Mounted[] = [];
+		let key = 0;
 		const find = (initial = false) => {
 			const bubbles = new Set<HTMLElement>();
 			for (const chip of document.querySelectorAll(CHIP)) {
@@ -37,11 +39,13 @@ export function SentPictures() {
 				if (bubble) bubbles.add(bubble);
 			}
 			const byBubble = new Map(last.map((item) => [item.bubble, item]));
-			const next = [...bubbles].flatMap<Message | Pending>((bubble) => {
+			const next = [...bubbles].flatMap<Mounted>((bubble) => {
 				const previous = byBubble.get(bubble);
 				if (previous?.entry !== undefined) return previous;
 				const message = messageIn(bubble);
-				return previous && message && message.entry === undefined ? previous : (message ?? []);
+				if (!message) return [];
+				if (previous && message.entry === undefined) return previous;
+				return { ...message, key: ++key };
 			});
 			if (next.length === last.length && next.every((one, at) => one === last[at])) return;
 			last = next;
@@ -51,10 +55,8 @@ export function SentPictures() {
 		find(true);
 		return watchFor('[data-mention-look], [data-file-chip="place"]', find);
 	}, []);
-	return found.map((item) =>
-		item.entry === undefined
-			? createPortal(<Waiting bubble={item.bubble} pending />, item.bubble, item.row)
-			: createPortal(<Pictures {...item} />, item.bubble, `${item.session}/${item.entry}`),
+	return found.map(({ key, ...item }) =>
+		item.entry === undefined ? <Waiting key={key} bubble={item.bubble} pending /> : <Pictures key={key} {...item} />,
 	);
 }
 
@@ -69,7 +71,7 @@ function messageIn(bubble: HTMLElement): Message | Pending | undefined {
 		(row.startsWith("q:") || bubble.closest("[data-transcript-handed-row]")) &&
 		pictureChips(bubble).length
 	) {
-		return { bubble, entry: undefined, row: `${session}/${row}` };
+		return { bubble, entry: undefined };
 	}
 	const entry = Number(/^e:(\d+)$/.exec(row)?.[1]);
 	return session === undefined || !Number.isInteger(entry)
@@ -114,13 +116,14 @@ const Pictures = memo(function Pictures({ bubble, session, entry }: Message) {
 		return <Waiting bubble={bubble} />;
 	}
 	if (sent.length === 0) return null;
-	return (
+	return createPortal(
 		<div className={styles.pictures} data-quangthai-pictures="">
 			{sent.map((one, at) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: what a message was sent with never changes.
 				<Picture at={at} bubble={bubble} key={at} sent={one} session={session} />
 			))}
-		</div>
+		</div>,
+		bubble,
 	);
 });
 
@@ -133,13 +136,18 @@ function Waiting({ bubble, pending = false }: { readonly bubble: HTMLElement; re
 		return () => clearTimeout(timer);
 	}, [pending]);
 	if (!waiting) return null;
-	return (
+	// React installs delegated listeners even on empty portals. Keep reading the
+	// entry above, but leave ordinary file bubbles alone until a picture is known.
+	const chips = pictureChips(bubble);
+	if (!chips.length) return null;
+	return createPortal(
 		<div className={styles.pictures} data-quangthai-pictures="">
-			{pictureChips(bubble).map((chip, at) => (
+			{chips.map((chip, at) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: immutable message order
 				<Placeholder at={at} bubble={bubble} key={at} chip={chip} />
 			))}
-		</div>
+		</div>,
+		bubble,
 	);
 }
 
