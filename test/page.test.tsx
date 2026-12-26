@@ -1738,7 +1738,7 @@ it("guides a pasted path through a collapsed folder and skips hidden siblings", 
 		},
 		{ once: true },
 	);
-	await page.user.type(field, "./app/main.ts:12:5");
+	await page.user.type(field, "app/main.ts(12,5): error TS2322: Type mismatch");
 	await page.screen.findByText(/Expand.*app/);
 	await page.user.keyboard("{Enter}");
 	const hit = await page.screen.findByText("main.ts");
