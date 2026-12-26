@@ -18,8 +18,17 @@ const told = new WeakMap<SessionTabs["area"], Told>();
 const listeners = new Set<() => void>();
 const NOTHING: Told = {};
 
+/** A fresh VCS read can describe exactly what the cached bar already shows. */
+export function sameRepository(a: Told["repository"], b: Told["repository"]): boolean {
+	return (
+		a === b ||
+		(!!a && !!b && a.branch === b.branch && a.lines.added === b.lines.added && a.lines.removed === b.lines.removed)
+	);
+}
+
 export function tell(area: SessionTabs["area"], news: Told): void {
-	told.set(area, { ...told.get(area), ...news });
+	if (sameRepository(told.get(area)?.repository, news.repository)) return;
+	told.set(area, news);
 	for (const listener of listeners) listener();
 }
 

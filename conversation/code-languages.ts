@@ -6,8 +6,16 @@ import { githubTags, parse } from "@earendil-works/elanor-markdown/core";
 /** A block of code: its text, and its fence's first word ("text" for a block without one). */
 export type Code = { readonly code: string; readonly language: string };
 
+// Pi remounts completed answers on a return visit. Cache just their fences, never
+// the syntax tree or DOM. Cap both text retained and the number of short answers.
+const recent = new Map<string, readonly Code[]>();
+const MAX_TEXT = 256 * 1024;
+let retained = 0;
+
 /** The blocks of code in `markdown`, in the order they are drawn, wherever they stand (a list, a quote, a `<details>`). */
 export function codesIn(markdown: string): readonly Code[] {
+	const cached = recent.get(markdown);
+	if (cached) return cached;
 	const found: Code[] = [];
 	const walk = (node: unknown): void => {
 		if (typeof node !== "object" || node === null) return;
@@ -17,6 +25,15 @@ export function codesIn(markdown: string): readonly Code[] {
 	};
 	// As Pi reads an answer.
 	walk(parse(markdown, { breaks: true, allowedTags: githubTags }));
+	if (found.length && markdown.length <= MAX_TEXT) {
+		recent.set(markdown, found);
+		retained += markdown.length;
+		for (const oldest of recent.keys()) {
+			if (retained <= MAX_TEXT && recent.size <= 32) break;
+			recent.delete(oldest);
+			retained -= oldest.length;
+		}
+	}
 	return found;
 }
 

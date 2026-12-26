@@ -12,11 +12,11 @@ export function QueueStatus() {
 	const [items, setItems] = useState<Item[]>([]);
 	useLayoutEffect(() => {
 		const titles = new Map<Element, string>();
-		const update = () => {
+		const update = (notes = document.querySelectorAll(NOTE)) => {
 			const next: Item[] = [];
 			// Pi omits the note until the end of a run from the same author and mode.
 			// Only follow contiguous queue rows inside one transcript, never a handed send.
-			for (const note of document.querySelectorAll(NOTE)) {
+			for (const note of notes) {
 				const label = note.textContent;
 				let row = note.closest("[data-transcript-user][data-pending]");
 				if (!row || !label) continue;

@@ -292,53 +292,6 @@
 	text-decoration-color: currentcolor;
 }
 
-/* The colours a slow page left out of an answer's code (conversation/code-colors.tsx). Of code
- * alone: on any element, every one on the page would have its styles worked out anew with each session opened. */
-code::highlight(quangthai-code-plain),
-code span::highlight(quangthai-code-plain) {
-	color: var(--semantic-color-text-code);
-}
-
-code::highlight(quangthai-code-comment),
-code span::highlight(quangthai-code-comment) {
-	color: var(--semantic-color-text-code-comment);
-}
-
-code::highlight(quangthai-code-punctuation),
-code span::highlight(quangthai-code-punctuation) {
-	color: var(--semantic-color-text-code-punctuation);
-}
-
-code::highlight(quangthai-code-keyword),
-code span::highlight(quangthai-code-keyword) {
-	color: var(--semantic-color-text-code-keyword);
-}
-
-code::highlight(quangthai-code-function),
-code span::highlight(quangthai-code-function) {
-	color: var(--semantic-color-text-code-function);
-}
-
-code::highlight(quangthai-code-variable),
-code span::highlight(quangthai-code-variable) {
-	color: var(--semantic-color-text-code-variable);
-}
-
-code::highlight(quangthai-code-string),
-code span::highlight(quangthai-code-string) {
-	color: var(--semantic-color-text-code-string);
-}
-
-code::highlight(quangthai-code-number),
-code span::highlight(quangthai-code-number) {
-	color: var(--semantic-color-text-code-number);
-}
-
-code::highlight(quangthai-code-type),
-code span::highlight(quangthai-code-type) {
-	color: var(--semantic-color-text-code-type);
-}
-
 /* File previews and documents can be much narrower than the window.
    Leave transcript rendering and the native table scroller alone. */
 :is([data-files-markdown], [data-markdown-documents-text]) [data-text-context="prose"] {

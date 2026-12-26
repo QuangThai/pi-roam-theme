@@ -6,7 +6,7 @@
 import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { AnswerFootProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
@@ -61,9 +61,10 @@ function blockAt(element: Element): Block | undefined {
 	return { element, place, key: String(++last) };
 }
 
-function Wrap({ block: { element } }: { readonly block: Block }) {
+// Loading older messages keeps the existing blocks and their button hosts.
+const Wrap = memo(function Wrap({ block: { element } }: { readonly block: Block }) {
 	const { t } = useMessages(messages);
-	const [on, setOn] = useState(() => wrapped.has(nameOf(element)));
+	const [on, setOn] = useState(() => wrapped.size > 0 && wrapped.has(nameOf(element)));
 	useLayoutEffect(() => {
 		element.toggleAttribute(WRAPPED, on);
 		restore.current?.();
@@ -88,7 +89,7 @@ function Wrap({ block: { element } }: { readonly block: Block }) {
 			<WrapIcon />
 		</IconButton>
 	);
-}
+});
 
 /** A block's name: its row's key, the same while the answer is written and after, and its place in the row. */
 function nameOf(element: Element): string {

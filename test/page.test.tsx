@@ -15,8 +15,10 @@ import { CloseIcon, EditIcon, MoveDialog } from "@earendil-works/pi-roam/v1/web"
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
+import { CODE_COLORS } from "../conversation/code-repairs.ts";
 import { ComposerHere } from "../conversation/composers.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
+import { watchFor } from "../page/watch.ts";
 import { tryPalette } from "../palettes/palette-hold.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
@@ -68,6 +70,38 @@ beforeEach(async () => {
 		Object.defineProperty(globalThis, name, { configurable: true, value, writable: true });
 });
 afterEach(() => page.close(context));
+
+it("refreshes the shared selector after subscriptions change and reports moved subtrees once", async () => {
+	const box = document.createElement("div");
+	const child = document.createElement("span");
+	child.dataset.benchChild = "";
+	box.append(child);
+	let first = 0;
+	let second = 0;
+	const stop = watchFor("[data-bench-child]", () => first++);
+	document.body.append(box);
+	await Promise.resolve();
+	assert.equal(first, 1);
+	const other = watchFor("[data-bench-parent]", () => second++);
+	try {
+		box.dataset.benchParent = "";
+		box.remove();
+		document.body.append(box);
+		await Promise.resolve();
+		assert.deepEqual([first, second], [2, 1]);
+		stop();
+		child.textContent = "typing";
+		await Promise.resolve();
+		assert.equal(second, 1);
+		box.remove();
+		await Promise.resolve();
+		assert.deepEqual([first, second], [2, 2]);
+	} finally {
+		stop();
+		other();
+		box.remove();
+	}
+});
 
 it("keeps the same pasted preview through typing and upload completion", async (t) => {
 	let made = 0;
@@ -179,13 +213,29 @@ const drawnOver = () =>
 	[...highlights].flatMap(([name, ranges]) => [...ranges].map((range) => `${name.slice(15)}:${range}`)).sort();
 
 it("draws over what a slow page left out, leaves the page's text alone, and takes it back", async () => {
+	const sheets = () =>
+		document.adoptedStyleSheets.flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText)).join("\n");
+	assert.doesNotMatch(sheets(), /quangthai-code-/);
 	page.render(<Code lines={CUT} />);
 	await waitFor(() => assert.deepEqual(drawnOver(), ["punctuation:;", "punctuation:=", "string:'b'"]));
+	for (const name of CODE_COLORS) assert.ok(sheets().includes(`::highlight(quangthai-code-${name})`), name);
 	assert.equal(document.querySelector("code")?.textContent, CODE);
 	assert.equal(document.querySelectorAll("code span span").length, 2, "Pi's own pieces");
+	page.render(
+		<>
+			<Code lines={CUT} />
+			<Code lines={CUT} />
+		</>,
+	);
+	await waitFor(() => assert.equal(drawnOver().length, 6));
+	assert.equal(sheets().split("code::highlight(quangthai-code-string)").length - 1, 1);
+	page.render(<Code lines={CUT} />);
+	await waitFor(() => assert.equal(drawnOver().length, 3));
+	assert.match(sheets(), /quangthai-code-string/);
 	page.render(<p>gone</p>);
 	await page.screen.findByText("gone");
 	assert.equal(highlights.size, 0);
+	assert.doesNotMatch(sheets(), /quangthai-code-/);
 	assert.deepEqual(page.errors, []);
 });
 
@@ -901,6 +951,11 @@ it("finds literal text across syntax spans, cycles both ways and removes every r
 	await page.user.click(button);
 	const field = page.screen.getByPlaceholderText("Find in file");
 	await page.user.type(field, "a.b");
+	const hasFindStyles = () =>
+		document.adoptedStyleSheets.some((sheet) =>
+			[...sheet.cssRules].some((rule) => rule.cssText.includes("::highlight(quangthai-file-current)")),
+		);
+	assert.ok(hasFindStyles());
 	const active = () => [...(highlights.get("quangthai-file-current") ?? [])][0]?.toString();
 	assert.equal(active(), "A.b");
 	await page.user.keyboard("{Enter}");
@@ -918,6 +973,7 @@ it("finds literal text across syntax spans, cycles both ways and removes every r
 	assert.equal(document.activeElement, button);
 	assert.equal(highlights.has("quangthai-file-hit"), false);
 	assert.equal(highlights.has("quangthai-file-current"), false);
+	assert.equal(hasFindStyles(), false);
 	assert.equal(code?.innerHTML, before);
 	assert.deepEqual(page.errors, []);
 });

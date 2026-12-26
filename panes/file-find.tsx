@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
+import { highlightSheet } from "../page/highlight-sheet.ts";
 import { Tip } from "../page/tip.tsx";
 import { themePlugin } from "../plugin.ts";
 import styles from "./file-menu.module.css";
@@ -23,6 +24,14 @@ export const FindInFile: Command = {
 };
 const MATCH = "quangthai-file-hit";
 const CURRENT = "quangthai-file-current";
+const showMatches = highlightSheet(`
+[data-files-text]::highlight(${MATCH}), [data-files-text] *::highlight(${MATCH}) {
+	background-color: color-mix(in srgb, var(--th-accent) 24%, transparent);
+}
+[data-files-text]::highlight(${CURRENT}), [data-files-text] *::highlight(${CURRENT}) {
+	background-color: var(--th-accent);
+	color: var(--th-on-accent);
+}`);
 
 type SearchState = { open: boolean; query: string; exact: boolean; index: number };
 const fresh: SearchState = { open: false, query: "", exact: false, index: 0 };
@@ -136,6 +145,7 @@ function Search({
 
 	const { query, exact, index } = state;
 	const [hits, replace] = useState(empty);
+	useLayoutEffect(showMatches, []);
 	const current = hits.length ? index % hits.length : 0;
 	const step = (by: number) => {
 		if (hits.length) change({ index: (current + by + hits.length) % hits.length });

@@ -7,6 +7,15 @@ import { codesIn, languagesOf } from "../conversation/code-languages.ts";
 
 const named = (markdown) => codesIn(markdown).map(({ code, language }) => `${language}:${code}`);
 
+test("reuses completed Markdown, distinguishes edits and evicts older answers", () => {
+	const original = "~~~ts\nconst a = 1;\n~~~";
+	const parsed = codesIn(original);
+	assert.equal(codesIn(original), parsed);
+	assert.deepEqual(named(original.replace("ts", "js")), ["js:const a = 1;"]);
+	for (let i = 0; i < 33; i++) codesIn(`${i}\n\n${original}`);
+	assert.notEqual(codesIn(original), parsed);
+});
+
 test("finds every block of code, wherever it stands", () => {
 	assert.deepEqual(
 		named(

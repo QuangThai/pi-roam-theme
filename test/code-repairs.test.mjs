@@ -1,9 +1,8 @@
 // What is drawn over a block of code whose colours were cut short.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CODE_COLORS, repairsOf } from "../conversation/code-repairs.ts";
+import { repairsOf } from "../conversation/code-repairs.ts";
 
 const of = (name) => `var(--semantic-color-text-code-${name})`;
 const line = (...pieces) => pieces.map(([content, name]) => ({ content, color: name && of(name) }));
@@ -28,9 +27,4 @@ test("a repair crossing several runs leaves the following matching runs alone", 
 		{ line: 0, from: 0, to: 3, color: "string" },
 		{ line: 0, from: 4, to: 5, color: "type" },
 	]);
-});
-
-test("every colour has its look", () => {
-	const css = readFileSync(new URL("../styles/markdown.css", import.meta.url), "utf8");
-	for (const name of CODE_COLORS) assert.ok(css.includes(`::highlight(quangthai-code-${name})`), name);
 });

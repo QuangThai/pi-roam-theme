@@ -5,12 +5,8 @@ type Watcher = { readonly selector: string; readonly changed: () => void };
 
 const watchers = new Set<Watcher>();
 /** What any part waits for, asked first: most of what comes is an answer's words, which nobody does. */
-let any = "";
+let any: string | undefined;
 let observer: MutationObserver | undefined;
-
-const listed = () => {
-	any = [...new Set([...watchers].map(({ selector }) => selector))].join(", ");
-};
 
 /**
  * Calls `changed` after an element `selector` matches came to the page or left it, itself or within another, until what
@@ -19,14 +15,14 @@ const listed = () => {
 export function watchFor(selector: string, changed: () => void): () => void {
 	const watcher: Watcher = { selector, changed };
 	watchers.add(watcher);
-	listed();
+	any = undefined;
 	if (observer === undefined) {
 		observer = new MutationObserver(tell);
 		observer.observe(document.body, { childList: true, subtree: true });
 	}
 	return () => {
 		watchers.delete(watcher);
-		listed();
+		any = undefined;
 		if (watchers.size > 0) return;
 		observer?.disconnect();
 		observer = undefined;
@@ -34,13 +30,28 @@ export function watchFor(selector: string, changed: () => void): () => void {
 }
 
 function tell(records: readonly MutationRecord[]): void {
-	const moved = new Set<Element>();
-	for (const { addedNodes, removedNodes } of records)
-		for (const nodes of [addedNodes, removedNodes])
-			for (const node of nodes) if (node instanceof Element) moved.add(node);
-	const elements = [...moved].filter((element) => has(element, any));
-	if (elements.length === 0) return;
-	for (const { selector, changed } of [...watchers]) if (elements.some((element) => has(element, selector))) changed();
+	// Most updates only replace text. Build the combined selector once after a
+	// batch of mounts/unmounts, and allocate a set only for matching elements.
+	let elements: Set<Element> | undefined;
+	for (const { addedNodes, removedNodes } of records) {
+		for (const nodes of [addedNodes, removedNodes]) {
+			for (const node of nodes) {
+				if (!(node instanceof Element) || elements?.has(node)) continue;
+				any ??= [...new Set([...watchers].map(({ selector }) => selector))].join(", ");
+				if (!has(node, any)) continue;
+				elements ??= new Set();
+				elements.add(node);
+			}
+		}
+	}
+	if (!elements) return;
+	for (const { selector, changed } of [...watchers]) {
+		for (const element of elements) {
+			if (!has(element, selector)) continue;
+			changed();
+			break;
+		}
+	}
 }
 
 const has = (element: Element, selector: string): boolean =>

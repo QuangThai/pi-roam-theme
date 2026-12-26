@@ -9,7 +9,7 @@ import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { AgentConversation, type SendPart } from "@earendil-works/pi-roam/v1/sessions";
 import { useAction, useHeld, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
@@ -21,9 +21,10 @@ const NOTICE = '[data-notice="negative"]';
 const MODEL = "button[data-providers-model-trigger]:not(:disabled, [aria-disabled='true'])";
 
 export function FailureWays({ where: { session, conversation } }: ComposerButtonProps) {
-	const [mark, setMark] = useState<HTMLElement | null>(null);
+	const marker = useRef<HTMLSpanElement>(null);
 	const [failure, setFailure] = useState<Failure>();
 	useEffect(() => {
+		const mark = marker.current;
 		if (mark === null) return;
 		const find = () => {
 			const next = newest(mark);
@@ -38,13 +39,13 @@ export function FailureWays({ where: { session, conversation } }: ComposerButton
 			stop();
 			observer.disconnect();
 		};
-	}, [mark]);
+	}, []);
 	return (
 		<>
-			<span hidden ref={setMark} />
-			{mark && failure && session !== undefined && conversation !== undefined
+			<span hidden ref={marker} />
+			{failure && session !== undefined && conversation !== undefined
 				? createPortal(
-						<Ways composer={mark} conversation={conversation} failure={failure} session={session} />,
+						<Ways composer={failure.composer} conversation={conversation} failure={failure} session={session} />,
 						failure.notice,
 						failure.key,
 					)
@@ -53,10 +54,10 @@ export function FailureWays({ where: { session, conversation } }: ComposerButton
 	);
 }
 
-type Failure = { readonly notice: Element; readonly key: string };
+type Failure = { readonly notice: Element; readonly key: string; readonly composer: HTMLElement };
 
 /** The failure the conversation over the composer of `mark` ends with. */
-function newest(mark: Element): Failure | undefined {
+function newest(mark: HTMLElement): Failure | undefined {
 	const rows = mark
 		.closest("[data-attach-drop], [data-pane]")
 		?.querySelectorAll("[data-transcript-scroller] [data-row-key]");
@@ -65,7 +66,7 @@ function newest(mark: Element): Failure | undefined {
 	if (!last || !latest) return;
 	const row = duplicateOf(latest) ?? last;
 	const notice = row.querySelector(NOTICE);
-	return notice ? { notice, key: row.getAttribute("data-row-key") ?? "" } : undefined;
+	return notice ? { notice, key: row.getAttribute("data-row-key") ?? "", composer: mark } : undefined;
 }
 
 const NO_READ = [] as const;

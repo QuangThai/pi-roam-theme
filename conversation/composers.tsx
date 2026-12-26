@@ -2,7 +2,7 @@
 // in the composer itself.
 
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const composers = new Map<Element, ComposerButtonProps>();
 
@@ -14,15 +14,16 @@ export function composerInSight(): ComposerButtonProps | undefined {
 }
 
 export function ComposerHere(props: ComposerButtonProps) {
-	const [mark, setMark] = useState<HTMLElement | null>(null);
+	const marker = useRef<HTMLSpanElement>(null);
 	useEffect(() => {
+		const mark = marker.current;
 		if (mark === null) return;
 		composers.set(mark, props);
 		return () => {
 			composers.delete(mark);
 		};
-	}, [mark, props]);
-	return <span hidden ref={setMark} />;
+	}, [props]);
+	return <span hidden ref={marker} />;
 }
 
 /** A transcript and its own composer share a drop zone, including in a subagent pane. */

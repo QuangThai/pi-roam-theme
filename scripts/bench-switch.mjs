@@ -1,12 +1,17 @@
 ﻿// Run against a signed-in theme-lab with three distinct sessions and no side panes.
-// node scripts/bench-switch.mjs [rounds] [title1 title2 title3]
+// node scripts/bench-switch.mjs [--off] [--scroll] [rounds] [title1 title2 title3]
+// --off verifies an already disabled theme. --scroll sweeps the last chat each round.
 // The first round opens each chat. Later rounds measure returns in the same tab.
 // content is the first animation frame with the new transcript, next the following frame.
 // bar counts root attribute mutations. bottom is the remaining scroll distance after settling.
 import { chromium } from "playwright-core";
 
-const rounds = Number(process.argv[2] ?? 5);
-const names = process.argv.length > 3 ? process.argv.slice(3) : ["Say only: hi.", "List the files", "Use a subagent"];
+const args = process.argv.slice(2);
+const scroll = args.includes("--scroll");
+const enabled = !args.includes("--off");
+const [count, ...titles] = args.filter((arg) => arg !== "--off" && arg !== "--scroll");
+const rounds = Number(count ?? 5);
+const names = titles.length ? titles : ["Say only: hi.", "List the files", "Use a subagent"];
 if (names.length !== 3 || !Number.isInteger(rounds) || rounds < 1)
 	throw Error("Expected a positive round count and three session titles");
 const browser = await chromium.launch({ channel: "msedge", ignoreDefaultArgs: ["--hide-scrollbars"] });
@@ -18,9 +23,12 @@ try {
 		colorScheme: "dark",
 	});
 	await p.goto("http://127.0.0.1:8840/?app=pi.coding.app");
-	await p.locator("[data-coding-places] [data-coding-row]").first().waitFor();
-	if (!(await p.evaluate(() => getComputedStyle(document.body).fontFamily.includes("Inter Variable"))))
-		throw Error("Expected the theme to be enabled");
+	await p.locator("[data-coding-places] [data-coding-row]").first().waitFor({ state: "attached" });
+	const verify = async () => {
+		if ((await p.evaluate(() => getComputedStyle(document.body).fontFamily.includes("Inter Variable"))) !== enabled)
+			throw Error("Unexpected theme state");
+	};
+	await verify();
 	for (const n of ["Design notes", "School app"]) {
 		const f = p.getByRole("button", { name: `Show what is in ${n}` });
 		if (await f.count()) {
@@ -99,8 +107,45 @@ try {
 				title: !!document.querySelector("[data-quangthai-session-name]"),
 			};
 		});
-		console.log(JSON.stringify({ round: Math.floor(i / names.length), session: idx, ...r, ...check }));
+		const sweep = scroll && idx === names.length - 1 ? await sweepChat(p) : undefined;
+		await verify();
+		console.log(
+			JSON.stringify({ enabled, round: Math.floor(i / names.length), session: idx, ...r, ...check, sweep }),
+		);
 	}
 } finally {
 	await browser.close();
+}
+
+// Record how much history is drawn. Scrolling to the top can load earlier pages,
+// so a first sweep and another over already loaded rows are different workloads.
+async function sweepChat(page) {
+	return page
+		.locator("[data-coding-session] [data-transcript-scroller]")
+		.first()
+		.evaluate(async (list) => {
+			const sample = () => ({
+				height: list.scrollHeight,
+				rows: list.querySelectorAll("[data-row-key]").length,
+				blocks: list.querySelectorAll("[data-code-snippet]").length,
+			});
+			const before = sample();
+			if (before.height <= list.clientHeight) throw Error("Choose a scrollable last chat");
+			const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+			let last = await frame();
+			const intervals = [];
+			for (let i = 1; i <= 40; i++) {
+				list.scrollTop = (list.scrollHeight - list.clientHeight) * Math.abs(1 - i / 20);
+				const now = await frame();
+				intervals.push(now - last);
+				last = now;
+			}
+			intervals.sort((a, b) => a - b);
+			return {
+				before,
+				after: sample(),
+				frame95: Math.round(intervals[37]),
+				slowFrames: intervals.filter((ms) => ms > 25).length,
+			};
+		});
 }

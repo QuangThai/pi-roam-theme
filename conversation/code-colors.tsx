@@ -6,6 +6,7 @@
 
 import { useCodeColors } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { highlightSheet } from "../page/highlight-sheet.ts";
 import { CODE_COLORS, type Piece, repairsOf } from "./code-repairs.ts";
 
 /** Shiki's time for a line (ms): a pass shorter than this cut none. */
@@ -116,12 +117,16 @@ function drawOver(lines: readonly Element[], right: Lines): () => void {
 	const added: (readonly [Highlight, Range])[] = [];
 	for (const { line, from, to, color } of repairsOf(drawn, right)) {
 		const range = rangeIn(lines[line], from, to);
+		if (range === undefined) continue;
 		const highlight = highlightOf(color);
-		if (range === undefined || highlight === undefined) continue;
+		if (highlight === undefined) continue;
 		highlight.add(range);
 		added.push([highlight, range]);
 	}
+	if (added.length === 0) return () => {};
+	const release = showColors();
 	return () => {
+		release();
 		for (const [highlight, range] of added) highlight.delete(range);
 		for (const color of CODE_COLORS)
 			if (CSS.highlights.get(nameIn(color))?.size === 0) CSS.highlights.delete(nameIn(color));
@@ -130,11 +135,21 @@ function drawOver(lines: readonly Element[], right: Lines): () => void {
 
 const nameIn = (color: string) => `quangthai-code-${color}`;
 
-/** The page's highlight for a colour, which markdown.css gives it. */
+const showColors = highlightSheet(
+	CODE_COLORS.map((color) => {
+		const highlight = `::highlight(${nameIn(color)})`;
+		const token = color === "plain" ? "code" : `code-${color}`;
+		return `code${highlight}, code span${highlight} { color: var(--semantic-color-text-${token}); }`;
+	}).join("\n"),
+);
+
+/** The page's highlight for a colour. */
 function highlightOf(color: string): Highlight | undefined {
 	if (!CODE_COLORS.some((each) => each === color)) return undefined;
 	const name = nameIn(color);
-	const highlight = CSS.highlights.get(name) ?? new Highlight();
+	const existing = CSS.highlights.get(name);
+	if (existing) return existing;
+	const highlight = new Highlight();
 	CSS.highlights.set(name, highlight);
 	return highlight;
 }

@@ -22,7 +22,7 @@ import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcr
 import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { messages } from "../messages.ts";
 import { Tip } from "../page/tip.tsx";
-import { type Repository, tell, useTold } from "./bar-store.ts";
+import { type Repository, sameRepository, tell, useTold } from "./bar-store.ts";
 import { BarAdd } from "./session-add.tsx";
 import styles from "./session-bar.module.css";
 import { SessionNameBeside } from "./session-name.tsx";
@@ -73,10 +73,12 @@ function MainRepository({
 	const place = useConversationLocation(session, undefined);
 	const main = place.kind === "ready" && place.key === conversation;
 	const repository = useRepository(session, conversation, main ? place.chosen : null);
-	const [, setLast] = usePageSlot(Last, session);
+	const [last, setLast] = usePageSlot(Last, session);
+	// A slot setter writes to browser storage even when its updater returns the old value.
+	const previous = useEffectEvent(() => last?.repository);
 	useLayoutEffect(() => {
 		if (main && area !== undefined) tell(area, { repository });
-		if (main && repository !== undefined) setLast({ repository });
+		if (main && repository !== undefined && !sameRepository(previous(), repository)) setLast({ repository });
 	}, [main, area, repository, setLast]);
 	return null;
 }
@@ -222,6 +224,8 @@ function useRepository(
 	const folder = at?.folder;
 	const key = `${session} ${machine} ${folder}`;
 	const [read, setRead] = useState<{ readonly key: string; readonly repository: Repository | null }>();
+	const shown = read?.key === key ? read.repository : known.get(key);
+	const current = useEffectEvent(() => shown);
 	const [visits, setVisits] = useState(0);
 	const action = useAction();
 	const ask = useEffectEvent(async () => {
@@ -257,13 +261,13 @@ function useRepository(
 			// A read that failed keeps what was shown.
 			if (!here || result?.kind !== "done") return;
 			known.set(key, result.value);
-			setRead({ key, repository: result.value });
+			if (!sameRepository(current(), result.value)) setRead({ key, repository: result.value });
 		});
 		return () => {
 			here = false;
 		};
 	}, [review, key, busy, visits]);
-	return read?.key === key ? read.repository : known.get(key);
+	return shown;
 }
 
 const workingOf = (stack: Stack) => stack.revisions.find(({ kind }) => kind === "working")?.revision;

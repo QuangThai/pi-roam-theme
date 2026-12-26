@@ -18,7 +18,7 @@ export function Recall({ where: { session, conversation } }: ComposerButtonProps
 	return <History key={JSON.stringify([session, conversation])} session={session} conversation={conversation} />;
 }
 function History({ session, conversation }: { session: SessionId; conversation: ConversationKey }) {
-	const [mark, setMark] = useState<HTMLElement | null>(null);
+	const mark = useRef<HTMLSpanElement>(null);
 	const { empty } = Composer.useStatus();
 	const [said, setSaid] = useState(NONE);
 	const [pending, request] = useState(false);
@@ -51,7 +51,7 @@ function History({ session, conversation }: { session: SessionId; conversation: 
 		}
 	});
 	useEffect(() => {
-		const field = mark?.closest("[data-composer]")?.querySelector<HTMLElement>("[data-message]");
+		const field = mark.current?.closest("[data-composer]")?.querySelector<HTMLElement>("[data-message]");
 		// Before the composer's own keys: React hears a key at the page's root, after the field.
 		const listen = (event: KeyboardEvent) => pressed(event);
 		const stop = () => cancel();
@@ -63,7 +63,7 @@ function History({ session, conversation }: { session: SessionId; conversation: 
 			field?.removeEventListener("blur", stop);
 			field?.removeEventListener("input", stop);
 		};
-	}, [mark]);
+	}, []);
 	useEffect(() => {
 		const field = waiting.current;
 		if (!field || pending) return;
@@ -73,7 +73,7 @@ function History({ session, conversation }: { session: SessionId; conversation: 
 	}, [said, pending]);
 	return (
 		<>
-			<span hidden ref={setMark} />
+			<span hidden ref={mark} />
 			{pending && (
 				<Said
 					session={session}

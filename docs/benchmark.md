@@ -1,5 +1,50 @@
 # Pi Roam theme performance
 
+## Long chat with a fixed transcript
+
+[Raw paired results](long-chat.csv) compare the deployed theme at 8c616f0 (base) with the local changes (next) on Pi Roam 1.11.0. These are separate from the earlier mixed-workload runs below. Both tabs used the theme, Edge at 1360 × 820, dark mode and scale 1. Two isolated browser contexts used their respective compiled JS and CSS. The initial diagnostic run was discarded after a concurrent lab reload changed the rows.
+
+In the measured run each tab opened a short session, opened the long session, loaded older history by scrolling and returned to the end. Eight pairs alternated which tab went first. Each tab switched to the short chat, waited 500 ms and returned to the long chat by programmatic row click. We checked the build marker, page errors, row and block counts, height and end position after settling. Every measured return had 31 rows, 30 code blocks, 30 Wrap buttons, 39,635 CSS pixels of scroll height and zero distance from the end. No custom colour corrections were active in these samples.
+
+| Median in ms | Base | Next |
+| --- | ---: | ---: |
+| Return to long chat | 623 | 504 |
+| Style recalculation | 432.5 | 331.5 |
+| Script | 152 | 129.5 |
+| Layout | 35.5 | 30.5 |
+| Return to short chat | 216.5 | 193 |
+
+The candidate was faster in all eight long-chat pairs. The base ranged from 559 to 1,152 ms and the candidate from 459 to 551 ms. This is a single warm, code-heavy conversation. It does not measure a cold session, physical paint or a sustained scroll. The comparison includes all pending theme edits since the base. It cannot isolate the gain from any single edit.
+
+In the CSV, i is the pair index, ms and back are click to first frame callback with long and short content respectively. css, script and layout are Chromium performance counter deltas on the long return. hi counts registered custom highlights.
+
+## Session switches and scrolling
+
+[Paired samples](session-switch.csv) on 2026-12-26 compare base 5f7fb32 and the local candidate with the same compiled CSS and the theme enabled. Two isolated Edge contexts on theme-lab, 1360 × 820 at device scale 1. Each context opened all three sessions and attempted to load older history before measurement. Each batch switched A, B, long twice with programmatic row clicks, alternating which build ran first between batches. The script below uses real pointer clicks at scale 2 for a separate end-to-end check.
+
+The six click columns per batch measure milliseconds to the first frame callback with new content. The median across 18 switches per build went from 427 to 425 ms. A went from 424.5 to 411 ms, B from 371.5 to 314.5 ms and long from 1214 to 1302.5 ms. With six observations per session and wide variation, these data do not establish a general speedup. Long chat remains a release concern.
+
+The style and script columns are accumulated browser times across six switches. Type and scroll are task times for entering and erasing 12 characters and sweeping the long chat respectively, not per-key latency. P95 is the frame interval during that sweep. Rows and height were sampled after scrolling. Round 0 loaded different amounts of history. In rounds 1 and 2 both builds reached 51 rows and the same height. Scroll p95 was 133 and 83 ms on base, 133 and 100 ms on the candidate.
+
+Use the same three distinct lab chats in both builds, with the longest one last. Close side panes before starting. These commands use the existing local lab sign-in described below. The second expects the lab theme to have been switched off separately.
+
+```powershell
+node scripts/bench-switch.mjs --scroll 5 "Use a subagent" "List the files" "Say only: hi."
+node scripts/bench-switch.mjs --off --scroll 5 "Use a subagent" "List the files" "Say only: hi."
+```
+
+The first round opens each chat. Later rounds revisit the same chats. Compare the same session and round across builds. The script emits one JSON object per click. Times are milliseconds from the click unless stated otherwise.
+
+| Field | Meaning |
+| --- | --- |
+| sk / visible / end | Loading element added, first sampled opacity above 0.05, loading element removed. Null means the event was not observed. |
+| content / next | Frame callback with the new session and transcript content present, then the next callback. Neither measures physical display latency. |
+| bottom / add / title | Remaining scroll distance in pixels before the sweep, number of theme add buttons and presence of the theme title. |
+| sweep.before / sweep.after | Scroll height, mounted row count and number of code snippets. Pi may load earlier history near the top. |
+| sweep.frame95 / slowFrames | 95th percentile frame interval in ms and intervals above 25 ms in a 40-frame sweep to the top and back. |
+
+Keep first loads separate from returns. Compare steady scrolling only when the mounted rows and blocks match. A sweep with newly loaded history also measures fetching, building and highlighting those rows. Use the same viewport, scale factor and browser, alternate build order, and record the exact deployed revisions. The earlier startup benchmark below measures a different workload.
+
 ## Follow-up with the theme enabled in both builds
 
 [Twelve samples](optimization.csv) from the same Edge lab and chat as below. Four batches of three in order, before, verified (optimized), control (original), final (optimized). The first pair spanned unrelated Settings work. The second used the same Settings revision (6cdd401) for both builds. We checked the title variable location in the browser for the last three batches. An intervening lab reload invalidated a separate trial, excluded here. The benchmark now reports titleScope so a mixed deployment is detectable.
