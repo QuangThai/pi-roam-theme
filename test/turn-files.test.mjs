@@ -95,3 +95,41 @@ test("the history reads only the pages an answer needs, once", async () => {
 	assert.equal(asked, 4);
 	assert.equal(await history.read("a:5"), null);
 });
+
+test("line counts ignore preambles, keep later hunks and include an unterminated final line", () => {
+	assert.deepEqual(linesOf("@@"), { added: 0, removed: 0 });
+	assert.equal(linesOf("text @@\n+untracked"), undefined);
+	assert.deepEqual(linesOf("--- old\r\n+++ new\r\n@@ start\r\n-a\r\n+b\n@@ next\n+c\n-"), { added: 2, removed: 2 });
+});
+
+test("out-of-order lookups keep the newest duplicate timestamp across page boundaries and refreshes", async () => {
+	const rows = Array.from({ length: 180 }, (_, i) => ({
+		id: i + 1,
+		kind: i % 2 ? "pi.assistant" : "pi.harness.input",
+		model: [{ timestamp: i === 59 ? 120 : i + 1, content: [] }],
+	}));
+	const history = new TurnHistory({
+		entries: async ({ maxEntry = rows.length, limit }) => ({
+			items: rows.slice(Math.max(0, maxEntry - limit), maxEntry),
+			more: maxEntry > limit,
+		}),
+	});
+	for (const key of ["a:124", "a:6", "a:120", "a:62", "a:174"]) {
+		assert.deepEqual(await history.read(key), turnOf(rows, key, true));
+	}
+	rows.push({ id: 181, kind: "pi.assistant", model: [{ timestamp: 181, content: [] }] });
+	assert.deepEqual(await history.read("a:181"), []);
+	assert.deepEqual(await history.read("a:156"), turnOf(rows, "a:156", true));
+});
+
+test("a page replacing an existing entry invalidates offsets and prefers the replacement", async () => {
+	const answer = (id, timestamp) => ({ id, kind: "pi.assistant", model: [{ timestamp, content: [] }] });
+	const pages = [
+		{ items: [answer(4, 40), answer(6, 60)], more: true },
+		{ items: [answer(4, 41), answer(2, 20), { id: 3, kind: "pi.harness.input" }], more: false },
+	];
+	const history = new TurnHistory({ entries: async () => pages.shift() });
+	assert.deepEqual(await history.read("a:20"), []);
+	assert.equal(await history.read("a:40"), null);
+	assert.deepEqual(await history.read("a:41"), [{ id: 3, kind: "pi.harness.input" }]);
+});

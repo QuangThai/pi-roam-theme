@@ -3,7 +3,7 @@
 
 import type { Context } from "@earendil-works/pi-roam/v1";
 import type { EntriesPage, EntriesQuery } from "@earendil-works/pi-roam/v1/sessions";
-import { answerTime, type Entry, entryTime, turnOf } from "./turn-files.ts";
+import { answerKey, answerTime, type Entry, entryTime, turnBefore } from "./turn-files.ts";
 
 /** What of a conversation's feed this reads. */
 export type EntriesReader = { entries(query: EntriesQuery, context: Context): Promise<EntriesPage> };
@@ -16,6 +16,9 @@ export class TurnHistory {
 	readonly #reader: EntriesReader;
 	#entries: readonly Entry[] = [];
 	#whole = false;
+	// Offsets from the end stay valid when an older page is prepended.
+	readonly #offsets = new Map<string, number>();
+	#scanned = 0;
 	readonly #turns = new Map<string, readonly Entry[] | null>();
 	#last: Promise<unknown> = Promise.resolve();
 
@@ -41,7 +44,7 @@ export class TurnHistory {
 		const newest = this.#entries.at(-1);
 		if (newest === undefined || (entryTime(newest) ?? 0) < answerTime(key)) await this.#newest(context);
 		for (let page = 0; page < PAGES; page++) {
-			const turn = turnOf(this.#entries, key, this.#whole);
+			const turn = turnBefore(this.#entries, this.#answerIndex(key), this.#whole);
 			if (turn !== undefined) return this.#keep(key, turn);
 			const oldest = this.#entries[0];
 			if (this.#whole || oldest === undefined) break;
@@ -51,6 +54,23 @@ export class TurnHistory {
 			await this.#page({ maxEntry: (oldest.id - 1) as NonNullable<EntriesQuery["maxEntry"]> }, context);
 		}
 		return this.#keep(key, null);
+	}
+
+	#answerIndex(key: string): number {
+		const entries = this.#entries;
+		const known = this.#offsets.get(key);
+		if (known !== undefined) return entries.length - known;
+		while (this.#scanned < entries.length) {
+			this.#scanned++;
+			const index = entries.length - this.#scanned;
+			const entry = entries[index];
+			if (entry.kind !== "pi.assistant") continue;
+			const name = answerKey(entry);
+			// Like findLastIndex, prefer the latest entry for a repeated timestamp.
+			if (!this.#offsets.has(name)) this.#offsets.set(name, this.#scanned);
+			if (name === key) return index;
+		}
+		return -1;
 	}
 
 	#keep(key: string, turn: readonly Entry[] | null): readonly Entry[] | null {
@@ -65,7 +85,7 @@ export class TurnHistory {
 		this.#entries = [];
 		await this.#page({}, context);
 		const first = this.#entries[0]?.id;
-		if (first !== undefined && held.some((entry) => entry.id >= first)) {
+		if (first !== undefined && held.length && held[held.length - 1].id >= first) {
 			this.#entries = merged(held, this.#entries);
 			this.#whole ||= whole;
 		}
@@ -74,7 +94,17 @@ export class TurnHistory {
 	async #page(bounds: Pick<EntriesQuery, "maxEntry">, context: Context): Promise<void> {
 		const page = await this.#reader.entries({ ...bounds, order: "descending", limit: PAGE }, context);
 		// Durable's entries, as the feed declares them.
-		this.#entries = merged(this.#entries, page.items as readonly Entry[]);
+		const items = page.items as readonly Entry[];
+		const oldest = this.#entries[0];
+		// The normal older page is already ordered. Overlap, duplicate IDs or a
+		// newest-page refresh require a fresh index and the full merge.
+		if (oldest && items.every((item, i) => item.id < oldest.id && (i === 0 || items[i - 1].id < item.id))) {
+			this.#entries = items.concat(this.#entries);
+		} else {
+			this.#entries = merged(this.#entries, items);
+			this.#offsets.clear();
+			this.#scanned = 0;
+		}
 		this.#whole = !page.more;
 	}
 }

@@ -39,8 +39,13 @@ export const endsTurn = (entry: Entry): boolean =>
  */
 export function turnOf(entries: readonly Entry[], key: string, whole: boolean): readonly Entry[] | undefined {
 	const end = entries.findLastIndex((entry) => entry.kind === "pi.assistant" && answerKey(entry) === key);
+	return turnBefore(entries, end, whole);
+}
+
+export function turnBefore(entries: readonly Entry[], end: number, whole: boolean): readonly Entry[] | undefined {
 	if (end === -1) return undefined;
-	const before = entries.slice(0, end).findLastIndex(endsTurn);
+	let before = end - 1;
+	while (before >= 0 && !endsTurn(entries[before])) before--;
 	return before === -1 && !whole ? undefined : entries.slice(before + 1, end);
 }
 
@@ -82,12 +87,15 @@ const sum = (a: Lines | undefined, b: Lines | undefined): Lines | undefined =>
 /** The lines a unified diff adds and removes. */
 export function linesOf(patch: unknown): Lines | undefined {
 	if (typeof patch !== "string") return undefined;
-	const hunks = patch.split("\n");
-	const from = hunks.findIndex((line) => line.startsWith("@@"));
-	if (from === -1) return undefined;
-	const body = hunks.slice(from);
-	return {
-		added: body.filter((line) => line.startsWith("+")).length,
-		removed: body.filter((line) => line.startsWith("-")).length,
-	};
+	const first = patch.startsWith("@@") ? 0 : patch.indexOf("\n@@");
+	if (first === -1) return undefined;
+	let added = 0;
+	let removed = 0;
+	// Count only the first character of each line after the first hunk header.
+	for (let end = patch.indexOf("\n", first + 1); end !== -1; end = patch.indexOf("\n", end + 1)) {
+		const sign = patch[end + 1];
+		if (sign === "+") added++;
+		else if (sign === "-") removed++;
+	}
+	return { added, removed };
 }
