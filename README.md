@@ -88,6 +88,31 @@ npm run shots           # pictures with and without the theme, light and dark, i
 npm run lab -- stop
 ```
 
+### Checking visual and performance regressions
+
+Use a signed-in, quiet lab with the theme enabled. Run `npm run shots` first if the local sign-in is missing.
+Capture the original before applying the candidate. Use a unique, stable session title fragment in both commands.
+
+```sh
+node scripts/visual-regression.mjs baseline "List the files"
+npm run lab -- apply
+node scripts/visual-regression.mjs compare "List the files"
+```
+
+Compare exits with a failure if any pixel changes. Review the two sets in `shots/visual-regression/` before
+replacing the baseline. Keep these private. Relative time labels, new messages and a different browser build
+can invalidate a comparison. The test covers one conversation in light and dark at 390, 940 and 1360 CSS pixels.
+
+For a session profile, use three distinct title fragments with a scrollable conversation last.
+
+```sh
+node scripts/bench-switch.mjs --profile --scroll 7 "Say only: hi." "Use a subagent" "List the files"
+```
+
+Each JSON line records one switch. Exclude round 0 when comparing returns. Profiling adds CPU measurements
+through the settle delay and a heap, DOM node and listener sample after garbage collection at the end of each
+round. Compare runs with the same options. See [benchmark notes](docs/benchmark.md) for limitations.
+
 `npm run check` checks types, lint and Pi's own rules for a plugin (`pi-roam plugin check`). `npm run test:page` runs the
 theme on Pi's page stand-ins, under React's StrictMode. `npm test` checks that every token and attribute named still exists in the
 installed Pi Roam and that text meets WCAG AA (4.5:1) in every palette: run it after every Pi Roam update.

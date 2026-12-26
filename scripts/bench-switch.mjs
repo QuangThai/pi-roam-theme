@@ -1,5 +1,6 @@
 ﻿// Run against a signed-in theme-lab with three distinct sessions and no side panes.
-// node scripts/bench-switch.mjs [--off] [--scroll] [rounds] [title1 title2 title3]
+// node scripts/bench-switch.mjs [--off] [--scroll] [--profile] [rounds] [title1 title2 title3]
+// --profile records CPU through the settle delay and samples heap after GC once per round.
 // --off verifies an already disabled theme. --scroll sweeps the last chat each round.
 // The first round opens each chat. Later rounds measure returns in the same tab.
 // content is the first animation frame with the new transcript, next the following frame.
@@ -8,8 +9,9 @@ import { chromium } from "playwright-core";
 
 const args = process.argv.slice(2);
 const scroll = args.includes("--scroll");
+const profile = args.includes("--profile");
 const enabled = !args.includes("--off");
-const [count, ...titles] = args.filter((arg) => arg !== "--off" && arg !== "--scroll");
+const [count, ...titles] = args.filter((arg) => !["--off", "--scroll", "--profile"].includes(arg));
 const rounds = Number(count ?? 5);
 const names = titles.length ? titles : ["Say only: hi.", "List the files", "Use a subagent"];
 if (names.length !== 3 || !Number.isInteger(rounds) || rounds < 1)
@@ -37,6 +39,13 @@ try {
 		}
 	}
 
+	const client = profile ? await p.context().newCDPSession(p) : undefined;
+	if (client) {
+		await client.send("Performance.enable");
+		console.error(browser.version());
+	}
+	const metrics = async () =>
+		Object.fromEntries((await client.send("Performance.getMetrics")).metrics.map(({ name, value }) => [name, value]));
 	for (let i = 0; i < rounds * names.length; i++) {
 		const idx = i % names.length;
 		const row = p.locator("[data-coding-places] [data-coding-row]").filter({ hasText: names[idx] }).first();
@@ -95,6 +104,7 @@ try {
 				);
 			});
 		});
+		const before = client ? await metrics() : undefined;
 		await row.click();
 		const r = await p.evaluate(() => window.switchFinished);
 		if (r.error) throw Error("No transcript");
@@ -107,7 +117,23 @@ try {
 				title: !!document.querySelector("[data-quangthai-session-name]"),
 			};
 		});
+		if (before) {
+			const after = await metrics();
+			for (const key of ["Task", "Script", "RecalcStyle", "Layout"]) {
+				const name = `${key}Duration`;
+				r[`${key}Ms`] = Math.round(1000 * (after[name] - before[name]));
+			}
+		}
 		const sweep = scroll && idx === names.length - 1 ? await sweepChat(p) : undefined;
+		if (client && idx === names.length - 1) {
+			await client.send("HeapProfiler.collectGarbage");
+			const m = await metrics();
+			r.memory = {
+				heapMiB: +(m.JSHeapUsedSize / 1048576).toFixed(2),
+				nodes: m.Nodes,
+				listeners: m.JSEventListeners,
+			};
+		}
 		await verify();
 		console.log(
 			JSON.stringify({ enabled, round: Math.floor(i / names.length), session: idx, ...r, ...check, sweep }),

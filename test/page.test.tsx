@@ -385,6 +385,13 @@ it("repairs late tokens and drops obsolete ranges when lines move or change", as
 	const expected = ["punctuation:;", "punctuation:=", "string:'b'"];
 	line.replaceChildren(...pieces);
 	await waitFor(() => assert.deepEqual(drawnOver(), expected));
+	// A second line can arrive while the first still needs its repairs.
+	const late = document.createElement("span");
+	late.textContent = lines[2]!;
+	rows[2]!.replaceChildren(late);
+	await waitFor(() => assert.deepEqual(drawnOver(), ["comment:// after", ...expected]));
+	late.style.color = color("comment");
+	await waitFor(() => assert.deepEqual(drawnOver(), expected));
 	code.prepend(line);
 	await waitFor(() => assert.equal(highlights.size, 0));
 	rows[0]!.after(line);

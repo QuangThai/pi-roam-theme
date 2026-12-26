@@ -1,5 +1,40 @@
 # Pi Roam theme performance
 
+## Session CPU and memory after ff79f4c
+
+[111 switches](session-profile.csv) on Windows, Edge 159.0.4402.78, theme-lab, 1360 × 820 at scale factor 2.
+Run `node scripts/bench-switch.mjs --profile --scroll 7 <first> <second> <scrollable>` with unique title fragments.
+The last chat has 17 rendered rows and eight code blocks. Each batch opens a new browser. Exclude the first round
+of three opens from medians. Add `--off` when testing a lab with the theme disabled.
+
+| Run order | Returns | Content ms | Task ms | Script ms | Style ms | Layout ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ffbase (ff79f4c) | 18 | 391.5 | 656.5 | 176 | 293 | 16 |
+| stock (theme off) | 12 | 142 | 249.5 | 100 | 67 | 9.5 |
+| candidate | 51 | 291 | 422 | 110 | 199 | 12 |
+| ffend (ff79f4c) | 18 | 551 | 738 | 202 | 387 | 24 |
+
+Content runs from click to the first frame containing transcript content. CPU deltas include click automation
+and the 600 ms settle delay, excluding the subsequent scroll sweep and explicit GC. The two baseline runs
+differ substantially. Machine load and run lengths varied. The candidate had lower medians in this run, but
+the data cannot establish a repeatable browser speedup or attribute the style difference to CSS. No theme CSS
+changed. The stock run also renders different markup. Its lower style time warrants further investigation.
+
+All switches settled at the bottom. All warm sweep p95 intervals were 17 ms. In the candidate's 17 warm
+post-GC samples DOM nodes stayed at 4,619, JS listeners went from 7,637 to 7,631 and heap went from 58.88
+to 60.41 MiB, peaking at 60.99 MiB. This short run cannot rule out long-term leaks.
+
+Isolated Node 26.15.1/jsdom checks covered work outside the click timings. With one outstanding syntax repair,
+12 streamed line replacements in a 300-line block took a median 206.58 ms before and 44.52 ms after across
+eight alternating pairs. This excludes Shiki and paint. Updating a sidebar with 100 rows took 0.759 to 0.428 ms
+per update. In a synthetic Files menu check, four independent last-menu states kept four detached 1,000-row
+trees reachable with strong row references and none with weak references after forced GC.
+
+The screenshot check matched all six light/dark pairs at 390, 940 and 1360 px in a session without a project.
+An earlier project comparison caught a changing Git diff counter and the resulting title truncation at 940 px.
+Keep project data stable when repeating this check. No pixels are masked. Menu focus and streaming updates
+are outside the static screenshot comparison.
+
 ## Switching sessions and scrolling after 42b7c7a
 
 [Raw samples](switch-paired.csv) from theme-lab on Windows, Edge at 1360 × 820, scale factor 2. Run `node scripts/bench-switch.mjs --scroll 4 <first> <second> <scrollable>` with three unique session titles. Four fresh browser runs used the order baseline, revised, revised, baseline. Each run includes three initial opens excluded from the medians, then nine returns. The last chat had 17 rendered rows, eight code blocks and 8,155 px of scroll height.
