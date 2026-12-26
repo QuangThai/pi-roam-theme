@@ -1044,6 +1044,27 @@ li[data-quangthai-not-open] {
 	}
 }
 
+/* The end of a name can distinguish two rows. Keep the icon beside the
+ * first line and let the sheet itself scroll, including with large text. */
+[data-things-row-sheet] > div:has(> div > :is(h2, [data-things-row-rename])) {
+	&:has(> div > h2) {
+		align-items: flex-start;
+	}
+
+	& [data-things-row-rename] {
+		box-sizing: border-box;
+		padding-inline: 0.375rem;
+		border-radius: 0.375rem;
+		background: var(--th-soft);
+	}
+
+	& > div > :is(h2, h2 + span, [data-things-row-rename] + span) {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
+	}
+}
+
 /* Returning Home only. The hills fade into the current palette's canvas.
  * Keep the sun with the greeting so it stays clear of the interactive rows. */
 @media (forced-colors: none) {

@@ -88,6 +88,7 @@ Inkwell targets Pi Roam 1.11.0.
 
 ### Fixed
 
+- Action sheets wrap long names and descriptions so sessions and projects with similar names are easier to distinguish.
 - Image previews stay associated with the correct attachment through upload and delivery,
   including different screenshots of the same size. Removing an image skips pending
   thumbnail work. Preview failures preserve the original file.
