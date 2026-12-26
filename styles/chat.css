@@ -747,6 +747,13 @@
 	min-inline-size: 100%;
 }
 
+/* The step turned by is gone whole: on a phone's taller line the tails of its letters stood over the new one, as specks. */
+@media (pointer: coarse) {
+	[data-transcript-activity] > span:not([aria-hidden], [data-transcript-working]) {
+		mask-image: linear-gradient(transparent 14%, #000 30%, #000 70%, transparent 86%);
+	}
+}
+
 /* What failed keeps its place at the end of a line too long for the page; the words before it are cut (failed-count.ts). */
 [data-transcript-activity] [data-semantic="neutral"] > [data-semantic="negative"] {
 	display: inline-block;

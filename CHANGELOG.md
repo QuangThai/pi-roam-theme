@@ -131,3 +131,5 @@
 - Delete ends a name Pi cut with "…", and says what goes in words true of a session and of a project, in English.
 - What the vault holds is a card, as every other list in the settings.
 - A conversation's last row stands 40px clear of the composer, 32px on a phone, instead of 8px.
+- The subagents' line and the way back to the end stand 16px off the composer, instead of 8 and 6.
+- On a phone, a step gone by leaves no specks over the line that took its place.
