@@ -452,15 +452,17 @@
 	line-height: 1rem;
 }
 
-/* What answers next is read before what it cost: the model a step stronger, its level beside it muted, both 14px. */
+/* Match the draft size. Give the model more weight than the thinking level. */
 [data-composer-footer] [data-providers-picker] {
 	font-size: 0.875rem;
-	font-weight: 500;
+	font-weight: 400;
 	line-height: 1.25rem;
+	padding-inline: 0.375rem;
 }
 
 [data-composer-footer] [data-providers-picker]:not([data-providers-thinking]) {
 	color: var(--th-name);
+	font-weight: 500;
 }
 
 /* Not while they load: their words are only a width then, under a grey bar. */
@@ -576,6 +578,7 @@
  * Keep the native cost popover anchored to the same spot as the meter. */
 [data-composer-footer] [data-composer-figures] {
 	position: relative;
+	margin-inline-start: 0.25rem;
 	margin-inline-end: 0;
 
 	& [data-figure="cache"],
@@ -604,14 +607,15 @@
 
 	@supports (width: attr(aria-valuenow px, 0px)) {
 		--used: calc(attr(aria-valuenow deg, 0deg) * 3.6);
-		block-size: 1.125rem;
+		inline-size: 1rem;
+		block-size: 1rem;
 		border-radius: 50%;
 		color: var(--th-text);
 		background: conic-gradient(
 			currentColor var(--used),
-			color-mix(in srgb, var(--th-muted) 67%, var(--th-surface)) 0
+			color-mix(in srgb, var(--th-muted) 85%, var(--th-surface)) 0
 		);
-		mask-image: radial-gradient(circle, transparent 48%, black 52%);
+		mask-image: radial-gradient(circle closest-side, transparent 76%, black 86%);
 
 		@media (forced-colors: active) {
 			forced-color-adjust: none;
@@ -629,12 +633,6 @@
 		& > :first-child {
 			display: none;
 		}
-	}
-}
-
-@media (hover: hover) and (pointer: fine) {
-	[data-composer]:not(:hover) [data-composer-footer] [data-sessions-location]:not(:focus, [aria-expanded="true"]) {
-		opacity: 0;
 	}
 }
 

@@ -329,11 +329,24 @@
 
 	& > section {
 		min-inline-size: min(15rem, 100%);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
 	}
-}
 
-[data-figure-detail] :is(h2, h3) {
-	font-size: 0.875rem;
+	& > section + section {
+		margin-block-start: 1rem;
+	}
+
+	& :is(h2, h3, [data-figure-headline]) {
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.25rem;
+	}
+
+	& dd {
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+	}
 }
 
 /* On a phone a pane is as wide as the screen: its words stand where the conversation's do, a board has no frame. */
@@ -836,14 +849,17 @@
 	align-items: center;
 	justify-content: space-between;
 	inline-size: 100%;
-	min-block-size: 2.25rem;
-	margin-block-start: 0.625rem;
-	padding: 0;
+	min-block-size: 2.5rem;
+	margin-block: 0.75rem -0.5rem;
+	padding: 0.25rem 0;
 	border: 0;
 	border-block-start: 1px solid var(--th-edge);
 	background: transparent;
 	color: var(--th-text);
 	font: var(--semantic-typography-ui-secondary);
+	font-size: 0.875rem;
+	font-weight: 500;
+	line-height: 1.25rem;
 	font-variant-numeric: tabular-nums;
 	text-align: start;
 	cursor: pointer;

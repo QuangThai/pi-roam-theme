@@ -71,8 +71,8 @@ Inkwell targets Pi Roam 1.11.0.
 ### Changed
 
 - Open the context meter to see token usage, cache and cost. Select the cost to open the full breakdown.
-  The branch now appears with Changes on wide screens. Hover over the composer or tab to the device
-  control to see where the session runs. Touch screens keep the control visible.
+  The branch now appears with Changes on wide screens. The device control stays visible beside
+  the context meter while you read and type.
 - The default English composer prompt now reads “Ask anything…”. Placeholders use slightly smaller, softer text.
 - Aligned typography, spacing and controls across messages, Markdown, the composer,
   settings cards, menus and dialogs. Code inside a sentence scales with the surrounding text.
