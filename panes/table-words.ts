@@ -76,6 +76,11 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "bas
 // Infer decimal commas from the whole column. Ambiguous groups of three
 // keep their thousands meaning unless another cell establishes the convention.
 function decimal(value: string, comma: boolean) {
+	// Common machine-written numbers need no currency or grouping cleanup.
+	if (/^[-+]?\d+(?:[.,]\d+)?$/.test(value)) {
+		if (comma) return Number(value.includes(".") ? value.replace(".", "") : value.replace(",", "."));
+		return Number(value.includes(",") ? value.replace(",", "") : value);
+	}
 	if (!isNumber(value)) return Number.NaN;
 	const plain = value.trim().replace(/[$€£\s%]/g, "");
 	return Number(comma ? plain.replaceAll(".", "").replace(",", ".") : plain.replaceAll(",", ""));
@@ -112,19 +117,32 @@ export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
 	if (!sort) return found;
 	const { column, descending } = sort;
 	const comma = rows.some((row) => {
-		const value = row[column]?.trim() ?? "";
+		const cell = row[column];
+		if (!cell?.includes(",")) return false;
+		const value = cell.trim();
 		return isNumber(value) && /,\d+%?$/.test(value) && !/,\d{3}%?$/.test(value);
 	});
-	const keyed = found.map((row) => {
+	const keyed = [];
+	for (const row of found) {
 		const value = row[column] ?? "";
-		return { row, value, number: decimal(value, comma) };
-	});
-	const numeric = keyed.every((item) => !item.value || Number.isFinite(item.number));
+		const number = value ? decimal(value, comma) : Number.NaN;
+		// One nonnumeric value makes this a text column. Keep the original
+		// cell strings for natural ordering, including leading zeros.
+		if (value && !Number.isFinite(number)) {
+			return found.toSorted((left, right) => {
+				const a = left[column] ?? "";
+				const b = right[column] ?? "";
+				if (a === b) return 0;
+				if (!a || !b) return Number(!a) - Number(!b);
+				return descending ? collator.compare(b, a) : collator.compare(a, b);
+			});
+		}
+		keyed.push({ row, value, number });
+	}
 	return keyed
 		.sort((a, b) => {
 			if (!a.value || !b.value) return Number(!a.value) - Number(!b.value);
-			const order = numeric ? a.number - b.number : collator.compare(a.value, b.value);
-			return descending ? -order : order;
+			return descending ? b.number - a.number : a.number - b.number;
 		})
 		.map((item) => item.row);
 }

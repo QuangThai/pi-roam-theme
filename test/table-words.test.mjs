@@ -109,13 +109,50 @@ test("TSV columns are separated by tabs even when the header contains more comma
 });
 
 test("backspacing reuses a narrow search and switching terms keeps all eligible rows", () => {
-	const rows = [["H? N?i"], ["H? Nam"], ["London"], ["Other"]];
+	const rows = [["Hà Nội"], ["Hà Nam"], ["London"], ["Other"]];
 	const filter = tableFilter(rows);
-	const both = filter("h?");
-	assert.deepEqual(filter("H? N?I"), [rows[0]]);
-	assert.deepEqual(filter("h? na"), [rows[1]]);
-	assert.equal(filter("H?".normalize("NFD")), both);
+	const both = filter("hà");
+	assert.deepEqual(filter("HÀ NỘI"), [rows[0]]);
+	assert.deepEqual(filter("hà na"), [rows[1]]);
+	assert.equal(filter("HÀ".normalize("NFD")), both);
 	assert.deepEqual(filter("London"), [rows[2]]);
 	assert.equal(filter(""), rows);
 	assert.deepEqual(filter("n"), rows.slice(0, 3));
+});
+
+test("natural text ordering preserves equal keys and puts absent cells last in either direction", () => {
+	const rows = [["Item 10"], [], ["Item 2"], ["item 02"], [""], ["Item 1"]];
+	for (const descending of [false, true]) {
+		const sorted = matchingRows(rows, "", { column: 0, descending });
+		const order = descending ? [0, 2, 3, 5, 1, 4] : [5, 2, 3, 0, 1, 4];
+		assert.deepEqual(
+			sorted.map((row) => rows.indexOf(row)),
+			order,
+		);
+	}
+});
+
+test("simple numbers, grouped amounts and formatted cells share the column convention", () => {
+	const column = (values) =>
+		matchingRows(
+			values.map((value) => [value]),
+			"",
+			{ column: 0, descending: false },
+		).flat();
+	assert.deepEqual(column(["1,200", "10.25", "-3", "+4", " $5.00 ", "9%"]), [
+		"-3",
+		"+4",
+		" $5.00 ",
+		"9%",
+		"10.25",
+		"1,200",
+	]);
+	assert.deepEqual(column(["1.200", "10,25", "2,123", "-3", "€4,00", "1.100,50"]), [
+		"-3",
+		"2,123",
+		"€4,00",
+		"10,25",
+		"1.100,50",
+		"1.200",
+	]);
 });
