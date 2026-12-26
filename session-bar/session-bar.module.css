@@ -5,13 +5,17 @@
 }
 
 .name {
-	max-inline-size: 10rem;
+	max-inline-size: min(10rem, 13vw);
+
+	@media (width < 64rem) {
+		display: none;
+	}
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-/* Quiet icons in a row, no edges: what they open is told by a tip. Only Changes says something, its counts. */
+/* Quiet icons in a row, no edges: what they open is told by a tip. Changes shows the branch and counts. */
 .toggle.toggle {
 	display: inline-flex;
 	align-items: center;
@@ -75,20 +79,4 @@
 
 .removed {
 	color: var(--semantic-color-text-negative);
-}
-
-/* Under the composer's field, a word among its figures (its place and when it shows: styles/chat.css). */
-.branch {
-	display: inline-flex;
-	align-items: center;
-	column-gap: 0.375rem;
-	min-inline-size: 0;
-	padding-inline: 0.375rem;
-	font: var(--semantic-typography-ui-tertiary);
-}
-
-.branch svg {
-	flex: none;
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
 }

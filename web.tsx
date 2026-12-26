@@ -45,7 +45,7 @@ import { PlaceStatus } from "./sidebar/place-status.tsx";
 import { themePlugin } from "./plugin.ts";
 import { cutName } from "./session-bar/cut-name.ts";
 import { CutNames } from "./session-bar/cut-names.ts";
-import { SessionBranch, SessionRepository } from "./session-bar/session-bar.tsx";
+import { SessionRepository } from "./session-bar/session-bar.tsx";
 import { NotOpenWord } from "./session-bar/not-open-word.ts";
 import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
@@ -68,6 +68,7 @@ import { SettingsUp } from "./page/settings-up.tsx";
 import { SettingsCommands, settingsCommands } from "./page/settings-commands.ts";
 import { MoveAnywhere } from "./page/move-dialog.tsx";
 import { RenameField } from "./page/rename-field.ts";
+import { UsageDetails } from "./conversation/usage-details.tsx";
 import { OnPaper } from "./page/on-paper.ts";
 import { TabTitle } from "./page/tab-title.tsx";
 import { WayHome } from "./page/way-home.tsx";
@@ -212,7 +213,7 @@ export default defineFacet((_host, self) => {
 		componentOf(MoveDialog, MoveAnywhere, { replaces: true }),
 	]);
 	composerPart(self, { slot: "controls", part: themePlugin.id("session-bar"), component: InComposer });
-	composerPart(self, { slot: "footer", part: themePlugin.id("session-branch"), component: SessionBranch });
+	pageHold(self, UsageDetails);
 	pageHold(self, PaletteHold);
 	pageHold(self, BarColor);
 	preferenceSection(self, {

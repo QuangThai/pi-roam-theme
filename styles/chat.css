@@ -452,15 +452,17 @@
 	line-height: 1rem;
 }
 
-/* What answers next is read before what it cost: the model a step stronger, its level beside it muted, both 14px. */
+/* Match the draft size. Give the model more weight than the thinking level. */
 [data-composer-footer] [data-providers-picker] {
 	font-size: 0.875rem;
-	font-weight: 500;
+	font-weight: 400;
 	line-height: 1.25rem;
+	padding-inline: 0.375rem;
 }
 
 [data-composer-footer] [data-providers-picker]:not([data-providers-thinking]) {
 	color: var(--th-name);
+	font-weight: 500;
 }
 
 /* Not while they load: their words are only a width then, under a grey bar. */
@@ -550,29 +552,6 @@
 		flex: none;
 		margin-inline-start: auto;
 	}
-
-	/* The branch (session-bar.tsx) leads what is said of where it runs and what it cost. A narrow composer goes without. */
-	[data-composer-footer][data-composer-footer] > :has(> [data-quangthai-branch]) {
-		display: none;
-	}
-}
-
-@container quangthai-composer (min-width: 38rem) {
-	[data-composer-footer][data-composer-footer] > :has(> [data-quangthai-branch]) {
-		display: flex;
-		/* All the room between, so it ends where the last begins: no rule for what follows it (docs, "Fast"). */
-		flex: 1 1 auto;
-		order: 1;
-		justify-content: flex-end;
-	}
-
-	[data-composer-footer][data-composer-footer] > :last-child {
-		order: 2;
-	}
-
-	[data-composer-footer] [data-quangthai-branch] {
-		pointer-events: auto;
-	}
 }
 
 @media (min-width: 48rem) {
@@ -595,34 +574,65 @@
 	}
 }
 
-/*
- * A narrow composer keeps the model and its level whole: where it runs and what it cost show again with more room, on a
- * phone, whose words are Pi's short ones, a little sooner.
- */
-@media (min-width: 48rem) {
-	@container quangthai-composer (max-width: 23.875rem) {
-		[data-composer-footer] :is([data-sessions-location], [data-composer-figures]) {
+/* Pi includes cache details in Context when the cache trigger is hidden.
+ * Keep the native cost popover anchored to the same spot as the meter. */
+[data-composer-footer] [data-composer-figures] {
+	position: relative;
+	margin-inline-start: 0.25rem;
+	margin-inline-end: 0;
+
+	& [data-figure="cache"],
+	& [data-figure="context"] :is([data-figure-value], [data-figure-loading]) {
+		display: none;
+	}
+
+	& [data-figure="cost"] {
+		position: absolute;
+		inset: 0;
+		visibility: hidden;
+		overflow: hidden;
+		padding: 0;
+	}
+
+	& [data-figure="context"] {
+		justify-content: center;
+		inline-size: 2rem;
+		padding: 0;
+	}
+}
+
+/* Older browsers keep Pi's linear meter and its accessible name. */
+[data-composer-footer] [data-figure="context"] [role="meter"] {
+	inline-size: 1.125rem;
+
+	@supports (width: attr(aria-valuenow px, 0px)) {
+		--used: calc(attr(aria-valuenow deg, 0deg) * 3.6);
+		inline-size: 1rem;
+		block-size: 1rem;
+		border-radius: 50%;
+		color: var(--th-text);
+		background: conic-gradient(
+			currentColor var(--used),
+			color-mix(in srgb, var(--th-muted) 85%, var(--th-surface)) 0
+		);
+		mask-image: radial-gradient(circle closest-side, transparent 76%, black 86%);
+
+		@media (forced-colors: active) {
+			forced-color-adjust: none;
+			background: conic-gradient(Highlight var(--used), CanvasText 0);
+		}
+
+		&[data-semantic="warning"] {
+			color: var(--semantic-color-text-warning);
+		}
+
+		&[data-semantic="negative"] {
+			color: var(--semantic-color-text-negative);
+		}
+
+		& > :first-child {
 			display: none;
 		}
-	}
-}
-
-@container quangthai-composer (max-width: 22.5rem) {
-	[data-composer-footer] [data-figure="cost"] {
-		display: none;
-	}
-}
-
-@container quangthai-composer (max-width: 20.5rem) {
-	[data-composer-footer] :is([data-sessions-location], [data-composer-figures]) {
-		display: none;
-	}
-}
-
-@container quangthai-composer (min-width: 20.5rem) and (max-width: 30rem) {
-	[data-composer-footer] [data-figure="context"] [role="meter"] {
-		inline-size: 1.25rem;
-		min-inline-size: 0;
 	}
 }
 
@@ -630,7 +640,7 @@
  * In a pane so narrow that they would be a few letters between Attach and Send, the model and its level have a row of
  * their own over those two.
  */
-@container quangthai-composer (max-width: 15.75rem) {
+@container quangthai-composer (max-width: 19rem) {
 	[data-composer] [data-composer-field][data-composer-field] > :last-child {
 		margin-block-start: 1.75rem;
 	}
@@ -638,6 +648,20 @@
 	[data-composer] [data-composer-footer][data-composer-footer] {
 		margin-block: -4.375rem 2.375rem;
 		margin-inline: 0.375rem;
+	}
+
+	/* Keep location and usage on the bottom row next to Send. */
+	[data-composer-footer] > :has(> [data-composer-figures]) {
+		position: absolute;
+		min-block-size: 2rem;
+		inset-inline-end: 2.5rem;
+		inset-block-start: 1.875rem;
+
+		@media (width < 48rem) {
+			min-block-size: 2.25rem;
+			inset-inline-end: 2.875rem;
+			inset-block-start: 2.5rem;
+		}
 	}
 }
 

@@ -71,7 +71,7 @@
 
 	/* The narrow layout in chat.css reserves a second row. Account for
 	   the taller touch controls and keep their expanded hit areas separate. */
-	@container quangthai-composer (max-width: 15.75rem) {
+	@container quangthai-composer (max-width: 19rem) {
 		[data-composer] [data-composer-field][data-composer-field] > :last-child {
 			margin-block-start: 2.5rem;
 		}
@@ -83,11 +83,6 @@
 		[data-composer-footer] [data-providers-picker]::after {
 			inset-block: -0.25rem;
 		}
-	}
-
-	/* How full the context is, in a bar too short to read here: it shows once it warns. */
-	[data-composer-footer] [data-figure="context"]:has([role="meter"][data-semantic="neutral"]) {
-		display: none;
 	}
 
 	/* The models and the thinking levels rise from the bottom, as every other menu here does. */

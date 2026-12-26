@@ -1,13 +1,12 @@
 // A session's controls in the window's top bar: Changes, with the lines not committed yet, and Terminal, shown there through Pi's own `TitleBarItem`. They are declared in the tab of its conversation, which stands while that still
 // loads; what is not committed is read in the composer, the one place that knows the session, and told to them
-// (bar-store.ts), and its branch stands there too, under the words it is about. Not on a phone, whose bar is the title's: its + opens the same views.
+// (bar-store.ts), with the branch beside the counts. Not on a phone, whose bar is the title's: its + opens the same views.
 
 import { Button } from "@earendil-works/elanor-react";
 import { nullable, num, obj, type SessionId, str } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey, Location } from "@earendil-works/pi-roam/v1/harness";
 import { type Stack, Vcs, messages as vcsMessages } from "@earendil-works/pi-roam/v1/vcs";
 import {
-	CallSplitIcon,
 	plugin,
 	TerminalIcon,
 	useAction,
@@ -82,23 +81,6 @@ function MainRepository({
 	return null;
 }
 
-/** The branch the agent works on, in the row under the composer's field; what changed on it is the top bar's. */
-export function SessionBranch({ where: { session } }: ComposerButtonProps) {
-	const narrow = useNarrowViewport();
-	const { t } = useMessages(vcsMessages);
-	const repository = useShown(useSessionTabs()?.area, session);
-	if (narrow || !repository) return null;
-	const branch = repository.branch === "" ? t("detached") : repository.branch;
-	return (
-		<Tip says={branch} side="top">
-			<span className={styles.branch} data-quangthai-branch="">
-				<CallSplitIcon />
-				<span className={styles.name}>{branch}</span>
-			</span>
-		</Tip>
-	);
-}
-
 /** The controls, for the tab of a session's conversation (panes/pane-tab.tsx); nothing where no session's tabs are. */
 export function SessionBar() {
 	const { t } = useMessages(messages);
@@ -121,6 +103,7 @@ export function SessionBar() {
 				title={vcs.t("title")}
 			>
 				<ChangesIcon />
+				{branch && <span className={styles.name}>{branch}</span>}
 				{!state || state.lines.added + state.lines.removed === 0 ? null : (
 					<span className={styles.counts}>
 						{state.lines.added > 0 ? <span className={styles.added}>+{state.lines.added}</span> : null}
@@ -198,7 +181,7 @@ function PaneToggle({
 						.filter(Boolean)
 						.join(" ")}
 					aria-pressed={open !== undefined}
-					className={`${styles.toggle} ${lines?.added || lines?.removed ? "" : styles.bare}`}
+					className={`${styles.toggle} ${branch || lines?.added || lines?.removed ? "" : styles.bare}`}
 					data-quangthai-toggle={part}
 					density="compact"
 					hierarchy="tertiary"
