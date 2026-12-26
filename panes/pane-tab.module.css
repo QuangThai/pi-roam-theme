@@ -152,7 +152,7 @@
 		border-radius: 0.5rem;
 	}
 
-	.tab:not([data-active], :has(.unseen)):is(:hover, :focus-within) .title {
+	.tab:has(.close):not([data-active], :has(.unseen)):is(:hover, :focus-within) .title {
 		mask-image: linear-gradient(to left, transparent 1rem, #000 2rem);
 	}
 
