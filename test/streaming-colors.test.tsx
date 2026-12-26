@@ -22,7 +22,7 @@ it("keeps ranges on untouched lines during streaming and removes obsolete ranges
 	const block = document.createElement("div");
 	const code = document.createElement("code");
 	block.append(code);
-	const tokens = Array.from({ length: 24 }, (_, i) => {
+	const tokens = Array.from({ length: 80 }, (_, i) => {
 		const line = document.createElement("span");
 		const token = document.createElement("span");
 		token.textContent = `// row ${i}`;
@@ -46,6 +46,10 @@ it("keeps ranges on untouched lines during streaming and removes obsolete ranges
 		assert.ok(ranges().includes(first));
 		tokens[2]!.textContent = "// row 2";
 		await waitFor(() => assert.equal(ranges().length, tokens.length - 1));
+		assert.ok(ranges().includes(first));
+		// One late block should leave the earlier ranges intact.
+		for (const token of tokens.slice(-64)) token.style.color = "var(--semantic-color-text-code-comment)";
+		await waitFor(() => assert.equal(ranges().length, tokens.length - 65));
 		assert.ok(ranges().includes(first));
 		code.firstElementChild?.remove();
 		await waitFor(() => assert.equal(highlights.size, 0));

@@ -148,17 +148,19 @@ function watchColors(block: Element, right: Lines | undefined, ready: () => void
 	};
 }
 
-// Limit indexOf scans even during a bulk recolour.
-const SPARSE_LIMIT = 16;
+// Pi colours code in blocks of 64 lines. Keep a block incremental without
+// doing an indexOf scan per line during a full recolour.
+const BLOCK_LINES = 64;
 
 function changedLines(code: Element, records: MutationRecord[]) {
+	const limit = records.length <= BLOCK_LINES ? BLOCK_LINES : 16;
 	const changed = new Set<Element>();
 	for (const { target } of records) {
 		let line: Node | null = target;
 		while (line && line !== code && line.parentNode !== code) line = line.parentNode;
 		if (line === code || !(line instanceof Element)) return;
 		changed.add(line);
-		if (changed.size > SPARSE_LIMIT) return;
+		if (changed.size > limit) return;
 	}
 	return changed;
 }
