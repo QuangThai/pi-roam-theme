@@ -55,9 +55,19 @@ function SkillRow({
 			aria-expanded={whole}
 			className={styles.skill}
 			data-quangthai-skill-words=""
-			onClick={() => {
-				// Words marked to be copied are no press.
-				if (getSelection()?.isCollapsed !== false) setWhole(!whole);
+			onClick={(event) => {
+				// A drag to copy this row's words is not a press. Keyboard activation
+				// remains available even while the browser retains a selection.
+				const selection = document.getSelection();
+				if (
+					event.detail &&
+					selection &&
+					!selection.isCollapsed &&
+					selection.rangeCount > 0 &&
+					selection.getRangeAt(0).intersectsNode(event.currentTarget)
+				)
+					return;
+				setWhole((current) => !current);
 			}}
 			type="button"
 		>

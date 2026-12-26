@@ -1365,3 +1365,32 @@ it("scrolls overflow strips in reading order without taking zoom, touchpad or ve
 		strip.remove();
 	}
 });
+
+it("keeps skill text selectable without blocking keyboard disclosure", async () => {
+	page.render(
+		<div data-things-settings="thing">
+			<div data-skills-skill="notes">
+				<span>{"@notes \u00b7 Project skills\nRead notes\n/docs/SKILL.md"}</span>
+			</div>
+		</div>,
+	);
+	const button = await page.screen.findByRole("button", { name: /Read notes/ });
+	button.focus();
+	const selection = document.getSelection();
+	assert.ok(selection);
+	const range = document.createRange();
+	range.selectNodeContents(button.children[1] ?? button);
+	selection.removeAllRanges();
+	selection.addRange(range);
+	assert.equal(selection.toString(), "Read notes");
+	button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	assert.equal(button.getAttribute("aria-expanded"), "false");
+	// Native keyboard activation dispatches a click with detail zero.
+	button.click();
+	await waitFor(() => assert.equal(button.getAttribute("aria-expanded"), "true"));
+	selection.removeAllRanges();
+	await page.user.keyboard(" ");
+	assert.equal(button.getAttribute("aria-expanded"), "false");
+	assert.deepEqual(page.errors, []);
+});
