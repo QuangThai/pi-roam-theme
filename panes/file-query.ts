@@ -1,5 +1,6 @@
+import { fold } from "../page/search-text.ts";
+
 // A pasted path is relative to the Files root. A bare name still matches at any depth.
-const fold = (text: string) => text.normalize("NFC").toLowerCase();
 const slash = (text: string) => fold(text).replaceAll("\\", "/");
 
 // Only unwrap recognizable locations. A filename may itself contain spaces,

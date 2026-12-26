@@ -29,6 +29,7 @@
 }
 .empty {
 	display: block;
+	overflow-wrap: anywhere;
 	padding: 0.625rem;
 	color: var(--th-muted);
 	font-size: 0.875rem;
@@ -66,12 +67,23 @@
 }
 .buttons {
 	margin-inline-start: auto;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+.filter:focus-visible,
+.matchCase:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
 }
 .up {
 	display: flex;
 	transform: rotate(180deg);
 }
 @media (pointer: coarse) {
+	.filter {
+		min-block-size: 2.75rem;
+		font-size: 1rem;
+	}
 	.buttons button[data-icon-button] {
 		min-block-size: 2.5rem;
 		min-inline-size: 2.5rem;

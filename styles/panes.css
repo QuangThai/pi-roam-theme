@@ -118,6 +118,11 @@
 	overflow-anchor: none;
 }
 
+[data-files-shown][tabindex]:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+
 [data-files-numbered][data-quangthai-wrapped][data-quangthai-wrapped] {
 	inline-size: auto;
 	min-inline-size: 0;

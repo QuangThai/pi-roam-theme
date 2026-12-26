@@ -11,7 +11,8 @@
 		align-items: center;
 		inline-size: 100%;
 		min-block-size: 1.75rem;
-		padding: 0 var(--rail-row-end) 0 var(--rail-row-start);
+		padding-block: 0;
+		padding-inline: var(--rail-row-start) var(--rail-row-end);
 		border: 0;
 		border-radius: 0.5rem;
 		background: none;
@@ -69,7 +70,7 @@
 	background: var(--th-press);
 }
 
-@media (width < 48rem) {
+@media (width < 48rem), (pointer: coarse) {
 	[data-quangthai-group] > button {
 		min-block-size: 2.5rem;
 	}
@@ -168,7 +169,7 @@
 		background: var(--th-press);
 	}
 
-	@media (width < 48rem) {
+	@media (width < 48rem), (pointer: coarse) {
 		min-block-size: 2.5rem;
 	}
 }
@@ -276,7 +277,8 @@
 	&::after {
 		position: absolute;
 		z-index: 1;
-		inset: 0 0 0 auto;
+		inset-block: 0;
+		inset-inline: auto 0;
 		inline-size: calc(var(--rail-row-end) + 1.25rem);
 		content: "";
 	}

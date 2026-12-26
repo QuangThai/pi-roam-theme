@@ -283,6 +283,8 @@ function PageNumber({ at, pages, go }: { at: number; pages: number; go: (page: n
 				)
 					return;
 				if (event.key === "Escape" || event.key === "Enter") {
+					// After cancelling a draft, a second Escape can clear the table filter.
+					if (event.key === "Escape" && draft === undefined) return;
 					event.preventDefault();
 					event.stopPropagation();
 					const field = event.currentTarget;

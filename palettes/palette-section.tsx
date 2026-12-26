@@ -101,7 +101,12 @@ function Palettes({
 		if (answer.kind !== "failed") return;
 		setRefusal(answer.error);
 		// The page is back in the one kept, and so is the row, unless the reader has gone on.
-		slider.current?.to(PALETTE_IDS.indexOf(kept.current), "glide");
+		const index = PALETTE_IDS.indexOf(kept.current);
+		slider.current?.to(index, "glide");
+		// Avoid leaving keyboard focus on a rejected card outside the viewport.
+		if (row.current?.contains(document.activeElement)) {
+			row.current.children[index]?.querySelector("input")?.focus({ preventScroll: true });
+		}
 	};
 	const pick = (id: PaletteId) => {
 		const finish = show(id);

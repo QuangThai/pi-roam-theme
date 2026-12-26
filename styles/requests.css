@@ -34,13 +34,26 @@ label:has([data-coding-answer]) {
 	padding: 0.25rem 0.625rem;
 	border: 1px solid var(--th-edge);
 	border-radius: 0.5rem;
-	cursor: pointer;
-	transition:
-		background-color 150ms,
-		border-color 150ms;
+	overflow-wrap: anywhere;
 
-	&:hover {
-		background: var(--th-hover);
+	@media (width < 48rem), (pointer: coarse) {
+		min-block-size: 2.5rem;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			background-color 150ms,
+			border-color 150ms;
+	}
+
+	&:where(:not(:has([data-coding-answer]:is(:disabled, [aria-disabled="true"], [data-disabled])))) {
+		cursor: pointer;
+
+		@media (hover: hover) {
+			&:where(:hover) {
+				background: var(--th-hover);
+			}
+		}
 	}
 
 	&:has([aria-checked="true"]) {
@@ -49,7 +62,7 @@ label:has([data-coding-answer]) {
 	}
 
 	&:focus-within:has(:focus-visible) {
-		outline: 2px solid var(--th-accent);
+		outline: 2px solid var(--semantic-color-focus-ring);
 		outline-offset: 1px;
 	}
 }
@@ -64,8 +77,10 @@ label:has([data-coding-answer]) {
 	color: var(--th-muted);
 	font-weight: 500;
 
-	&:hover {
-		color: var(--th-text);
+	@media (hover: hover) {
+		&:hover:not(:disabled, [aria-disabled="true"]) {
+			color: var(--th-text);
+		}
 	}
 }
 
@@ -184,8 +199,10 @@ label:has([data-coding-answer]) {
 	font-size: 0.875rem;
 	font-weight: 500;
 
-	&:hover {
-		color: var(--th-text);
+	@media (hover: hover) {
+		&:hover {
+			color: var(--th-text);
+		}
 	}
 
 	&[aria-selected="true"] {
@@ -205,7 +222,7 @@ label:has([data-coding-answer]) {
 }
 
 /* On a phone a long name would run up to the word. */
-@media (max-width: 47.99rem) {
+@media (width < 48rem) {
 	[data-coding-rail] [data-coding-status]:not(:empty) {
 		margin-inline-start: 0.5rem;
 	}

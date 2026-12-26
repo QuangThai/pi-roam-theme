@@ -71,7 +71,9 @@ export function WholeName() {
 		document.addEventListener("focusin", focused, on);
 		document.addEventListener("focusout", left, on);
 		// A press, a key or the list scrolled ends it, and the row says it again only when it is come back to.
-		for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, close, on);
+		document.addEventListener("pointerdown", close, on);
+		// Tab can reach the hovered row before its delay ends. Let focus say it immediately.
+		document.addEventListener("keydown", (event) => (event.key === "Tab" ? left() : close()), on);
 		const scrolled = ({ target }: Event) => {
 			if (over && target instanceof Node && target.contains(over)) close();
 		};

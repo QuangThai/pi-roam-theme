@@ -218,6 +218,8 @@ function Percentage({
 					)
 						return;
 					if (event.key !== "Escape" && event.key !== "Enter") return;
+					// Once the edit has been discarded, Escape belongs to the settings dialog.
+					if (event.key === "Escape" && text === undefined) return;
 					event.preventDefault();
 					event.stopPropagation();
 					if (event.key === "Escape") {

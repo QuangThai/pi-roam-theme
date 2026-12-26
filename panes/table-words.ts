@@ -1,3 +1,5 @@
+import { fold } from "../page/search-text.ts";
+
 /** Rows of cells, as a .csv or .tsv file writes them. */
 export type Table = readonly (readonly string[])[];
 
@@ -66,8 +68,8 @@ function decimal(value: string, comma: boolean) {
 
 /** Keep the original order available when sorting is cleared. */
 export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
-	const word = query.trim().toLowerCase();
-	const found = word ? rows.filter((row) => row.some((cell) => cell.toLowerCase().includes(word))) : rows;
+	const word = fold(query.trim());
+	const found = word ? rows.filter((row) => row.some((cell) => fold(cell).includes(word))) : rows;
 	if (!sort) return found;
 	const { column, descending } = sort;
 	const comma = rows.some((row) => {

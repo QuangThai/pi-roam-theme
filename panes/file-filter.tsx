@@ -10,12 +10,14 @@ import { fileQuery } from "./file-query.ts";
 
 const TREE = "[data-files-path] > [data-files-rows][data-files-drop]";
 const ENTRY = '[role="treeitem"][data-files-entry]';
+type Place = { mount: HTMLElement; key: string };
 export function FileFilter() {
-	const [places, setPlaces] = useState<readonly HTMLElement[]>([]);
+	const [places, setPlaces] = useState<readonly Place[]>([]);
 	useLayoutEffect(() => {
-		const mounts = new Map<HTMLElement, HTMLElement>();
+		const mounts = new Map<HTMLElement, Place>();
+		let next = 0;
 		const find = () => {
-			for (const [tree, mount] of mounts)
+			for (const [tree, { mount }] of mounts)
 				if (!tree.isConnected) {
 					mount.remove();
 					mounts.delete(tree);
@@ -24,7 +26,7 @@ export function FileFilter() {
 				if (mounts.has(tree)) continue;
 				const mount = document.createElement("div");
 				tree.before(mount);
-				mounts.set(tree, mount);
+				mounts.set(tree, { mount, key: String(next++) });
 			}
 			setPlaces([...mounts.values()]);
 		};
@@ -32,10 +34,11 @@ export function FileFilter() {
 		const stop = watchFor("[data-files-drop]", find);
 		return () => {
 			stop();
-			for (const mount of mounts.values()) mount.remove();
+			for (const { mount } of mounts.values()) mount.remove();
 		};
 	}, []);
-	return places.map((mount) => createPortal(<Filter mount={mount} />, mount));
+	// Closing an earlier split must not remount the other filters and discard their queries.
+	return places.map(({ mount, key }) => createPortal(<Filter mount={mount} />, mount, key));
 }
 
 function Filter({ mount }: { mount: HTMLElement }) {

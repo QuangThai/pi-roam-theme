@@ -44,6 +44,7 @@ import { type KeyboardEvent, type ReactNode, useCallback, useLayoutEffect, useMe
 import { messages } from "../messages.ts";
 import { cutName } from "../session-bar/cut-name.ts";
 import styles from "./move-dialog.module.css";
+import { fold } from "./search-text.ts";
 
 export function MoveAnywhere(props: MoveDialogProps) {
 	return props.moving === "workspace" ? <MovePlace {...props} /> : <MoveThing {...props} />;
@@ -295,7 +296,7 @@ function Places(choice: Choice) {
 			if (visible) setMatches((n) => n - 1);
 		};
 	}, []);
-	const query = value.trim().toLowerCase();
+	const query = fold(value.trim());
 	const filter = { query, register };
 	const search = (next: string) => {
 		if (choice.frozen) return;
@@ -344,7 +345,7 @@ function Place({
 	const rows = useMemo(() => [...(children?.rows ?? [])].sort(compareNames), [children]);
 	const place = held.kind === "ready" ? held.held.data.info : undefined;
 	const name = place ? names.place(place.kind, place.name) : "";
-	const normalized = name.toLowerCase();
+	const normalized = fold(name);
 	const ready = place !== undefined;
 	const visible = normalized.includes(filter.query);
 	useLayoutEffect(() => (ready ? filter.register(visible) : undefined), [filter.register, visible, ready]);

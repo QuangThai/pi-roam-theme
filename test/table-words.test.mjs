@@ -38,6 +38,12 @@ test("blank lines before the header do not hide the separator; bare CR ends a re
 		["An\rChi", "82"],
 	]);
 });
+test("matching equivalent accents keeps the original cell text for copying", () => {
+	const rows = [["Hà Nội".normalize("NFD")], ["HÀ NỘI"], ["Ha Noi"]];
+	assert.deepEqual(matchingRows(rows, " nội ".normalize("NFD")), rows.slice(0, 2));
+	assert.equal(rows[0][0], "Hà Nội".normalize("NFD"));
+});
+
 test("filter and stable numeric sort cover all pages without changing the source", () => {
 	const rows = Array.from({ length: 1200 }, (_, i) => [`Name ${i}`, String(i)]);
 	assert.deepEqual(matchingRows(rows, "nAME 1199"), [["Name 1199", "1199"]]);

@@ -16,7 +16,7 @@ const CHIP = `[data-chip-id]:has(:is([data-chip-kind="upload"], [data-file-chip=
 
 type Preview = { readonly name: string; readonly file: File; readonly key: number };
 type Attached = { readonly id: string; readonly preview: Preview };
-type Pictures = { readonly composer: Element; readonly pictures: readonly Attached[] };
+type Pictures = { readonly composer: Element; readonly key: number; readonly pictures: readonly Attached[] };
 
 export function AttachedPictures() {
 	const [shown, setShown] = useState<readonly Pictures[]>([]);
@@ -68,7 +68,7 @@ export function AttachedPictures() {
 		document.addEventListener("paste", paste, on);
 		document.addEventListener("drop", drop, on);
 		let current: readonly Pictures[] = [];
-		let release: (() => void) | undefined;
+		const releases = new Map<Element, () => void>();
 		const sending = (event: MouseEvent | KeyboardEvent) => {
 			if (!current.length || !(event.target instanceof Element)) return;
 			if (event instanceof KeyboardEvent) {
@@ -84,10 +84,9 @@ export function AttachedPictures() {
 			} else if (!event.target.closest("[data-composer-send]")) return;
 			const composer = event.target.closest(COMPOSER);
 			if (!composer || !current.some((item) => item.composer === composer)) return;
-			release?.();
-			release = reserveUntilMessage(composer, () => {
-				release = undefined;
-			});
+			releases.get(composer)?.();
+			const release = reserveUntilMessage(composer, () => releases.delete(composer));
+			if (release) releases.set(composer, release);
 		};
 		document.addEventListener("keydown", sending, on);
 		document.addEventListener("click", sending, on);
@@ -108,7 +107,10 @@ export function AttachedPictures() {
 					const preview = of === composer ? found.get(id) : undefined;
 					return preview ? [{ id, preview }] : [];
 				});
-				return pictures.length > 0 ? [{ composer, pictures }] : [];
+				if (!pictures.length) return [];
+				// Removing the strip in a neighbouring pane must not recreate these thumbnails.
+				const previous = current.find((item) => item.composer === composer);
+				return [{ composer, pictures, key: previous?.key ?? key++ }];
 			});
 			if (same(current, next)) return;
 			current = next;
@@ -118,12 +120,12 @@ export function AttachedPictures() {
 		// Pi can mount a chip's contents after its host. Typing and preview updates need no scan.
 		const stop = watchFor(`${COMPOSER}, [data-chip-id], [data-chip-kind="upload"], [data-file-chip="place"]`, update);
 		return () => {
-			release?.();
+			for (const release of releases.values()) release();
 			stop();
 			signal.abort();
 		};
 	}, []);
-	return shown.map(({ composer, pictures }, at) =>
+	return shown.map(({ composer, pictures, key }) =>
 		createPortal(
 			<ul className={styles.pictures} data-quangthai-attached="">
 				{pictures.map(({ id, preview }) => (
@@ -131,7 +133,7 @@ export function AttachedPictures() {
 				))}
 			</ul>,
 			composer,
-			String(at),
+			String(key),
 		),
 	);
 }

@@ -55,7 +55,7 @@ beforeEach(async () => {
 					...[1, 2, 3, 4].map((n) => ({
 						workspace: ids.workspace(`extra${n}`),
 						kind: Project.name,
-						name: `Extra ${n}`,
+						name: n === 4 ? "Hà Nội" : `Extra ${n}`,
 					})),
 				],
 			},
@@ -241,6 +241,55 @@ it("keeps the same pasted preview through typing and upload completion", async (
 	await Promise.resolve();
 	assert.equal(reserved(), false);
 	assert.equal(revoked.length, made);
+});
+
+it("keeps image previews and pending sends independent across panes", async () => {
+	page.render(
+		<div>
+			{["left", "right"].map((side) => (
+				<div data-attach-drop="" key={side}>
+					<div data-composer={side}>
+						<div data-message="" />
+						<button type="button" data-composer-send="">
+							Send
+						</button>
+					</div>
+				</div>
+			))}
+		</div>,
+	);
+	await waitFor(() => assert.ok(document.querySelector('[data-composer="right"]')));
+	const attach = (side: string) => {
+		const composer = document.querySelector(`[data-composer="${side}"]`)!;
+		const field = composer.querySelector("[data-message]")!;
+		const paste = new Event("paste", { bubbles: true });
+		const file = Object.assign(new Blob(["image"], { type: "image/png" }), { name: "image.png" });
+		Object.defineProperty(paste, "clipboardData", { value: { files: [file] } });
+		field.dispatchEvent(paste);
+		field.innerHTML = `<span data-chip-id="${side}"><span data-file-chip="place">Upload</span><span data-file-chip="name">image.png</span></span>`;
+		return {
+			field,
+			preview: () => composer.querySelector("[data-quangthai-attached] img"),
+			send: () => composer.querySelector<HTMLButtonElement>("[data-composer-send]")!.click(),
+			reserved: () => composer.hasAttribute("data-quangthai-sending-picture"),
+		};
+	};
+	const left = attach("left");
+	const right = attach("right");
+	await waitFor(() => assert.ok(left.preview() && right.preview()));
+	const image = right.preview();
+	left.send();
+	right.send();
+	left.field.replaceChildren();
+	await Promise.resolve();
+	assert.equal(left.preview(), null);
+	assert.equal(right.preview(), image);
+	assert.ok(left.reserved() && right.reserved());
+	const row = document.createElement("article");
+	row.dataset.transcriptUser = "own";
+	left.field.closest("[data-attach-drop]")!.append(row);
+	await Promise.resolve();
+	assert.ok(!left.reserved() && right.reserved());
 });
 
 const CODE = "const a = 'b';";
@@ -838,6 +887,7 @@ it("puts the page and the row back when a palette can't be kept", async () => {
 	await waitFor(() => assert.equal(radio("ink").checked, true));
 	assert.equal(document.documentElement.hasAttribute("data-quangthai-dark"), false);
 	await waitFor(() => assert.equal(row.scrollLeft, 0));
+	assert.equal(document.activeElement, radio("ink"));
 });
 
 it("draws a card per palette, says which mode shows, and puts the palette pressed on the page's root", async () => {
@@ -972,6 +1022,9 @@ it("lists every place a session can move to at once, the one it is in not to be 
 	await page.user.click(other);
 	assert.equal(other.querySelectorAll("svg").length, 2, "its icon and the check");
 	const search = page.screen.getByPlaceholderText("Search projects");
+	await page.user.type(search, "NỘI".normalize("NFD"));
+	assert.ok(page.screen.getByRole("button", { name: "Hà Nội" }));
+	await page.user.keyboard("{Escape}");
 	await page.user.type(search, "notes");
 	await page.user.keyboard("{ArrowDown}");
 	assert.equal(document.activeElement?.textContent, "Notes");
@@ -1974,6 +2027,10 @@ it("edits percentages without saving invalid values and returns focus after rese
 	assert.equal(slider.value, "50");
 	await page.user.keyboard("{Escape}");
 	assert.equal(entry.value, "50%");
+	assert.equal(
+		entry.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })),
+		true,
+	);
 	await page.user.clear(entry);
 	await page.user.keyboard(" seventy{Tab}");
 	assert.equal(entry.value, "50%");

@@ -4,6 +4,7 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { useState } from "react";
 import { TableGrid } from "../panes/table-viewer.tsx";
 import theme from "../web.tsx";
 
@@ -20,6 +21,52 @@ beforeEach(async () => {
 	);
 });
 afterEach(() => page.close(context));
+
+it("cancels a page edit before clearing the table filter on a second Escape", async () => {
+	page.render(<TableGrid name="items.csv" table={[["ID"], ...Array.from({ length: 120 }, (_, i) => [`row ${i}`])]} />);
+	const filter = (await page.screen.findByPlaceholderText("Filter rows")) as HTMLInputElement;
+	await page.user.type(filter, "row");
+	const field = page.screen.getByRole("textbox", { name: "Page number" }) as HTMLInputElement;
+	await page.user.clear(field);
+	await page.user.keyboard("2{Escape}");
+	assert.equal(field.value, "1");
+	assert.equal(filter.value, "row");
+	assert.ok(document.activeElement === field);
+	await page.user.keyboard("{Escape}");
+	assert.equal(filter.value, "");
+	assert.ok(document.activeElement === filter);
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps a Files filter when an earlier split closes", async () => {
+	function Files({ path }: { path: string }) {
+		return (
+			<section data-files-path={path}>
+				<section data-files-rows="" data-files-drop="" />
+			</section>
+		);
+	}
+	function Splits() {
+		const [first, setFirst] = useState(true);
+		return (
+			<>
+				<button type="button" onClick={() => setFirst(false)}>
+					Close first
+				</button>
+				{first && <Files path="/one" />}
+				<Files path="/two" />
+			</>
+		);
+	}
+	page.render(<Splits />);
+	const [, second] = await page.screen.findAllByPlaceholderText("Filter files");
+	assert.ok(second);
+	await page.user.type(second, "main");
+	await page.user.click(page.screen.getByText("Close first"));
+	const remaining = page.screen.getByPlaceholderText("Filter files") as HTMLInputElement;
+	assert.equal(remaining.value, "main");
+	assert.deepEqual(page.errors, []);
+});
 
 it("keeps the table keyboard reachable at the last page and clears a filter from a sorted header", async () => {
 	page.render(

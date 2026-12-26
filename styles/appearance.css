@@ -77,7 +77,7 @@ li:has(> [data-ink-setting]) {
 		align-items: center;
 		gap: 0.375rem;
 		font-weight: 500;
-		min-height: 1.375rem;
+		min-height: 1.5rem;
 	}
 	& [data-ink-title] button {
 		display: grid;
@@ -87,8 +87,9 @@ li:has(> [data-ink-setting]) {
 		color: var(--th-muted);
 		cursor: pointer;
 		border-radius: 0.375rem;
-		inline-size: 1.375rem;
-		block-size: 1.375rem;
+		flex: none;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
 		padding: 0;
 	}
 	& [data-ink-title] button:hover {
@@ -133,10 +134,6 @@ li:has(> [data-ink-setting]) {
 			background: var(--th-hover);
 		}
 		& input:focus {
-			@media (forced-colors: none) {
-				outline: none;
-				box-shadow: none;
-			}
 			color: var(--th-link);
 		}
 		& input[aria-invalid],
@@ -241,11 +238,6 @@ li:has(> [data-ink-setting]) {
 		border-radius: 50%;
 	}
 	@media (forced-colors: none) {
-		&:focus {
-			outline: none;
-			box-shadow: none;
-			background-color: transparent;
-		}
 		&:focus-visible::-webkit-slider-thumb {
 			background: var(--fill);
 		}
@@ -256,6 +248,11 @@ li:has(> [data-ink-setting]) {
 	@media (forced-colors: active) {
 		appearance: auto;
 	}
+}
+[data-ink-setting][data-iconless] :is(button, input):focus-visible {
+	outline: 0.125rem solid var(--semantic-color-focus-ring);
+	outline-offset: 0.125rem;
+	box-shadow: none;
 }
 @media (pointer: coarse) {
 	[data-ink-setting][data-iconless] [data-ink-percentage] input {

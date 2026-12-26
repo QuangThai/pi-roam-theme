@@ -5,8 +5,11 @@
 	overflow: auto;
 }
 
-.box:focus-visible {
-	outline: 2px solid var(--semantic-color-focus-halo);
+.box:focus-visible,
+.filter:focus-visible,
+.page:focus-visible,
+.grid button:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
 	outline-offset: -2px;
 }
 
@@ -122,10 +125,6 @@
 .grid button:hover:not(:disabled) {
 	background: var(--th-hover);
 }
-.grid button:focus-visible {
-	outline: 2px solid var(--semantic-color-focus-halo);
-	outline-offset: -2px;
-}
 .foot,
 .foot > div {
 	display: flex;
@@ -159,8 +158,14 @@
 	text-align: center;
 }
 @media (pointer: coarse) {
+	.filter,
+	.table th button,
 	.page {
 		min-height: 2.75rem;
+	}
+	.filter,
+	.page {
+		font-size: 1rem;
 	}
 	.toolbar button,
 	.foot button {

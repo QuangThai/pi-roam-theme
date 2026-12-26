@@ -84,6 +84,7 @@ function ShareButton({ session, inBar }: { readonly session: SessionId; readonly
 		if (inBar) last.shown = shown;
 	}, [inBar, shown]);
 	const label = [
+		t("hereShare"),
 		...(access?.private ? [t("accessPrivate")] : []),
 		...(others > 0 ? [t("hereNamed", names.format(rest > 0 ? [...named, t("hereMore", rest)] : named), others)] : []),
 		...(granted > 0 ? [t("accessShared", granted)] : []),
@@ -101,9 +102,10 @@ function ShareButton({ session, inBar }: { readonly session: SessionId; readonly
 						? t("accessCount", granted)
 						: undefined;
 	const button = (
-		<Tip says={label === "" ? t("hereShare") : label}>
+		<Tip says={label}>
 			<Button
-				aria-label={label === "" ? t("hereShare") : label}
+				aria-haspopup="dialog"
+				aria-label={label}
 				className={inBar ? `${bar.toggle} ${words === undefined ? bar.bare : ""}` : styles.dock}
 				data-coding-here={String(others)}
 				data-coding-here-share={invites ? "" : undefined}
