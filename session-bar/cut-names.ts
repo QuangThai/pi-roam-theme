@@ -8,6 +8,7 @@ import { apart, isCut } from "./cut-name.ts";
 
 const ROWS = "[data-coding-row-name], [data-coding-archived-name]";
 const LABEL = "[data-command-row] [data-command-label]";
+const MENU = "[data-command-menu]";
 const CUT = "data-quangthai-cut";
 
 /** What Pi wrote where this wrote a space into it; Pi writes over it when the name changes, in the same text. */
@@ -58,14 +59,30 @@ export function CutNames() {
 			},
 		);
 		// A row keeps its place while what it names changes with each letter typed.
-		const stopLabels = watchWithin("[data-command-menu]", (menus) => {
+		const update = (label: Element) => {
+			label.toggleAttribute(CUT, isCut(givenName(label)));
+			setApart(label);
+		};
+		const scan = (menus: NodeListOf<Element>) => {
 			// Search results can be replaced many times without any sidebar mutation.
 			forget();
-			for (const menu of menus)
-				for (const label of menu.querySelectorAll(LABEL)) {
-					label.toggleAttribute(CUT, isCut(givenName(label)));
-					setApart(label);
-				}
+			for (const menu of menus) for (const label of menu.querySelectorAll(LABEL)) update(label);
+		};
+		const stopLabels = watchWithin(MENU, scan, (records) => {
+			// A single edit can affect the containing title and newly inserted
+			// labels. For a batch, scan once rather than walking overlapping rows.
+			if (records.length !== 1) return scan(document.querySelectorAll(MENU));
+			const { target, addedNodes, removedNodes } = records[0];
+			if (removedNodes.length) forget();
+			const parent = target instanceof Element ? target : target.parentElement;
+			if (!parent?.isConnected || !parent.closest(MENU)) return;
+			const label = parent.closest(LABEL);
+			if (label) update(label);
+			for (const node of addedNodes) {
+				if (!(node instanceof Element) || node.parentElement !== parent) continue;
+				if (node.matches(LABEL)) update(node);
+				for (const title of node.querySelectorAll(LABEL)) update(title);
+			}
 		});
 		return () => {
 			stopRows();

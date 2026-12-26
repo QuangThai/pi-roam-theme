@@ -62,6 +62,27 @@ it("counts nested failures in Projects, omits visible rows and releases removed 
 		await page.screen.findByText("0 0 1");
 		const label = await page.screen.findByText("@photo.png Hello");
 		assert.equal(givenName(label), "@photo.pngHello");
+		const row = label.parentElement!;
+		const hint = document.createElement("span");
+		hint.textContent = "Previous";
+		row.append(hint);
+		await Promise.resolve();
+		hint.firstChild!.nodeValue = "@photo.pngHint";
+		await Promise.resolve();
+		assert.equal(hint.textContent, "@photo.pngHint");
+		label.firstChild!.nodeValue = "a".repeat(100);
+		await Promise.resolve();
+		assert.ok(label.hasAttribute("data-quangthai-cut"));
+		label.textContent = "@file.tsChanged";
+		await Promise.resolve();
+		assert.equal(label.textContent, "@file.ts Changed");
+		assert.ok(!label.hasAttribute("data-quangthai-cut"));
+		const copy = row.cloneNode(true) as HTMLElement;
+		copy.firstElementChild!.textContent = "@file.tsNew";
+		row.replaceWith(copy);
+		await Promise.resolve();
+		assert.equal(copy.firstElementChild!.textContent, "@file.ts New");
+		assert.equal(givenName(label), label.textContent);
 		page.render(
 			<>
 				<Counts />
@@ -70,7 +91,7 @@ it("counts nested failures in Projects, omits visible rows and releases removed 
 			</>,
 		);
 		await page.screen.findByText("0 0 0");
-		assert.equal(givenName(label), label.textContent);
+		assert.equal(givenName(copy.firstElementChild!), copy.firstElementChild!.textContent);
 	} finally {
 		await page.close(context);
 	}
