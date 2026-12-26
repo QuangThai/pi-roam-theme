@@ -71,3 +71,12 @@ test("decimal commas sort by value, even after filtering out the evidence for th
 		["2,123", "5"],
 	);
 });
+
+test("TSV columns are separated by tabs even when the header contains more commas", () => {
+	const text = "Code, campus, class\tStudent\n1\tAn";
+	assert.deepEqual(tableOf(text, "SCHOOL.TSV"), [
+		["Code, campus, class", "Student"],
+		["1", "An"],
+	]);
+	assert.deepEqual(tableOf("A,B\n1,2", "single.tsv"), [["A,B"], ["1,2"]]);
+});

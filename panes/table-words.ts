@@ -16,9 +16,9 @@ export function betweenOf(text: string): string {
 }
 
 /** The table `text` writes (RFC 4180: quoted cells hold line ends, separators and doubled quotes); empty lines left out. */
-export function tableOf(text: string): Table {
+export function tableOf(text: string, name = ""): Table {
 	const from = text.startsWith("\uFEFF") ? text.slice(1) : text;
-	const between = betweenOf(from);
+	const between = /\.tsv$/i.test(name) ? "\t" : betweenOf(from);
 	const rows: string[][] = [];
 	let row: string[] = [];
 	let cell = "";

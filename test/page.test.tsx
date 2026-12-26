@@ -781,11 +781,21 @@ it("jumps to the last table page, rejects an invalid page and filters across pag
 	await page.user.keyboard("13{Enter}");
 	assert.equal(document.querySelector("tbody")?.textContent, "1201");
 	await page.user.clear(field);
+	await page.user.keyboard("1e1{Enter}");
+	assert.equal(document.querySelector("tbody")?.textContent, "1201");
+	await page.user.clear(field);
 	await page.user.keyboard("999{Enter}");
 	assert.equal(document.querySelector("tbody")?.textContent, "1201");
 	await page.user.type(page.screen.getByPlaceholderText("Filter rows"), "1111");
 	assert.equal(document.querySelector("tbody")?.textContent, "1111");
 	assert.equal(page.screen.queryByRole("textbox", { name: "Page number" }), null);
+	await page.user.keyboard("{Escape}");
+	assert.equal(document.querySelectorAll("tbody tr").length, 100);
+	await page.user.click(page.screen.getByRole("button", { name: "id" }));
+	await page.user.keyboard("{Control>}f{/Control}");
+	assert.equal(document.activeElement, page.screen.getByPlaceholderText("Filter rows"));
+	await page.user.keyboard("nothing");
+	assert.ok(page.screen.getByText("No matches"));
 	assert.deepEqual(page.errors, []);
 });
 
@@ -1161,4 +1171,11 @@ it("stops a batch when Pi asks about an unrelated terminal", async () => {
 	await page.user.click(warning);
 	assert.equal(warning.isConnected, false);
 	assert.deepEqual(page.errors, []);
+});
+
+it("distinguishes a header-only table from an unsuccessful search", async () => {
+	page.render(<TableGrid name="names.csv" table={[["Name"]]} />);
+	await page.screen.findByText("No data rows");
+	assert.ok(page.screen.getByRole("table", { name: "names.csv" }));
+	assert.equal(page.screen.queryByText("No matches"), null);
 });
