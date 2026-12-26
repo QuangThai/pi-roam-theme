@@ -72,6 +72,11 @@
 	block-size: 1.75rem;
 }
 
+/* The row a menu is open for (panes/file-menu.tsx). */
+[data-files-entry][data-quangthai-menu-open] {
+	background: var(--th-hover);
+}
+
 [data-files-entry] svg {
 	color: var(--th-muted);
 }

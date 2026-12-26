@@ -90,7 +90,8 @@ function Ways({
 		reading.overlap(async (ctx) => {
 			if (reader === undefined || person === undefined) return undefined;
 			const page = await reader.entries({ order: "descending", limit: NEWEST }, ctx);
-			return lastSaid(page.items as Parameters<typeof lastSaid>[0], person);
+			// Pi gives the newest entries with the newest last.
+			return lastSaid((page.items as Parameters<typeof lastSaid>[0]).toReversed(), person);
 		}),
 	);
 	useEffect(() => {

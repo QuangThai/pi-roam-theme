@@ -31,6 +31,8 @@ import {
 	TerminalSizePicker,
 	TextSizePicker,
 } from "./settings/code-type-settings.tsx";
+import { ComposerHere } from "./conversation/composers.tsx";
+import { Recall } from "./conversation/recall.tsx";
 import { FailureWays } from "./conversation/failure-ways.tsx";
 import { ConversationNotes } from "./conversation/conversation-notes.tsx";
 import { messages } from "./messages.ts";
@@ -60,6 +62,7 @@ import { FailedCount } from "./conversation/failed-count.ts";
 import { OpenAtEnd } from "./conversation/open-at-end.ts";
 import { ReadingPlace } from "./conversation/reading-place.ts";
 import { codingTimes, thingsTimes, times } from "./page/day-clock.ts";
+import { SettingsCommands, settingsCommands } from "./page/settings-commands.ts";
 import { MoveAnywhere } from "./page/move-dialog.tsx";
 import { RenameField } from "./page/rename-field.ts";
 import { OnPaper } from "./page/on-paper.ts";
@@ -71,6 +74,7 @@ import { TableViewer } from "./panes/table-viewer.tsx";
 import { SkillRows } from "./settings/skill-rows.tsx";
 import { ThemeRow, THEMES } from "./settings/theme-row.ts";
 import { BarWidth } from "./settings/bar-width.ts";
+import { FileMenu } from "./panes/file-menu.tsx";
 import { FileWrap } from "./panes/file-wrap.tsx";
 import { kindOfFile } from "./panes/file-kind.ts";
 import { ListKeys } from "./panes/list-keys.ts";
@@ -104,6 +108,8 @@ const InComposer = (props: ComposerButtonProps) => (
 	<>
 		<SessionRepository {...props} />
 		<FailureWays {...props} />
+		<Recall {...props} />
+		<ComposerHere {...props} />
 	</>
 );
 
@@ -225,6 +231,9 @@ export default defineFacet((_host, self) => {
 	pageHold(self, TerminalColors);
 	pageHold(self, ListKeys);
 	pageHold(self, FileWrap);
+	pageHold(self, FileMenu);
+	settingsCommands(self);
+	pageHold(self, SettingsCommands);
 	pageHold(self, CutNames);
 	pageHold(self, NotOpenWord);
 	pageHold(self, SaidTwice);

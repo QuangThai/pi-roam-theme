@@ -123,3 +123,7 @@
 - Rename session and Rename project in the command menu start with the name there is, selected.
 - "Sign in another device" is a card: a row for each way there is, pressed as a whole, and the link made with its Copy on one line.
 - Times in settings, the Inbox and requests are on the clock of 24 hours, as in the conversation, in English.
+- The command menu finds every page of the settings by its name: Preferences, Keyboard shortcuts, Themes, Sign-ins, Vault, Skills, Session defaults and more.
+- Right click on a file or folder in Files: Open, Add to chat, Copy path, Download.
+- ↑ in an empty composer brings back what you sent last, and ↑ and ↓ go through what you sent before.
+- Try again sends your last message; in a conversation with several it sent the oldest of those read.

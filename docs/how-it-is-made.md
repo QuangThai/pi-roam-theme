@@ -69,6 +69,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `message-copy.tsx`, `copy-icon.tsx` | Copy beside a sent message's time, through Pi's own copy, so a file named in it goes as its path. |
 | `recent-models.ts`, `used-last.ts` | The models last used, first in the picker's list, and the provider's name left off its rows where there is only one. |
 | `failure-ways.tsx`, `said-again.ts` | Try again and Change model on the failure a conversation ends with: the reader's own last message sent once more, its mentions with it, and the composer's list of models. |
+| `recall.tsx`, `composers.tsx` | ↑ in an empty composer brings back what the reader sent, by Elanor's own `useRecall`; and the composers on the page, for a part elsewhere to write in one. |
 
 `session-bar/`
 
@@ -91,6 +92,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `file-kind.ts` | A file's type at its foot in a word: "JSON", "PNG image". English only: a translation stands for a language's whole catalog. |
 | `file-wrap.tsx`, `line-rows.ts` | Wrap lines at the foot of a file read as text, one choice for all files on a device; the numbers stand beside the first row of their lines. |
 | `list-keys.ts` | Enter and Space on a terminal of the list, or on a file in Files, open it, as a press does. |
+| `file-menu.tsx` | Right click on what is listed in Files: Open, Add to chat, Copy path, Download. What a row is, is read off the drag it would start. |
 | `table-viewer.tsx`, `table-words.ts` | A .csv or .tsv file as a table, a viewer among the File pane's (`fileViewer`), Pi's text the choice after it; the first 1000 rows are drawn. |
 | `thing-icon.tsx` | The icon of a document, a board or a widget on its tab, its kind read from the session's things. |
 | `ended-terminals.tsx` | "Close 9 ended" over the list of terminals, which presses the × of each in turn. |
@@ -134,6 +136,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `search-groups.ts` | Messages found one after another in the same session, under its name once. |
 | `rename-field.ts` | Rename in the command menu starts with the name there is, selected. |
 | `day-clock.ts` | Every time in English on the clock of 24 hours, as the conversation has it: Pi's own sentences with the time in them written so. |
+| `settings-commands.ts` | The pages of the settings in the command menu, each by its name: the person's, and those of Pi's things (Vault, Skills, Session defaults…). |
 | `move-dialog.tsx` | Pi's Move with every place in one list, in place of its levels; its report and choices as they were. |
 | `way-home.tsx` | A page with nothing but "Not available" says what may have come of it and has a button home. |
 | `wrap-icon.tsx` | The icon of Wrap lines, in an answer's code and at a file's foot. |

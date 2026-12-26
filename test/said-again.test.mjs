@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { inputDraft } from "@earendil-works/pi-roam/v1/harness";
-import { lastSaid } from "../conversation/said-again.ts";
+import { everSaid, lastSaid } from "../conversation/said-again.ts";
 import { titleOf } from "../page/title-words.ts";
 
 const me = { kind: "person", person: "me", name: "Me" };
@@ -37,4 +37,14 @@ it("says a session on its tab, how it goes first", () => {
 	assert.equal(titleOf("Marks", undefined, "Pi Roam"), "Marks · Pi Roam");
 	assert.equal(titleOf("Marks", "working", "Pi Roam"), "● Marks · Pi Roam");
 	assert.equal(titleOf("Marks", "waiting", "Pi Roam"), "? Marks · Pi Roam");
+});
+
+it("gives all the reader said for the composer to bring back, in order, each mention a chip", () => {
+	const sent = input(me, "Look at @a.js now", [{ ...file, at: 8, end: 13 }]);
+	const said = everSaid([input(me, "First."), input(other, "Mine."), failed, sent], "me");
+	assert.deepEqual(said[0], ["First."]);
+	const [before, { id, ...chip }, after] = said[1];
+	assert.deepEqual([before, chip, after], ["Look at ", { kind: "mention", ...file }, " now"]);
+	assert.ok(id);
+	assert.equal(said.length, 2);
 });
