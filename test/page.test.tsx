@@ -23,6 +23,7 @@ import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { closeFromKey } from "../panes/tab-close.ts";
 import { wheelAcross } from "../panes/tab-in-view.ts";
 import { TableGrid } from "../panes/table-viewer.tsx";
+import { ChatPicker, GlassPicker } from "../settings/appearance-settings.tsx";
 import { TextSizePicker } from "../settings/code-type-settings.tsx";
 import { useFailed } from "../sidebar/failed-sessions.ts";
 import theme from "../web.tsx";
@@ -1587,5 +1588,23 @@ it("keeps table sorting, filter and page within the same tab and pages only at s
 	restored.scrollTop = 0;
 	await page.user.keyboard("{PageUp}");
 	assert.equal(first(), "row 301");
+	assert.deepEqual(page.errors, []);
+});
+
+it("uses Pi menus for widths and labels the glass opacity slider", async () => {
+	page.render(
+		<ul>
+			<ChatPicker label="Chat width" description="Measure" />
+			<GlassPicker label="Glass opacity" description="Surface" />
+		</ul>,
+	);
+	const trigger = await page.screen.findByRole("button", { name: /Chat width.*Comfortable/ });
+	assert.equal(trigger.getAttribute("aria-haspopup"), "menu");
+	const glass = page.screen.getByRole("slider", { name: "Glass opacity" }) as HTMLInputElement;
+	assert.equal(glass.value, "50");
+	assert.equal(document.querySelector("[data-ink-setting] select"), null);
+	await page.user.click(trigger);
+	assert.ok(await page.screen.findByRole("menuitem", { name: "Wide" }));
+	await page.user.keyboard("{Escape}");
 	assert.deepEqual(page.errors, []);
 });

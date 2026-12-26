@@ -23,6 +23,14 @@ import { ArchiveFoot } from "./sidebar/archive-foot.ts";
 import { NeedsYou } from "./sidebar/needs-you.tsx";
 import { RailGroups } from "./sidebar/rail-groups.tsx";
 import { RailHead } from "./sidebar/rail-head.tsx";
+import { ChatWidth, PreviewWidth, Contrast, Glass } from "./settings/appearance.ts";
+import {
+	AppearanceHold,
+	ChatPicker,
+	PreviewPicker,
+	ContrastPicker,
+	GlassPicker,
+} from "./settings/appearance-settings.tsx";
 import { CodeFont, CodeSize, TerminalSize, TextSize } from "./settings/code-type.ts";
 import {
 	CodeFontPicker,
@@ -104,6 +112,7 @@ import "./styles/settings.css";
 import "./styles/requests.css";
 import "./styles/phone.css";
 import "./styles/tablet.css";
+import "./styles/appearance.css";
 import "./styles/print.css";
 
 /** What stands unseen in a composer, for what it knows; one part, as a phone shows two before the rest go into More. */
@@ -221,6 +230,35 @@ export default defineFacet((_host, self) => {
 		title: messages.message("themes"),
 		icon: PaletteIcon,
 		component: PaletteSection,
+	});
+	pageHold(self, AppearanceHold);
+	preferenceView(self, {
+		preference: ChatWidth,
+		title: messages.message("chatWidth"),
+		group: messages.message("appearanceGroup"),
+		description: messages.message("chatHint"),
+		component: ChatPicker,
+	});
+	preferenceView(self, {
+		preference: PreviewWidth,
+		title: messages.message("previewWidth"),
+		group: messages.message("appearanceGroup"),
+		description: messages.message("previewHint"),
+		component: PreviewPicker,
+	});
+	preferenceView(self, {
+		preference: Contrast,
+		title: messages.message("contrast"),
+		group: messages.message("appearanceGroup"),
+		description: messages.message("contrastHint"),
+		component: ContrastPicker,
+	});
+	preferenceView(self, {
+		preference: Glass,
+		title: messages.message("glassOpacity"),
+		group: messages.message("appearanceGroup"),
+		description: messages.message("glassHint"),
+		component: GlassPicker,
 	});
 	pageHold(self, CodeTypeHold);
 	preferenceView(self, {
