@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { betweenOf, isNumber, matchingRows, tableFilter, tableOf } from "../panes/table-words.ts";
+import { betweenOf, isNumber, matchingRows, tableFilter, tableOf, tableOrder } from "../panes/table-words.ts";
 
 test("incremental searches match a full scan after edits, combining marks and reordering", () => {
 	const rows = [["Ha"], ["Hà Nội"], ["Hà", "Nội"], ["Hà Nội".normalize("NFD")], ["Hà Nam"]];
@@ -155,4 +155,45 @@ test("simple numbers, grouped amounts and formatted cells share the column conve
 		"1.100,50",
 		"1.200",
 	]);
+});
+
+test("direction changes keep numeric ties, natural text ties and blanks in source order", () => {
+	const rows = [
+		["1.200,00", "Item 2", "3.5"],
+		["1200", "item 02", "3.50"],
+		["-2,5", "Item 10", "0"],
+		["", "", ""],
+		[],
+		["2,123", "Café", "0%"],
+		["10,00", "Cafe".normalize("NFD"), "-4.2"],
+		["001200", "item 2", "3.50"],
+	];
+	const original = structuredClone(rows);
+	const order = tableOrder(rows);
+	for (const column of [0, 1, 2, 3, 1, 0]) {
+		for (const descending of [true, false, true, false]) {
+			const sort = { column, descending };
+			const expected = matchingRows(rows, "", sort);
+			const ordered = order(sort);
+			assert.equal(order(sort), ordered);
+			assert.equal(ordered.length, rows.length);
+			for (const [i, row] of ordered.entries()) assert.equal(row, expected[i]);
+			assert.deepEqual(tableFilter(ordered)("item"), tableFilter(expected)("item"));
+		}
+	}
+	assert.equal(order(), rows);
+	assert.deepEqual(rows, original);
+});
+
+test("reversing a long equal run preserves the prior page and resets with a new table", () => {
+	const rows = Array.from({ length: 1500 }, (_, i) => [String(i % 2), String(i)]);
+	const order = tableOrder(rows);
+	const first = order({ column: 0, descending: false });
+	const reverse = order({ column: 0, descending: true });
+	assert.deepEqual(first, matchingRows(rows, "", { column: 0, descending: false }));
+	assert.deepEqual(reverse, matchingRows(rows, "", { column: 0, descending: true }));
+	assert.equal(order(undefined), rows);
+	const other = tableOrder([]);
+	assert.deepEqual(other({ column: 0, descending: true }), []);
+	assert.deepEqual(other({ column: 0, descending: false }), []);
 });

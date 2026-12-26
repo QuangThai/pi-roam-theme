@@ -120,7 +120,13 @@ export function tableFilter(rows: Table) {
 /** Keep the original order available when sorting is cleared. */
 export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
 	const found = matching(rows, fold(query.trim()));
-	if (!sort) return found;
+	return sort ? orderRows(rows, found, sort).ordered : found;
+}
+
+// Undefined means natural text ordering. Both numeric conventions use the full column.
+type Order = { ordered: Table; comma: boolean | undefined };
+
+function orderRows(rows: Table, found: Table, sort: Sort): Order {
 	const { column, descending } = sort;
 	const comma = rows.some((row) => {
 		const cell = row[column];
@@ -135,20 +141,61 @@ export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
 		// One nonnumeric value makes this a text column. Keep the original
 		// cell strings for natural ordering, including leading zeros.
 		if (value && !Number.isFinite(number)) {
-			return found.toSorted((left, right) => {
+			const ordered = found.toSorted((left, right) => {
 				const a = left[column] ?? "";
 				const b = right[column] ?? "";
 				if (a === b) return 0;
 				if (!a || !b) return Number(!a) - Number(!b);
 				return descending ? collator.compare(b, a) : collator.compare(a, b);
 			});
+			return { ordered, comma: undefined };
 		}
 		keyed.push({ row, value, number });
 	}
-	return keyed
+	const ordered = keyed
 		.sort((a, b) => {
 			if (!a.value || !b.value) return Number(!a.value) - Number(!b.value);
 			return descending ? b.number - a.number : a.number - b.number;
 		})
 		.map((item) => item.row);
+	return { ordered, comma };
+}
+
+// Reversing whole rows would also reverse ties. Copy equal runs together and
+// leave the missing cells at the end, in their original order.
+function opposite({ ordered, comma }: Order, column: number): Table {
+	const result = ordered.slice();
+	let end = ordered.length;
+	while (end && !ordered[end - 1][column]) end--;
+	let write = 0;
+	while (end) {
+		const value = ordered[end - 1][column];
+		let start = end - 1;
+		while (start > 0 && sameKey(value, ordered[start - 1][column], comma)) start--;
+		for (let i = start; i < end; i++) result[write++] = ordered[i];
+		end = start;
+	}
+	return result;
+}
+
+function sameKey(a: string, b: string, comma: boolean | undefined) {
+	if (a === b) return true;
+	return comma === undefined ? collator.compare(a, b) === 0 : decimal(a, comma) === decimal(b, comma);
+}
+
+// Only the last order is kept, scoped to this immutable table.
+export function tableOrder(rows: Table) {
+	let last: (Order & Sort) | undefined;
+	return (sort?: Sort): Table => {
+		if (!sort) {
+			last = undefined;
+			return rows;
+		}
+		if (last?.column !== sort.column) {
+			last = { ...sort, ...orderRows(rows, rows, sort) };
+		} else if (sort.descending !== last.descending) {
+			last = { ...sort, ordered: opposite(last, sort.column), comma: last.comma };
+		}
+		return last.ordered;
+	};
 }
