@@ -7,7 +7,7 @@ import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { AnswerFootProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
 import { WrapIcon } from "../page/wrap-icon.tsx";
@@ -36,7 +36,7 @@ export function CodeBlocks() {
 	const [blocks, setBlocks] = useState<readonly Block[]>([]);
 	useEffect(() => {
 		const places = new Map<Element, Block>();
-		const read = () => {
+		const read = (show: (found: readonly Block[]) => void) => {
 			const found: Block[] = [];
 			// Index each remounted row at most once, including snippets without Copy.
 			const rows = wrapped.size ? new Map<Element, Set<Element>>() : undefined;
@@ -52,11 +52,14 @@ export function CodeBlocks() {
 			}
 			places.clear();
 			for (const block of found) places.set(block.element, block);
-			setBlocks(found);
+			show(found);
 		};
-		read();
+		read(setBlocks);
 		// Copy may mount after the snippet or arrive in a replacement header.
-		const stop = watchFor("[data-code-snippet], [data-code-snippet] > span > [data-copy-state]", read);
+		const stop = watchFor("[data-code-snippet], [data-code-snippet] > span > [data-copy-state]", () =>
+			// Before the new rows are first styled: a button put in later styles its whole answer once more.
+			read((found) => flushSync(() => setBlocks(found))),
+		);
 		return () => {
 			stop();
 			for (const { place } of places.values()) place.remove();

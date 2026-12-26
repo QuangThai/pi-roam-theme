@@ -438,7 +438,7 @@ div:has(> [data-secrets-inventory]) {
 	padding-inline-end: 1.5rem;
 }
 
-[data-public-address-part] :is(a[data-radius-remote-offer], [data-public-address-offer] > a) {
+[data-public-address-part] a:is([data-radius-remote-offer], [data-public-address-offer] > *) {
 	color: var(--th-text);
 	line-height: 1.25rem;
 	text-decoration: none;

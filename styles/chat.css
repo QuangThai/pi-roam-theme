@@ -289,7 +289,8 @@
 
 /* Pi already measures both start screens as size containers. In a short pane,
  * give the composer controls the space taken by the decorative mark and top inset. */
-:is([data-coding-start], [data-coding-project]) {
+[data-coding-start],
+[data-coding-project] {
 	container-name: quangthai-start;
 }
 
@@ -417,11 +418,13 @@
 		inline-size: 1.75rem;
 		block-size: 1.75rem;
 		border-radius: 0.5rem;
+	}
 
-		&::before {
-			inline-size: 100%;
-			block-size: 100%;
-		}
+	/* Not nested: under a list, `&::before` is tried on every element of the page. */
+	[data-composer] [data-composer-attach][data-composer-attach]::before,
+	[data-composer-footer] [data-sessions-location][data-sessions-location]::before {
+		inline-size: 100%;
+		block-size: 100%;
 	}
 }
 
@@ -934,20 +937,19 @@
 	margin: 0;
 	padding-inline: 0.25rem;
 }
-[data-transcript-handed-row] [data-pending] > div + div,
-[data-quangthai-ways] button[aria-busy="true"] {
-	&::before {
-		content: "";
-		box-sizing: border-box;
-		inline-size: 0.75rem;
-		block-size: 0.75rem;
-		flex: none;
-		border: 1.5px solid var(--th-strong);
-		border-block-start-color: var(--th-muted);
-		border-radius: 50%;
-		@media (prefers-reduced-motion: no-preference) {
-			animation: quangthai-sending 0.9s linear infinite;
-		}
+/* Each on its own, `body` for the first one's weight: nested under both, `&::before` is tried on every element. */
+[data-transcript-handed-row] [data-pending] > div + div::before,
+body [data-quangthai-ways] button[aria-busy="true"]::before {
+	content: "";
+	box-sizing: border-box;
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+	flex: none;
+	border: 1.5px solid var(--th-strong);
+	border-block-start-color: var(--th-muted);
+	border-radius: 50%;
+	@media (prefers-reduced-motion: no-preference) {
+		animation: quangthai-sending 0.9s linear infinite;
 	}
 }
 @keyframes quangthai-sending {
@@ -981,7 +983,8 @@
 }
 
 @media (pointer: fine) {
-	:is([data-transcript-activity], [data-transcript-alone]) {
+	[data-transcript-activity],
+	[data-transcript-alone] {
 		--semantic-dimension-size-large: 1.75rem;
 		--semantic-dimension-size-medium: 1.75rem;
 	}
@@ -1085,18 +1088,19 @@
 	--th-level-size: 1em;
 }
 
-:is(
-		[data-providers-thinking]:has(~ input[value="xhigh"]) > span,
-		[data-providers-level="xhigh"] > div:first-child,
-		[data-command-row="xhigh"] > [data-command-label]
-	) {
+/* In one `:is()` these are tried on every element; `html` and `body` keep the weight they had there. */
+[data-providers-thinking]:has(~ input[value="xhigh"]) > span,
+body [data-providers-level="xhigh"] > div:first-child,
+html body [data-command-row="xhigh"] > [data-command-label] {
 	display: flex;
 	font-size: 0;
+}
 
-	&::after {
-		font-size: var(--th-level-size);
-		content: "Extra High";
-	}
+[data-providers-thinking]:has(~ input[value="xhigh"]) > span::after,
+body [data-providers-level="xhigh"] > div:first-child::after,
+html body [data-command-row="xhigh"] > [data-command-label]::after {
+	font-size: var(--th-level-size);
+	content: "Extra High";
 }
 
 /* A file dragged over the conversation: the sign of dropping no louder than its words. */
@@ -1118,11 +1122,12 @@
 [role="presentation"] > [data-side][data-quangthai-name][data-quangthai-name] {
 	font-size: 0;
 	line-height: var(--quangthai-name-line);
+}
 
-	&::before {
-		content: attr(data-quangthai-name);
-		font-size: var(--quangthai-name-size);
-	}
+/* Four times, the heavier of the two above: nested under both, `&::before` is tried on every element. */
+[data-quangthai-name][data-quangthai-name][data-quangthai-name][data-quangthai-name]::before {
+	content: attr(data-quangthai-name);
+	font-size: var(--quangthai-name-size);
 }
 
 /* In a row: on the line's top, not on the baseline of words of no size, which made the row taller and the name high. */
@@ -1176,7 +1181,7 @@
 
 /* No visible group above Archived needs the usual section gap. */
 [data-subagents-rows]:not(:has(> [data-subagents-group]:not([data-quangthai-out])))
-	> :has(> [data-subagents-archived-fold]) {
+	> :where([data-subagents-rows] > *):has(> [data-subagents-archived-fold]) {
 	margin-block-start: 0;
 }
 

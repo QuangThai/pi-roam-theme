@@ -1,5 +1,30 @@
 # Pi Roam theme performance
 
+## Toolbars before the first style pass
+
+Compared 42b7c7a with the local changes in headless Edge 159 on Windows, dark, 1360 x 820. Each context got its own compiled JS and CSS.
+
+Opening the long chat styled it twice. Pi's own prose rules make a change inside an answer restyle that answer, and the Wrap and Copy table buttons were rendered after the first pass. They are now rendered in the mutation observer's turn, and table widths are read by one shared ResizeObserver before the paint. Elements styled in one return, from UpdateLayoutTree in a trace: 24,115 before, 14,410 after. After rebasing on ff79f4c: 24,145 and 14,434.
+
+Selectors with no attribute, class or tag to index their subject by, such as `&::before` under a selector list or a bare `:has()`, are tried on every element. The costliest were split or given a cheap test ahead of `:has()`, keeping their specificity. One forced restyle of the warmed chat tried the theme's selectors 1,749,150 times before and 1,563,510 after. The traced time went from 245 to 167 ms, one sample each, inflated by the tracing.
+
+[Eight alternating pairs](toolbar-switch.csv) switched from a short chat to the warmed long one. The browser counters run from the click until 700 ms after its content.
+
+| Median ms | Previous | Revised | Pairs improved |
+| --- | ---: | ---: | ---: |
+| Style recalculation | 1077 | 788 | 8 of 8 |
+| Browser tasks | 1845 | 1699 | 7 of 8 |
+| Layout | 81.5 | 74 | 7 of 8 |
+| Script | 369 | 343.5 | 5 of 8 |
+| Frame with transcript DOM | 1147.5 | 1162.5 | 4 of 8 |
+| Scroll sweep | 592 | 566.5 | 6 of 8 |
+
+The table covers both changes together. The computer was busy with other work, so only compare within pairs. Content does not appear sooner: the saved work came after that frame. Scrolling is not established as faster, and typing 29 characters showed no difference.
+
+Every return had 31 rows, 30 Wrap buttons and 47 table toolbars. Scroll height on return was 40,213 px before and 41,233 px after. Off-screen tables used to be measured without their 30 px toolbar until scrolled to. Scrolled through, both builds end at 63,418 px, with 17 changes of height on the way before and 5 after. Tables too wide for their column had the same arrows in both builds before being scrolled to: 17 of 47 at 780 px and 33 of 47 at 390 px.
+
+Screenshots at the end of the chat matched at 390, 940 and 1360 px in dark mode. On one DOM, every computed property of elements, `::before` and `::after` was the same under both stylesheets: two chats and a fixture with the rewritten rules, dark and light. Pressed (`:active`) states were not part of that comparison.
+
 ## Switching sessions and scrolling after 42b7c7a
 
 [Raw samples](switch-paired.csv) from theme-lab on Windows, Edge at 1360 × 820, scale factor 2. Run `node scripts/bench-switch.mjs --scroll 4 <first> <second> <scrollable>` with three unique session titles. Four fresh browser runs used the order baseline, revised, revised, baseline. Each run includes three initial opens excluded from the medians, then nine returns. The last chat had 17 rendered rows, eight code blocks and 8,155 px of scroll height.

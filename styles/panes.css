@@ -316,7 +316,8 @@
 }
 
 /* What is said on a document: a card with room, its buttons as the bar's. */
-:is([data-markdown-documents-comments], [data-markdown-documents-comment-form]) {
+[data-markdown-documents-comments],
+[data-markdown-documents-comment-form] {
 	padding: 0.75rem;
 	background: var(--th-surface);
 }
@@ -670,7 +671,7 @@
 			display: none;
 		}
 
-		& > :has([data-terminals-new]) {
+		& > :where([data-terminals-list] > *):has([data-terminals-new]) {
 			order: 1;
 		}
 
@@ -775,7 +776,7 @@
 	--app-region: no-drag;
 }
 
-[data-terminals-list] > :has([data-quangthai-close-terminals]) {
+[data-terminals-list] > :where([data-terminals-list] > *):has([data-quangthai-close-terminals]) {
 	flex-wrap: wrap;
 	align-items: center;
 }

@@ -1,6 +1,6 @@
 import { CheckIcon, ChevronLeftIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
 import { CopyIcon } from "./copy-icon.tsx";
@@ -29,10 +29,14 @@ export function TableTools() {
 				known.set(table, { table, bar, key: String(++last) });
 				changed = true;
 			}
-			if (changed) setTargets([...known.values()]);
+			return changed;
 		};
-		find();
-		const stop = watchFor("table[data-reveal]", find);
+		const show = () => setTargets([...known.values()]);
+		if (find()) show();
+		// Before the new rows are first styled: a button put in later styles its whole answer once more.
+		const stop = watchFor("table[data-reveal]", () => {
+			if (find()) flushSync(show);
+		});
 		return () => {
 			stop();
 			for (const { bar } of known.values()) bar.remove();
@@ -40,6 +44,32 @@ export function TableTools() {
 	}, []);
 	// Removing an earlier row must not remount every remaining toolbar.
 	return targets.map(({ table, bar, key }) => createPortal(<Controls table={table} />, bar, key));
+}
+
+const measures = new Map<Element, () => void>();
+let sizes: ResizeObserver | undefined;
+
+/**
+ * Calls `measure` before the next paint and after each change of size, all tables of a turn as one update: measured as
+ * they mount, each batch would lay the whole conversation out an extra time.
+ */
+function whenSized(elements: readonly Element[], measure: () => void): () => void {
+	sizes ??= new ResizeObserver((entries) => {
+		const due = new Set(entries.map(({ target }) => measures.get(target)));
+		flushSync(() => {
+			for (const each of due) each?.();
+		});
+	});
+	for (const element of elements) {
+		measures.set(element, measure);
+		sizes.observe(element);
+	}
+	return () => {
+		for (const element of elements) {
+			measures.delete(element);
+			sizes?.unobserve(element);
+		}
+	};
 }
 
 const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) {
@@ -62,13 +92,10 @@ const Controls = memo(function Controls({ table }: { table: HTMLTableElement }) 
 			previous = next;
 			show(next);
 		};
-		const resize = new ResizeObserver(update);
-		resize.observe(box);
-		resize.observe(table);
+		const stop = whenSized([box, table], update);
 		box.addEventListener("scroll", update);
-		update();
 		return () => {
-			resize.disconnect();
+			stop();
 			box.removeEventListener("scroll", update);
 		};
 	}, [table]);

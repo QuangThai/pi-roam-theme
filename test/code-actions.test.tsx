@@ -96,3 +96,27 @@ it("can reverse a table scroll from a disabled edge and keeps focus when the arr
 		await page.close(context);
 	}
 });
+
+it("puts Wrap and Copy table in before the new rows are first styled", async () => {
+	const page = await pageStandIns({}, context);
+	try {
+		page.render(
+			<>
+				<CodeBlocks />
+				<TableTools />
+				<div data-transcript-markdown="" data-testid="answer" />
+			</>,
+		);
+		const answer = await page.screen.findByTestId("answer");
+		answer.innerHTML = `
+			<div data-code-snippet=""><code>x</code><span><button data-copy-state="">Copy</button></span></div>
+			<div data-fade=""><table data-reveal=""><tbody><tr><td>x</td></tr></tbody></table></div>`;
+		// Mutation observers run in this turn, before any task or frame could style the page.
+		await Promise.resolve();
+		assert.equal(answer.querySelectorAll("[data-code-snippet] [aria-pressed]").length, 1);
+		assert.equal(answer.querySelectorAll("[data-ink-copy-table]").length, 1);
+		assert.deepEqual(page.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});

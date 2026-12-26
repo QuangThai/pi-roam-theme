@@ -738,7 +738,8 @@ body * {
 }
 
 /* What else is pressed and has no ground of Pi's for it. */
-:is([data-vcs-layout], [data-vcs-scope]):not([data-pressed]):active,
+[data-vcs-layout]:not([data-pressed]):active,
+[data-vcs-scope]:not([data-pressed]):active,
 [data-vcs-pane] [data-vcs-navigator][data-vcs-navigator]:active,
 [data-vcs-file] > header label:active,
 [data-coding-inbox] [role="tab"]:not([aria-selected="true"]):active,
@@ -767,17 +768,18 @@ body * {
 
 /* Pressed, a button gives a little; one that opens a list stays, as the list is placed by it. */
 @media (min-width: 48rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	:where([data-icon-button], [data-hierarchy="primary"], [data-hierarchy="secondary"], [data-coding-pi-mark]) {
+	:where([data-icon-button]),
+	:where([data-hierarchy="primary"]),
+	:where([data-hierarchy="secondary"]),
+	:where([data-coding-pi-mark]) {
 		transition: scale 0.15s;
 	}
 
-	:is(
-			[data-icon-button],
-			[data-hierarchy="primary"],
-			[data-hierarchy="secondary"],
-			[data-coding-pi-mark],
-			[data-coding-rail-collapse]
-		):active:not([aria-haspopup], [data-disabled]) {
+	[data-icon-button]:active:not([aria-haspopup], [data-disabled]),
+	[data-hierarchy="primary"]:active:not([aria-haspopup], [data-disabled]),
+	[data-hierarchy="secondary"]:active:not([aria-haspopup], [data-disabled]),
+	[data-coding-pi-mark]:active:not([aria-haspopup], [data-disabled]),
+	[data-coding-rail-collapse]:active:not([aria-haspopup], [data-disabled]) {
 		scale: 0.97;
 	}
 }
@@ -825,7 +827,8 @@ body * {
 		opacity: 0.8;
 	}
 
-	:is([role="menuitem"], [role="option"]):not([data-disabled], [aria-disabled="true"]) {
+	[role="menuitem"]:not([data-disabled], [aria-disabled="true"]),
+	[role="option"]:not([data-disabled], [aria-disabled="true"]) {
 		cursor: pointer;
 	}
 

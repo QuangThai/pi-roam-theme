@@ -161,7 +161,8 @@ label:has([data-coding-answer]) {
 }
 
 [data-coding-status]:has(> [data-quangthai-waiting]) > [data-session-mark],
-[data-coding-status]:has(> [data-quangthai-waiting]) ~ span:has([data-coding-session-time]) {
+[data-coding-status]:has(> [data-quangthai-waiting])
+	~ span:where([data-coding-status] + *):has([data-coding-session-time]) {
 	display: none;
 }
 
