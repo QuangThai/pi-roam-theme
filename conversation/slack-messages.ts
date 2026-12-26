@@ -13,12 +13,21 @@ import { type SlackRequest, slackMessage, slackRequest, started, withoutIds } fr
 const WORDS = '[data-transcript-user]:not([data-transcript-user="own"]) p:not([data-quangthai-slack])';
 const HIDDEN = "data-quangthai-slack-raw";
 
+function header(parent: Element) {
+	const first = parent.querySelector(":scope > p:not([data-quangthai-slack])");
+	const text = first?.textContent ?? "";
+	const request = slackRequest(text);
+	return { first, request, message: request ? undefined : slackMessage(text) };
+}
+
 export function SlackMessages() {
 	const { t, locale } = useMessages(messages);
 	useLayoutEffect(() => {
 		/** By Pi's paragraph, what stands before it. */
 		const shown = new Map<HTMLElement, HTMLElement>();
 		const read = () => {
+			// Sibling paragraphs share a header, which can change between batches.
+			const headers = new Map<Element, ReturnType<typeof header>>();
 			for (const [words, instead] of shown)
 				if (!words.isConnected) {
 					instead.remove();
@@ -26,14 +35,18 @@ export function SlackMessages() {
 				}
 			for (const words of document.querySelectorAll<HTMLElement>(WORDS)) {
 				// Words with a chip in them are Pi's to draw.
-				if (shown.has(words) || words.childElementCount > 0) continue;
-				const first = words.parentElement?.querySelector(":scope > p:not([data-quangthai-slack])");
-				const request = first ? slackRequest(first.textContent) : undefined;
+				const parent = words.parentElement;
+				if (!parent || shown.has(words) || words.childElementCount > 0) continue;
+				let info = headers.get(parent);
+				if (!info) {
+					info = header(parent);
+					headers.set(parent, info);
+				}
+				const { first, request, message } = info;
 				if (request !== undefined) {
 					if (words === first) stand(words, requested(request, words));
 					continue;
 				}
-				const message = first ? slackMessage(first.textContent) : undefined;
 				if (message === undefined) continue;
 				const text = words === first ? message.text : withoutIds(words.textContent);
 				const instead = paragraph(words);
@@ -63,7 +76,7 @@ export function SlackMessages() {
 			return instead;
 		};
 		read();
-		const stop = watchFor("[data-transcript-user] p", read);
+		const stop = watchFor(WORDS, read);
 		return () => {
 			stop();
 			for (const [words, instead] of shown) {

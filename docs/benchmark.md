@@ -1,5 +1,19 @@
 # Pi Roam theme performance
 
+## Slack thread names and incoming paragraphs
+
+Compared the default theme at a108f30 with the local changes in headless Edge on Windows. Both lab contexts used identical compiled theme CSS. Each workload ran in eight pairs, alternating which build went first.
+
+[Synthetic samples](threads-fixture.csv) time attaching a hidden subtree to the signed-in lab page through two microtask checkpoints, after one warm-up pair. The fixtures used 300 distinct thread names in bdi elements, a 200-paragraph plugin message with a 3,000-character introduction, and 200 ordinary paragraphs from the user. These measure DOM processing without paint or Slack network traffic. The test checked the number of rewritten names and paragraphs, the last writer's text, and that ordinary messages stayed untouched.
+
+| Median ms | Previous | Revised |
+| --- | ---: | ---: |
+| Thread names | 35.15 | 5.95 |
+| Slack paragraphs | 2.70 | 1.15 |
+| Ordinary paragraphs | 0.20 | 0.15 |
+
+[Long chat samples](threads-ab.csv) use the Wrap procedure below. Median return to transcript DOM was 521 vs 499 ms and the scroll sweep was 416.5 vs 425 ms. The last pair overlapped the start of a separate UI check. The full chat measurements varied and do not establish a general speedup. The warmed transcript matched pixel for pixel in dark and light mode at 390, 940 and 1360 px. A separate Slack fixture matched at all three widths in dark mode and its details button opened and closed on both builds.
+
 ## Returning with Wrap enabled
 
 Compared default at 60747ac and the local controls in Edge on Windows with identical theme CSS. The Files filter landed on main during the run, so both final builds include it.

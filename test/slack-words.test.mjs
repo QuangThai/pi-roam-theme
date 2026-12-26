@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readableName, readableWords, slackMessage, slackRequest } from "../conversation/slack-words.ts";
+import { readableName, readableWords, slackMessage, slackRequest, started } from "../conversation/slack-words.ts";
 
 const HEAD = "[Slack #dev-team1, thread 1798084836.049499: ";
+
+test("thread dates follow the current locale across repeated and mixed batches", async () => {
+	for (const locale of ["en", "vi", "de", "ar", "en", undefined]) {
+		for (const seconds of ["1798084836", "1780100000", "1798084836"]) {
+			const at = new Date(Number(seconds) * 1000);
+			const day = at.toLocaleDateString(locale, { day: "numeric", month: "short" });
+			const time = at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+			assert.equal(started(seconds, locale), `${day} ${time}`);
+		}
+		if (locale === "de") await Promise.resolve();
+	}
+});
 
 test("a Slack thread's subagent is named by when it started, any other keeps its name", () => {
 	assert.match(readableName("slack-1798084836-049499", "en"), /^Slack · Dec \d+ \d\d:\d\d$/);

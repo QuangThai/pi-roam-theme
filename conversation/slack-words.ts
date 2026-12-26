@@ -17,14 +17,28 @@ export function readableName(name: string, locale: string | undefined): string {
 
 /** `words` with every Slack thread's name in them readable. */
 export const readableWords = (words: string, locale: string | undefined): string =>
-	words.replace(NAMED, (name) => readableName(name, locale));
+	words.includes("slack-") ? words.replace(NAMED, (name) => readableName(name, locale)) : words;
+
+// A list can format hundreds of names in one pass. Release the formatters
+// afterwards so a later pass picks up a changed system time zone.
+let formats: { locale: string | undefined; day: Intl.DateTimeFormat; time: Intl.DateTimeFormat } | undefined;
 
 /** When a thread started, from its first message's timestamp. */
 export function started(seconds: string, locale: string | undefined): string {
 	const at = new Date(Number(seconds) * 1000);
-	const day = at.toLocaleDateString(locale, { day: "numeric", month: "short" });
-	const time = at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-	return `${day} ${time}`;
+	if (Number.isNaN(at.getTime())) return "Invalid Date Invalid Date";
+	if (!formats || formats.locale !== locale) {
+		if (!formats)
+			queueMicrotask(() => {
+				formats = undefined;
+			});
+		formats = {
+			locale,
+			day: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }),
+			time: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+		};
+	}
+	return `${formats.day.format(at)} ${formats.time.format(at)}`;
 }
 
 /** The first line: `[Slack #channel, thread 1798084836.049499: 2 messages of the thread since …; the last one mentions you]`. */

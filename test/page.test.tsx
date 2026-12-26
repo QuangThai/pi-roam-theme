@@ -537,6 +537,36 @@ it("says a Slack thread's name in a sentence of Pi's, and a request to an agent 
 	assert.deepEqual(page.errors, []);
 });
 
+it("shares Slack headers only among sibling paragraphs and reads new paragraphs on arrival", async () => {
+	const message = (more: boolean) => (
+		<>
+			<div data-transcript-user="plugin">
+				<p>{"[Slack #dev, thread 1798084836.049499: 2 messages of the thread]\nAnn (<@UA1>): hi"}</p>
+				{more && <p>{"Pat (<@UB2>): next"}</p>}
+				<p>
+					<span>chip</span>
+				</p>
+			</div>
+			<div data-transcript-user="plugin">
+				<p>Ordinary message</p>
+				<p>{"Pat (<@UB2>): unchanged"}</p>
+			</div>
+			<div data-transcript-user="own">
+				<p>{"[Slack #dev, thread 1798084836.049499: 1 message of the thread]"}</p>
+			</div>
+		</>
+	);
+	const shown = () => document.querySelectorAll("[data-quangthai-slack]");
+	page.render(message(false));
+	await waitFor(() => assert.equal(shown().length, 1));
+	assert.match(shown()[0]?.textContent ?? "", /#dev.*Ann: hi/);
+	page.render(message(true));
+	await waitFor(() => assert.equal(shown().length, 2));
+	assert.equal(shown()[1]?.textContent, "Pat: next");
+	assert.equal(document.querySelectorAll("[data-quangthai-slack-raw]").length, 2);
+	assert.deepEqual(page.errors, []);
+});
+
 it("reports empty Slack filters, updates live matches and leaves Archived independent", async () => {
 	page.render(
 		<div>
