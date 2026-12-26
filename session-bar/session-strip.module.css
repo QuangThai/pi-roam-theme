@@ -1,4 +1,5 @@
 .strip {
+	container: quangthai-strip / inline-size;
 	position: relative;
 	display: flex;
 	flex: none;
@@ -65,8 +66,8 @@
 }
 
 .views .tab {
-	/* A tab wider than the scrollport stays clipped even when selected, hiding its close button. */
-	max-inline-size: min(12rem, 100%);
+	/* Include the gap after Chat so the solo tab stays in view with its close control. */
+	max-inline-size: min(12rem, calc(100% - 0.375rem));
 
 	/* A step to another tab scrolls through two fades. Keep the close control clear of both. */
 	&:not(:only-child) {
@@ -174,5 +175,21 @@
 	.dot {
 		background: CanvasText;
 		forced-color-adjust: none;
+	}
+}
+
+/* At large text sizes the two fades and the close target can consume
+   the entire tab. Keep the controls at least 44px wide. */
+@container quangthai-strip (width < 20rem) {
+	.views {
+		--fade: 0.25rem;
+	}
+	.tab .button {
+		padding-inline-start: 0.25rem;
+	}
+	.strip .tab .close,
+	.strip :is([data-coding-add], [data-pane-group-menu])[data-icon-button] {
+		min-inline-size: 44px;
+		inline-size: 44px;
 	}
 }

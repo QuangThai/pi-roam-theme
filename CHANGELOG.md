@@ -2,6 +2,7 @@
 
 ## [0.1.0] - unreleased
 
+- Keep file names and change counts readable in tight panes, give file details their own line and preserve room for phone tab labels at large text sizes.
 - Keep the model picker clear of attachment and send controls at large phone text sizes. Balance the start heading and show focus on the message editor.
 - Tighten preference group spacing, separate hints from values, and align shortcut rows and model picker headings.
 - Scroll compact tabs and horizontal terminal lists with the wheel. Tab overflow fades follow the reading direction.

@@ -147,6 +147,35 @@
 	}
 }
 
+/* File type and size are metadata. In a split, give them a line above
+   the tools instead of leaving a fragment of the byte count. */
+[data-files-file] {
+	container: quangthai-file / inline-size;
+}
+
+[data-files-foot] [data-files-facts] {
+	font-size: 0.75rem;
+	line-height: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+@container quangthai-file (width < 16rem) {
+	[data-files-file] [data-files-foot] {
+		block-size: auto;
+		min-block-size: var(--semantic-dimension-size-large);
+		padding-block: 0.25rem;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		row-gap: 0.125rem;
+	}
+
+	[data-files-foot] [data-files-facts] {
+		flex: 1 0 100%;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
 [data-quangthai-wrap-file] {
 	display: contents;
 }
@@ -462,6 +491,34 @@
 				order: 1;
 			}
 		}
+	}
+}
+
+/* Give the filename priority over the decorative icon. Move the totals
+   together below the name when the two no longer fit on one line. */
+@container (width < 17rem) {
+	[data-vcs-file] > header[class] {
+		column-gap: 0.375rem;
+		padding-inline-end: 0.375rem;
+	}
+
+	[data-vcs-file] > header > span:has(> [data-vcs-open-file]):not([data-long]) {
+		flex-wrap: wrap;
+		row-gap: 0;
+		column-gap: 0.375rem;
+	}
+
+	[data-vcs-file] > header [data-vcs-open-file] {
+		inline-size: max-content;
+		max-inline-size: 100%;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	[data-vcs-file] > header [data-vcs-open-file] + span {
+		margin-inline-start: auto;
 	}
 }
 

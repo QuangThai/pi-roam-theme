@@ -299,7 +299,9 @@ test("only a solo tab with its own close control can drop the group menu", () =>
 
 test("an active phone tab fits its scrollport and keeps a 44px close target", () => {
 	const strip = readFileSync(new URL("../session-bar/session-strip.module.css", import.meta.url), "utf8");
-	assert.ok(strip.includes("max-inline-size: min(12rem, 100%)"));
+	assert.ok(strip.includes("max-inline-size: min(12rem, calc(100% - 0.375rem))"), "reserve the gap after Chat");
+	assert.ok(strip.includes("--fade: 0.25rem"), "large text leaves space for the file name");
+	assert.ok(strip.includes("min-inline-size: 44px"), "compact controls stay tappable");
 	assert.ok(strip.includes("calc(100% - 2 * var(--fade))"));
 	const close = strip.split(".tab .close {")[1].split("}")[0];
 	assert.ok(close.includes("min-inline-size: 2.75rem"));
