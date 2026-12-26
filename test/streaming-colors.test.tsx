@@ -32,9 +32,9 @@ it("keeps ranges on untouched lines during streaming and removes obsolete ranges
 	});
 	const ranges = () => [...(highlights.get("quangthai-code-comment") ?? [])];
 	try {
-		page.render(
-			<RightColors block={block} code={tokens.map((token) => token.textContent).join("\n")} language="javascript" />,
-		);
+		// A final newline counts an empty line even though it has no tokens.
+		const source = tokens.map((token) => token.textContent).join("\n");
+		page.render(<RightColors block={block} code={`${source}\n`} language="javascript" />);
 		await waitFor(() => assert.equal(ranges().length, tokens.length));
 		const first = ranges().find((range) => range.toString() === "// row 0");
 		assert.ok(first);

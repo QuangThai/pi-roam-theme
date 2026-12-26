@@ -5,7 +5,7 @@
 // highlights: the page's own elements, and what is copied, stay as Pi made them.
 
 import { useCodeColors } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { highlightSheet } from "../page/highlight-sheet.ts";
 import { CODE_COLORS, type Piece, repairsOf } from "./code-repairs.ts";
 
@@ -70,7 +70,12 @@ function Pass({
 	readonly done: (lines: Lines, took: number) => void;
 }) {
 	const [started] = useState(() => performance.now());
-	const count = code.split("\n").length;
+	// Pi already splits the source. Count lines once as partial colours arrive.
+	const count = useMemo(() => {
+		let lines = 1;
+		for (let at = code.indexOf("\n"); at !== -1; at = code.indexOf("\n", at + 1)) lines++;
+		return lines;
+	}, [code]);
 	const { lines } = useCodeColors(code, language, { from: 0, to: count });
 	const whole = lines.length >= count;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: once, when the last line came.
