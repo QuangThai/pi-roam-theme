@@ -44,21 +44,27 @@ export function parse(color: string): Rgb | undefined {
 	return rgb === null ? undefined : [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
 }
 
-const mapped = ({ pi, ours }: { readonly pi: string; readonly ours: string }): ReadonlyMap<string, string> => {
-	const to = ours.split(" ");
-	return new Map(pi.split(" ").map((hex, at) => [css(channels(hex)), css(channels(to[at] ?? hex))]));
-};
-const LIGHT = mapped(PALETTES.light);
-const DARK = mapped(PALETTES.dark);
+// Most pages never show a terminal. Expand only the ANSI tables used by a screen.
+function lazyMap({ pi, ours }: { readonly pi: string; readonly ours: string }) {
+	let table: ReadonlyMap<string, string> | undefined;
+	return () => {
+		if (table) return table;
+		const to = ours.split(" ");
+		table = new Map(pi.split(" ").map((hex, at) => [css(channels(hex)), css(channels(to[at] ?? hex))]));
+		return table;
+	};
+}
+const LIGHT = lazyMap(PALETTES.light);
+const DARK = lazyMap(PALETTES.dark);
 /** The palettes a person may choose instead, by their canvas. */
-const OTHERS = new Map(TERMINALS.map((terminal) => [css(channels(terminal.canvas.slice(1))), mapped(terminal)]));
+const OTHERS = new Map(TERMINALS.map((terminal) => [css(channels(terminal.canvas.slice(1))), lazyMap(terminal)]));
 
 /**
  * `value` (a colour, or the layers a block element is drawn with, whose colours stay as Pi wrote them: `#rrggbb`) with
  * Pi's ANSI colours as the theme's.
  */
 export function themed(value: string, background: Rgb): string {
-	const palette = OTHERS.get(css(background)) ?? (luminance(background) < 0.18 ? DARK : LIGHT);
+	const palette = (OTHERS.get(css(background)) ?? (luminance(background) < 0.18 ? DARK : LIGHT))();
 	return value.replace(/rgb\(\d+, \d+, \d+\)|#[\da-f]{6}\b/gi, (color) => {
 		const channelsOf = parse(color);
 		return (channelsOf === undefined ? undefined : palette.get(css(channelsOf))) ?? color;

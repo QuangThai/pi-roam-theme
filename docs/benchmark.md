@@ -1,5 +1,68 @@
 # Pi Roam theme performance
 
+## Startup, touch and palette checks against 43a18d0
+
+On Windows with Edge 159.0.4402.78, each test page used its own captured plugin bundle.
+The baseline and candidate compiled theme CSS were byte-identical. The lab was also serving other work,
+so comparisons used the same host and pinned bundles. Other workloads affected timings.
+
+[Startup samples](startup-pairs.csv) use eight alternating pairs after one discarded warm-up pair.
+Each run uses a fresh desktop context at 1360 × 820, dark, scale 1. Routing serves the captured JS and CSS
+from local memory and disables HTTP caching. Ready measures the first visible composer, FCP the browser's
+first contentful paint. Task, style and script include the following 600 ms. Values are median milliseconds.
+
+| Build | Ready | FCP | Task | Style | Script |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ver43 | 2061.5 | 1186 | 1722 | 318.5 | 1101.5 |
+| final43 | 1392.5 | 1138 | 1154.5 | 111 | 805 |
+
+The candidate reached the composer sooner in seven pairs. A separate three-run batch using the lab directly
+gave medians of 2043 and 2300 ms respectively on cold opens, 1753 and 1650 ms warm. These runs do not establish
+a fixed startup gain. An experimental rewrite of the three desktop transcript column selectors won only five
+of ten forced restyle pairs, so the original selectors remain.
+
+[Touch samples](touch-pairs.csv) use the same paired order in two warmed contexts with mobile emulation,
+390 × 844 at scale 2. Each sweep traversed the same chat in 40 animation frames. Both builds recorded a
+17 ms p95 frame interval in every measured sweep, a 10,200 px transcript, zero page overflow and zero
+distance from the bottom at the end. Median task time was 261 versus 288.5 ms and style time 26.5 versus
+28.5 ms. Results were mixed across pairs. This measures scripted scrolling on desktop hardware.
+
+### Thirty minutes of session switching
+
+[Post-GC samples](memory-30min.csv) cover 433 complete rounds, 1,299 switches, each settling at the bottom.
+The first run was discarded when another lab build appeared. The measured run pinned the candidate JS and
+CSS, checked the page time origin every round and used `--scroll --minutes=30`. Three existing sessions were
+reopened in turn. A scroll sweep and explicit GC followed the third switch in each round.
+
+From the first warm sample to the last, the JS heap grew from 61.07 to 69.10 MiB. It reached 68.68 MiB
+at 15 minutes and 68.92 MiB at 20 minutes, growing 0.18 MiB in the last ten minutes. Listeners started
+and ended at 7,717 and nodes fell from 6,956 to 6,945. This covers a repeated workload in one browser
+page. It does not identify the source of retained memory or rule out leaks in other interactions.
+
+### Isolated work
+
+- Defer expansion of 42 ANSI maps until needed. Compiled module initialization in Node 26.15.1 fell from
+  0.542 to 0.019 ms in 11 alternating pairs. The warm lookup cost was about 0.7 microseconds in both.
+- In Pi page stand-ins, saving glass from 50 to 74 produced one root style mutation instead of three.
+  Contrast from 100 to 90 produced one instead of five. Neutral values use the existing CSS defaults.
+- Rendering 100 pending status labels in jsdom eliminated 14,200 listener registrations on those boxes.
+  This has no effect on rows without a waiting label.
+- Ten text-only progress replacements in a filtered 1,000-row file tree triggered zero scans instead of ten.
+  Attribute and structure changes still refresh results. Composer event guards saved about a microsecond
+  per synthetic event. No typing latency improvement is claimed.
+
+### Visual checks
+
+The lab's live sidebar changed during the first runs. Pinning the time for relative labels keeps timers
+running and does not freeze incoming server data. For the final control, two baseline pages and one
+candidate page used the same reference time and the same conversation. They captured 21 palettes in
+light and dark at 390, 940 and 1360 px, height 820. For visible elements all 126 comparisons matched
+in order, bounds, colour, background colour, font, line height, display, border radius, opacity, padding
+and margin. The strict screenshot comparison matched 122 of 126 pairs. Clay, Moss, Night Owl and Tokyo Night
+in light mode at 1360 px differed on 6–18 avatar edge pixels by one channel step out of 255. The baseline
+against itself showed the same kind of variation in three pairs. A separate longer settle delay did not
+eliminate raster differences. No masking or pixel tolerance was applied. Images stay in ignored local storage.
+
 ## Toolbars before the first style pass
 
 Compared 42b7c7a with the local changes in headless Edge 159 on Windows, dark, 1360 x 820. Each context got its own compiled JS and CSS.

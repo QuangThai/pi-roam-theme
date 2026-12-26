@@ -27,8 +27,9 @@ function paint(kind: Level, value: number) {
 	const style = document.documentElement.style;
 	if (kind === "glass") style.setProperty("--ink-glass", `${value}%`);
 	else {
-		style.setProperty("--ink-fade", `${Math.max(0, 100 - value)}%`);
-		style.setProperty("--ink-emphasis", `${Math.max(0, value - 100)}%`);
+		// Both properties fall back to 0% in appearance.css.
+		style.setProperty("--ink-fade", value < 100 ? `${100 - value}%` : "");
+		style.setProperty("--ink-emphasis", value > 100 ? `${value - 100}%` : "");
 	}
 }
 
@@ -42,28 +43,24 @@ export function AppearanceHold() {
 		const sizes = dimensions(chat, preview);
 		root.style.setProperty("--ink-chat", sizes.chat);
 		root.style.setProperty("--ink-preview", sizes.preview);
-		root.dataset.inkWidth = chat;
-		root.dataset.inkPreview = preview;
+		if (root.dataset.inkWidth !== chat) root.dataset.inkWidth = chat;
+		if (root.dataset.inkPreview !== preview) root.dataset.inkPreview = preview;
+	}, [chat, preview]);
+	useLayoutEffect(() => paint("contrast", contrast), [contrast]);
+	useLayoutEffect(() => paint("glass", glass), [glass]);
+	// Leave previews in place when their saved values arrive. Only unmount clears the root.
+	useLayoutEffect(() => {
+		const root = document.documentElement;
 		return () => {
 			delete root.dataset.inkWidth;
 			delete root.dataset.inkPreview;
 			root.style.removeProperty("--ink-chat");
 			root.style.removeProperty("--ink-preview");
+			root.style.removeProperty("--ink-fade");
+			root.style.removeProperty("--ink-emphasis");
+			root.style.removeProperty("--ink-glass");
 		};
-	}, [chat, preview]);
-	useLayoutEffect(() => {
-		paint("contrast", contrast);
-		return () => {
-			document.documentElement.style.removeProperty("--ink-fade");
-			document.documentElement.style.removeProperty("--ink-emphasis");
-		};
-	}, [contrast]);
-	useLayoutEffect(() => {
-		paint("glass", glass);
-		return () => {
-			document.documentElement.style.removeProperty("--ink-glass");
-		};
-	}, [glass]);
+	}, []);
 	return null;
 }
 

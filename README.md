@@ -99,6 +99,10 @@ npm run lab -- apply
 node scripts/visual-regression.mjs compare "List the files"
 ```
 
+Add `--palettes=all` to both commands to check all 21 palettes (126 image pairs). To check a subset,
+use the same ordered list on both runs, for example `--palettes=ink,tide,moss`. This overrides palette
+attributes only in the test page and verifies the canvas colour of each palette before capture.
+
 Compare exits with a failure if any pixel changes. Review the two sets in `shots/visual-regression/` before
 replacing the baseline. Keep these private. Relative time labels, new messages and a different browser build
 can invalidate a comparison. The test covers one conversation in light and dark at 390, 940 and 1360 CSS pixels.
@@ -108,6 +112,10 @@ For a session profile, use three distinct title fragments with a scrollable conv
 ```sh
 node scripts/bench-switch.mjs --profile --scroll 7 "Say only: hi." "Use a subagent" "List the files"
 ```
+
+For a 30-minute memory run, replace the round count with `--minutes=30`. The timed mode includes profiling,
+finishes the last three-session round and reports post-GC drift relative to the first warm round. Keep the
+lab on the same revision throughout the run. Save stdout under `shots/` to inspect the samples afterwards.
 
 Each JSON line records one switch. Exclude round 0 when comparing returns. Profiling adds CPU measurements
 through the settle delay and a heap, DOM node and listener sample after garbage collection at the end of each

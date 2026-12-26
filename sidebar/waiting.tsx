@@ -5,8 +5,7 @@
 
 import { RequestInbox } from "@earendil-works/pi-roam/v1";
 import { useAction, useHeld, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useEffectEvent, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
 import { setWaiting, useListed, useWaiting } from "./waiting-sessions.ts";
@@ -16,7 +15,6 @@ const REVISION = ["revision"] as const;
 const LIMIT = 100;
 
 export function WaitingSessions() {
-	const { t } = useMessages(messages);
 	const me = useMe();
 	const hold = useHeld(RequestInbox, me?.kind === "person" ? {} : undefined, REVISION);
 	const inbox = hold.kind === "ready" ? hold.held.plain : undefined;
@@ -40,18 +38,35 @@ export function WaitingSessions() {
 		};
 	}, [inbox, revision]);
 	useEffect(() => () => setWaiting([]), []);
+	return <WaitingLabels />;
+}
+
+export function WaitingLabels() {
+	const { t } = useMessages(messages);
 	const sessions = useWaiting();
 	const listed = useListed();
 	const boxes = useStatusBoxes(sessions);
-	return boxes.map(({ box, key, session }) =>
-		createPortal(
-			<span data-quangthai-listed={listed.has(session) ? "" : undefined} data-quangthai-waiting="">
-				{t("needsYou")}
-			</span>,
-			box,
-			key,
-		),
-	);
+	return boxes.map(({ box, key, session }) => (
+		<WaitingLabel box={box} key={key} listed={listed.has(session)} text={t("needsYou")} />
+	));
+}
+
+// This label is plain text. A portal installs React's event listeners on every status box,
+// even after the session stops waiting. Leave Pi's own children and handlers alone.
+function WaitingLabel({ box, listed, text }: { box: Element; listed: boolean; text: string }) {
+	const [label] = useState(() => document.createElement("span"));
+	useLayoutEffect(() => {
+		label.setAttribute("data-quangthai-waiting", "");
+		box.append(label);
+		return () => label.remove();
+	}, [box, label]);
+	useLayoutEffect(() => {
+		label.toggleAttribute("data-quangthai-listed", listed);
+	}, [label, listed]);
+	useLayoutEffect(() => {
+		label.textContent = text;
+	}, [label, text]);
+	return null;
 }
 
 /** The group's own rows are under the word already. */

@@ -10,6 +10,12 @@ import { fileQuery } from "./file-query.ts";
 
 const TREE = "[data-files-path] > [data-files-rows][data-files-drop]";
 const ENTRY = '[role="treeitem"][data-files-entry]';
+
+function hasElement(nodes: NodeList): boolean {
+	for (const node of nodes) if (node instanceof Element) return true;
+	return false;
+}
+
 type Place = { mount: HTMLElement; key: string };
 export function FileFilter() {
 	const [places, setPlaces] = useState<readonly Place[]>([]);
@@ -193,7 +199,17 @@ function Filter({ mount }: { mount: HTMLElement }) {
 			if (next < 0) mount.querySelector("input")?.focus();
 			else rows[next]?.focus();
 		};
-		const changed = new MutationObserver(apply);
+		// Upload progress and status labels can replace text repeatedly. Filtering
+		// reads row attributes and tree order, never the text displayed in a row.
+		const changed = new MutationObserver((records) => {
+			if (
+				records.some(
+					({ type, addedNodes, removedNodes }) =>
+						type === "attributes" || hasElement(addedNodes) || hasElement(removedNodes),
+				)
+			)
+				apply();
+		});
 		changed.observe(tree, {
 			childList: true,
 			subtree: true,

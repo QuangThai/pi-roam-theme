@@ -51,15 +51,17 @@ export function AttachedPictures() {
 			if (target instanceof HTMLInputElement && target.type === "file") give(target.closest(COMPOSER), target.files);
 		};
 		const paste = (event: ClipboardEvent) => {
-			if (event.target instanceof Element) give(event.target.closest(COMPOSER), event.clipboardData?.files);
+			const list = event.clipboardData?.files;
+			if (list?.length && event.target instanceof Element) give(event.target.closest(COMPOSER), list);
 		};
 		const drop = (event: DragEvent) => {
-			if (!(event.target instanceof Element)) return;
+			const list = event.dataTransfer?.files;
+			if (!list?.length || !(event.target instanceof Element)) return;
 			const zone = event.target.closest("[data-attach-drop]");
 			const composer =
 				event.target.closest(COMPOSER) ??
 				(zone && [...zone.querySelectorAll(COMPOSER)].find((node) => node.closest("[data-attach-drop]") === zone));
-			give(composer, event.dataTransfer?.files);
+			give(composer, list);
 		};
 		// Before Pi hears of them: it empties the field it takes them from.
 		const signal = new AbortController();
@@ -72,15 +74,11 @@ export function AttachedPictures() {
 		const sending = (event: MouseEvent | KeyboardEvent) => {
 			if (!current.length || !(event.target instanceof Element)) return;
 			if (event instanceof KeyboardEvent) {
-				const field = event.target.closest("[data-message]");
-				if (
-					!field ||
-					field.hasAttribute("data-popup-open") ||
-					event.isComposing ||
-					event.defaultPrevented ||
-					!matchesSend(event)
-				)
-					return;
+				if (event.isComposing || event.defaultPrevented) return;
+				const field = event.target.hasAttribute("data-message")
+					? event.target
+					: event.target.closest("[data-message]");
+				if (!field || field.hasAttribute("data-popup-open") || !matchesSend(event)) return;
 			} else if (!event.target.closest("[data-composer-send]")) return;
 			const composer = event.target.closest(COMPOSER);
 			if (!composer || !current.some((item) => item.composer === composer)) return;

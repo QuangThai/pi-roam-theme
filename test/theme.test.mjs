@@ -158,6 +158,8 @@ test("the touches name only attributes this Pi Roam draws", () => {
 		.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"))
 		.join("\n");
 	for (const name of names) if (name.startsWith("data-quangthai-") && mine.includes(name)) names.delete(name);
+	// The pending first prompt belongs to this plugin too. Check its actual JSX declaration.
+	if (mine.includes('data-first-send=""')) names.delete("data-first-send");
 	// Set on the page by Pi's own script, not in a component.
 	names.delete("data-color-scheme");
 	// Set on the page by its server (`dist/main.js`), not in a component.

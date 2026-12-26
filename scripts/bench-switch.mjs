@@ -1,6 +1,7 @@
 ﻿// Run against a signed-in theme-lab with three distinct sessions and no side panes.
-// node scripts/bench-switch.mjs [--off] [--scroll] [--profile] [rounds] [title1 title2 title3]
+// node scripts/bench-switch.mjs [--off] [--scroll] [--profile] [rounds|--minutes=30] [title1 title2 title3]
 // --profile records CPU through the settle delay and samples heap after GC once per round.
+// --minutes implies --profile, finishes the current round and reports drift from the first warm round.
 // --off verifies an already disabled theme. --scroll sweeps the last chat each round.
 // The first round opens each chat. Later rounds measure returns in the same tab.
 // content is the first animation frame with the new transcript, next the following frame.
@@ -9,13 +10,18 @@ import { chromium } from "playwright-core";
 
 const args = process.argv.slice(2);
 const scroll = args.includes("--scroll");
-const profile = args.includes("--profile");
+const durations = args.filter((arg) => arg.startsWith("--minutes="));
+const timed = durations.length > 0;
+const durationMs = timed ? Number(durations[0].slice("--minutes=".length)) * 60000 : 0;
+if (timed && (durations.length !== 1 || !Number.isFinite(durationMs) || durationMs <= 0))
+	throw Error("Expected one positive duration in minutes");
+const profile = timed || args.includes("--profile");
 const enabled = !args.includes("--off");
-const [count, ...titles] = args.filter((arg) => !["--off", "--scroll", "--profile"].includes(arg));
-const rounds = Number(count ?? 5);
+const titles = args.filter((arg) => !["--off", "--scroll", "--profile", ...durations].includes(arg));
+const rounds = timed ? Infinity : Number(titles.shift() ?? 5);
 const names = titles.length ? titles : ["Say only: hi.", "List the files", "Use a subagent"];
-if (names.length !== 3 || !Number.isInteger(rounds) || rounds < 1)
-	throw Error("Expected a positive round count and three session titles");
+if (names.length !== 3 || (!timed && (!Number.isInteger(rounds) || rounds < 1)))
+	throw Error("Expected rounds or --minutes=N, optionally followed by three session titles");
 const browser = await chromium.launch({ channel: "msedge", ignoreDefaultArgs: ["--hide-scrollbars"] });
 try {
 	const p = await browser.newPage({
@@ -46,8 +52,11 @@ try {
 	}
 	const metrics = async () =>
 		Object.fromEntries((await client.send("Performance.getMetrics")).metrics.map(({ name, value }) => [name, value]));
+	const start = performance.now();
+	let firstWarm;
 	for (let i = 0; i < rounds * names.length; i++) {
 		const idx = i % names.length;
+		if (timed && idx === 0 && i > 0 && performance.now() - start >= durationMs) break;
 		const row = p.locator("[data-coding-places] [data-coding-row]").filter({ hasText: names[idx] }).first();
 		await p.evaluate(() => {
 			const q = (s) => document.querySelector(s),
@@ -133,6 +142,18 @@ try {
 				nodes: m.Nodes,
 				listeners: m.JSEventListeners,
 			};
+			if (timed) {
+				r.elapsedMs = Math.round(performance.now() - start);
+				// Round zero opens chats for the first time, before their caches settle.
+				if (i >= names.length) {
+					firstWarm ??= r.memory;
+					r.drift = {
+						heapMiB: +(r.memory.heapMiB - firstWarm.heapMiB).toFixed(2),
+						nodes: r.memory.nodes - firstWarm.nodes,
+						listeners: r.memory.listeners - firstWarm.listeners,
+					};
+				}
+			}
 		}
 		await verify();
 		console.log(
