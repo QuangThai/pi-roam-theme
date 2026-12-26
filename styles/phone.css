@@ -224,6 +224,25 @@
 		font-size: 0.75rem;
 	}
 
+	/* A nested picker can put the actual path in the hint (Home). */
+	[data-command-menu]:has([data-command-chip="own"]) button[data-command-row]:has(> [data-command-hint]) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		row-gap: 0.125rem;
+		& > :first-child {
+			grid-row: 1 / 3;
+		}
+		& > [data-command-hint] {
+			grid-area: 2 / 2;
+			max-inline-size: none;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+		& > :last-child:not([data-command-hint]) {
+			grid-area: 1 / 3 / 3;
+		}
+	}
+
 	[data-command-menu] [data-command-row] > [data-command-label],
 	[data-command-menu] a[data-command-row] > div > [data-command-label] {
 		min-inline-size: 0;

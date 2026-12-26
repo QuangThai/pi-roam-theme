@@ -546,3 +546,57 @@ div:has(> [data-secrets-inventory]) {
 		}
 	}
 }
+
+/* A project and its session defaults share the same folder and model controls. */
+:is([data-coding-project-make], [data-sessions-defaults]) [data-iconless] [data-sessions-location] > span:first-child {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: end;
+	text-wrap: balance;
+}
+
+@media (width < 48rem) {
+	:is([data-coding-project-make], [data-sessions-defaults]) [data-providers-model-trigger][data-iconless] {
+		& span:has(> [data-providers-name]) {
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+		& [data-providers-name],
+		& [data-providers-name] + span {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	:is([data-coding-project-make], [data-sessions-defaults]) {
+		container: quangthai-defaults / inline-size;
+	}
+
+	[data-things-thing-settings] [data-things-name],
+	[data-sessions-defaults] label:has([data-sessions-shared]) > span:first-child {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+
+	@container quangthai-defaults (width < 19rem) {
+		:is([data-coding-project-make], [data-sessions-defaults])
+			[data-iconless]:is([data-providers-model-trigger], :has([data-sessions-location], [data-providers-thinking])) {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 0.25rem;
+
+			& > span:last-child,
+			& [data-sessions-location],
+			& [data-providers-thinking] {
+				justify-content: space-between;
+				inline-size: 100%;
+			}
+			& [data-sessions-location] > span:first-child {
+				text-align: start;
+			}
+			& span:has(> [data-providers-name]) {
+				justify-content: flex-start;
+			}
+		}
+	}
+}

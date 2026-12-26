@@ -1398,3 +1398,18 @@ textarea[rows] {
 		min-block-size: 2rem;
 	}
 }
+
+/* Paths in the location picker often differ only in their last component.
+   Let the full value wrap instead of showing identical prefixes. */
+[data-command-menu]
+	button[data-command-continue]:is([data-command-row*=":\\"], [data-command-row^="\\\\"], [data-command-row*="/"])
+	> [data-command-label] {
+	min-inline-size: 0;
+	flex-shrink: 1;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+	-webkit-line-clamp: unset;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
