@@ -12,7 +12,7 @@ import styles from "./attached-pictures.module.css";
 import { draftThumbnail } from "./thumbnail.ts";
 
 const COMPOSER = "[data-composer]";
-const CHIP = `[data-chip-id]:has(:is([data-chip-kind="upload"], [data-file-chip="place"]))`;
+const CHIP = '[data-chip-kind="upload"], [data-file-chip="place"]';
 
 type Preview = { readonly name: string; readonly file: File; readonly key: number };
 type Attached = { readonly id: string; readonly preview: Preview };
@@ -89,27 +89,32 @@ export function AttachedPictures() {
 		document.addEventListener("keydown", sending, on);
 		document.addEventListener("click", sending, on);
 		const update = () => {
-			const composers = document.querySelectorAll(COMPOSER);
-			const chips = [...composers].flatMap((composer) =>
-				[...composer.querySelectorAll<HTMLElement>(CHIP)].map((chip) => ({
-					composer,
-					chip: { ...read(chip), owner: owner(composer) },
-				})),
-			);
-			const found = files.of(
-				chips.map(({ chip }) => chip),
-				Date.now(),
-			);
-			const next = [...composers].flatMap((composer) => {
-				const pictures = chips.flatMap(({ composer: of, chip: { id } }) => {
-					const preview = of === composer ? found.get(id) : undefined;
-					return preview ? [{ id, preview }] : [];
-				});
-				if (!pictures.length) return [];
+			const chips: Chip[] = [];
+			const groups = new Map<symbol, { composer: Element; pictures: Attached[] }>();
+			for (const composer of document.querySelectorAll(COMPOSER)) {
+				const nodes = composer.querySelectorAll<HTMLElement>("[data-chip-id]");
+				if (!nodes.length) continue;
+				const id = owner(composer);
+				groups.set(id, { composer, pictures: [] });
+				for (let i = 0; i < nodes.length; i++) {
+					const node = nodes[i];
+					const marker = node.querySelector(CHIP);
+					if (!marker) continue;
+					chips.push({ id: node.getAttribute("data-chip-id") ?? "", name: readName(node, marker), owner: id });
+				}
+			}
+			const found = files.of(chips, Date.now());
+			for (const { id, owner } of chips) {
+				const preview = found.get(id);
+				if (preview && owner) groups.get(owner)?.pictures.push({ id, preview });
+			}
+			const next: Pictures[] = [];
+			for (const { composer, pictures } of groups.values()) {
+				if (!pictures.length) continue;
 				// Removing the strip in a neighbouring pane must not recreate these thumbnails.
 				const previous = current.find((item) => item.composer === composer);
-				return [{ composer, pictures, key: previous?.key ?? key++ }];
-			});
+				next.push({ composer, pictures, key: previous?.key ?? key++ });
+			}
 			if (same(current, next)) return;
 			current = next;
 			// Commit in the chip's mutation callback, before Pi paints the editor at its old height.
@@ -165,10 +170,11 @@ function reserveUntilMessage(composer: Element, done: () => void) {
 }
 
 /** A chip as Pi draws it: "Upload › name", on its way and landed. */
-function read(chip: HTMLElement): Chip {
-	const name =
-		chip.querySelector('[data-file-chip="name"]') ?? chip.querySelector('[data-chip-kind="upload"] > :nth-child(4)');
-	return { id: chip.dataset.chipId ?? "", name: name?.textContent ?? "" };
+function readName(chip: Element, marker: Element): string {
+	const name = chip.querySelector('[data-file-chip="name"]');
+	if (name) return name.textContent;
+	const upload = marker.getAttribute("data-chip-kind") === "upload" ? marker.children[3] : undefined;
+	return (upload ?? chip.querySelector('[data-chip-kind="upload"] > :nth-child(4)'))?.textContent ?? "";
 }
 
 const same = (a: readonly Pictures[], b: readonly Pictures[]): boolean =>

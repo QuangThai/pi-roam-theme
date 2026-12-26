@@ -46,3 +46,26 @@ test("a chip of a file not given here has none, and a file refused waits for no 
 	files.give([file("image.png", 2)], 9000);
 	assert.equal(tags(files.of([chip("a"), chip("b")])), "b:2");
 });
+
+test("same-name replacements use their own composer before consuming another pending paste", () => {
+	const files = new AttachedFiles();
+	const a = Symbol(),
+		b = Symbol();
+	const item = (id, owner) => ({ ...chip(id), owner });
+	files.give([file("image.png", 1)], 0, a);
+	files.give([file("image.png", 2)], 0, b);
+	assert.equal(tags(files.of([item("b", b), item("a", a)], 1)), "b:2 a:1");
+	files.give([file("image.png", 3)], 2, a);
+	const landed = [item("aa", a), item("bb", b)];
+	assert.equal(tags(files.of(landed, 3)), "aa:1 bb:2");
+	assert.equal(tags(files.of([...landed, item("c", a)], 4)), "aa:1 bb:2 c:3");
+	assert.equal(tags(files.of([item("c", a), ...landed], 5)), "c:3 aa:1 bb:2");
+});
+
+test("a restored chip cannot claim a new paste after the pending items expire", () => {
+	const files = new AttachedFiles();
+	files.give([file("image.png", 1)], 0);
+	assert.equal(tags(files.of([chip("restored")], 5000)), "");
+	files.give([file("image.png", 2)], 5001);
+	assert.equal(tags(files.of([chip("restored"), chip("new")], 5002)), "new:2");
+});
