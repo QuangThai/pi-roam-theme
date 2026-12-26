@@ -40,6 +40,7 @@ import {
 	TextSizePicker,
 } from "./settings/code-type-settings.tsx";
 import { ComposerHere } from "./conversation/composers.tsx";
+import { FirstSend } from "./conversation/first-send.tsx";
 import { Recall } from "./conversation/recall.tsx";
 import { FailureWays } from "./conversation/failure-ways.tsx";
 import { ConversationNotes } from "./conversation/conversation-notes.tsx";
@@ -123,6 +124,7 @@ const InComposer = (props: ComposerButtonProps) => (
 		<FailureWays {...props} />
 		<Recall {...props} />
 		<ComposerHere {...props} />
+		{props.where.session === undefined ? <FirstSend key={props.where.workspace} /> : null}
 	</>
 );
 
