@@ -259,6 +259,18 @@
 	border-radius: 0.75rem;
 }
 
+/* Keep the error prominent at the icon and heading. The detail remains readable
+ * when expanded, even for a long provider response. */
+[data-transcript-scroller] [data-notice="negative"]:is([data-quangthai-explained], :has([data-quangthai-ways])) {
+	background: color-mix(in srgb, var(--th-red) 5%, var(--th-canvas));
+	border: 1px solid color-mix(in srgb, var(--th-red) 25%, var(--th-canvas));
+	overflow-wrap: anywhere;
+}
+[data-upload-waiting] {
+	border-radius: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
 [data-notice] > span:first-child {
 	translate: 0 2px;
 }
@@ -677,13 +689,126 @@
 	font-size: 0.75rem;
 }
 
-/* A message that waits its turn: paler than one sent, still readable. */
-[data-transcript-user][data-pending] > div:first-child {
-	opacity: 0.8;
+/* Queued and uploading messages have no fill. A committed message keeps Pi's
+ * regular bubble and timestamp. The two states never share a footer. */
+[data-transcript-user][data-pending][data-align] {
+	grid-template-columns: fit-content(80%) auto minmax(0, 1fr);
+	row-gap: 0.25rem;
+	&[data-align="end"] {
+		grid-template-columns: minmax(0, 1fr) auto fit-content(80%);
+	}
+	& > div:first-child {
+		opacity: 1;
+		max-inline-size: 100%;
+		text-wrap: pretty;
+		background: transparent;
+		border: 1px dashed color-mix(in srgb, var(--th-muted) 48%, transparent);
+		border-radius: 1rem;
+		color: var(--th-text);
+		padding: 0.5rem 0.75rem;
+	}
+	/* Only hide Pi's original once the matching footer is mounted. */
+	&:has([data-quangthai-queue]) > div:first-child > div:has(> [data-transcript-note]) {
+		display: none;
+	}
+	& > div:has(> [data-transcript-actions]),
+	& > [data-quangthai-queue] {
+		grid-area: footer;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.125rem 0.375rem;
+		align-items: center;
+		margin: 0;
+		padding-inline: 0.25rem;
+		min-inline-size: 0;
+	}
+	&[data-align="end"] > [data-quangthai-queue] {
+		justify-self: end;
+	}
+	& [data-transcript-actions] {
+		order: 1;
+		display: flex;
+		align-items: center;
+		gap: 0.125rem;
+		margin: 0;
+	}
+	& [data-transcript-actions] [data-icon-button] {
+		--semantic-dimension-size-icon: 0.875rem;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		margin: 0;
+		padding: 0;
+		border-radius: 0.375rem;
+		color: var(--th-muted);
+		&:not(:disabled) {
+			opacity: 1;
+		}
+		& > svg {
+			inline-size: 0.875rem;
+			block-size: 0.875rem;
+		}
+		&:enabled:focus-visible {
+			outline: 2px solid var(--th-link);
+			outline-offset: -2px;
+		}
+		@media (hover: hover) {
+			&:enabled:hover {
+				background: var(--th-hover);
+				color: var(--th-text);
+			}
+			&[data-transcript-action="cancel"]:enabled:hover {
+				background: var(--th-red-soft);
+				color: var(--th-red);
+			}
+		}
+		@media (pointer: coarse) {
+			inline-size: 2.75rem;
+			block-size: 2.75rem;
+			& > svg {
+				inline-size: 1rem;
+				block-size: 1rem;
+			}
+		}
+	}
 }
-
-[data-transcript-user][data-pending] [data-transcript-note] {
+[data-quangthai-queue],
+[data-transcript-handed-row] [data-pending] > div + div {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-block-size: 1.5rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
 	color: var(--th-muted);
+	overflow-wrap: anywhere;
+	& > svg {
+		flex: none;
+	}
+}
+[data-transcript-handed-row] [data-transcript-user][data-pending] > div + div {
+	margin: 0;
+	padding-inline: 0.25rem;
+}
+[data-transcript-handed-row] [data-pending] > div + div,
+[data-quangthai-ways] button[aria-busy="true"] {
+	&::before {
+		content: "";
+		box-sizing: border-box;
+		inline-size: 0.75rem;
+		block-size: 0.75rem;
+		flex: none;
+		border: 1.5px solid var(--th-strong);
+		border-block-start-color: var(--th-muted);
+		border-radius: 50%;
+		@media (prefers-reduced-motion: no-preference) {
+			animation: quangthai-sending 0.9s linear infinite;
+		}
+	}
+}
+@keyframes quangthai-sending {
+	to {
+		transform: rotate(1turn);
+	}
 }
 
 /* What a composer part puts in the title bar leaves only its marker here: no gap for it beside Send. */

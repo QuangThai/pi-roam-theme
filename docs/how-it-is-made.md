@@ -67,6 +67,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `attached-pictures.tsx`, `attached-files.ts` | The pictures attached to a message being written, small over its words, each with a × that takes its chip out of the field. |
 | `sent-pictures.tsx`, `sent-pictures.ts` | The pictures sent with a message, above its words; a press opens Pi's viewer. One that can't be had stays Pi's chip. |
 | `reuse.tsx` | Use as draft reads one input by its exact entry ID on demand. The author, conversation, field identity and empty state are checked before inserting. |
+| `queue.tsx`, `styles/chat.css` | A queued input keeps Pi’s Edit and Cancel buttons and groups its localized status alongside them. Pi provides one note for a run of like messages. The original stays visible until the footer mounts. A handed send uses its own upload or sending label. |
 | `message-copy.tsx`, `copy-icon.tsx` | Copy beside a sent message's time, through Pi's own copy, so a file named in it goes as its path. |
 | `recent-models.ts`, `used-last.ts` | The models last used, first in the picker's list, and the provider's name left off its rows where there is only one. |
 | `failure-ways.tsx`, `said-again.ts` | Try again and Change model on the failure a conversation ends with: up to five pages of 100 entries, stopping at the latest input even when its author is someone else. |

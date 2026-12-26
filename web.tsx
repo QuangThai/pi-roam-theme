@@ -51,6 +51,7 @@ import { ScreenTitle } from "./session-bar/session-name.tsx";
 import { SessionShare } from "./session-bar/session-share.tsx";
 import { SessionStrip } from "./session-bar/session-strip.tsx";
 import { AttachedPictures } from "./conversation/attached-pictures.tsx";
+import { QueueStatus } from "./conversation/queue.tsx";
 import { MessageCopy } from "./conversation/message-copy.tsx";
 import { SentPictures } from "./conversation/sent-pictures.tsx";
 import { RecentModels } from "./conversation/recent-models.ts";
@@ -171,6 +172,8 @@ export default defineFacet((_host, self) => {
 			locale: "en",
 			override: true,
 			messages: {
+				queuedSteer: "Queued · Steer",
+				queuedFollowUp: "Queued · Follow-up",
 				placeholderTo: (name: string) => `Message ${readableName(name, "en")}…`,
 				cacheFigure: (rate: number | null) => `Cache ${rate === null ? "–" : `${Math.round(rate * 100)}%`}`,
 			},
@@ -261,6 +264,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, SentPictures);
 	pageHold(self, AttachedPictures);
 	pageHold(self, MessageCopy);
+	pageHold(self, QueueStatus);
 	pageHold(self, RenameField);
 	pageHold(self, WayHome);
 	pageHold(self, TabTitle);

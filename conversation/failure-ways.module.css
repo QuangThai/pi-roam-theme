@@ -16,11 +16,17 @@
 	margin: 0;
 }
 
-/* Clear of the notice's red in the dark too, where the line around a button elsewhere is lost on it. */
+/* Keep the retry button distinct from the lower-emphasis model action. */
 .ways .way {
 	--th-strong: color-mix(in oklab, var(--th-text) 30%, transparent);
 }
 
+.ways .way[data-hierarchy="tertiary"] {
+	color: var(--th-text);
+}
+.ways .way[aria-busy="true"] {
+	gap: 0.375rem;
+}
 /* On a phone, room for a finger. */
 @media (width < 48rem) {
 	.ways {
@@ -28,7 +34,7 @@
 	}
 
 	.ways .way {
-		min-block-size: 2.5rem;
+		min-block-size: 2.75rem;
 		padding-inline: 0.875rem;
 	}
 }

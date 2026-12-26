@@ -4,14 +4,14 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import { CodeBlock } from "@earendil-works/elanor-markdown/react";
-import type { HighlightedLines } from "@earendil-works/elanor-react";
+import { type HighlightedLines, IconButton, Message } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT as context, type SessionId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { type PageStandIns, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
-import { MoveDialog } from "@earendil-works/pi-roam/v1/web";
+import { CloseIcon, EditIcon, MoveDialog } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
 import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
@@ -793,5 +793,54 @@ it("keeps an existing draft, uses the matching composer and never offers another
 	await page.user.click(button);
 	await page.screen.findByText(/Your draft is still here/);
 	assert.deepEqual(focused, ["2"]);
+	assert.deepEqual(page.errors, []);
+});
+
+it("keeps the queue label with the original controls and clears it after delivery", async () => {
+	const actions: string[] = [];
+	const row = (note: string | null, controls: boolean, pending = true) => (
+		<Message.Root data-transcript-user="own" align="end" pending={pending} aria-label="You">
+			<Message.Bubble>
+				<Message.Text>Check the test results before making changes.</Message.Text>
+				{note && (
+					<Message.Info>
+						<span data-transcript-note="">{note}</span>
+					</Message.Info>
+				)}
+			</Message.Bubble>
+			{controls && (
+				<Message.Footer>
+					<Message.Actions data-transcript-actions="">
+						<IconButton data-transcript-action="edit" aria-label="Edit" onClick={() => actions.push("edit")}>
+							<EditIcon />
+						</IconButton>
+						<IconButton
+							data-transcript-action="cancel"
+							aria-label="Cancel"
+							onClick={() => actions.push("cancel")}
+						>
+							<CloseIcon />
+						</IconButton>
+					</Message.Actions>
+				</Message.Footer>
+			)}
+		</Message.Root>
+	);
+	const label = () => document.querySelector("[data-quangthai-queue]");
+	page.render(row("Queued · Steer", true));
+	await waitFor(() => assert.equal(label()?.textContent, "Queued · Steer"));
+	const edit = page.screen.getByRole("button", { name: "Edit" });
+	assert.ok(edit.parentElement?.parentElement === label()?.parentElement);
+	await page.user.click(edit);
+	await page.user.click(page.screen.getByRole("button", { name: "Cancel" }));
+	assert.deepEqual(actions, ["edit", "cancel"]);
+	page.render(row("Queued · Follow-up", true));
+	await waitFor(() => assert.equal(label()?.textContent, "Queued · Follow-up"));
+	page.render(row(null, true));
+	await waitFor(() => assert.equal(label() === null, true));
+	page.render(row("Queued · Steer", false));
+	await waitFor(() => assert.equal(label()?.parentElement?.tagName, "ARTICLE"));
+	page.render(row(null, false, false));
+	await waitFor(() => assert.equal(label() === null, true));
 	assert.deepEqual(page.errors, []);
 });

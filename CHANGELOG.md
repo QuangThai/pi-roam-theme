@@ -2,6 +2,8 @@
 
 ## [0.1.0] - unreleased
 
+- Waiting messages have an unfilled dashed outline. Queue status, Edit and Cancel share a footer. Uploads and sends show progress, and failed answers show when a retry is in progress.
+
 - Use as draft restores a sent message with its file mentions into the same conversation's empty composer. A failed copy now shows a notice.
 - Arrow-key recall releases its history reader after loading. Try again can find the latest input after a long series of tool calls.
 

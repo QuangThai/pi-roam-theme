@@ -103,7 +103,7 @@ function Ways({
 	// Pi's own way, where it gives one: "Pick a model" for a run that had none.
 	const change = notice.querySelector("[data-notice-action]") === null && Boolean(model());
 	const again = async () => {
-		if (sender === undefined || said === undefined) return;
+		if (sending.pending || sender === undefined || said === undefined) return;
 		setRefused(undefined);
 		// One id for one failure: pressed twice, on two devices too, it is sent once.
 		const send = { parts: [...said], whenBusy: "followUp" as const, requestId: `quangthai.theme/again/${key}` };
@@ -113,7 +113,7 @@ function Ways({
 	const repeats = sender !== undefined && said !== undefined;
 	if (!change && !repeats) return null;
 	return (
-		<div className={styles.ways} data-quangthai-ways="">
+		<div className={styles.ways} data-quangthai-ways="" aria-busy={sending.pending}>
 			{repeats ? (
 				<Button
 					className={styles.way}
@@ -122,11 +122,17 @@ function Ways({
 					onClick={() => void again()}
 					pending={sending.pending}
 				>
-					{t("tryAgain")}
+					{t(sending.pending ? "retrying" : "tryAgain")}
 				</Button>
 			) : null}
 			{change ? (
-				<Button className={styles.way} density="compact" hierarchy="secondary" onClick={() => model()?.click()}>
+				<Button
+					className={styles.way}
+					density="compact"
+					hierarchy="tertiary"
+					disabled={sending.pending}
+					onClick={() => model()?.click()}
+				>
 					{t("changeModel")}
 				</Button>
 			) : null}
