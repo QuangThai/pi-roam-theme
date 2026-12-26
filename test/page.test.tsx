@@ -1460,3 +1460,52 @@ it("holds a restored line through row replacement and lets go on input", async (
 	assert.equal(list.scrollTop, 525);
 	assert.deepEqual(page.errors, []);
 });
+
+it("guides a pasted path through a collapsed folder and skips hidden siblings", async () => {
+	page.render(
+		<section data-files-path="/root">
+			<section data-files-rows="" data-files-drop="">
+				<div role="tree" aria-label="Files">
+					<div role="treeitem" tabIndex={-1} aria-level={1} aria-expanded="false" data-files-entry="app">
+						app
+					</div>
+				</div>
+			</section>
+		</section>,
+	);
+	const field = (await page.screen.findByPlaceholderText("Filter files")) as HTMLInputElement;
+	const folder = page.screen.getByText("app");
+	folder.addEventListener(
+		"click",
+		() => {
+			folder.setAttribute("aria-expanded", "true");
+			for (const name of ["a.js", "main.ts"]) {
+				const row = document.createElement("div");
+				row.tabIndex = -1;
+				row.setAttribute("role", "treeitem");
+				row.setAttribute("aria-level", "2");
+				row.dataset.filesEntry = name;
+				row.textContent = name;
+				folder.parentElement?.append(row);
+			}
+		},
+		{ once: true },
+	);
+	await page.user.type(field, "./app/main.ts:12:5");
+	await page.screen.findByText(/Expand.*app/);
+	await page.user.keyboard("{Enter}");
+	const hit = await page.screen.findByText("main.ts");
+	await waitFor(() => assert.ok(page.screen.getByText("a.js").hasAttribute("data-quangthai-filtered")));
+	folder.focus();
+	await page.user.keyboard("{ArrowRight}");
+	assert.equal(document.activeElement, hit);
+	await page.user.keyboard("{Control>}f{/Control}");
+	assert.equal(document.activeElement, field);
+	assert.equal(field.selectionEnd, field.value.length);
+	await page.user.clear(field);
+	await page.user.type(field, "app");
+	assert.equal(document.querySelectorAll("[data-quangthai-filtered]").length, 0);
+	await page.user.keyboard("{Escape}");
+	assert.equal(field.value, "");
+	assert.deepEqual(page.errors, []);
+});
