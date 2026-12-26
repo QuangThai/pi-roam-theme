@@ -27,3 +27,21 @@ function sentenceIn(value: unknown, depth: number): string | undefined {
 	}
 	return undefined;
 }
+
+/** Add line breaks only when parsing preserves keys, number precision and escapes.
+ * The clipboard always receives the original provider text. */
+export function formattedDetail(detail: string): string {
+	const start = detail.indexOf("{");
+	const end = detail.lastIndexOf("}");
+	if (start < 0 || end < start || detail.length > 65536) return detail;
+	const source = detail.slice(start, end + 1);
+	try {
+		const value = JSON.parse(source);
+		const compact = source.replace(/"(?:[^"\\]|\\.)*"|\s+/g, (token) => (token.startsWith('"') ? token : ""));
+		if (JSON.stringify(value) !== compact) return detail;
+		const lead = detail.slice(0, start).trimEnd();
+		return (lead ? `${lead}\n` : "") + JSON.stringify(value, null, 2) + detail.slice(end + 1);
+	} catch {
+		return detail;
+	}
+}

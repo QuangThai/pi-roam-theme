@@ -13,6 +13,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
+import { duplicateOf } from "./conversation-notes.tsx";
 import styles from "./failure-ways.module.css";
 import { retryInput } from "./said-again.ts";
 
@@ -29,7 +30,14 @@ export function FailureWays({ where: { session, conversation } }: ComposerButton
 			setFailure((last) => (last?.notice === next?.notice ? last : next));
 		};
 		find();
-		return watchFor("[data-row-key]", find);
+		const stop = watchFor("[data-row-key], [data-notice]", find);
+		const scope = mark.closest("[data-attach-drop], [data-pane]");
+		const observer = new MutationObserver(find);
+		if (scope) observer.observe(scope, { subtree: true, attributeFilter: ["data-quangthai-repeated"] });
+		return () => {
+			stop();
+			observer.disconnect();
+		};
 	}, [mark]);
 	return (
 		<>
@@ -53,10 +61,9 @@ function newest(mark: Element): Failure | undefined {
 		.closest("[data-attach-drop], [data-pane]")
 		?.querySelectorAll("[data-transcript-scroller] [data-row-key]");
 	const last = rows?.[rows.length - 1];
-	if (!last?.querySelector(NOTICE)) return undefined;
-	// The run's own row says again what its last answer said, and is not shown (conversation-notes.tsx).
-	const before = last.previousElementSibling;
-	const row = before?.querySelector(NOTICE) ? before : last;
+	const latest = last?.querySelector<HTMLElement>(NOTICE);
+	if (!last || !latest) return;
+	const row = duplicateOf(latest) ?? last;
 	const notice = row.querySelector(NOTICE);
 	return notice ? { notice, key: row.getAttribute("data-row-key") ?? "" } : undefined;
 }

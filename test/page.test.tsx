@@ -137,7 +137,34 @@ it("tells a failure in a sentence once its notice comes, and leaves with it", as
 	await page.screen.findByText("first");
 	page.render(notice);
 	await page.user.click(await page.screen.findByRole("button", { name: "Show details" }));
-	await page.screen.findByRole("button", { name: "Hide details" });
+	const hide = await page.screen.findByRole("button", { name: "Hide details" });
+	const raw = document.getElementById(hide.getAttribute("aria-controls") ?? "");
+	assert.ok(raw?.textContent?.includes("Too many requests"));
+	assert.equal(raw?.tabIndex, 0);
+	const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+	const copied: string[] = [];
+	try {
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: {
+				writeText: async (text: string) => {
+					if (copied.length) throw Error("denied");
+					copied.push(text);
+				},
+			},
+		});
+		const copy = page.screen.getByRole("button", { name: "Copy details" });
+		await page.user.click(copy);
+		await page.screen.findByText("Copied");
+		assert.deepEqual(copied, ['429 {"error":{"message":"Too many requests"}}']);
+		await page.user.click(copy);
+		await page.screen.findByText(/Couldn’t copy/);
+	} finally {
+		if (original) Object.defineProperty(navigator, "clipboard", original);
+		else Reflect.deleteProperty(navigator, "clipboard");
+	}
+	await page.user.click(hide);
+	await waitFor(() => assert.equal(raw?.hidden, true));
 	page.render(<p>gone</p>);
 	await page.screen.findByText("gone");
 	assert.equal(document.querySelectorAll("[data-quangthai-explanation]").length, 0);
@@ -842,5 +869,64 @@ it("keeps the queue label with the original controls and clears it after deliver
 	await waitFor(() => assert.equal(label()?.parentElement?.tagName, "ARTICLE"));
 	page.render(row(null, false, false));
 	await waitFor(() => assert.equal(label() === null, true));
+	assert.deepEqual(page.errors, []);
+});
+
+it("labels each queued message without borrowing labels across timelines or handed sends", async () => {
+	const item = (id: string, label?: string) => (
+		<div data-row-key={id}>
+			<article data-transcript-user="own" data-pending="">
+				<div>{label && <span data-transcript-note="">{label}</span>}</div>
+				<div>
+					<div data-transcript-actions="" />
+				</div>
+			</article>
+		</div>
+	);
+	const list = (note: string) => (
+		<>
+			<section>{item("q:1")}</section>
+			<section>
+				{item("q:2")}
+				{item("q:3", note)}
+				{item("q:4", "Follow-up")}
+				{item("handed")}
+			</section>
+		</>
+	);
+	const labels = () => [...document.querySelectorAll("[data-quangthai-queue]")].map((el) => el.textContent);
+	page.render(list("Steer"));
+	await waitFor(() => assert.deepEqual(labels(), ["Steer", "Steer", "Follow-up"]));
+	page.render(list("New label"));
+	await waitFor(() => assert.deepEqual(labels(), ["New label", "New label", "Follow-up"]));
+	page.render(<p>Delivered</p>);
+	await waitFor(() => assert.equal(labels().length, 0));
+	assert.deepEqual(page.errors, []);
+});
+
+it("only hides a matching run echo and refreshes a replaced failure in place", async () => {
+	const row = (id: string, text: string) => (
+		<div data-row-key={id}>
+			<div data-notice="negative">
+				<div data-open="">{JSON.stringify({ message: text })}</div>
+			</div>
+		</div>
+	);
+	const list = (latest: string) => (
+		<div data-transcript-scroller="">
+			{row("fail:1", "Busy")}
+			{row("fail:2", "Busy")}
+			{row("rf:3", latest)}
+		</div>
+	);
+	page.render(list("Busy"));
+	await waitFor(() =>
+		assert.equal(document.querySelector("[data-quangthai-repeated]")?.getAttribute("data-row-key"), "rf:3"),
+	);
+	assert.equal(document.querySelectorAll("[data-quangthai-explanation]").length, 2);
+	page.render(list("Timeout"));
+	await page.screen.findByText("Timeout");
+	assert.equal(document.querySelectorAll("[data-quangthai-repeated]").length, 0);
+	assert.equal(document.querySelectorAll("[data-quangthai-explanation]").length, 3);
 	assert.deepEqual(page.errors, []);
 });

@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sentenceOf } from "../conversation/failure-text.ts";
+import { formattedDetail, sentenceOf } from "../conversation/failure-text.ts";
 import { newsOf } from "../sidebar/place-news.ts";
 
 test("takes the sentence out of a provider's answer, however it is wrapped", () => {
@@ -29,4 +29,11 @@ test("a folded project shows the status to see first", () => {
 	assert.equal(newsOf(["unread", "failed", "idle"]), "failed");
 	assert.equal(newsOf(["failed", "working"]), "working");
 	assert.equal(newsOf(["working", "waiting"]), "waiting");
+});
+
+test("formatting keeps the provider prefix, whitespace in strings and exact numeric IDs", () => {
+	const raw = 'API (400): {"message": "two  words", "code": 12}';
+	assert.equal(formattedDetail(raw), 'API (400):\n{\n  "message": "two  words",\n  "code": 12\n}');
+	for (const value of ['{"id":9999999999999999999}', '{"id":1,"id":2}', 'error {"id":', "Timeout"])
+		assert.equal(formattedDetail(value), value);
 });

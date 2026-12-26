@@ -873,12 +873,8 @@
 	display: none;
 }
 
-/* A failure explained (conversation-notes.tsx): its sentence stands for the raw words until they are asked for. */
-[data-notice][data-quangthai-explained] > [data-open] {
-	order: 2;
-}
-
-[data-notice][data-quangthai-explained=""] > [data-open],
+/* The accessible disclosure contains the formatted detail; avoid a second reading. */
+[data-notice][data-quangthai-explained] > [data-open],
 [data-row-key][data-quangthai-repeated] {
 	display: none;
 }

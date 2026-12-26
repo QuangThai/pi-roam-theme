@@ -2,6 +2,9 @@
 
 ## [0.1.0] - unreleased
 
+- Each queued message in a group shows its mode. Retry stays on the latest failure, and only the matching end-of-run duplicate is hidden.
+- Expand provider errors to read formatted details or copy the original text. Long details scroll independently.
+
 - The button back to the end of a conversation is a small pill with a chevron and its words; on a phone it stays a round button.
 
 - Waiting messages have an unfilled dashed outline. Queue status, Edit and Cancel share a footer. Uploads and sends show progress, and failed answers show when a retry is in progress.

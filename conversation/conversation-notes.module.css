@@ -2,6 +2,7 @@
 .explained {
 	box-sizing: border-box;
 	flex: 0 0 100%;
+	min-inline-size: 0;
 	order: 1;
 	/* In line with the title, as Pi sets a notice's own detail. */
 	padding-inline: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-x-large);
@@ -17,8 +18,28 @@
 	overflow-wrap: anywhere;
 }
 
-.more {
+.tools {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0 0.875rem;
 	margin-block-start: 0.25rem;
+	font-size: 0.75rem;
+	color: var(--th-muted);
+}
+.more {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 1.625rem;
+	gap: 0.25rem;
+	border-radius: 0.25rem;
+	@media (pointer: coarse) {
+		min-block-size: 2.75rem;
+	}
+	&[aria-expanded="true"] svg {
+		transform: rotate(90deg);
+	}
+
 	padding: 0;
 	border: 0;
 	background: none;
@@ -35,4 +56,25 @@
 	border-radius: 0.25rem;
 	outline: 2px solid var(--th-link);
 	outline-offset: 2px;
+}
+
+.raw {
+	box-sizing: border-box;
+	max-block-size: min(30dvh, 14rem);
+	max-inline-size: 100%;
+	margin: 0.25rem 0;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--th-edge);
+	border-radius: 0.5rem;
+	background: var(--th-canvas);
+	color: var(--th-text);
+	overflow: auto;
+	overscroll-behavior: contain;
+	font: 0.75rem / 1.5 var(--semantic-font-family-code);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	&:focus-visible {
+		outline: 2px solid var(--th-link);
+		outline-offset: -2px;
+	}
 }

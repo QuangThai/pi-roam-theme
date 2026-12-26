@@ -14,11 +14,21 @@ export function QueueStatus() {
 		const titles = new Map<Element, string>();
 		const update = () => {
 			const next: Item[] = [];
+			// Pi omits the note until the end of a run from the same author and mode.
+			// Only follow contiguous queue rows inside one transcript, never a handed send.
 			for (const note of document.querySelectorAll(NOTE)) {
-				const row = note.closest("[data-transcript-user][data-pending]");
-				if (!row || !note.textContent) continue;
-				const footer = row.querySelector(ACTIONS)?.parentElement;
-				next.push({ host: footer ?? row, label: note.textContent });
+				const label = note.textContent;
+				let row = note.closest("[data-transcript-user][data-pending]");
+				if (!row || !label) continue;
+				const own = row.matches('[data-transcript-user="own"]');
+				while (row) {
+					const footer = row.querySelector(ACTIONS)?.parentElement;
+					next.push({ host: footer ?? row, label });
+					if (!own) break;
+					const previous: Element | null | undefined = row.closest('[data-row-key^="q:"]')?.previousElementSibling;
+					if (!previous?.matches('[data-row-key^="q:"]') || previous.querySelector(NOTE)) break;
+					row = previous.querySelector('[data-transcript-user="own"][data-pending]');
+				}
 			}
 			setItems((old) =>
 				old.length === next.length &&
@@ -35,7 +45,7 @@ export function QueueStatus() {
 			}
 		};
 		const stopNotes = watchWithin(NOTE, update);
-		const stopActions = watchFor(ACTIONS, update);
+		const stopActions = watchFor(`${ACTIONS}, [data-row-key^="q:"]`, update);
 		return () => {
 			stopNotes();
 			stopActions();
