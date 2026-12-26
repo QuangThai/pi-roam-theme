@@ -1,7 +1,7 @@
 // Plain TSV for pasting into spreadsheets. Keep a cell on one line and
 // prevent formula-looking message text from executing when pasted.
 function field(value: string) {
-	const text = value.replace(/[\t\r\n]+/g, " ").trim();
+	const text = /[\t\r\n]/.test(value) ? value.replace(/[\t\r\n]+/g, " ").trim() : value.trim();
 	if (/^[=+@-]/.test(text) && !/^[-+]\d+(?:[.,]\d+)?%?$/.test(text)) return `'${text}`;
 	return text.startsWith('"') ? `"${text.replaceAll('"', '""')}"` : text;
 }
@@ -31,12 +31,17 @@ export function tableText(table: HTMLTableElement) {
 	return lines.join("\n");
 }
 
+// Most file rows can be joined directly. Keep all escaping decisions in field,
+// including signs that could introduce a spreadsheet formula.
+const needsFormatting = (value: string) => /^[=+@"\s-]|[\t\r\n]|\s$/.test(value);
+
 // File views only mount one page. Serialize the filtered data on demand,
 // including the header once and reserving missing fields in ragged rows.
 export function rowsText(head: readonly string[], rows: readonly (readonly string[])[], width: number) {
 	if ((rows.length + 1) * width > 1000000) throw new RangeError("Table too large");
 	const line = (row: readonly string[]) =>
-		row.map(field).join("\t") + "\t".repeat(Math.max(0, width - Math.max(1, row.length)));
+		(row.some(needsFormatting) ? row.map(field) : row).join("\t") +
+		"\t".repeat(Math.max(0, width - Math.max(1, row.length)));
 	const lines = [line(head)];
 	for (const row of rows) lines.push(line(row));
 	return lines.join("\n");

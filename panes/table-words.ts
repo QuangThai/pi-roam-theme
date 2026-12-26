@@ -17,10 +17,16 @@ export function betweenOf(text: string): string {
 	return BETWEEN.reduce((most, each) => ((counts.get(each) ?? 0) > (counts.get(most) ?? 0) ? each : most));
 }
 
+// Compare delimiters as code units while scanning. Slice the original text only at field boundaries.
+const QUOTE = '"'.charCodeAt(0);
+const CR = "\r".charCodeAt(0);
+const LF = "\n".charCodeAt(0);
+
 /** The table `text` writes (RFC 4180: quoted cells hold line ends, separators and doubled quotes); empty lines left out. */
 export function tableOf(text: string, name = ""): Table {
 	const from = text.startsWith("\uFEFF") ? text.slice(1) : text;
 	const between = /\.tsv$/i.test(name) ? "\t" : betweenOf(from);
+	const separator = between.charCodeAt(0);
 	const rows: string[][] = [];
 	let row: string[] = [];
 	// Slice once per field. Only quotes split a field into multiple spans.
@@ -37,11 +43,11 @@ export function tableOf(text: string, name = ""): Table {
 		row = [];
 	};
 	for (let at = 0; at < from.length; at++) {
-		const letter = from[at];
+		const code = from.charCodeAt(at);
 		if (quoted) {
-			if (letter !== '"') continue;
+			if (code !== QUOTE) continue;
 			prefix += from.slice(start, at);
-			if (from[at + 1] === '"') {
+			if (from.charCodeAt(at + 1) === QUOTE) {
 				// Keep the second quote as the beginning of the next span.
 				at++;
 				start = at;
@@ -49,14 +55,14 @@ export function tableOf(text: string, name = ""): Table {
 				quoted = false;
 				start = at + 1;
 			}
-		} else if (letter === '"' && at === start && !prefix) {
+		} else if (code === QUOTE && at === start && !prefix) {
 			quoted = true;
 			start++;
-		} else if (letter === between) endCell(at);
-		else if (letter === "\n" || letter === "\r") {
+		} else if (code === separator) endCell(at);
+		else if (code === LF || code === CR) {
 			endCell(at);
 			endRow();
-			if (letter === "\r" && from[at + 1] === "\n") {
+			if (code === CR && from.charCodeAt(at + 1) === LF) {
 				at++;
 				start++;
 			}
