@@ -32,11 +32,21 @@ export function BarAdd({ tabs }: { readonly tabs: SessionTabs }) {
 
 /** On the page's root while the + is in the bar: the conversation's own row of tabs is not shown then. */
 const IN_BAR = "data-quangthai-bar-add";
+let mounted = 0;
 
 function Add({ tabs }: { readonly tabs: SessionTabs }) {
 	useLayoutEffect(() => {
-		document.documentElement.setAttribute(IN_BAR, "");
-		return () => document.documentElement.removeAttribute(IN_BAR);
+		const root = document.documentElement;
+		mounted++;
+		root.toggleAttribute(IN_BAR, true);
+		return () => {
+			mounted--;
+			// Switching sessions replaces the button in the same React commit.
+			// Keep the single-tab strip hidden throughout that handoff.
+			queueMicrotask(() => {
+				if (mounted === 0) root.removeAttribute(IN_BAR);
+			});
+		};
 	}, []);
 	const { t } = useMessages(codingMessages);
 	const popup = usePopup();

@@ -48,14 +48,23 @@ export function repairsOf(
 ): readonly Repair[] {
 	return drawn.flatMap((pieces, line) => {
 		const wanted = right[line];
+		if (!wanted) return [];
+		if (
+			pieces.length === wanted.length &&
+			pieces.every((piece, i) => piece.content === wanted[i]?.content && piece.color === wanted[i]?.color)
+		)
+			return [];
 		const text = textOf(pieces);
-		if (wanted === undefined || text !== textOf(wanted)) return [];
+		if (text !== textOf(wanted)) return [];
 		const is = runsOf(line, pieces);
-		return runsOf(line, wanted).filter(
-			({ from, to, color }) =>
-				text.slice(from, to).trim() !== "" &&
-				!is.some((run) => run.color === color && run.from <= from && run.to >= to),
-		);
+		// Both lists are ordered and contiguous. Only the run covering the start
+		// can cover the whole desired range, even on a very long generated line.
+		let at = 0;
+		return runsOf(line, wanted).filter(({ from, to, color }) => {
+			while (at < is.length && (is[at]?.to ?? 0) <= from) at++;
+			const run = is[at];
+			return !(run && run.color === color && run.to >= to) && text.slice(from, to).trim() !== "";
+		});
 	});
 }
 

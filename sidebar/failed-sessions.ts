@@ -27,6 +27,7 @@ const rowOf = (element: Element) => element.closest("li")?.querySelector("[data-
 const idOf = (row: Element | undefined) => row?.getAttribute("data-coding-row") ?? "";
 
 function read(): Failed {
+	if (!document.querySelector(`${MARK}, [${NAMED}]`)) return NONE;
 	const shown = new Set([...document.querySelectorAll(SHOWN)].map(idOf));
 	const count = (group: Group, besides: ReadonlySet<string>) => {
 		const failed = new Set<string>();
@@ -62,7 +63,17 @@ export function useFailed(): Failed {
 		look();
 		const unwatch = watchFor(`[data-session-mark], [data-coding-row], [${NAMED}]`, look);
 		// A mark may turn into another in its place, and another session open, with nothing coming or going.
-		const turned = new MutationObserver(look);
+		const turned = new MutationObserver((records) => {
+			for (const { attributeName, target } of records) {
+				if (
+					attributeName === "data-active" &&
+					!(target instanceof Element && target.hasAttribute("data-coding-row"))
+				)
+					continue;
+				look();
+				break;
+			}
+		});
 		turned.observe(document.body, {
 			subtree: true,
 			attributes: true,

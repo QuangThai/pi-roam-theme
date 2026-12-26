@@ -56,8 +56,9 @@ export function SessionNameBeside({
 			const { left, width } = whole.getBoundingClientRect();
 			// Hidden behind another screen it has no width: what was said stays.
 			if (width === 0) return;
+			const room = controls && `${Math.ceil(controls.getBoundingClientRect().width)}px`;
 			root.toggleAttribute(VIEWS, views);
-			if (controls) style.setProperty(CONTROLS, `${Math.ceil(controls.getBoundingClientRect().width)}px`);
+			if (room && style.getPropertyValue(CONTROLS) !== room) style.setProperty(CONTROLS, room);
 			if (style.getPropertyValue(START) !== `${left}px`) {
 				style.setProperty(START, `${left}px`);
 				// The row looks again when a place in it comes or goes, not when one moves: this one is no place at all.
@@ -67,7 +68,9 @@ export function SessionNameBeside({
 		const sized = new ResizeObserver(measure);
 		sized.observe(whole);
 		if (controls) sized.observe(controls);
-		measure();
+		// On a session switch the bar keeps its last measurements. Let the observer
+		// refresh them before paint instead of forcing layout mid-commit.
+		if (!style.getPropertyValue(START) || root.hasAttribute(VIEWS) !== views) measure();
 		return () => sized.disconnect();
 	}, [area, mark, onSession, row, views]);
 	return (

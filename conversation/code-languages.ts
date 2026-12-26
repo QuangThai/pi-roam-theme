@@ -24,9 +24,12 @@ export function codesIn(markdown: string): readonly Code[] {
 export function languagesOf(shown: readonly string[], codes: readonly Code[]): readonly (string | undefined)[] {
 	let from = 0;
 	return shown.map((code) => {
-		const at = codes.findIndex((each, index) => index >= from && each.code === code);
-		if (at === -1) return undefined;
-		from = at + 1;
-		return codes[at]?.language;
+		for (let at = from; at < codes.length; at++) {
+			const match = codes[at];
+			if (match?.code !== code) continue;
+			from = at + 1;
+			return match.language;
+		}
+		return undefined;
 	});
 }

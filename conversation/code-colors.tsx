@@ -47,8 +47,8 @@ function Repaired({ block, code, language }: Props) {
 			undo();
 			const lines = linesOf(block);
 			if (lines === undefined) return;
-			setColored(true);
-			if (right !== undefined) undo = drawOver(lines, right);
+			if (right === undefined) setColored(true);
+			else undo = drawOver(lines, right);
 		};
 		draw();
 		// Pi colours a block after it drew it.
