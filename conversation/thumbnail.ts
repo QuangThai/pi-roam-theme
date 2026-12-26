@@ -1,6 +1,25 @@
 // Keep large screenshots out of the page's paint pipeline. Pi still receives the original file.
 let queue = Promise.resolve();
 
+/** Concurrent views of the same upload can both finish decoding before React
+ * commits either preview. Only one object URL should survive for that file. */
+export function keepPreview(loaded: Map<string, string>, key: string, made: string): string {
+	const existing = loaded.get(key);
+	if (existing !== undefined) {
+		URL.revokeObjectURL(made);
+		return existing;
+	}
+	loaded.set(key, made);
+	if (loaded.size > 60) {
+		const oldest = loaded.entries().next().value;
+		if (oldest) {
+			loaded.delete(oldest[0]);
+			URL.revokeObjectURL(oldest[1]);
+		}
+	}
+	return made;
+}
+
 // Pi assigns the final path only after upload. Match the bytes, never the clipboard
 // filename, and keep only a few reduced previews, not the full input buffers.
 const recent = new Map<string, { readonly size: number; readonly preview: Blob }>();

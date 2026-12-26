@@ -15,7 +15,7 @@ import { watchFor } from "../page/watch.ts";
 import { moveThumbnail, PictureNavigation } from "./picture-navigation.tsx";
 import styles from "./sent-pictures.module.css";
 import { pictureName, picturesOf, type Sent } from "./sent-pictures.ts";
-import { sentThumbnail } from "./thumbnail.ts";
+import { keepPreview, sentThumbnail } from "./thumbnail.ts";
 
 /** A sent file Pi can show large, one given to the message itself: a file named in a sentence stays in it. */
 const CHIP = '[data-transcript-user] button[data-mention-look]:has([data-file-chip="place"])';
@@ -170,8 +170,6 @@ function Placeholder({
 
 /** The pictures loaded, by machine and path: a file sent is not written again. */
 const loaded = new Map<string, string>();
-/** The most kept; the oldest goes first, and is loaded again where it is still wanted. */
-const MOST = 60;
 
 function Picture({
 	sent: { machine, path, label },
@@ -223,13 +221,7 @@ function Picture({
 				URL.revokeObjectURL(made);
 				return;
 			}
-			loaded.set(key, made);
-			for (const [oldest, address] of loaded) {
-				if (loaded.size <= MOST) break;
-				loaded.delete(oldest);
-				URL.revokeObjectURL(address);
-			}
-			setSource(made);
+			setSource(keepPreview(loaded, key, made));
 		});
 		return () => {
 			here = false;

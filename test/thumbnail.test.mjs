@@ -1,6 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { draftThumbnail, sentThumbnail, thumbnail } from "../conversation/thumbnail.ts";
+import { draftThumbnail, keepPreview, sentThumbnail, thumbnail } from "../conversation/thumbnail.ts";
+
+test("simultaneous previews share one URL and release it only on eviction", (t) => {
+	const revoked = [];
+	t.mock.method(URL, "revokeObjectURL", (url) => revoked.push(url));
+	const loaded = new Map();
+	for (let i = 0; i < 60; i++) keepPreview(loaded, String(i), `blob:${i}`);
+	assert.equal(keepPreview(loaded, "0", "blob:duplicate"), "blob:0");
+	assert.deepEqual(revoked, ["blob:duplicate"]);
+	assert.equal(keepPreview(loaded, "60", "blob:60"), "blob:60");
+	assert.deepEqual(revoked, ["blob:duplicate", "blob:0"]);
+	assert.equal(loaded.size, 60);
+	assert.ok(!loaded.has("0"));
+});
 
 test("large pasted images decode one at a time, skipping removed files and keeping the original on failure", async (t) => {
 	const original = globalThis.createImageBitmap;
