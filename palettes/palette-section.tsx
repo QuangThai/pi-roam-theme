@@ -8,7 +8,7 @@ import { PreferenceChoice, usePreference } from "@earendil-works/pi-roam/v1/web/
 import { type CSSProperties, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { messages } from "../messages.ts";
 import { DarkPalette, LightPalette } from "./choice.ts";
-import { endTry, tryPalette } from "./palette-hold.ts";
+import { tryPalette } from "./palette-hold.ts";
 import styles from "./palette-section.module.css";
 import { nameOf, PALETTE_IDS, PALETTES, type PaletteId, type Scheme } from "./seeds.ts";
 import { type Slider, slide } from "./sliding-row.ts";
@@ -80,47 +80,50 @@ function Palettes({
 	const [pressed, setPressed] = useState<PaletteId>();
 	const [refusal, setRefusal] = useState<string>();
 	/** Shows at once, on the page too, and is kept once the row rests: a row run through isn't twenty choices. */
-	const waiting = useRef<{ readonly id: PaletteId; readonly timer: ReturnType<typeof setTimeout> }>(undefined);
+	const waiting = useRef<{
+		readonly id: PaletteId;
+		readonly save: () => void;
+		readonly timer: ReturnType<typeof setTimeout>;
+	}>(undefined);
 	const show = (id: PaletteId) => {
 		if (waiting.current) clearTimeout(waiting.current.timer);
 		waiting.current = undefined;
 		touched.current = true;
-		shown.current = id;
 		setPressed(id);
 		setRefusal(undefined);
-		tryPalette(scheme, id);
+		return tryPalette(scheme, id);
 	};
-	const keep = async (id: PaletteId) => {
+	const keep = async (id: PaletteId, finish: () => boolean) => {
 		waiting.current = undefined;
 		const answer = await action.overlap((ctx) => set(id, ctx));
-		endTry(scheme, id);
+		if (!finish()) return;
 		setPressed((now) => (now === id ? undefined : now));
 		if (answer.kind !== "failed") return;
 		setRefusal(answer.error);
 		// The page is back in the one kept, and so is the row, unless the reader has gone on.
-		if (shown.current === id) slider.current?.to(PALETTE_IDS.indexOf(kept.current), "glide");
+		slider.current?.to(PALETTE_IDS.indexOf(kept.current), "glide");
 	};
 	const pick = (id: PaletteId) => {
-		show(id);
+		const finish = show(id);
 		slider.current?.to(PALETTE_IDS.indexOf(id), "glide");
-		void keep(id);
+		void keep(id, finish);
 	};
 	const chosen = pressed ?? saved;
 	const stands = useEffectEvent((index: number) => {
 		const id = PALETTE_IDS[index];
 		if (id === undefined || id === (waiting.current?.id ?? chosen)) return;
-		show(id);
-		waiting.current = { id, timer: setTimeout(() => void keep(id), REST_MS) };
+		const finish = show(id);
+		const save = () => void keep(id, finish);
+		waiting.current = { id, save, timer: setTimeout(save, REST_MS) };
 	});
 	// Settings closed before the row rested: what the page shows is what was chosen.
 	const leave = useEffectEvent(() => {
 		if (!waiting.current) return;
 		clearTimeout(waiting.current.timer);
-		void keep(waiting.current.id);
+		waiting.current.save();
 	});
 	const row = useRef<HTMLDivElement>(null);
 	const slider = useRef<Slider>(undefined);
-	const shown = useRef<PaletteId>(undefined);
 	const kept = useRef(saved);
 	const touched = useRef(false);
 	const touch = () => {

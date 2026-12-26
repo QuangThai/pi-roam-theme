@@ -19,9 +19,23 @@ export function WholeName() {
 	useEffect(() => {
 		let over: Element | undefined;
 		let open = false;
+		const changes = new MutationObserver(refresh);
+		const size = new ResizeObserver(refresh);
+		function refresh() {
+			if (!open || !over) return;
+			const row = over;
+			const name = row.isConnected ? cutIn(row) : undefined;
+			if (name === undefined) return close();
+			setShown((last) => (last?.open && last.name === name && last.row === row ? last : { row, name, open: true }));
+		}
+		const disconnect = () => {
+			clearTimeout(timer);
+			changes.disconnect();
+			size.disconnect();
+		};
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const close = () => {
-			clearTimeout(timer);
+			disconnect();
 			if (open) setShown((last) => last && { ...last, open: false });
 			open = false;
 		};
@@ -29,13 +43,15 @@ export function WholeName() {
 		const go = (row: Element | undefined, wait: number) => {
 			if (row === over) return;
 			over = row;
-			clearTimeout(timer);
-			const name = row && cutIn(row);
-			if (!row || name === undefined) return close();
+			disconnect();
+			if (!row) return close();
 			const say = () => {
-				if (!row.isConnected) return;
+				const label = row.querySelector(NAME);
+				if (!row.isConnected || !label) return close();
 				open = true;
-				setShown({ row, name, open });
+				changes.observe(row, { childList: true, characterData: true, subtree: true });
+				size.observe(label);
+				refresh();
 			};
 			if (open || wait === 0) say();
 			else timer = setTimeout(say, wait);
@@ -62,7 +78,7 @@ export function WholeName() {
 		document.addEventListener("scroll", scrolled, on);
 		return () => {
 			signal.abort();
-			clearTimeout(timer);
+			disconnect();
 		};
 	}, []);
 	if (shown === undefined) return null;

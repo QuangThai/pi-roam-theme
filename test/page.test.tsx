@@ -17,6 +17,7 @@ import { useState } from "react";
 import { RightColors } from "../conversation/code-colors.tsx";
 import { ComposerHere } from "../conversation/composers.tsx";
 import { codingTimes, in24, thingsTimes } from "../page/day-clock.ts";
+import { tryPalette } from "../palettes/palette-hold.ts";
 import { PaletteSection } from "../palettes/palette-section.tsx";
 import { PALETTE_IDS, PALETTES } from "../palettes/seeds.ts";
 import { closeFromKey } from "../panes/tab-close.ts";
@@ -349,6 +350,8 @@ it("says a sidebar's row whole beside it where its name is cut, and no longer on
 	await page.user.hover(whole);
 	await page.user.hover(cut);
 	await waitFor(() => assert.equal(said()?.textContent, "A session of a cut name"), { timeout: 3000 });
+	cut.textContent = "Renamed while reading";
+	await waitFor(() => assert.equal(said()?.textContent, "Renamed while reading"));
 	await page.user.click(cut);
 	await waitFor(() => assert.ok(said() === null));
 	assert.deepEqual(page.errors, []);
@@ -1178,4 +1181,24 @@ it("distinguishes a header-only table from an unsuccessful search", async () => 
 	await page.screen.findByText("No data rows");
 	assert.ok(page.screen.getByRole("table", { name: "names.csv" }));
 	assert.equal(page.screen.queryByText("No matches"), null);
+});
+
+it("previews both schemes together and ignores late results even after returning to the same card", async () => {
+	page.render(<PaletteSection />);
+	await page.screen.findByText("Light mode");
+	const root = document.documentElement;
+	const first = tryPalette("dark", "ember");
+	const other = tryPalette("dark", "nightowl");
+	const last = tryPalette("dark", "ember");
+	const light = tryPalette("light", "nightowl");
+	assert.equal(first(), false);
+	assert.equal(other(), false);
+	await waitFor(() => {
+		assert.equal(root.getAttribute("data-quangthai-dark"), "ember");
+		assert.equal(root.getAttribute("data-quangthai-light"), "nightowl");
+	});
+	assert.equal(last(), true);
+	assert.equal(light(), true);
+	assert.equal(root.hasAttribute("data-quangthai-dark"), false);
+	assert.equal(root.hasAttribute("data-quangthai-light"), false);
 });
