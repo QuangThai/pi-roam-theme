@@ -4,9 +4,12 @@ A calm look for [Pi Roam](https://www.npmjs.com/package/@earendil-works/pi-roam)
 font and one accent, on a desktop and a phone, in twenty-one palettes that each come in light and dark. Turned off on the
 Plugins page, Pi looks as it did.
 
-[![A conversation with its changes beside it, in Ink](docs/images/chat-light.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/chat-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.png">
+  <img alt="A School app conversation in Ink with the changed files and their diffs open beside it" src="docs/images/chat-light.png">
+</picture>
 
-[Changelog](CHANGELOG.md)
+[Light screenshot](docs/images/chat-light.png) · [Dark screenshot](docs/images/chat-dark.png) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -35,16 +38,23 @@ refuses without Developer Mode.
 - **Filter files** by name or relative path in expanded folders. Use the arrow keys and Enter to open a result.
 - **CSV and TSV tables** with sortable columns and search across all rows. Use the Find in file shortcut inside a table to focus its filter, Escape to clear it, or enter a page number and press Enter to jump.
 - **Use as draft** puts a sent message and its file mentions into an empty composer for editing. It leaves the original message alone. Press ↑ in an empty composer to recall recent messages.
+- **Image previews** appear above the draft when you paste, drop or choose an image. Select a sent preview to open the original.
 - **Files under an answer**: a card with what it changed, and an icon per file type.
 - **A way on after a failure**: one sentence for what went wrong, with Try again and Change model.
 - **The browser's tab** names the open session and shows whether it works, is done or needs you.
 - **Changes, Terminal and Share** in the top bar, and tabs with a fuller menu.
 - **Text sizes and the code font** in your settings.
 
+### Find in file
+
+The counter shows which match is selected. Use **Aa** to match case or the arrows to step through the results.
+
+![Find in file highlighting five matches for mark in marks.js](docs/images/find.png)
+
 ## Themes
 
-Settings, Themes. System, Light or Dark stays Pi's own choice; each mode keeps a palette of its own. Scroll a row and the
-page takes each palette it comes to.
+Open **Settings → Color themes** to choose a palette for each appearance mode. Scroll either row to preview a palette.
+Pi Roam keeps your System, Light or Dark setting.
 
 [![Six of the twenty-one palettes: Dracula, Tokyo Night, Gruvbox, Catppuccin Latte, Solarized and Rosé Pine Dawn](docs/images/palettes.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/palettes.png)
 
@@ -52,7 +62,14 @@ page takes each palette it comes to.
 - **Well-known**: Dracula, Catppuccin, Tokyo Night, Gruvbox, Nord, Solarized, One, Rosé Pine, Everforest, Kanagawa, Ayu,
   GitHub, Night Owl.
 
-[![Themes in a person's settings: a row of palettes for dark and one for light](docs/images/themes.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/themes.png)
+![Color themes with Tokyo Night selected for dark mode and Ember for light mode](docs/images/themes.png)
+
+### Chat and appearance
+
+In **Settings → Preferences**, adjust chat width, HTML preview width, contrast and glass opacity.
+Scroll down to **Text and code** to change text sizes and the code font.
+
+![Preferences showing the chat width, contrast and glass opacity controls](docs/images/preferences.png)
 
 ## Keys for what you do most
 
@@ -71,7 +88,7 @@ on a Mac), as Pi's keys for panes do, so no browser takes them:
 
 ## On a phone
 
-[![A conversation in dark and in light, and Themes](docs/images/phone.png)](https://github.com/QuangThai/pi-roam-theme/blob/main/docs/images/phone.png)
+![The same chat in dark and light Ink, alongside Color themes on a phone](docs/images/phone.png)
 
 ## Work on it
 
