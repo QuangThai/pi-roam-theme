@@ -610,19 +610,31 @@
 
 	@supports (width: attr(aria-valuenow px, 0px)) {
 		--used: calc(attr(aria-valuenow deg, 0deg) * 3.6);
+		--track: color-mix(in srgb, var(--th-muted) 42%, var(--th-surface));
 		inline-size: 1rem;
 		block-size: 1rem;
 		border-radius: 50%;
-		color: var(--th-text);
-		background: conic-gradient(
-			currentColor var(--used),
-			color-mix(in srgb, var(--th-muted) 85%, var(--th-surface)) 0
-		);
-		mask-image: radial-gradient(circle closest-side, transparent 76%, black 86%);
+		color: color-mix(in srgb, var(--th-link) 55%, var(--th-accent));
+		background: conic-gradient(currentColor var(--used), var(--track) 0);
+		mask-image: radial-gradient(circle closest-side, transparent 67%, black 76%);
+
+		/* Round both ends of the arc without leaving a dot at zero. */
+		&:not([aria-valuenow="0"]) {
+			--end-x: calc(50% + 43% * sin(var(--used)));
+			--end-y: calc(50% - 43% * cos(var(--used)));
+			--cap: currentColor 0.055rem, transparent 0.085rem;
+			background:
+				radial-gradient(circle at 50% 7%, var(--cap)),
+				radial-gradient(circle at var(--end-x) var(--end-y), var(--cap)),
+				conic-gradient(currentColor var(--used), var(--track) 0);
+		}
 
 		@media (forced-colors: active) {
 			forced-color-adjust: none;
-			background: conic-gradient(Highlight var(--used), CanvasText 0);
+			--track: CanvasText;
+			&[data-semantic] {
+				color: Highlight;
+			}
 		}
 
 		&[data-semantic="warning"] {
