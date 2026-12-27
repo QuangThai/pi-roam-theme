@@ -13,7 +13,7 @@ import { Tip } from "../page/tip.tsx";
 import { watchFor } from "../page/watch.ts";
 import { WrapIcon } from "../page/wrap-icon.tsx";
 import { FileFind } from "./file-find.tsx";
-import { numbersBeside, rowOf, type Spot, spotAt } from "./line-rows.ts";
+import { numbersBeside, type RowCursor, rowOf, type Spot, spotAt } from "./line-rows.ts";
 
 const Wrapped = plugin("quangthai.theme").pageSlot("wrap-files", {
 	initial: false,
@@ -111,6 +111,7 @@ function textIn(body: HTMLElement): HTMLElement | null {
 function wrap(body: HTMLElement): () => void {
 	let box: HTMLElement | null = null;
 	let rows: readonly number[] | undefined;
+	const cursor = { line: 0, start: 0 };
 	/** What `rows` was measured of. */
 	let measured = "";
 	let marked: string | undefined;
@@ -154,6 +155,8 @@ function wrap(body: HTMLElement): () => void {
 		if (now === measured && line === marked) return;
 		if (now !== measured || rows === undefined) {
 			rows = rowsOf(text, code, letter);
+			cursor.line = 0;
+			cursor.start = 0;
 			measured = now;
 			gutter.setAttribute(NUMBERS, numbersBeside(rows));
 		}
@@ -165,10 +168,10 @@ function wrap(body: HTMLElement): () => void {
 		}
 		if (asked) mark.scrollIntoView({ block: "center" });
 		else readFrom(body, box, top, rows);
-		top = readAt(body, box, rows);
+		top = readAt(body, box, rows, cursor);
 	};
 	const scrolled = () => {
-		if (box !== null && rows !== undefined) top = readAt(body, box, rows);
+		if (box !== null && rows !== undefined) top = readAt(body, box, rows, cursor);
 	};
 
 	const resized = new ResizeObserver(draw);
@@ -200,9 +203,14 @@ function measureOf(body: HTMLElement, box: HTMLElement): { readonly row: number;
 }
 
 /** What `body` has at its top; `undefined` at the text's start. */
-function readAt(body: HTMLElement, box: HTMLElement, rows: readonly number[] | undefined): Spot | undefined {
+function readAt(
+	body: HTMLElement,
+	box: HTMLElement,
+	rows: readonly number[] | undefined,
+	cursor?: RowCursor,
+): Spot | undefined {
 	const { row, start } = measureOf(body, box);
-	return body.scrollTop > start && row > 0 ? spotAt((body.scrollTop - start) / row, rows) : undefined;
+	return body.scrollTop > start && row > 0 ? spotAt((body.scrollTop - start) / row, rows, cursor) : undefined;
 }
 
 /** Brings `spot` back to the top of `body`. */

@@ -15,3 +15,22 @@ it("the place read is the same line wrapped and not", () => {
 	assert.equal(rowOf(spotAt(3.5, rows), undefined), 2);
 	assert.equal(spotAt(99, rows).line, 3);
 });
+
+it("tracks fractional rows across line boundaries, reversals and jumps", () => {
+	const rows = [1, 3, 2, 1, 4, 2];
+	const cursor = { line: 0, start: 0 };
+	for (const [row, line, into] of [
+		[0.5, 0, 0.5],
+		[4, 2, 0],
+		[5.75, 2, 1.75],
+		[4, 2, 0],
+		[3.5, 1, 2.5],
+		[11, 5, 0],
+		[14, 5, 3],
+		[10.75, 4, 3.75],
+		[1, 1, 0],
+		[0, 0, 0],
+	]) {
+		assert.deepEqual(spotAt(row, rows, cursor), { line, into });
+	}
+});
