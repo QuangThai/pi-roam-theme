@@ -126,14 +126,30 @@ export function matchingRows(rows: Table, query: string, sort?: Sort): Table {
 // Undefined means natural text ordering. Both numeric conventions use the full column.
 type Order = { ordered: Table; comma: boolean | undefined };
 
+// 1.200.000 can only be grouped by dots, if every other dot in its column groups
+// three digits too: 10.0.0.1 or 1.5 beside it makes it an address or a version.
+const DOTS = /^[-+]?[$€£]?\d{1,3}(?:\.\d{3})+(?:,\d+)?\s*%?$/;
+function groupedByDots(rows: Table, column: number): boolean {
+	let twice = false;
+	for (const row of rows) {
+		const cell = row[column];
+		if (!cell?.includes(".")) continue;
+		const value = cell.trim();
+		if (!DOTS.test(value)) return false;
+		twice ||= value.indexOf(".") !== value.lastIndexOf(".");
+	}
+	return twice;
+}
+
 function orderRows(rows: Table, found: Table, sort: Sort): Order {
 	const { column, descending } = sort;
-	const comma = rows.some((row) => {
-		const cell = row[column];
-		if (!cell?.includes(",")) return false;
-		const value = cell.trim();
-		return isNumber(value) && /,\d+%?$/.test(value) && !/,\d{3}%?$/.test(value);
-	});
+	const comma =
+		rows.some((row) => {
+			const cell = row[column];
+			if (!cell?.includes(",")) return false;
+			const value = cell.trim();
+			return isNumber(value) && /,\d+%?$/.test(value) && !/,\d{3}%?$/.test(value);
+		}) || groupedByDots(rows, column);
 	const keyed = [];
 	for (const row of found) {
 		const value = row[column] ?? "";

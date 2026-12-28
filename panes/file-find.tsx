@@ -16,6 +16,8 @@ import { highlightSheet } from "../page/highlight-sheet.ts";
 import { Tip } from "../page/tip.tsx";
 import { themePlugin } from "../plugin.ts";
 import styles from "./file-menu.module.css";
+import { findPattern } from "./find-pattern.ts";
+
 export const FindInFile: Command = {
 	id: themePlugin.id("find-in-file"),
 	title: messages.message("findInFile"),
@@ -321,9 +323,13 @@ const empty: { length: number; at: (index: number) => Range | undefined } = {
 // A single character may occur hundreds of thousands of times. Store offsets, not
 // live DOM ranges, and keep navigation available beyond the first 500 highlights.
 function ranges(text: HTMLElement, query: string, exact: boolean) {
-	const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), exact ? "gu" : "giu");
 	const matches: number[] = [];
-	for (const match of text.textContent.matchAll(pattern)) matches.push(match.index);
+	// A match can be longer than the query: its accents may be stored apart.
+	const ends: number[] = [];
+	for (const match of text.textContent.matchAll(findPattern(query, exact))) {
+		matches.push(match.index);
+		ends.push(match.index + match[0].length);
+	}
 	if (!matches.length) return empty;
 	const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
 	const nodes: { node: Node; start: number }[] = [];
@@ -345,8 +351,8 @@ function ranges(text: HTMLElement, query: string, exact: boolean) {
 	};
 	const at = (index: number) => {
 		const offset = matches[index];
-		if (offset === undefined) return;
-		const end = offset + query.length;
+		const end = ends[index];
+		if (offset === undefined || end === undefined) return;
 		const first = point(offset),
 			last = point(end - 1);
 		if (!first || !last) return;

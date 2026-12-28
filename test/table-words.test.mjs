@@ -157,6 +157,20 @@ test("simple numbers, grouped amounts and formatted cells share the column conve
 	]);
 });
 
+test("amounts grouped by dots sort by value, while addresses and versions keep their parts", () => {
+	for (const sorted of [
+		["950", "950.000", "1.200.000", "12.500.000"],
+		["-1.200.000", "0", "9,5", "950.000", "1.200.000,5"],
+		["9.1.1.1", "10.0.0.1", "192.168.100.200"],
+		["1.5", "1.200.000", "3.25"],
+	]) {
+		const rows = sorted.map((value) => [value]);
+		const sort = { column: 0, descending: false };
+		assert.deepEqual(matchingRows(rows.toReversed(), "", sort), rows);
+		assert.deepEqual(matchingRows(rows, "", { ...sort, descending: true }), rows.toReversed());
+	}
+});
+
 test("direction changes keep numeric ties, natural text ties and blanks in source order", () => {
 	const rows = [
 		["1.200,00", "Item 2", "3.5"],

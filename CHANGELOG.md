@@ -96,6 +96,7 @@ Inkwell targets Pi Roam 1.11.0.
   push the list sideways, and folder controls keep their space.
 - Long subagent names, model labels and failure details wrap in the list. The Slack thread filter announces
   empty results and leaves archived subagents separate.
+- Find in file matches accented words however the file stores their accents.
 - CSV and TSV tables preserve the reading position across tab switches and temporary filters.
 - Files guides pasted paths through the folder tree and limits keyboard navigation to visible matches.
 - Printed conversations wrap long paths and inline code in Markdown tables to keep the last columns visible in PDFs.
@@ -123,7 +124,7 @@ Inkwell targets Pi Roam 1.11.0.
 - Text fields and the composer retain their border while typing. High-contrast mode
   distinguishes the selected Changes scope, and screen readers announce change counts.
 - Table parsing respects tab delimiters, leading blank lines and CR line endings.
-  Sorting handles decimal commas consistently after filtering. Page input accepts digits only.
+  Sorting handles decimal commas consistently after filtering, and amounts grouped by dots (1.200.000) by value. Page input accepts digits only.
 - German conversations retain Pi's translations. The development dependency
   `marked-cjk-friendly` is pinned to 0.1.3 to preserve Markdown emphasis in Pi Roam 1.11.0.
 
