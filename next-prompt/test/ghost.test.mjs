@@ -230,3 +230,31 @@ test("deferred prediction cannot survive input, IME, visibility change, cancella
 		ghost.destroy();
 	}
 });
+
+test("a covered pending editor survives observer callbacks, but input or attachments still invalidate it", async (t) => {
+	const make = setup(t);
+	for (const change of ["input", "attachment", "hidden", "kept"]) {
+		const { ghost, field, root, group, calls, fire, button } = make();
+		assert.ok(ghost.eligible());
+		group.removeAttribute("data-focused");
+		await Promise.resolve();
+		root.setAttribute("inert", "");
+		root.append(field.ownerDocument.createComment("layout"));
+		await Promise.resolve();
+		assert.deepEqual(calls, []);
+		ghost.show(suggestion);
+		assert.equal(button(), null);
+		if (change === "input") fire("beforeinput");
+		if (change === "attachment") root.insertAdjacentHTML("afterbegin", "<span data-upload-waiting></span>");
+		if (change === "hidden") root.setAttribute("hidden", "");
+		if (change === "kept") root.parentElement.setAttribute("data-pane-kept", "");
+		await Promise.resolve();
+		assert.deepEqual(calls, ["invalidate"]);
+		group.setAttribute("data-focused", "");
+		root.removeAttribute("inert");
+		await Promise.resolve();
+		ghost.show(suggestion);
+		assert.equal(button(), null);
+		ghost.destroy();
+	}
+});

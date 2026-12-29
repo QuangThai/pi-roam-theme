@@ -10,6 +10,13 @@ type Phase =
 	| "generating"
 	| ComposerBlock
 	| "waitingFocus"
+	| "waitingDisplay"
+	| "expired"
+	| "workerCancelled"
+	| "editorChanged"
+	| "pageHidden"
+	| "detached"
+	| "turnChanged"
 	| "connection";
 let latest: Phase = "waiting";
 const listeners = new Set<() => void>();

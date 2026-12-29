@@ -194,6 +194,38 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 		});
 	}
 	if (mode === "diagnostics") {
+		const preferences = async () => {
+			// A full navigation would discard the page-local status. Open the native route in this document.
+			await p.evaluate(() => {
+				const url = `${location.href}&modal=pi.chrome.me/preferences`;
+				history.pushState(history.state, "", url);
+				dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+			});
+		};
+		await test("Preferences during generation: wait off-DOM and display once without a retry", async () => {
+			stats.mode = "delayed";
+			const count = stats.requests.length;
+			await send(p, "Compare the layouts.");
+			await until(() => stats.requests.length > count);
+			await preferences();
+			await p.getByText("Last prediction: Request in progress").waitFor();
+			// Force a harmless composer observer callback while the native modal is open.
+			await f.evaluate((el) => {
+				const node = document.createComment("layout");
+				el.closest("[data-composer]").append(node);
+				node.remove();
+			});
+			await p.getByText("Last prediction: Suggestion ready — return to chat").waitFor({ timeout: 7500 });
+			await absent();
+			await p.goBack();
+			await p.locator("[data-next-prompt-setting]").waitFor({ state: "hidden" });
+			await wait();
+			assert.equal(await g.count(), 1);
+			assert.equal(stats.requests.length, count + 1);
+			assert.equal(stats.requests[count].aborted, false);
+			await f.press("Escape");
+			await absent();
+		});
 		for (const [kind, expected] of [
 			["normal", "Ready"],
 			["none", "No suggestion"],
@@ -211,12 +243,7 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 				else await p.waitForTimeout(kind === "timeout" ? 11000 : 1000);
 				assert.equal(stats.requests.length - count, kind === "privacy" ? 0 : 1);
 				assert.equal(await g.count(), kind === "normal" ? 1 : 0);
-				// A full navigation would discard the page-local status. Open the native route in this document.
-				await p.evaluate(() => {
-					const url = `${location.href}&modal=pi.chrome.me/preferences`;
-					history.pushState(history.state, "", url);
-					dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
-				});
+				await preferences();
 				await p.getByText(`Last prediction: ${expected}`).waitFor({ timeout: 4000 });
 				await p.goBack();
 				await p.locator("[data-next-prompt-setting]").waitFor({ state: "hidden" });

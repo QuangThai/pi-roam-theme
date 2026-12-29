@@ -80,7 +80,9 @@ function Connected({
 		if (!writable || !person) return;
 		if (!anchor.current || !reader || !sender || !model) return;
 		const life = new AbortController();
-		const ghost = attach(anchor.current, () => turns.cancel());
+		const ghost = attach(anchor.current, () =>
+			turns.cancel(ghost.blocked() === "hidden" ? "pageHidden" : "editorChanged"),
+		);
 		const turns = followTurns(ghost, async (answer, signal) => {
 			const result = await call((ctx) => sender.predict({ answer }, withAbortSignal(signal, ctx)));
 			return result.kind === "done" ? result.value : undefined;
@@ -103,7 +105,7 @@ function Connected({
 		return () => {
 			life.abort();
 			stop?.();
-			turns.cancel();
+			turns.cancel("detached");
 			ghost.destroy();
 		};
 	}, [person, reader, sender, model, writable, watch, call, denied, disconnected]);
@@ -120,21 +122,42 @@ export function followTurns(
 	let busy = false;
 	let last = 0;
 	let pending = false;
-	let waitingFocus = false;
 	let current: AbortController | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	function cancel() {
+	function cancel(reason: "cancelled" | "pageHidden" | "editorChanged" | "detached" | "turnChanged" = "cancelled") {
 		if (!current) return;
 		clearTimeout(timer);
-		if (pending || waitingFocus) report("cancelled");
-		waitingFocus = false;
+		if (pending) report(reason);
 		pending = false;
 		current.abort();
 		current = undefined;
 		ghost.clear();
 	}
+	// Gate dispatch and display separately. A completed result stays only in this
+	// abortable callback, never in diagnostics, a replay cache or the editable DOM.
+	function withActiveEditor(signal: AbortSignal, phase: "waitingFocus" | "waitingDisplay", run: () => void) {
+		if (signal.aborted) return;
+		const reason = ghost.blocked?.();
+		if (!ghost.whenActive || (reason !== "pane" && reason !== "covered")) return run();
+		pending = true;
+		report(phase);
+		timer = setTimeout(() => {
+			pending = false;
+			report(phase === "waitingDisplay" ? "expired" : (ghost.blocked?.() ?? reason));
+			cancel();
+		}, 12_000);
+		ghost.whenActive(
+			() => {
+				if (signal.aborted) return;
+				clearTimeout(timer);
+				pending = false;
+				run();
+			},
+			() => cancel(ghost.blocked?.() === "hidden" ? "pageHidden" : "editorChanged"),
+			signal,
+		);
+	}
 	async function request(answer: number, signal: AbortSignal) {
-		waitingFocus = false;
 		if (!ghost.eligible()) {
 			report(ghost.blocked?.() ?? "field");
 			return cancel();
@@ -157,27 +180,31 @@ export function followTurns(
 		pending = false;
 		clearTimeout(timer);
 		if (result?.status !== "ready") {
-			report(result?.status ?? "connection");
+			report(result?.status === "cancelled" ? "workerCancelled" : (result?.status ?? "connection"));
 			return cancel();
 		}
 		if (!result.text) {
 			report("rejected");
 			return cancel();
 		}
-		if (!ghost.eligible()) {
-			report(ghost.blocked?.() ?? "field");
-			return cancel();
-		}
-		report("ready");
-		ghost.show(result.text);
+		const text = result.text;
+		withActiveEditor(signal, "waitingDisplay", () => {
+			if (!ghost.eligible()) {
+				report(ghost.blocked?.() ?? "field");
+				return cancel();
+			}
+			ghost.show(text);
+			report("ready");
+		});
 	}
 	function update(value: unknown) {
 		const view = value as ConversationView | null;
 		const live = view?.docs["pi.live"] as LiveState | undefined;
 		if (live?.run) {
+			cancel("turnChanged");
 			if (!busy) report("watching");
 			busy = true;
-			return cancel();
+			return;
 		}
 		const completed = busy;
 		busy = false;
@@ -185,9 +212,9 @@ export function followTurns(
 		const entry = view?.entries.at(-1);
 		const queued = view?.docs["pi.inbox"]?.items;
 		if (!live || live.runFailure || live.compactions?.length || (Array.isArray(queued) && queued.length) || !entry)
-			return cancel();
+			return cancel("turnChanged");
 		if (entry.id === last) return;
-		cancel();
+		cancel("turnChanged");
 		last = entry.id;
 		if (!completed || entry.kind !== AssistantEntry.kind) return;
 		const message = entry.model?.[0];
@@ -204,25 +231,7 @@ export function followTurns(
 		const answer = entry.id;
 		// Let the native composer replace Stop with Send before testing the field.
 		timer = setTimeout(() => {
-			const start = () => {
-				if (signal.aborted) return;
-				clearTimeout(timer);
-				void request(answer, signal);
-			};
-			const resume = () => {
-				if (signal.aborted) return;
-				const reason = ghost.blocked?.();
-				if (ghost.whenActive && (reason === "pane" || reason === "covered")) {
-					waitingFocus = true;
-					report("waitingFocus");
-					timer = setTimeout(() => {
-						waitingFocus = false;
-						report(ghost.blocked?.() ?? reason);
-						cancel();
-					}, 12_000);
-					ghost.whenActive(start, cancel, signal);
-				} else start();
-			};
+			const resume = () => withActiveEditor(signal, "waitingFocus", () => void request(answer, signal));
 			if (!ghost.afterStop?.(resume, signal)) resume();
 		}, 100);
 	}

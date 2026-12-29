@@ -80,7 +80,10 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		request = new win.AbortController();
 		const { signal } = request;
 		const check = () => {
-			if (!valid()) invalidate();
+			const reason = blocked();
+			// A pending request owns no visible UI. Only defer display, never a hard invalidation.
+			if (!remove && (reason === "pane" || reason === "covered")) return;
+			if (reason) invalidate();
 		};
 		const observer = new win.MutationObserver(check);
 		observer.observe(root, {
@@ -230,7 +233,7 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		return true;
 	}
 	// A modal or adjacent pane can temporarily cover an otherwise empty editor.
-	// Defer the *first* attempt only. Only observe attributes on this editor's ancestor chain.
+	// Wait before dispatch or before showing a completed prediction, never retry a request.
 	const whenActive = (resume: () => void, cancel: () => void, signal: AbortSignal) => {
 		const scope = new win.AbortController();
 		const observer = new win.MutationObserver(() => {

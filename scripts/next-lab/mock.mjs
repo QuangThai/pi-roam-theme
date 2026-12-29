@@ -38,7 +38,7 @@ export async function mock() {
 		}
 		send({ role: "assistant" });
 		if (predict) {
-			await delay({ slow: 1800, timeout: 15000 }[mode] ?? 150);
+			await delay({ slow: 1800, delayed: 4400, timeout: 15000 }[mode] ?? 150);
 			send({
 				content:
 					mode === "long"

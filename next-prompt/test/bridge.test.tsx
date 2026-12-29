@@ -312,3 +312,68 @@ it("defer only the first attempt for an inactive chat, expire without spending a
 	assert.equal(status(), "ready");
 	turns.cancel();
 });
+
+it("holds a completed prediction off-DOM until reactivation, never reissues or displays after expiry, edits or a newer turn", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	for (const action of ["resume", "expire", "input", "newTurn", "unmount", "worker", "queue"]) {
+		let covered = false,
+			requests = 0;
+		const shown: string[] = [];
+		let resume = () => {},
+			cancel = () => {};
+		const deferred = Promise.withResolvers<Prediction>();
+		const turns = followTurns(
+			{
+				blocked: () => (covered ? "covered" : undefined),
+				eligible: () => !covered,
+				whenActive(next, stop) {
+					resume = next;
+					cancel = stop;
+				},
+				clear() {},
+				show(text) {
+					shown.push(text);
+				},
+			},
+			() => {
+				requests++;
+				return deferred.promise;
+			},
+		);
+		turns.update(busy);
+		turns.update(idle(1));
+		t.mock.timers.tick(101);
+		assert.equal(status(), "generating");
+		covered = true;
+		deferred.resolve(action === "worker" ? { status: "cancelled", text: "" } : ready);
+		await Promise.resolve();
+		assert.equal(status(), action === "worker" ? "workerCancelled" : "waitingDisplay");
+		assert.deepEqual(shown, []);
+		if (action === "expire") {
+			t.mock.timers.tick(12001);
+			assert.equal(status(), "expired");
+		}
+		if (action === "input") {
+			cancel();
+			assert.equal(status(), "editorChanged");
+		}
+		if (action === "newTurn") {
+			turns.update(busy);
+			assert.equal(status(), "watching");
+		}
+		if (action === "queue") {
+			turns.update(idle(1, {}, true));
+			assert.equal(status(), "turnChanged");
+		}
+		if (action === "unmount") {
+			turns.cancel("detached");
+			assert.equal(status(), "detached");
+		}
+		covered = false;
+		resume();
+		t.mock.timers.tick(20000);
+		assert.equal(requests, 1);
+		assert.deepEqual(shown, action === "resume" ? [ready.text] : []);
+		turns.cancel();
+	}
+});
