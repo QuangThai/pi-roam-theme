@@ -489,20 +489,14 @@ body * {
  * (next rule).
  */
 [data-pane-tabs] [role="tablist"]:not(:has(> [data-pane-insert])) {
-	--th-tab-least: 7rem;
-
 	display: grid;
 	flex: 0 1 auto;
 	grid-auto-columns: minmax(auto, max-content);
 	grid-auto-flow: column;
 	min-inline-size: min-content;
 
-	&:has(> [data-pane-tab^="transcript"]) {
-		--th-tab-least: 3.5rem;
-	}
-
 	& > [data-pane-tab][data-pane-tab]:not([data-active]) {
-		min-inline-size: var(--th-tab-least);
+		min-inline-size: 7rem;
 	}
 
 	/* Cut twice, at what it shares with another and at its end (pane-tab.tsx): room for its own part, or none could be told from the next. */
@@ -510,8 +504,9 @@ body * {
 		min-inline-size: 11rem;
 	}
 
-	/* The open one keeps its name the longest. */
-	& > [data-pane-tab][data-pane-tab][data-active] {
+	/* Keep the active title and the pinned Chat label, including its icon, at their natural widths. */
+	& > [data-pane-tab][data-pane-tab][data-active],
+	& > [data-pane-tab][data-pane-tab^="transcript"]:not(:has([data-pane-close])) {
 		min-inline-size: auto;
 
 		& [data-pane-title] {
