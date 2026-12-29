@@ -31,6 +31,8 @@
 	},
 	"scripts": {
 		"verify": "npm run check && npm test && npm run test:page",
+		"verify:ui": "node scripts/check-reading.mjs && node scripts/check-rail-spacing.mjs && node scripts/check-pane-tabs.mjs",
+		"verify:full": "npm run verify && npm run verify:ui",
 		"bench:startup": "node scripts/measure.mjs startup",
 		"bench:performance": "node scripts/measure.mjs performance",
 		"bench:memory": "node scripts/measure.mjs memory",

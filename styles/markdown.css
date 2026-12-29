@@ -278,6 +278,12 @@
 	line-height: 1;
 }
 
+/* The chip's tint reduces contrast again after the prose mix. Keep the
+   link colour and the user's native selection when code is interactive. */
+[data-text-context="prose"] :not(pre) > code:not(a *, button *) {
+	color: var(--th-text);
+}
+
 /* A document's blocks each follow a marker of Pi's, which takes no room: the first has none above it. */
 [data-markdown-documents-text] [data-text-context="prose"] > [data-markdown-documents-block]:first-child + * {
 	margin-block-start: 0;

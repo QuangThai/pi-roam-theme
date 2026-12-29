@@ -14,6 +14,12 @@
 		min-block-size: 2.75rem;
 	}
 
+	/* A file link is atomic. Keep a trailing stop with it instead of
+	   stranding the punctuation on the next line. */
+	[data-transcript-answer] p:has(> [data-mention-open="pi.files.file"]) {
+		text-wrap: pretty;
+	}
+
 	/* The action bar already pads the button. Keep the fade and arrow near the dock. */
 	[data-coding-session] [data-composer][data-composer]::before {
 		inset-block-start: -0.625rem;
@@ -21,12 +27,18 @@
 
 	/* Back to the end: a round button at the side, off the middle of the words. */
 	[data-transcript-to-end][data-transcript-to-end] {
-		margin-inline: auto 0.75rem;
+		margin-inline: auto 0.5rem;
 		margin-block-end: 0;
 
 		& > [data-icon-button] {
 			inline-size: 2.5rem;
 			block-size: 2.5rem;
+			/* Shrink just the painted disk, not its touch target. */
+			&::before {
+				inset: 0.25rem;
+				inline-size: auto;
+				block-size: auto;
+			}
 		}
 	}
 
