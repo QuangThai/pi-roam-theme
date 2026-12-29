@@ -269,3 +269,46 @@ it("StrictMode: native preference survives remount, model changes clear the ghos
 	await page.screen.findByText("Closed");
 	assert.deepEqual(page.errors, []);
 });
+
+it("defer only the first attempt for an inactive chat, expire without spending and discard stale callbacks", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const requests: number[] = [];
+	let resume = () => {};
+	let blocked = true;
+	const turns = followTurns(
+		{
+			eligible: () => !blocked,
+			blocked: () => (blocked ? "pane" : undefined),
+			whenActive(next) {
+				resume = next;
+			},
+			clear() {},
+			show() {},
+		},
+		async (id) => {
+			requests.push(id);
+			return ready;
+		},
+	);
+	const start = (id: number) => {
+		turns.update(busy);
+		turns.update(idle(id));
+		t.mock.timers.tick(120);
+		assert.equal(status(), "waitingFocus");
+	};
+	start(1);
+	t.mock.timers.tick(12000);
+	assert.equal(status(), "pane");
+	resume();
+	assert.deepEqual(requests, []);
+	start(2);
+	const stale = resume;
+	start(3);
+	blocked = false;
+	stale();
+	resume();
+	await Promise.resolve();
+	assert.deepEqual(requests, [3]);
+	assert.equal(status(), "ready");
+	turns.cancel();
+});

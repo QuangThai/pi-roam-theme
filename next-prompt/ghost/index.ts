@@ -11,7 +11,8 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 	const root = anchor.closest<HTMLElement>("[data-composer]");
 	const field = root?.querySelector<HTMLElement>('[data-composer-field] [data-message][role="textbox"]');
 	const noop = () => {};
-	if (!root || !field || !win) return { eligible: () => false, show: noop, clear: noop, destroy: noop };
+	if (!root || !field || !win)
+		return { blocked: () => "field" as const, eligible: () => false, show: noop, clear: noop, destroy: noop };
 
 	const lifetime = new win.AbortController();
 	let composing = false;
@@ -42,23 +43,35 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 	field.addEventListener("compositionend", finish, options);
 	field.addEventListener("blur", finish, options);
 
-	const valid = () =>
-		!lifetime.signal.aborted &&
-		!composing &&
-		!doc.hidden &&
-		anchor.isConnected &&
-		root.contains(anchor) &&
-		root.contains(field) &&
-		!root.closest("[data-pane-group]:not([data-focused]), [data-pane-kept], [data-coding-strip-kept]") &&
-		!field.closest(
-			'[inert], [hidden], [aria-hidden="true"], [aria-disabled="true"], [aria-readonly="true"], [data-disabled], [data-readonly]',
-		) &&
-		field.matches('[contenteditable="true"][data-empty]:not([data-popup-open], [data-composing])') &&
-		!field.hasChildNodes() &&
-		!root.querySelector(
-			'[data-composer-stop], [data-composer-state], [data-composer-chat-mode="on"], [data-upload], [data-upload-waiting], [data-upload-unheld], [data-upload-stranded], [data-upload-left-out], [data-upload-failed]',
-		) &&
-		(field.checkVisibility?.({ visibilityProperty: true }) ?? true);
+	// Use stable codes only: never send editor contents, attributes or selectors to diagnostics.
+	const blocked = () => {
+		if (lifetime.signal.aborted || !anchor.isConnected || !root.contains(anchor) || !root.contains(field))
+			return "field";
+		if (doc.hidden || root.closest("[data-pane-kept], [data-coding-strip-kept]") || field.closest("[hidden]"))
+			return "hidden";
+		if (composing || field.matches("[data-composing]")) return "ime";
+		if (field.matches("[data-popup-open]")) return "popup";
+		if (root.querySelector('[data-composer-chat-mode="on"]')) return "chat";
+		if (
+			root.querySelector(
+				"[data-upload], [data-upload-waiting], [data-upload-unheld], [data-upload-stranded], [data-upload-left-out], [data-upload-failed]",
+			)
+		)
+			return "attachment";
+		if (root.querySelector("[data-composer-stop], [data-composer-state]")) return "busy";
+		if (
+			!field.matches('[contenteditable="true"]') ||
+			field.closest('[aria-disabled="true"], [aria-readonly="true"], [data-disabled], [data-readonly]')
+		)
+			return "locked";
+		if (!field.matches("[data-empty]")) return "draft";
+		if (field.hasChildNodes()) return "nodes";
+		if (field.closest('[inert], [aria-hidden="true"]')) return "covered";
+		if (root.closest("[data-pane-group]:not([data-focused])")) return "pane";
+		if (field.checkVisibility?.({ visibilityProperty: true }) === false) return "hidden";
+		return undefined;
+	};
+	const valid = () => !blocked();
 
 	// Arm only while a prediction is pending or visible. Nothing watches the transcript.
 	const eligible = () => {
@@ -191,7 +204,7 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		);
 	};
 	// Stop can outlive the committed idle view. Only wait for that specific transition;
-	// never retry on focus, clearing a draft, or dismissing a suggestion.
+	// never retry a request after clearing a draft or dismissing a suggestion.
 	function afterStop(resume: () => void, signal: AbortSignal) {
 		if (!root?.querySelector("[data-composer-stop]") || !win || !field) return false;
 		const observer = new win.MutationObserver(() => {
@@ -216,7 +229,54 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		});
 		return true;
 	}
+	// A modal or adjacent pane can temporarily cover an otherwise empty editor.
+	// Defer the *first* attempt only. Only observe attributes on this editor's ancestor chain.
+	const whenActive = (resume: () => void, cancel: () => void, signal: AbortSignal) => {
+		const scope = new win.AbortController();
+		const observer = new win.MutationObserver(() => {
+			const reason = blocked();
+			if (reason !== "pane" && reason !== "covered") finish(resume);
+		});
+
+		function cleanup() {
+			scope.abort();
+			observer.disconnect();
+			signal.removeEventListener("abort", cleanup);
+			lifetime.signal.removeEventListener("abort", cleanup);
+		}
+		function finish(done: () => void) {
+			if (scope.signal.aborted) return;
+			cleanup();
+			done();
+		}
+		const opts = { signal: scope.signal, capture: true };
+		const stop = () => finish(cancel);
+		for (const event of ["beforeinput", "input", "compositionstart", "paste", "cut"])
+			field.addEventListener(event, stop, opts);
+		(root.closest("[data-attach-drop]") ?? root).addEventListener("drop", stop, opts);
+		doc.addEventListener("visibilitychange", stop, opts);
+		for (let parent: HTMLElement | null = field; parent; parent = parent.parentElement) {
+			observer.observe(parent, {
+				attributeFilter: [
+					"data-focused",
+					"inert",
+					"aria-hidden",
+					"hidden",
+					"data-pane-kept",
+					"data-coding-strip-kept",
+					"data-empty",
+					"data-composing",
+					"data-popup-open",
+					"contenteditable",
+				],
+			});
+		}
+		signal.addEventListener("abort", cleanup, { once: true });
+		lifetime.signal.addEventListener("abort", cleanup, { once: true });
+	};
 	return {
+		blocked,
+		whenActive,
 		afterStop,
 		eligible,
 		show,
@@ -227,3 +287,5 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		},
 	};
 }
+
+export type ComposerBlock = NonNullable<ReturnType<ReturnType<typeof mount>["blocked"]>>;

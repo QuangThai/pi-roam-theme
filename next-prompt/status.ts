@@ -1,7 +1,16 @@
 import type { Prediction } from "./contract.ts";
+import type { ComposerBlock } from "./ghost/index.ts";
 
 // Page-local snapshot only. Never retain output, exceptions or conversation identifiers here.
-type Phase = Prediction["status"] | "waiting" | "watching" | "eligible" | "generating" | "field" | "connection";
+type Phase =
+	| Prediction["status"]
+	| "waiting"
+	| "watching"
+	| "eligible"
+	| "generating"
+	| ComposerBlock
+	| "waitingFocus"
+	| "connection";
 let latest: Phase = "waiting";
 const listeners = new Set<() => void>();
 export function report(value: Phase) {

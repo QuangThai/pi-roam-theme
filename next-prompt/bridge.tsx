@@ -114,26 +114,29 @@ function Connected({
 // this answer against onRunEnd and owns deduplication across pages and devices.
 export function followTurns(
 	ghost: Pick<ReturnType<typeof mount>, "eligible" | "clear" | "show"> &
-		Partial<Pick<ReturnType<typeof mount>, "afterStop">>,
+		Partial<Pick<ReturnType<typeof mount>, "afterStop" | "blocked" | "whenActive">>,
 	predict: (answer: number, signal: AbortSignal) => Promise<Prediction | undefined>,
 ) {
 	let busy = false;
 	let last = 0;
 	let pending = false;
+	let waitingFocus = false;
 	let current: AbortController | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	function cancel() {
 		if (!current) return;
 		clearTimeout(timer);
-		if (pending) report("cancelled");
+		if (pending || waitingFocus) report("cancelled");
+		waitingFocus = false;
 		pending = false;
 		current.abort();
 		current = undefined;
 		ghost.clear();
 	}
 	async function request(answer: number, signal: AbortSignal) {
+		waitingFocus = false;
 		if (!ghost.eligible()) {
-			report("field");
+			report(ghost.blocked?.() ?? "field");
 			return cancel();
 		}
 		pending = true;
@@ -157,8 +160,12 @@ export function followTurns(
 			report(result?.status ?? "connection");
 			return cancel();
 		}
-		if (!result.text || !ghost.eligible()) {
-			report("field");
+		if (!result.text) {
+			report("rejected");
+			return cancel();
+		}
+		if (!ghost.eligible()) {
+			report(ghost.blocked?.() ?? "field");
 			return cancel();
 		}
 		report("ready");
@@ -194,10 +201,27 @@ export function followTurns(
 		report("eligible");
 		current = new AbortController();
 		const { signal } = current;
+		const answer = entry.id;
 		// Let the native composer replace Stop with Send before testing the field.
 		timer = setTimeout(() => {
+			const start = () => {
+				if (signal.aborted) return;
+				clearTimeout(timer);
+				void request(answer, signal);
+			};
 			const resume = () => {
-				if (!signal.aborted) void request(entry.id, signal);
+				if (signal.aborted) return;
+				const reason = ghost.blocked?.();
+				if (ghost.whenActive && (reason === "pane" || reason === "covered")) {
+					waitingFocus = true;
+					report("waitingFocus");
+					timer = setTimeout(() => {
+						waitingFocus = false;
+						report(ghost.blocked?.() ?? reason);
+						cancel();
+					}, 12_000);
+					ghost.whenActive(start, cancel, signal);
+				} else start();
 			};
 			if (!ghost.afterStop?.(resume, signal)) resume();
 		}, 100);

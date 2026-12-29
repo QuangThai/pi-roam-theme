@@ -173,3 +173,60 @@ test("late Stop removal is event driven, once only, cancellable", async (t) => {
 	assert.equal(calls, 1);
 	ghost.destroy();
 });
+
+test("distinguish an inactive pane, modal, editor residue and upload; resume once after both focus guards clear", async (t) => {
+	const { ghost, root, field, group } = setup(t)();
+	const signal = new AbortController().signal;
+	field.append(field.ownerDocument.createElement("br"));
+	assert.equal(ghost.blocked(), "nodes");
+	field.replaceChildren();
+	root.insertAdjacentHTML("afterbegin", "<div data-upload-waiting></div>");
+	assert.equal(ghost.blocked(), "attachment");
+	root.firstChild.remove();
+	group.removeAttribute("data-focused");
+	assert.equal(ghost.blocked(), "pane");
+	group.setAttribute("inert", "");
+	assert.equal(ghost.blocked(), "covered");
+	let resumed = 0;
+	ghost.whenActive(
+		() => resumed++,
+		() => assert.fail("unexpected cancellation"),
+		signal,
+	);
+	group.removeAttribute("inert");
+	await Promise.resolve();
+	assert.equal(resumed, 0);
+	group.setAttribute("data-focused", "");
+	await Promise.resolve();
+	assert.equal(resumed, 1);
+	group.removeAttribute("data-focused");
+	group.setAttribute("data-focused", "");
+	await Promise.resolve();
+	assert.equal(resumed, 1);
+	ghost.destroy();
+});
+
+test("deferred prediction cannot survive input, IME, visibility change, cancellation or unmount", async (t) => {
+	const make = setup(t);
+	for (const action of ["beforeinput", "compositionstart", "paste", "visibilitychange", "abort", "destroy"]) {
+		const { ghost, fire, group } = make();
+		group.removeAttribute("data-focused");
+		const controller = new AbortController();
+		let resumed = 0,
+			cancelled = 0;
+		ghost.whenActive(
+			() => resumed++,
+			() => cancelled++,
+			controller.signal,
+		);
+		if (action === "abort") controller.abort();
+		else if (action === "destroy") ghost.destroy();
+		else if (action === "visibilitychange") fire(action, group.ownerDocument);
+		else fire(action);
+		group.setAttribute("data-focused", "");
+		await Promise.resolve();
+		assert.equal(resumed, 0);
+		assert.equal(cancelled, ["abort", "destroy"].includes(action) ? 0 : 1);
+		ghost.destroy();
+	}
+});
