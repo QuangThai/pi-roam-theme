@@ -98,10 +98,10 @@ try {
 	assert.equal(await marker(), "none");
 	await page.keyboard.press("Tab");
 	assert.ok(await input.evaluate((e) => e.matches(":focus-visible")));
-	assert.match(await marker(), /linear-gradient/);
+	assert.equal(await marker(), "none");
 	assert.equal(await frame(), idle);
 	await input.fill("Gõ tiếng Việt");
-	assert.match(await marker(), /linear-gradient/);
+	assert.equal(await marker(), "none");
 	await input.evaluate((el) => el.setAttribute("aria-invalid", "true"));
 	assert.equal(await marker(), "none");
 	await input.evaluate((el) => el.removeAttribute("aria-invalid"));

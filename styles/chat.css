@@ -393,20 +393,6 @@
 	box-shadow: none;
 }
 
-/* Mark the active editor beside the first line, without repainting the
-   card border or taking focus away from its toolbar and validation. */
-@media (forced-colors: none) {
-	[data-composer] [data-composer-field] [role="textbox"]:focus-visible:not([aria-invalid="true"], [data-invalid]) {
-		background-image: linear-gradient(var(--th-link), var(--th-link));
-		background-size: 2px 1lh;
-		background-repeat: no-repeat;
-		background-position: left 0.3125rem top 0.5rem;
-		&:dir(rtl) {
-			background-position: right 0.3125rem top 0.5rem;
-		}
-	}
-}
-
 /* Two lines at least, set as an answer's; the words 16px in from the card's line, above and beside them. */
 [data-composer] [data-composer-field] [role="textbox"] {
 	min-block-size: round(up, calc(2lh + 0.75rem), 1px);
