@@ -87,11 +87,32 @@ function copy() {
 	}
 }
 
+// Pi watches the exact manifest bytes. The verification commands run only in
+// the checkout; do not make a running Pi reinstall for those edits alone.
+function deployedManifest(folder) {
+	const source = join(root, "package.json");
+	if (!existsSync(source)) return;
+	const next = readFileSync(source);
+	const path = join(folder, "package.json");
+	if (!existsSync(path)) return next;
+	const previous = readFileSync(path);
+	const comparable = (bytes) => {
+		const manifest = JSON.parse(bytes.toString());
+		for (const key of Object.keys(manifest.scripts ?? {})) {
+			if (key === "verify" || key.startsWith("verify:")) delete manifest.scripts[key];
+		}
+		return JSON.stringify(manifest);
+	};
+	return comparable(previous) === comparable(next) ? previous : next;
+}
+
 function replace(folder) {
+	const manifest = deployedManifest(folder);
 	rmSync(folder, { recursive: true, force: true });
 	mkdirSync(folder, { recursive: true });
+	if (manifest) writeFileSync(join(folder, "package.json"), manifest);
 	for (const file of readdirSync(root))
-		if (/\.(tsx?|md)$/.test(file) || ["plugin.json", "package.json", "LICENSE", ...FOLDERS].includes(file))
+		if (/\.(tsx?|md)$/.test(file) || ["plugin.json", "LICENSE", ...FOLDERS].includes(file))
 			cpSync(join(root, file), join(folder, file), { recursive: true });
 }
 
