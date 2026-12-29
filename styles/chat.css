@@ -48,10 +48,28 @@
 
 :is([data-text-context="prose"], [data-transcript-user], [role="textbox"])
 	[data-chip-kind="mention"]
-	> span:has(> svg:only-child) {
+	> span:has(> svg:only-child):not([data-file-chip="place"] + *) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+}
+
+/*
+ * A file attached says its name alone, as in T3 Code: its icon tells an upload already. Pi's "Upload ›" goes from the
+ * chip on its way (its second and third parts) and from the landed one, wherever it shows.
+ */
+[data-chip-kind="upload"] > :is(:nth-child(2), :nth-child(3)),
+[data-chip-kind="mention"] > :is([data-file-chip="place"], [data-file-chip="place"] + *) {
+	display: none;
+}
+
+/* One on its way has the corners it will land with, and its size is quieter than its name. */
+[data-composer] [role="textbox"] [data-chip-kind] {
+	border-radius: 0.375rem;
+}
+
+[data-chip-kind="upload"]:not([data-upload="failed"]) > [data-upload-size] {
+	color: var(--semantic-color-text-secondary);
 }
 
 /* The caret, and words typed on at once, stand clear of a chip in the composer. */
