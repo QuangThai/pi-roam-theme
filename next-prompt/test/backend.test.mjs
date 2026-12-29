@@ -5,7 +5,7 @@ import { AssistantEntry, BACKGROUND_CONTEXT, SessionRequests } from "@earendil-w
 import { INPUT_ENTRY } from "@earendil-works/pi-roam/v1/harness";
 import { AgentDoc, InboxDoc, LiveDoc, WorkerRuntime } from "@earendil-works/pi-roam/v1/worker";
 import { SessionHarness, SessionSettings } from "@earendil-works/pi-roam/v1/worker/harness";
-import { dialogue, empty, normalize, unavailable } from "../backend/prediction.ts";
+import { dialogue, empty, normalize, outcome, unavailable } from "../backend/prediction.ts";
 import { Turn } from "../backend/turns.ts";
 import { Predictions } from "../contract.ts";
 import worker from "../worker.ts";
@@ -82,7 +82,7 @@ test("reject non-prompts and unsafe formatting, preserve Vietnamese", () => {
 		"Show https://example.invalid",
 		"token: Bearer something",
 	])
-		assert.deepEqual(normalize(value), empty, value);
+		assert.deepEqual(normalize(value), outcome(/^none/i.test(value) ? "none" : "rejected"), value);
 	assert.deepEqual(normalize(` ${ready.text.normalize("NFD")} `), ready);
 });
 
@@ -165,6 +165,20 @@ function fixture(t, { hold = true } = {}) {
 			{ ...api, taskId: 5, agent: async () => view.docs[AgentDoc.definition.kind] },
 			BACKGROUND_CONTEXT,
 		);
+	const provider = (model = { provider: choice.provider, id: choice.model }) =>
+		handlers.beforeProviderRequest(
+			{
+				model,
+				get payload() {
+					throw new Error("must not inspect payload");
+				},
+			},
+			{ ...api, taskId: 5 },
+			BACKGROUND_CONTEXT,
+		);
+	const follow = () => {
+		remote = open();
+	};
 	const finish = (overrides = {}) => handlers.onRunEnd({ ...final, ...overrides }, api);
 	const end = async (overrides) => {
 		await start();
@@ -178,6 +192,8 @@ function fixture(t, { hold = true } = {}) {
 		for (const listener of observers) listener.advance({ kind: "value", value: view });
 	};
 	return {
+		provider,
+		follow,
 		start,
 		finish,
 		end,
@@ -196,16 +212,53 @@ function fixture(t, { hold = true } = {}) {
 	};
 }
 
+test("new session: composer attaches after dispatch but before run end", async (t) => {
+	const f = fixture(t, { hold: false });
+	await f.start();
+	assert.equal(f.provider(), undefined);
+	f.follow();
+	f.finish();
+	assert.deepEqual(await f.predict(), ready);
+	assert.equal(f.calls.length, 1);
+});
+
+test("late hold cannot recover an old answer or a different task or provider", async (t) => {
+	for (const variant of ["off", "provider", "task", "changed"]) {
+		const f = fixture(t, { hold: false });
+		await f.start();
+		f.provider(variant === "provider" ? { provider: "other", id: choice.model } : undefined);
+		if (variant !== "off") f.follow();
+		if (variant === "changed") f.row.model = { ...choice, thinking: "high" };
+		f.finish(variant === "task" ? { taskId: 10 } : {});
+		assert.deepEqual(await f.predict(), outcome("ticket"));
+		assert.equal(f.calls.length, 0);
+	}
+});
+
+test("a pane remount during a run preserves identity but closing it after completion drops the ticket", async (t) => {
+	const f = fixture(t);
+	await f.start();
+	f.provider();
+	f.close();
+	f.follow();
+	f.finish();
+	assert.deepEqual(await f.predict(), ready);
+	f.close();
+	f.follow();
+	assert.deepEqual(await f.predict(), outcome("ticket"));
+	assert.equal(f.calls.length, 1);
+});
+
 test("no ticket when off, no old answer on enable", async (t) => {
 	const f = fixture(t, { hold: false });
 	await f.end();
-	assert.deepEqual(await f.predict(), empty);
+	assert.deepEqual(await f.predict(), outcome("ticket"));
 	assert.equal(f.calls.length, 0);
 });
 
 test("reject initial idle, wrong answer, cut, failed, stopped, terminate and other people's requests", async (t) => {
 	const f = fixture(t);
-	assert.deepEqual(await f.predict(), empty);
+	assert.deepEqual(await f.predict(), outcome("ticket"));
 	for (const end of [
 		{ kind: "unanswered", reason: "error" },
 		{ kind: "unanswered", reason: "aborted" },
@@ -214,12 +267,12 @@ test("reject initial idle, wrong answer, cut, failed, stopped, terminate and oth
 		{ last: 4 },
 	]) {
 		await f.end(end);
-		assert.deepEqual(await f.predict(), empty);
+		assert.deepEqual(await f.predict(), outcome("ticket"));
 	}
 	await f.end();
-	assert.deepEqual(await f.predict({}, { answer: 2 }), empty);
+	assert.deepEqual(await f.predict({}, { answer: 2 }), outcome("ticket"));
 	for (const principal of [undefined, { kind: "session" }, { kind: "person", person: "bob" }])
-		assert.deepEqual(await f.predict({ principal }), empty);
+		assert.deepEqual(await f.predict({ principal }), outcome(principal?.kind === "person" ? "context" : "denied"));
 	assert.equal(f.calls.length, 0);
 });
 
@@ -227,7 +280,7 @@ test("skip queued, pending approval, busy, archived, changed model and nonfinal 
 	const f = fixture(t);
 	await f.end();
 	f.pending.push({});
-	assert.deepEqual(await f.predict(), empty);
+	assert.deepEqual(await f.predict(), outcome("pending"));
 	f.pending.pop();
 	f.view.docs[InboxDoc.definition.kind].items.push({});
 	assert.deepEqual(await f.predict(), empty);
@@ -242,7 +295,7 @@ test("skip queued, pending approval, busy, archived, changed model and nonfinal 
 	assert.deepEqual(await f.predict(), empty);
 	f.row.model = { ...choice };
 	f.last.model[0].content.push({ type: "toolCall" });
-	assert.deepEqual(await f.predict(), empty);
+	assert.deepEqual(await f.predict(), outcome("context"));
 	assert.equal(f.calls.length, 0);
 	assert.equal(f.observers.size, 0);
 });
@@ -267,7 +320,7 @@ test("parallel pages and later calls share a single exact-provider request, no t
 });
 
 test("no provider fallback or leaking errors, no regeneration after failure", async (t) => {
-	for (const change of [
+	for (const [index, change] of [
 		(m) => {
 			m.getModel = () => undefined;
 		},
@@ -282,12 +335,12 @@ test("no provider fallback or leaking errors, no regeneration after failure", as
 		(m) => {
 			m.completeSimple = async () => ({ stopReason: "error", errorMessage: "429" });
 		},
-	]) {
+	].entries()) {
 		const f = fixture(t);
 		await f.end();
 		change(f.models);
-		assert.deepEqual(await f.predict(), unavailable);
-		assert.deepEqual(await f.predict(), unavailable);
+		assert.deepEqual(await f.predict(), index === 1 ? outcome("unsupported") : unavailable);
+		assert.deepEqual(await f.predict(), index === 1 ? outcome("unsupported") : unavailable);
 		assert.equal(f.observers.size, 0);
 	}
 });
@@ -304,7 +357,7 @@ test("new run cancels a stale provider even if it never settles", async (t) => {
 	const signal = await started.promise;
 	f.view.docs[LiveDoc.definition.kind].run = {};
 	f.notify();
-	assert.deepEqual(await result, empty);
+	assert.deepEqual(await result, outcome("cancelled"));
 	assert.equal(signal.aborted, true);
 	assert.equal(f.observers.size, 0);
 });
@@ -333,9 +386,9 @@ test("only the last cancelled caller aborts the model; no new work after cancell
 test("bounded timeout suppresses a late successful answer", async () => {
 	const turn = new Turn(3, null);
 	const late = delay(40, ready);
-	assert.deepEqual(await turn.join(undefined, () => late, 5), unavailable);
+	assert.deepEqual(await turn.join(undefined, () => late, 5), outcome("timeout"));
 	await late;
-	assert.deepEqual(await turn.join(undefined, async () => ready), unavailable);
+	assert.deepEqual(await turn.join(undefined, async () => ready), outcome("timeout"));
 });
 
 test("provider switches are rejected even with identical model ids", async (t) => {
@@ -344,7 +397,7 @@ test("provider switches are rejected even with identical model ids", async (t) =
 	f.row.model = { ...choice, provider: "different" };
 	f.view.docs[AgentDoc.definition.kind].model.provider = "different";
 	f.finish();
-	assert.deepEqual(await f.predict(), empty);
+	assert.deepEqual(await f.predict(), outcome("ticket"));
 	assert.equal(f.calls.length, 0);
 });
 
@@ -359,4 +412,31 @@ test("cancelling before dispatch does not spend tokens", async () => {
 	caller.abort();
 	assert.deepEqual(await pending, empty);
 	assert.equal(dispatched, false);
+});
+
+test("separate abstention, truncation, cancellation and malformed output without exposing content", async (t) => {
+	for (const [stopReason, value, status] of [
+		["stop", "NONE", "none"],
+		["stop", "# private", "rejected"],
+		["length", "partial", "length"],
+		["aborted", "partial", "cancelled"],
+	]) {
+		const f = fixture(t);
+		await f.end();
+		f.models.completeSimple = async () => ({ stopReason, content: [text(value)] });
+		assert.deepEqual(await f.predict(), outcome(status));
+	}
+});
+
+test("repeated beforeRequest for a multi-step run uses only the final visible text", async (t) => {
+	const f = fixture(t);
+	await f.start();
+	await f.start();
+	await f.end();
+	f.models.completeSimple = async () => ({
+		provider: "adapter",
+		stopReason: "stop",
+		content: [{ type: "thinking", thinking: "private" }, text("Cho tôi xem "), text("ảnh trước và sau.")],
+	});
+	assert.deepEqual(await f.predict(), ready);
 });

@@ -193,6 +193,38 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await clear();
 		});
 	}
+	if (mode === "diagnostics") {
+		for (const [kind, expected] of [
+			["normal", "Ready"],
+			["none", "No suggestion"],
+			["bad", "Output rejected"],
+			["privacy", "Skipped (context or privacy check)"],
+			["timeout", "Timed out"],
+		]) {
+			await test(kind, async () => {
+				stats.mode = kind;
+				const count = stats.requests.length;
+				await send(p, kind === "privacy" ? "Explain the API key setting." : "Compare the layouts.");
+				await p.locator("[data-composer-stop]").waitFor();
+				await p.locator("[data-composer-stop]").waitFor({ state: "hidden" });
+				if (kind === "normal") await wait();
+				else await p.waitForTimeout(kind === "timeout" ? 11000 : 1000);
+				assert.equal(stats.requests.length - count, kind === "privacy" ? 0 : 1);
+				assert.equal(await g.count(), kind === "normal" ? 1 : 0);
+				// A full navigation would discard the page-local status. Open the native route in this document.
+				await p.evaluate(() => {
+					const url = `${location.href}&modal=pi.chrome.me/preferences`;
+					history.pushState(history.state, "", url);
+					dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+				});
+				await p.getByText(`Last prediction: ${expected}`).waitFor({ timeout: 4000 });
+				await p.goBack();
+				await p.locator("[data-next-prompt-setting]").waitFor({ state: "hidden" });
+				await f.waitFor();
+				if (await g.count()) await f.press("Escape");
+			});
+		}
+	}
 	if (mode === "errors") {
 		for (const kind of ["rate", "unavailable", "timeout", "slow"])
 			await test(kind, async () => {
@@ -213,9 +245,11 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await test(kind, async () => {
 				stats.mode = kind;
 				const n = stats.requests.length;
+				const previous = stats.turns;
 				await send(p, "Kiểm tra phản hồi");
 				const stop = p.locator("[data-composer-stop]");
-				await stop.waitFor();
+				// An immediate mock HTTP 400 can finish before Edge paints Stop.
+				await until(() => stats.turns > previous);
 				if (kind === "stop") await stop.click();
 				await stop.waitFor({ state: "hidden" });
 				await p.waitForTimeout(900);

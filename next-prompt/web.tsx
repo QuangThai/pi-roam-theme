@@ -8,26 +8,26 @@ import { ghostMessages } from "./ghost/messages.ts";
 import { messages } from "./messages.ts";
 import { nextPromptPlugin } from "./plugin.ts";
 import { Enabled } from "./preference.ts";
-import { getUnavailable, setUnavailable, subscribe } from "./status.ts";
+import { report, status, subscribe } from "./status.ts";
 import "./ghost/ghost.css";
 
 function Toggle({ label, description }: PreferenceControlProps) {
 	const [enabled, set] = usePreference(Enabled);
 	const action = useAction();
 	const { t } = useMessages(messages);
-	const unavailable = useSyncExternalStore(subscribe, getUnavailable);
+	const phase = useSyncExternalStore(subscribe, status);
 	return (
 		<>
 			<SwitchRow
 				label={label}
-				description={enabled && unavailable ? `${description} ${t("unavailable")}` : description}
+				description={enabled ? `${description} ${t("last")} ${t(phase)}` : description}
 				data={{ "data-next-prompt-setting": "" }}
 				checked={enabled}
 				disabled={action.pending}
 				onChange={(value) =>
 					action.run(async (ctx) => {
 						await set(value, ctx);
-						setUnavailable(false);
+						report("waiting");
 					})
 				}
 			/>

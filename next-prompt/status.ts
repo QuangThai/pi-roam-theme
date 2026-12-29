@@ -1,9 +1,12 @@
-// Only the last outcome on this page, never a transcript, error body or model id.
-let unavailable = false;
+import type { Prediction } from "./contract.ts";
+
+// Page-local snapshot only. Never retain output, exceptions or conversation identifiers here.
+type Phase = Prediction["status"] | "waiting" | "watching" | "eligible" | "generating" | "field" | "connection";
+let latest: Phase = "waiting";
 const listeners = new Set<() => void>();
-export function setUnavailable(value: boolean) {
-	if (value === unavailable) return;
-	unavailable = value;
+export function report(value: Phase) {
+	if (latest === value) return;
+	latest = value;
 	for (const fn of listeners) fn();
 }
 export function subscribe(fn: () => void) {
@@ -12,6 +15,6 @@ export function subscribe(fn: () => void) {
 		listeners.delete(fn);
 	};
 }
-export function getUnavailable() {
-	return unavailable;
+export function status() {
+	return latest;
 }

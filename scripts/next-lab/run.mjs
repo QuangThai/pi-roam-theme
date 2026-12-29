@@ -89,7 +89,7 @@ async function seed(n, capture = false, mobile = false) {
 	await p.close();
 }
 try {
-	if (["extra", "actions", "touch", "errors", "races"].includes(mode)) {
+	if (["extra", "actions", "touch", "errors", "races", "diagnostics"].includes(mode)) {
 		const p = await open(urls[mode === "extra" ? 5 : 3], mode === "touch" ? 390 : 1360);
 		await scenarios(p, stats, send, open, urls, mode);
 	}

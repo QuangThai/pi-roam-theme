@@ -3,6 +3,9 @@ import { INPUT_ENTRY, inputAuthor, saidParts } from "@earendil-works/pi-roam/v1/
 import type { AssistantMessage, EntryRecord, Models } from "@earendil-works/pi-roam/v1/worker";
 import type { Prediction } from "../contract.ts";
 
+export function outcome(status: Exclude<Prediction["status"], "ready">): Prediction {
+	return { status, text: "" };
+}
 export const empty: Prediction = { status: "empty", text: "" };
 export const unavailable: Prediction = { status: "unavailable", text: "" };
 
@@ -43,6 +46,7 @@ export function dialogue(first: EntryRecord | undefined, last: EntryRecord | und
 
 export function normalize(raw: string): Prediction {
 	const text = raw.trim().normalize("NFC");
+	if (/^none[.!]?$/iu.test(text)) return outcome("none");
 	if (
 		!text ||
 		text.length > 240 ||
@@ -50,12 +54,12 @@ export function normalize(raw: string): Prediction {
 		/\b(?:sudo|rm\s+-[a-z]*[rf]|drop\s+(?:database|table)|git\s+(?:reset\s+--hard|push\s+--force))\b/iu.test(text) ||
 		/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069`<>]|https?:\/\//iu.test(text)
 	)
-		return empty;
+		return outcome("rejected");
 	if (
-		/^(?:none|null|n\/a)[.!]?$/iu.test(text) ||
+		/^(?:null|n\/a)[.!]?$/iu.test(text) ||
 		/^(?:[\p{P}\p{S}]|\d+\.|(?:assistant|user|prompt|suggestion|gợi ý)\s*:)/iu.test(text)
 	)
-		return empty;
+		return outcome("rejected");
 	return { status: "ready", text };
 }
 
@@ -66,8 +70,8 @@ export async function generate(
 	record: (response: AssistantMessage) => void,
 ): Promise<Prediction> {
 	const model = models.getModel(pair.provider, pair.model);
-	if (!model || model.id !== pair.model || model.provider !== pair.provider || !model.input.includes("text"))
-		return unavailable;
+	if (!model || model.id !== pair.model || model.provider !== pair.provider) return unavailable;
+	if (!model.input.includes("text")) return outcome("unsupported");
 	if (signal.aborted) return empty;
 	const response = await models.completeSimple(
 		model,
@@ -81,7 +85,9 @@ export async function generate(
 	);
 	record(response);
 	if (signal.aborted) return empty;
+	if (response.stopReason === "aborted") return outcome("cancelled");
+	if (response.stopReason === "length") return outcome("length");
 	if (response.stopReason !== "stop") return unavailable;
-	if (response.content.some((part) => part.type === "toolCall")) return empty;
-	return normalize(response.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"));
+	if (response.content.some((part) => part.type === "toolCall")) return outcome("rejected");
+	return normalize(response.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join(""));
 }

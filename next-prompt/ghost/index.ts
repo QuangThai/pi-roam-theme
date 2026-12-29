@@ -190,7 +190,34 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 			{ signal },
 		);
 	};
+	// Stop can outlive the committed idle view. Only wait for that specific transition;
+	// never retry on focus, clearing a draft, or dismissing a suggestion.
+	function afterStop(resume: () => void, signal: AbortSignal) {
+		if (!root?.querySelector("[data-composer-stop]") || !win || !field) return false;
+		const observer = new win.MutationObserver(() => {
+			if (!root.querySelector("[data-composer-stop]")) finishWait();
+		});
+		const timer = win.setTimeout(finishWait, 900);
+		function cleanup() {
+			observer.disconnect();
+			win?.clearTimeout(timer);
+			signal.removeEventListener("abort", cleanup);
+		}
+		function finishWait() {
+			cleanup();
+			resume();
+		}
+		signal.addEventListener("abort", cleanup, { once: true });
+		observer.observe(root, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["data-composer-stop"],
+		});
+		return true;
+	}
 	return {
+		afterStop,
 		eligible,
 		show,
 		clear,

@@ -22,7 +22,7 @@ import { followTurns } from "../bridge.tsx";
 import { type Prediction, Predictions } from "../contract.ts";
 import { nextPromptPlugin } from "../plugin.ts";
 import { Enabled } from "../preference.ts";
-import { getUnavailable } from "../status.ts";
+import { status } from "../status.ts";
 import web from "../web.tsx";
 
 const ready: Prediction = { status: "ready", text: "Cho tôi xem kết quả." };
@@ -99,21 +99,23 @@ it("aborts on timeout, invalidation or a new run; ignores late results and exclu
 	const first = start(1);
 	t.mock.timers.tick(20_000);
 	assert.ok(first.signal.aborted);
+	assert.equal(status(), "timeout");
 	const second = start(2);
 	turns.cancel();
 	assert.ok(second.signal.aborted);
+	assert.equal(status(), "cancelled");
 	const third = start(3);
 	const latest = start(4);
 	assert.ok(third.signal.aborted);
 	latest.resolve({ status: "unavailable", text: "" });
 	for (const request of [first, second, third]) request.resolve(ready);
 	await Promise.resolve();
-	assert.equal(getUnavailable(), true);
+	assert.equal(status(), "unavailable");
 	assert.deepEqual(shown, []);
 	start(5).resolve(ready);
 	await Promise.resolve();
 	assert.deepEqual(shown, [ready.text]);
-	assert.equal(getUnavailable(), false);
+	assert.equal(status(), "ready");
 	turns.cancel();
 });
 
@@ -241,6 +243,8 @@ it("StrictMode: native preference survives remount, model changes clear the ghos
 	await page.screen.findByText(ready.text);
 	assert.equal(draft.textContent, "");
 	assert.deepEqual(requests, [2]);
+	assert.equal(status(), "ready");
+	await page.screen.findByText(/Last prediction: Ready/);
 	choice.set({ ...choice.value, model: "two" as ModelChoice["model"] });
 	await waitFor(() => assert.ok(!page.screen.queryByText(ready.text)));
 	feed.set(busy);

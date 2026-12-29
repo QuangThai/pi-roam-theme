@@ -156,3 +156,20 @@ test("two composers, tap, synchronous stale guards, repeated destroy and strict 
 	assert.equal(first.field.textContent, "mine");
 	remount.destroy();
 });
+
+test("late Stop removal is event driven, once only, cancellable", async (t) => {
+	const { root, ghost } = setup(t)();
+	let calls = 0;
+	const stop = root.querySelector("button");
+	const resume = () => calls++;
+	const life = new AbortController();
+	assert.equal(ghost.afterStop(resume, life.signal), false);
+	stop.setAttribute("data-composer-stop", "");
+	assert.ok(ghost.afterStop(resume, life.signal));
+	life.abort();
+	assert.ok(ghost.afterStop(resume, new AbortController().signal));
+	stop.remove();
+	await Promise.resolve();
+	assert.equal(calls, 1);
+	ghost.destroy();
+});

@@ -27,7 +27,7 @@ import {
 	WorkerRuntime,
 } from "@earendil-works/pi-roam/v1/worker";
 import { HarnessPlugins, SessionHarness, SessionSettings } from "@earendil-works/pi-roam/v1/worker/harness";
-import { dialogue, empty, generate, unavailable } from "./backend/prediction.ts";
+import { dialogue, empty, generate, outcome, unavailable } from "./backend/prediction.ts";
 import { Turn, Turns, timeoutMs } from "./backend/turns.ts";
 import { Predictions } from "./contract.ts";
 import { nextPromptPlugin } from "./plugin.ts";
@@ -92,11 +92,10 @@ export default defineFacet((host) => {
 						// A provider adapter may report its own name, not the provider thing id. Verify the
 						// generation task's resolved selection, not the final message's provider string.
 						beforeRequest(_request, api, context) {
-							if (!followers.size) return;
 							const key = conversationKey(api.conversationId);
+							dispatched.delete(key);
 							if (!followers.has(key)) return;
 							turns.end(key);
-							dispatched.delete(key);
 							const model = selected(settings.value, key);
 							if (!model) return;
 							return api.agent(context).then(
@@ -113,12 +112,24 @@ export default defineFacet((host) => {
 								() => undefined,
 							);
 						},
+						// A new session may send its first request before the composer can hold Predictions.
+						// Keep only the resolved selection and task until run end, never the payload or API.
+						beforeProviderRequest({ model: resolved }, api) {
+							const key = conversationKey(api.conversationId);
+							const model = selected(settings.value, key);
+							if (model && resolved.provider === model.provider && resolved.id === model.model) {
+								dispatched.set(key, { task: api.taskId, model });
+							} else {
+								dispatched.delete(key);
+							}
+							return undefined;
+						},
 						onRunEnd(end, api) {
 							const key = conversationKey(api.conversationId);
-							if (!followers.has(key)) return;
-							const model = selected(settings.value, key);
 							const sent = dispatched.get(key);
 							dispatched.delete(key);
+							if (!followers.has(key)) return;
+							const model = selected(settings.value, key);
 							const ok =
 								sent?.task === end.taskId &&
 								sameModel(model, sent.model) &&
@@ -160,7 +171,7 @@ export default defineFacet((host) => {
 					if (count) followers.set(conversation, count);
 					else {
 						followers.delete(conversation);
-						dispatched.delete(conversation);
+						// A remount can still follow the in-flight run, never a completed one.
 						turns.end(conversation);
 					}
 				},
@@ -170,8 +181,8 @@ export default defineFacet((host) => {
 				predict: async ({ answer }, ctx) => {
 					const turn = turns.get(conversation, answer);
 					const open = harness.value;
-					if (ctx.principal?.kind !== "person" || runtime.value.session !== session || !turn || !open)
-						return empty;
+					if (ctx.principal?.kind !== "person" || runtime.value.session !== session) return outcome("denied");
+					if (!turn || !open) return outcome("ticket");
 					const { api, first, last, model } = turn.value;
 					const current = () => {
 						return (
@@ -189,13 +200,13 @@ export default defineFacet((host) => {
 						const requests = await ctx.get(SessionRequests, { session });
 						const pending = async () =>
 							(await requests.page({ closed: false, limit: 1 }, deadline)).rows.length > 0;
-						if (await pending()) return empty;
+						if (await pending()) return outcome("pending");
 						const pair = dialogue(
 							await api.entry(first, deadline),
 							await api.entry(last, deadline),
 							ctx.principal.person,
 						);
-						if (!pair || pair.model !== model.model) return empty;
+						if (!pair || pair.model !== model.model) return outcome("context");
 						const observed = await open.durable.observeConversation(
 							api.conversationId,
 							{
@@ -215,14 +226,15 @@ export default defineFacet((host) => {
 								}),
 							);
 							if (result.status === "ready" && (await pending())) return empty;
-							if (timeout.aborted) return unavailable;
-							return current() && !deadline.abortSignal?.aborted ? result : empty;
+							if (timeout.aborted) return outcome("timeout");
+							return current() && !deadline.abortSignal?.aborted ? result : outcome("cancelled");
 						} finally {
 							observed.detach();
 						}
 					} catch {
 						// No provider payloads, credentials or transcript excerpts in errors sent to the page or logs.
-						return unavailable;
+						if (timeout.aborted) return outcome("timeout");
+						return deadline.abortSignal?.aborted ? outcome("cancelled") : unavailable;
 					}
 				},
 			};

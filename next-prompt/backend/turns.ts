@@ -1,5 +1,5 @@
 import type { Prediction } from "../contract.ts";
-import { empty, unavailable } from "./prediction.ts";
+import { empty, outcome, unavailable } from "./prediction.ts";
 
 export const timeoutMs = 10_000;
 const lifetimeMs = 45_000;
@@ -32,7 +32,7 @@ export class Turn<T> {
 					.then(() => (signal.aborted || !this.#interested() ? empty : work(signal)))
 					.catch(() => unavailable),
 				signal,
-				unavailable,
+				outcome("timeout"),
 			);
 		}
 		this.#waiters.add(caller);

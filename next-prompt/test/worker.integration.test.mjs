@@ -66,7 +66,7 @@ test("real Pi worker, faux provider, signed-in WebSocket client", async (t) => {
 		const agent = await client.get(AgentConversation, params, ctx);
 		try {
 			assert.equal(await until(ref.watching, Boolean, ctx), true);
-			assert.deepEqual(await ref.predict({ answer: 1 }, ctx), { status: "empty", text: "" });
+			assert.deepEqual(await ref.predict({ answer: 1 }, ctx), { status: "ticket", text: "" });
 			const guest = await person(server, { name: "Read only", in: [workspace], role: viewer }, ctx);
 			const restricted = await server.client(guest, ctx);
 			const denied = await restricted.get(Predictions, params, ctx);

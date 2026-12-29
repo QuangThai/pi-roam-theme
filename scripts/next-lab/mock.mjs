@@ -43,7 +43,11 @@ export async function mock() {
 				content:
 					mode === "long"
 						? "Cho tôi xem ảnh trước và sau khi sửa trên cả điện thoại và máy tính, kèm bảng so sánh độ tương phản giữa các phiên bản giao diện sáng và tối."
-						: suggestion,
+						: mode === "none"
+							? "NONE"
+							: mode === "bad"
+								? "# heading"
+								: suggestion,
 			});
 		} else {
 			await delay(mode === "stop" ? 4000 : 350);

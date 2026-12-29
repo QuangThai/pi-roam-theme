@@ -16,7 +16,7 @@ import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { type Prediction, Predictions } from "./contract.ts";
 import { mount } from "./ghost/index.ts";
 import { ghostMessages } from "./ghost/messages.ts";
-import { setUnavailable } from "./status.ts";
+import { report } from "./status.ts";
 
 export default function Bridge(props: ComposerButtonProps) {
 	const { session, conversation } = props.where;
@@ -70,8 +70,15 @@ function Connected({
 		}),
 	);
 
+	const disconnected = [remote.kind, feed.kind, choice.kind].some(
+		(kind) => kind === "failed" || kind === "unavailable",
+	);
+	const denied = (feed.kind === "ready" && !reader) || (remote.kind === "ready" && !remote.held.can.send);
 	useLayoutEffect(() => {
-		if (!anchor.current || !person || !reader || !sender || !model || !writable) return;
+		if (denied) return report("denied");
+		if (disconnected) return report("connection");
+		if (!writable || !person) return;
+		if (!anchor.current || !reader || !sender || !model) return;
 		const life = new AbortController();
 		const ghost = attach(anchor.current, () => turns.cancel());
 		const turns = followTurns(ghost, async (answer, signal) => {
@@ -81,7 +88,10 @@ function Connected({
 		// Same held feed as the transcript. Follow committed revisions without rendering on each token.
 		let stop: (() => void) | undefined;
 		void watch((ctx) => reader.view.watch(withAbortSignal(life.signal, ctx))).then((result) => {
-			if (result.kind !== "done") return;
+			if (result.kind !== "done") {
+				if (!life.signal.aborted) report("connection");
+				return;
+			}
 			const handle = result.value;
 			stop = () => void handle.stop();
 			if (life.signal.aborted) return stop();
@@ -96,30 +106,43 @@ function Connected({
 			turns.cancel();
 			ghost.destroy();
 		};
-	}, [person, reader, sender, model, writable, watch, call]);
+	}, [person, reader, sender, model, writable, watch, call, denied, disconnected]);
 	return <span hidden ref={anchor} />;
 }
 
 // A visit must see a busy run, not just its old answer. The worker separately authenticates
 // this answer against onRunEnd and owns deduplication across pages and devices.
 export function followTurns(
-	ghost: Pick<ReturnType<typeof mount>, "eligible" | "clear" | "show">,
+	ghost: Pick<ReturnType<typeof mount>, "eligible" | "clear" | "show"> &
+		Partial<Pick<ReturnType<typeof mount>, "afterStop">>,
 	predict: (answer: number, signal: AbortSignal) => Promise<Prediction | undefined>,
 ) {
 	let busy = false;
 	let last = 0;
+	let pending = false;
 	let current: AbortController | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	function cancel() {
 		if (!current) return;
 		clearTimeout(timer);
+		if (pending) report("cancelled");
+		pending = false;
 		current.abort();
 		current = undefined;
 		ghost.clear();
 	}
 	async function request(answer: number, signal: AbortSignal) {
-		if (!ghost.eligible()) return cancel();
-		timer = setTimeout(cancel, 15_000);
+		if (!ghost.eligible()) {
+			report("field");
+			return cancel();
+		}
+		pending = true;
+		report("generating");
+		timer = setTimeout(() => {
+			pending = false;
+			report("timeout");
+			cancel();
+		}, 15_000);
 		let result: Prediction | undefined;
 		try {
 			result = await predict(answer, signal);
@@ -128,20 +151,30 @@ export function followTurns(
 			result = undefined;
 		}
 		if (signal.aborted) return;
+		pending = false;
 		clearTimeout(timer);
-		setUnavailable(!result || result.status === "unavailable");
-		if (result?.status !== "ready" || !result.text || !ghost.eligible()) return cancel();
+		if (result?.status !== "ready") {
+			report(result?.status ?? "connection");
+			return cancel();
+		}
+		if (!result.text || !ghost.eligible()) {
+			report("field");
+			return cancel();
+		}
+		report("ready");
 		ghost.show(result.text);
 	}
 	function update(value: unknown) {
 		const view = value as ConversationView | null;
 		const live = view?.docs["pi.live"] as LiveState | undefined;
 		if (live?.run) {
+			if (!busy) report("watching");
 			busy = true;
 			return cancel();
 		}
 		const completed = busy;
 		busy = false;
+		if (completed) report("empty");
 		const entry = view?.entries.at(-1);
 		const queued = view?.docs["pi.inbox"]?.items;
 		if (!live || live.runFailure || live.compactions?.length || (Array.isArray(queued) && queued.length) || !entry)
@@ -158,10 +191,16 @@ export function followTurns(
 			!message.content.some((part) => part.type === "text" && part.text.trim())
 		)
 			return;
+		report("eligible");
 		current = new AbortController();
 		const { signal } = current;
 		// Let the native composer replace Stop with Send before testing the field.
-		timer = setTimeout(() => void request(entry.id, signal), 100);
+		timer = setTimeout(() => {
+			const resume = () => {
+				if (!signal.aborted) void request(entry.id, signal);
+			};
+			if (!ghost.afterStop?.(resume, signal)) resume();
+		}, 100);
 	}
 	return { cancel, update };
 }
