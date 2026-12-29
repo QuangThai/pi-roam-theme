@@ -78,6 +78,20 @@ function readableOn(ink: string, grounds: readonly string[], scheme: Scheme, rat
 
 const rgbWith = (hex: string, alpha: number) => `rgb(${rgbOf(hex).join(" ")} / ${alpha})`;
 
+// Budget for the Contrast slider. Prose already mixes in 8% canvas; allow for
+// that and for browser channel rounding. Compute once when writing the CSS.
+function fadeLimit(text: string, canvas: string, surface: string, grounds: readonly string[]) {
+	for (let percent = 20; percent > 0; percent--) {
+		const ink = mix(text, canvas, percent / 100);
+		if (
+			worst(ink, grounds) >= READABLE + 0.05 &&
+			worst(mixInOklab(ink, canvas, 0.08), [canvas, surface]) >= READABLE + 0.05
+		)
+			return `${percent}%`;
+	}
+	return "0%";
+}
+
 /** Every --th-* colour of a palette, in the order theme.css names them. */
 export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, string>> {
 	const dark = scheme === "dark";
@@ -131,6 +145,7 @@ export function paletteOf(seed: Seed, scheme: Scheme): Readonly<Record<string, s
 		surface,
 		rail,
 		text,
+		"fade-limit": fadeLimit(text, canvas, surface, grounds),
 		name: read(mix(text, canvas, 0.24)),
 		muted: quiet(mix(text, canvas, 0.36)),
 		edge: step(dark ? 0.075 : -0.065, 1.4),

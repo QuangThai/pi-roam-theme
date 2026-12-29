@@ -284,7 +284,7 @@ test("words are 12 or 14px, never the step between: 13px is code's alone", () =>
 	assert.deepEqual(odd, []);
 	const markdown = readFileSync(join(root, "styles/markdown.css"), "utf8");
 	const inline = /:not\(pre\) > code \{([^}]+)\}/.exec(markdown)[1];
-	assert.match(inline, /font-size: 0\.85em;/, "code among words follows its sentence");
+	assert.match(inline, /font-size: 0\.9em;/, "code among words follows its sentence");
 });
 
 test("no selector makes every change on the page count for all of it (docs/how-it-is-made.md, Fast)", () => {

@@ -11,6 +11,7 @@
 	--th-surface: #ffffff;
 	--th-rail: #f8f8f9;
 	--th-text: #18181b;
+	--th-fade-limit: 20%;
 	--th-name: #424245;
 	--th-muted: #5e5e67;
 	--th-edge: #e6e6e9;
@@ -59,6 +60,7 @@
 		--th-surface: #111111;
 		--th-rail: #0c0c0c;
 		--th-text: #f2f2f2;
+		--th-fade-limit: 20%;
 		--th-name: #b8b8b8;
 		--th-muted: #a1a1a1;
 		--th-edge: #1f1f1f;
@@ -107,6 +109,7 @@
 	--th-surface: #111111;
 	--th-rail: #0c0c0c;
 	--th-text: #f2f2f2;
+	--th-fade-limit: 20%;
 	--th-name: #b8b8b8;
 	--th-muted: #a1a1a1;
 	--th-edge: #1f1f1f;

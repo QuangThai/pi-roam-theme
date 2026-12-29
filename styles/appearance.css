@@ -23,14 +23,12 @@
 	:root:root:root[data-ink-width] {
 		--ink-foreground: color-mix(
 			in srgb,
-			color-mix(in srgb, var(--th-text), var(--th-canvas) var(--ink-fade, 0%)),
+			color-mix(in srgb, var(--th-text), var(--th-canvas) min(var(--ink-fade, 0%), var(--th-fade-limit))),
 			light-dark(black, white) var(--ink-emphasis, 0%)
 		);
-		--ink-secondary: color-mix(
-			in srgb,
-			color-mix(in srgb, var(--th-muted), var(--th-canvas) var(--ink-fade, 0%)),
-			var(--th-text) var(--ink-emphasis, 0%)
-		);
+		/* Keep muted text at its tested floor. Pi dims timestamps again, and
+		   primary text isn't always the higher-contrast target. */
+		--ink-secondary: color-mix(in srgb, var(--th-muted), light-dark(black, white) calc(var(--ink-emphasis, 0%) / 2));
 		--ink-edge: color-mix(
 			in srgb,
 			color-mix(in srgb, var(--th-edge), var(--th-canvas) var(--ink-fade, 0%)),

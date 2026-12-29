@@ -14,9 +14,15 @@
 		min-block-size: 2.75rem;
 	}
 
+	/* The action bar already pads the button. Keep the fade and arrow near the dock. */
+	[data-coding-session] [data-composer][data-composer]::before {
+		inset-block-start: -0.625rem;
+	}
+
 	/* Back to the end: a round button at the side, off the middle of the words. */
 	[data-transcript-to-end][data-transcript-to-end] {
 		margin-inline: auto 0.75rem;
+		margin-block-end: 0;
 
 		& > [data-icon-button] {
 			inline-size: 2.5rem;

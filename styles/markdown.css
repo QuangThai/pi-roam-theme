@@ -76,6 +76,13 @@
 	margin-block-start: 0.5rem;
 }
 
+/* A linked section should start below the scroller's top fade. Keep short
+   titles together without rebalancing paragraphs while an answer streams. */
+[data-transcript-markdown] [data-text-context="prose"] > :is(h1, h2, h3, h4) {
+	scroll-margin-block-start: 1rem;
+	text-wrap: balance;
+}
+
 /* Keep Elanor's digit-aware marker gutter in files and documents. */
 [data-text-context="prose"] li:not(:where(:is([data-files-markdown], [data-markdown-documents-text]) ol > li)) {
 	margin-inline-start: 1.25rem;
@@ -263,11 +270,11 @@
 
 /* Code among words is a part of their sentence: sized by it, in a heading, a table or a larger text alike. */
 [data-text-context="prose"] :not(pre) > code {
-	padding: 0.1em 0.35em;
+	padding: 0.08em 0.32em;
 	border-radius: 0.25rem;
 	background: color-mix(in oklab, var(--th-text) 10%, transparent);
 	box-decoration-break: clone;
-	font-size: 0.85em;
+	font-size: 0.9em;
 	line-height: 1;
 }
 
@@ -286,6 +293,19 @@
 [data-text-context="prose"] > [role="separator"]:where(:not(:first-child)),
 [data-text-context="prose"] > [role="separator"] + * {
 	margin-block-start: 1.25rem;
+}
+
+/* On phones, recover space between columns for the text itself. Leave the
+   outside edges flush and the native horizontal scroller intact. */
+@media (width < 48rem) {
+	[data-transcript-markdown] [data-text-context="prose"] :is(th, td) {
+		&:not(:first-child) {
+			padding-inline-start: 0.375rem;
+		}
+		&:not(:last-child) {
+			padding-inline-end: 0.375rem;
+		}
+	}
 }
 
 /* A task: its box, whose 24px hold 4px of air, starts where a bullet's words would lack it. */
