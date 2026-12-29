@@ -103,6 +103,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `thing-icon.tsx` | The icon of a document, a board or a widget on its tab, its kind read from the session's things. |
 | `ended-terminals.tsx` | "Close 9 ended" over the list of terminals, which presses the × of each in turn. |
 | `tab-in-view.ts` | A pane's open tab, and the open one of its terminals, scrolled to where its × can be reached. |
+| `pane-place.ts` | Keeps a conversation, and what else was scrolled, in place as Pi moves its pane to open or close another beside it. |
 
 `sidebar/`
 

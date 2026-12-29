@@ -95,6 +95,7 @@ import { FindInFile } from "./panes/file-find.tsx";
 import { FileWrap } from "./panes/file-wrap.tsx";
 import { kindOfFile } from "./panes/file-kind.ts";
 import { ListKeys } from "./panes/list-keys.ts";
+import { PanePlace } from "./panes/pane-place.ts";
 import { TabInView } from "./panes/tab-in-view.ts";
 import { TerminalColors } from "./terminal/terminal-colors.ts";
 import { WholeName } from "./sidebar/whole-name.tsx";
@@ -324,6 +325,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ConversationNotes);
 	pageHold(self, CodeBlocks);
 	pageHold(self, TabInView);
+	pageHold(self, PanePlace);
 	pageHold(self, SlackMessages);
 	pageHold(self, SlackNames);
 	pageHold(self, SlackFilter);

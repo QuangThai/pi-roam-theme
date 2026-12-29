@@ -37,6 +37,9 @@ Inkwell targets Pi Roam 1.11.0.
 
 #### Conversations
 
+- Opening a file from a conversation, or closing its pane, keeps the conversation where it was. The file pressed stays
+  under the pointer while the lines fold at the new width.
+- The caret and the words after a chip in the composer, such as a long paste, stand clear of it.
 - Copy or cut a draft with pictures or files and paste it into any composer in the same tab: the files come back in
   place with their previews, where only the name `image.png` came before. Pictures also show their previews when a sent
   message is pasted, recalled with ↑ or used as a draft.

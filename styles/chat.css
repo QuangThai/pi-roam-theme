@@ -54,6 +54,11 @@
 	justify-content: center;
 }
 
+/* The caret, and words typed on at once, stand clear of a chip in the composer. */
+[data-composer] [role="textbox"] > [data-chip-id] {
+	margin-inline: 0.125rem 0.25rem;
+}
+
 /*
  * A file named in an answer is a link among its words, as in T3 Code: its icon and its name, underlined, in no box. In a
  * question and in the composer it stays a label, a thing attached.
