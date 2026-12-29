@@ -92,8 +92,36 @@
 	display: none;
 }
 
-[data-coding-places] > [data-coding-level] > ul > li + li > [data-quangthai-group="projects"] {
+/* A hidden session listed under Needs You does not count as a preceding group. */
+[data-coding-places]
+	> [data-coding-level]
+	> ul:has(> li > [data-quangthai-group="sessions"])
+	> li
+	> [data-quangthai-group="projects"] {
 	margin-block-start: 0.75rem;
+}
+
+/* Leave 8px between consecutive headings. Pinned ends with 4px and the
+ * section gap adds 12px. The places list instead contributes a 2px row gap.
+ * A folded group still showing the current session keeps the normal spacing. */
+:root[data-quangthai-folded-pinned]
+	[data-coding-section]:has(> [data-coding-pinned]):is(
+		:not(:has([data-coding-pinned-item] [data-active])),
+		:has([data-coding-pinned-item] [data-active] ~ span [data-quangthai-listed])
+	) {
+	margin-block-end: -0.5rem;
+}
+
+:root[data-quangthai-folded-sessions]
+	[data-coding-places]
+	> [data-coding-level]
+	> ul:has(> li > [data-quangthai-group="sessions"]):is(
+		:not(:has(> [data-coding-item-of="session"] [data-active])),
+		:has(> [data-coding-item-of="session"] [data-active] ~ span [data-quangthai-listed])
+	)
+	> li
+	> [data-quangthai-group="projects"] {
+	margin-block-start: 0.125rem;
 }
 
 /*
