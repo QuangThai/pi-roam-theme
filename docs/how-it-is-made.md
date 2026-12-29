@@ -66,6 +66,7 @@ At the root: what Pi and npm look for there, and what every folder uses.
 | `conversation-notes.tsx`, `failure-text.ts` | A failed answer shows the provider's sentence and a disclosure. Formatting preserves JSON keys and numbers. Copy details reads Pi's original text. Only a matching run failure immediately after a failed answer is hidden. Also the icon of a file named in a message. |
 | `usage-details.tsx` | Links the open Context popup to its own composer through `aria-controls`. Pi supplies the cost label and breakdown. |
 | `attached-pictures.tsx`, `attached-files.ts` | The pictures attached to a message being written, small over its words, each with a × that takes its chip out of the field. |
+| `copied-draft.ts` | Where the files stood in a draft copied or cut, so a paste into a composer of the same tab attaches them again. |
 | `sent-pictures.tsx`, `sent-pictures.ts` | The pictures sent with a message, above its words; a press opens Pi's viewer. One that can't be had stays Pi's chip. |
 | `reuse.tsx` | Use as draft reads one input by its exact entry ID on demand. The author, conversation, field identity and empty state are checked before inserting. |
 | `queue.tsx`, `styles/chat.css` | A queued input keeps Pi’s Edit and Cancel buttons and groups its localized status alongside them. Pi provides one note for a run of like messages. The theme shares that label backwards across contiguous queued rows from the same reader. The original stays visible until the footer mounts. A handed send uses its own upload or sending label. |

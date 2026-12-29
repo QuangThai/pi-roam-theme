@@ -37,6 +37,9 @@ Inkwell targets Pi Roam 1.11.0.
 
 #### Conversations
 
+- Copy or cut a draft with pictures or files and paste it into any composer in the same tab: the files come back in
+  place with their previews, where only the name `image.png` came before. Pictures also show their previews when a sent
+  message is pasted, recalled with ↑ or used as a draft.
 - Copy a sent message with full file paths or choose **Use as draft** to restore its file mentions in the same
   conversation's empty composer. Use ↑ and ↓ to browse recent messages without editing the originals.
 - Preview or remove images before sending. Open sent images in Pi's viewer.

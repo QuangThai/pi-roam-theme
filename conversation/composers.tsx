@@ -26,6 +26,11 @@ export function ComposerHere(props: ComposerButtonProps) {
 	return <span hidden ref={marker} />;
 }
 
+/** The way into `composer`, an element of the page. */
+export function wayInto(composer: Element): ComposerButtonProps | undefined {
+	for (const [mark, props] of composers) if (mark.closest("[data-composer]") === composer) return props;
+}
+
 /** A transcript and its own composer share a drop zone, including in a subagent pane. */
 export function draftTarget(words: Element) {
 	const scope = words.closest("[data-attach-drop]");

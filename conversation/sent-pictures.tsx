@@ -2,7 +2,7 @@
 // chip stands for to itself: it is read from the conversation's record, the picture itself through Pi's Files as the
 // reader, and a press on it is a press on its chip, which opens Pi's own viewer. A picture that can't be had stays a chip.
 
-import type { SessionId } from "@earendil-works/pi-roam/v1";
+import type { SessionId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { MachineId } from "@earendil-works/pi-roam/v1/environments";
 import { Files } from "@earendil-works/pi-roam/v1/files";
 import { AgentConversation, type EntriesQuery } from "@earendil-works/pi-roam/v1/sessions";
@@ -171,24 +171,13 @@ function Placeholder({
 /** The pictures loaded, by machine and path: a file sent is not written again. */
 const loaded = new Map<string, string>();
 
-function Picture({
-	sent: { machine, path, label },
-	session,
-	bubble,
-	at,
-}: {
-	readonly sent: Sent;
-	readonly session: SessionId;
-	readonly bubble: HTMLElement;
-	readonly at: number;
-}) {
-	const { t } = useMessages(messages);
-	const hold = useHeld(Files, { workspace: session, machine: machine as MachineId }, NO_READ);
+/** An uploaded picture's preview, read through Pi's Files as the reader; `shows` is false once it can't be had. */
+export function usePictureSource(workspace: WorkspaceId, machine: string, path: string) {
+	const hold = useHeld(Files, { workspace, machine: machine as MachineId }, NO_READ);
 	const files = hold.kind === "ready" ? hold.held.plain : undefined;
 	const key = `${machine}\n${path}`;
 	const [source, setSource] = useState(() => loaded.get(key));
 	const [failed, setFailed] = useState(false);
-	const [origin, open] = useState<HTMLButtonElement>();
 	const action = useAction();
 	const load = useEffectEvent((from: NonNullable<typeof files>) =>
 		action.overlap(async (ctx) => {
@@ -228,6 +217,23 @@ function Picture({
 		};
 	}, [files, source, key, path]);
 	const shows = !failed && hold.kind !== "failed" && hold.kind !== "unavailable";
+	return { source, shows, fail: () => setFailed(true) };
+}
+
+function Picture({
+	sent: { machine, path, label },
+	session,
+	bubble,
+	at,
+}: {
+	readonly sent: Sent;
+	readonly session: SessionId;
+	readonly bubble: HTMLElement;
+	readonly at: number;
+}) {
+	const { t } = useMessages(messages);
+	const [origin, open] = useState<HTMLButtonElement>();
+	const { source, shows, fail } = usePictureSource(session, machine, path);
 	usePictureChip(bubble, at, shows);
 	if (!shows) return null;
 	return (
@@ -248,7 +254,7 @@ function Picture({
 				{source === undefined ? (
 					label
 				) : (
-					<img alt="" decoding="async" draggable={false} onError={() => setFailed(true)} src={source} />
+					<img alt="" decoding="async" draggable={false} onError={fail} src={source} />
 				)}
 			</button>
 			{origin && <PictureNavigation origin={origin} path={path} end={() => open(undefined)} />}

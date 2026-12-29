@@ -5,6 +5,7 @@ import type { JsonValue } from "@earendil-works/pi-roam/v1";
 import { drawnInput, inputAuthor, inputMentions, saidParts } from "@earendil-works/pi-roam/v1/harness";
 import type { EntriesQuery, SendPart } from "@earendil-works/pi-roam/v1/sessions";
 import type { ComposerSegment } from "@earendil-works/pi-roam/v1/web/transcript";
+import { keepDrafted, pictureOf } from "./sent-pictures.ts";
 
 export type Entry = {
 	readonly id: NonNullable<EntriesQuery["maxEntry"]>;
@@ -28,11 +29,13 @@ export function everSaid(entries: readonly Omit<Entry, "id">[], person: string):
 		const parts = saidIn(entry, person);
 		return parts
 			? [
-					parts.map((part) =>
-						typeof part === "string"
-							? part
-							: { ...part, subject: part.subject as JsonValue, id: crypto.randomUUID() },
-					),
+					parts.map((part) => {
+						if (typeof part === "string") return part;
+						const id = crypto.randomUUID();
+						const picture = pictureOf(part);
+						if (picture) keepDrafted(id, picture);
+						return { ...part, subject: part.subject as JsonValue, id };
+					}),
 				]
 			: [];
 	});
