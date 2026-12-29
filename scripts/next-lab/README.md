@@ -9,3 +9,7 @@ Run from the repository root with Node 26.15.1+, Edge and the pinned Playwright 
 5. For reverse order repeat `C`, `off`, `B`. Verify no other changes, remove **only** your own disposable plugin copy and apply to theme-lab. Repeat `A`. Leave the lab in its previous running state. No deploy, change to production or credentials required.
 
 Raw `turns-*.json`: x/y/Tab are keydown to editable DOM mutation in ms (not paint); browser CPU counters span draft fill through Stop disappearing. `requestMs` is loopback handler time, `afterResponseMs` through ghost insertion, `afterIdleMs` from Stop disappearing. Counts cover the observed mock HTTP calls, not provider billing. Use all runs and report incomplete runs separately. `e2e-*.json` records test names, statuses, counts and mock timings, not prompts. `unavailable` simulates an HTTP failure, not a missing provider registration. Negative tests assert absence of a suggestion; cancellation may precede the timeout deadline.
+
+## Phone hit areas
+
+After seeding, with no other lab users, run `node scripts/next-lab/mobile.mjs shots/next/sessions.json` against a single-pane session using PromptLab Mock. It checks real hit targets with Edge on touch and mouse at six widths. A separate DOM-only probe varies the model label and inserts a temporary second picker to test the fallback row. It does not select another provider, send messages or test actual reasoning models.

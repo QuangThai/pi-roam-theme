@@ -87,6 +87,22 @@
 		content: "";
 	}
 
+	/* Enlarge the controls, not their glyphs. Reserve actual inline space:
+	   pseudo-elements extending sideways would intercept a neighbouring picker. */
+	[data-composer-footer] [data-sessions-location][data-sessions-location],
+	[data-composer-footer] [data-composer-figures] [data-figure="context"] {
+		inline-size: 2.5rem;
+		flex-shrink: 0;
+	}
+
+	[data-composer-footer] [data-composer-figures] {
+		margin-inline-start: 0;
+	}
+
+	[data-composer-footer] [data-providers-picker] {
+		min-inline-size: 2.5rem;
+	}
+
 	/* The narrow layout in chat.css reserves a second row. Account for
 	   the taller touch controls and keep their expanded hit areas separate. */
 	@container quangthai-composer (max-width: 19rem) {
@@ -99,7 +115,24 @@
 		}
 
 		[data-composer-footer] [data-providers-picker]::after {
-			inset-block: -0.25rem;
+			inset-block: -0.4375rem;
+		}
+	}
+
+	/* At 320px the panel offers 294px inside its borders. A single picker
+	   still has 110px. Leave the second row for a separate thinking trigger. */
+	@container quangthai-composer (18.375rem <= width <= 19rem) {
+		[data-composer]:not(:has([data-providers-thinking])) {
+			& [data-composer-field][data-composer-field] > :last-child {
+				margin-block-start: 0;
+			}
+			& [data-composer-footer][data-composer-footer] {
+				margin-inline: 3rem 3.25rem;
+				margin-block: -2.75rem 0.5rem;
+			}
+			& [data-composer-footer] > :has(> [data-composer-figures]) {
+				position: static;
+			}
 		}
 	}
 
