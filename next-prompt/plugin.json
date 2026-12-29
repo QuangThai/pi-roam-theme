@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "quangthai.next-prompt",
+	"version": "0.1.0",
+	"title": "Next Prompt",
+	"description": "Opt in under Preferences to predict a follow-up draft with the conversation model. Extra requests may cost tokens.",
+	"icon": "forum",
+	"requires": ["pi.transcript", "pi.preferences", "pi.harness", "pi.sessions", "pi.providers"]
+}

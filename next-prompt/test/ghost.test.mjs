@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { JSDOM } from "jsdom";
+import { mount } from "../ghost/index.ts";
+
+const suggestion = "Cho tôi xem ảnh chụp trước và sau.";
+const labels = { accept: (text) => `Draft: ${text}`, hint: (text) => `Tab: ${text}` };
+
+function setup(t) {
+	const { window } = new JSDOM("", { pretendToBeVisual: true });
+	t.after(() => window.close());
+	return () => {
+		const group = window.document.createElement("section");
+		group.setAttribute("data-pane-group", "");
+		group.setAttribute("data-focused", "");
+		group.innerHTML = `<div data-pane-element data-attach-drop><div data-composer>
+			<div data-composer-field><div><div role="textbox" data-message data-empty contenteditable="true" aria-placeholder="Ask anything…" aria-describedby="other"></div></div><button data-composer-send disabled></button></div>
+			<div data-composer-footer><span hidden></span></div></div></div>`;
+		window.document.body.append(group);
+		const root = group.querySelector("[data-composer]");
+		const field = root.querySelector("[data-message]");
+		const anchor = root.querySelector("[hidden]");
+		const button = () => root.querySelector("[data-quangthai-next-prompt]");
+		const calls = [];
+		const attach = () =>
+			mount(
+				anchor,
+				{ insert: (text) => calls.push(["insert", text]), focus: () => calls.push("focus") },
+				() => calls.push("invalidate"),
+				labels,
+			);
+		const ghost = attach();
+		const show = (text = suggestion) => {
+			assert.equal(ghost.eligible(), true);
+			ghost.show(text);
+			assert.ok(button());
+		};
+		const key = (key, modifiers = {}) =>
+			field.dispatchEvent(
+				new window.KeyboardEvent("keydown", { key, cancelable: true, bubbles: true, ...modifiers }),
+			);
+		const fire = (type, target = field) =>
+			target.dispatchEvent(new window.Event(type, { cancelable: true, bubbles: true }));
+		return { ghost, field, root, group, calls, button, attach, show, key, fire };
+	};
+}
+
+test("ghost is text, outside the editable; describes without replacing the existing description or placeholder", (t) => {
+	const { show, root, calls, field, button, ghost } = setup(t)();
+	const text = "<img src=x> & đôi lời";
+	show(text);
+	assert.equal(field.hasChildNodes(), false);
+	assert.equal(field.getAttribute("aria-placeholder"), "Ask anything…");
+	assert.equal(root.querySelector("[data-composer-send]").disabled, true);
+	assert.equal(root.querySelector("img"), null);
+	assert.equal(button().querySelector("bdi").textContent, text);
+	assert.equal(button().type, "button");
+	assert.equal(button().tabIndex, -1);
+	assert.equal(button().getAttribute("aria-label"), labels.accept(text));
+	const hint = root.querySelector('[role="status"]');
+	assert.equal(hint.textContent, labels.hint(text));
+	assert.equal(field.getAttribute("aria-describedby"), `other ${hint.id}`);
+	ghost.clear();
+	assert.equal(field.getAttribute("aria-describedby"), "other");
+	assert.equal(hint.isConnected, false);
+	assert.deepEqual(calls, []);
+});
+
+test("only plain Tab consumes, inserts once through Pi, then yields to native navigation", (t) => {
+	const { show, key, calls, button } = setup(t)();
+	assert.ok(key("Tab"));
+	show();
+	for (const k of ["Enter", " ", "ArrowUp", "ArrowDown", "/", "@", "x"]) assert.ok(key(k));
+	for (const modifier of ["shiftKey", "metaKey", "ctrlKey", "altKey", "repeat", "isComposing"])
+		assert.ok(key("Tab", { [modifier]: true }));
+	assert.ok(key("Tab", { keyCode: 229 }));
+	assert.ok(key("Escape", { ctrlKey: true }));
+	assert.deepEqual(calls, []);
+	assert.equal(key("Tab"), false);
+	assert.equal(button(), null);
+	assert.ok(key("Tab"));
+	assert.deepEqual(calls, ["invalidate", ["insert", suggestion], "focus"]);
+});
+
+test("Escape, pending invalidation, Telex composition, real Space input, paste and drop do not edit the draft", (t) => {
+	const { show, key, calls, button, ghost, fire, root } = setup(t)();
+	show();
+	assert.equal(key("Escape"), false);
+	assert.ok(key("Escape"));
+	assert.ok(ghost.eligible());
+	assert.ok(fire("compositionstart"));
+	assert.equal(ghost.eligible(), false);
+	assert.ok(key("Tab"));
+	assert.ok(fire("compositionend"));
+	ghost.show(suggestion);
+	assert.equal(button(), null);
+	for (const event of ["beforeinput", "input", "paste", "drop"]) {
+		show();
+		assert.ok(key(" "));
+		assert.ok(fire(event, event === "drop" ? root.parentElement : undefined));
+		assert.equal(button(), null);
+	}
+	assert.deepEqual(calls, Array(6).fill("invalidate"));
+});
+
+test("existing text, chip, restored draft, read-only or hidden field, chat, pending upload and pane switch fail closed", async (t) => {
+	const make = setup(t);
+	for (const change of [
+		({ field }) => {
+			field.textContent = " ";
+		},
+		({ field }) => field.append(field.ownerDocument.createElement("span")),
+		({ field }) => field.removeAttribute("data-empty"),
+		({ field }) => field.setAttribute("aria-readonly", "true"),
+		({ field }) => field.setAttribute("contenteditable", "false"),
+		({ field }) => field.setAttribute("data-popup-open", ""),
+		({ field }) => field.setAttribute("data-composing", ""),
+		({ root }) => root.setAttribute("inert", ""),
+		({ root }) => root.insertAdjacentHTML("afterbegin", '<button data-composer-chat-mode="on"></button>'),
+		({ root }) => root.insertAdjacentHTML("afterbegin", "<button data-composer-stop></button>"),
+		({ root }) => root.insertAdjacentHTML("afterbegin", "<div data-upload-waiting></div>"),
+		({ group }) => group.removeAttribute("data-focused"),
+		({ root }) => root.parentElement.setAttribute("data-pane-kept", "other"),
+	]) {
+		const target = make();
+		target.show();
+		change(target);
+		assert.equal(target.ghost.eligible(), false);
+		await Promise.resolve();
+		assert.equal(target.button(), null);
+		assert.deepEqual(target.calls, ["invalidate"]);
+	}
+});
+
+test("two composers, tap, synchronous stale guards, repeated destroy and strict effect remount", (t) => {
+	const make = setup(t);
+	const first = make();
+	const second = make();
+	first.show();
+	second.show();
+	const stale = first.button();
+	first.ghost.destroy();
+	first.ghost.destroy();
+	stale.click();
+	assert.ok(first.key("Tab"));
+	assert.equal(first.ghost.eligible(), false);
+	assert.deepEqual(first.calls, []);
+	second.button().click();
+	assert.deepEqual(second.calls, ["invalidate", ["insert", suggestion], "focus"]);
+	const remount = first.attach();
+	assert.ok(remount.eligible());
+	remount.show(suggestion);
+	first.field.textContent = "mine";
+	assert.ok(first.key("Tab"));
+	assert.deepEqual(first.calls, ["invalidate"]);
+	assert.equal(first.field.textContent, "mine");
+	remount.destroy();
+});

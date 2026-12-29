@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => readFileSync(join(root, file), "utf8");
+// Next Prompt has its own manifest and facets. Keep checking imports *from* Inkwell into it.
 const list = (pattern) =>
-	globSync(pattern, { cwd: root, exclude: (name) => /^(node_modules|shots)$/.test(name) }).map((file) =>
+	globSync(pattern, { cwd: root, exclude: (name) => /^(node_modules|shots|next-prompt)$/.test(name) }).map((file) =>
 		file.replaceAll("\\", "/"),
 	);
 const styles = list("**/*.css");
@@ -70,6 +71,12 @@ test("the code imports only files that are copied, and packages Pi has or packag
 		),
 		[],
 	);
+});
+
+test("Next Prompt is an independent plugin, never copied with Inkwell", () => {
+	assert.equal(JSON.parse(read("next-prompt/plugin.json")).name, "quangthai.next-prompt");
+	assert.equal(isCopied("next-prompt/web.tsx"), false);
+	assert.ok(refused("web.tsx", "./next-prompt/web.tsx"));
 });
 
 test("every folder with code or styles of the page is copied", () => {

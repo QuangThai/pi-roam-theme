@@ -1,0 +1,85 @@
+/* The scroll content is the editor's box. No change to text flow, placeholder attribute or caret. */
+[data-composer-field] :has(> [data-quangthai-next-prompt]) {
+	position: relative;
+}
+
+[data-composer] [data-composer-field] [data-message][aria-placeholder]:has(+ [data-quangthai-next-prompt])::before {
+	content: none;
+}
+
+[data-composer-field] [data-quangthai-next-prompt] {
+	appearance: none;
+	position: absolute;
+	inset-block-start: 0;
+	max-block-size: 100%;
+	inset-inline-start: 0;
+	box-sizing: border-box;
+	display: flex;
+	align-items: baseline;
+	justify-content: flex-start;
+	gap: 0.625em;
+	inline-size: max-content;
+	max-inline-size: 100%;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	text-align: start;
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+
+	& bdi {
+		min-inline-size: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	& kbd {
+		flex: none;
+		padding-inline: 0.4em;
+		border: 1px solid var(--semantic-color-border-edge);
+		border-radius: 0.35em;
+		font: inherit;
+		font-size: 0.8125em;
+		line-height: 1.375;
+	}
+
+	&:hover,
+	&:active {
+		color: var(--semantic-color-text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--semantic-color-focus-ring);
+		outline-offset: -2px;
+	}
+
+	@media (pointer: coarse), (width < 48rem) {
+		/* Keep space to tap into the empty field even when the prediction is long. */
+		max-inline-size: calc(100% - 2.5rem);
+		block-size: 100%;
+		& kbd {
+			display: none;
+		}
+	}
+
+	@media (forced-colors: active) {
+		color: ButtonText;
+		& kbd {
+			border-color: ButtonText;
+		}
+	}
+}
+
+[data-quangthai-prompt-hint] {
+	position: absolute;
+	inset: 0 auto auto 0;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	user-select: none;
+}
