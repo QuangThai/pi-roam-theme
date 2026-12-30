@@ -440,3 +440,25 @@ test("repeated beforeRequest for a multi-step run uses only the final visible te
 	});
 	assert.deepEqual(await f.predict(), ready);
 });
+
+test("privacy: equivalent Unicode and labelled codes or phone numbers never reach prediction or a draft", async (t) => {
+	for (const value of [
+		"Mật khẩu: dummy".normalize("NFD"),
+		"OTP: 000000",
+		"Mã OTP là 000000",
+		"Phone: +1 202 555 0100",
+		"Số điện thoại: 0000 000 000",
+	]) {
+		const f = fixture(t);
+		f.first.model[0].content[2] = text(value);
+		await f.end();
+		assert.equal((await f.predict()).status, "context");
+		assert.equal(f.calls.length, 0);
+		const [first, last] = entries();
+		last.model[0].content = [text(value)];
+		assert.equal(dialogue(first, last, "alice"), undefined);
+		assert.equal(normalize(value).status, "rejected");
+	}
+	const safe = "So sánh màn hình nhập OTP 6 chữ số trên điện thoại.";
+	assert.equal(normalize(safe).status, "ready");
+});

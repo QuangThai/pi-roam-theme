@@ -377,3 +377,38 @@ it("holds a completed prediction off-DOM until reactivation, never reissues or d
 		turns.cancel();
 	}
 });
+
+it("only predicts the final text after multiple tool steps; no replay across compact or reconnect", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const requests: number[] = [];
+	const shown: string[] = [];
+	const turns = followTurns({ eligible: () => true, show: (s) => shown.push(s), clear() {} }, async (answer) => {
+		requests.push(answer);
+		return ready;
+	});
+	const history = Array.from({ length: 400 }, (_, i) => idle(i + 1).entries[0]);
+	for (let id = 401; id <= 408; id++) {
+		history.push(idle(id, {}, false, "toolCall").entries[0]);
+		turns.update({ ...busy, entries: history });
+		t.mock.timers.tick(1500);
+	}
+	assert.deepEqual(requests, []);
+	const answer = idle(409);
+	answer.entries.unshift(...history);
+	turns.update(answer);
+	t.mock.timers.tick(110);
+	await Promise.resolve();
+	assert.deepEqual(requests, [409]);
+	turns.update(idle(409, { compactions: [{}] }));
+	turns.update(null);
+	turns.update(idle(409));
+	t.mock.timers.tick(500);
+	assert.deepEqual(requests, [409]);
+	turns.update(busy);
+	turns.update(idle(411));
+	t.mock.timers.tick(110);
+	await Promise.resolve();
+	assert.deepEqual(requests, [409, 411]);
+	assert.deepEqual(shown, [ready.text, ready.text]);
+	turns.cancel();
+});

@@ -16,8 +16,18 @@ const instructions = `Predict one short, concrete next message the user would na
 const sensitive =
 	/-----BEGIN|\b(?:bearer|password|passwd|secret|api[ _-]?key|access[ _-]?token|authorization|mật khẩu)\b|[\w.+-]{1,64}@[\w.-]{1,255}\.[a-z]+|[\w+/=-]{32,}|https?:\/\/\S+[?@]/iu;
 
+// Require four digits so discussions of an “OTP 6 digits” UI are not automatically excluded.
+const labelledNumber =
+	/\b(?:otp|one[- ]time (?:code|passcode)|mã xác minh|phone(?: number)?|số điện thoại)\b\s*(?:(?:is|là)\s+)?[:=]?\s*\+?\(?(?:\p{Nd}[ .()-]*){3}\p{Nd}/iu;
+function isSensitive(value: string) {
+	if (sensitive.test(value) || labelledNumber.test(value)) return true;
+	// Check both forms: Unicode composition can also shorten a token-like sequence.
+	const canonical = value.normalize("NFC");
+	return canonical !== value && (sensitive.test(canonical) || labelledNumber.test(canonical));
+}
+
 function excerpt(value: string): string | undefined {
-	if (value.length > 32_000 || sensitive.test(value)) return;
+	if (value.length > 32_000 || isSensitive(value)) return;
 	const clean = value
 		.replace(/```[\s\S]*?(?:```|$)/g, " ")
 		.replace(/\s+/gu, " ")
@@ -50,7 +60,7 @@ export function normalize(raw: string): Prediction {
 	if (
 		!text ||
 		text.length > 240 ||
-		sensitive.test(text) ||
+		isSensitive(text) ||
 		/\b(?:sudo|rm\s+-[a-z]*[rf]|drop\s+(?:database|table)|git\s+(?:reset\s+--hard|push\s+--force))\b/iu.test(text) ||
 		/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069`<>]|https?:\/\//iu.test(text)
 	)

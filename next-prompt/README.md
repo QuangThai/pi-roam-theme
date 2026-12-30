@@ -8,6 +8,23 @@ Install this directory as a separate local plugin in a disposable Pi, not the pa
 
 **Each prediction may be billed, even if cancelled or ignored.** The selected conversation model receives a short instruction and two JSON fields: excerpts of your initiating text and the final visible answer. No fallback, new login or external prediction service. Turn it off for sensitive work. The filters are heuristics, not a guarantee against disclosure or unsafe model output. Review drafts before sending. Open Preferences on the same page before reloading to see the latest prediction status across panes. Only a status code is kept in memory, reset on toggle or reload. “No suggestion” means an explicit NONE; rejected output, truncation, cancellation, timeout, unavailable provider and skipped checks are separate. “No matching run” means no valid worker ticket (including expired or missed hooks); “context or privacy check” means the author, excerpts or final model did not qualify. “Waiting” alone does not prove a subscription or provider request. The wire result changed in version 2 of Predictions: apply the page and worker together.
 
+### Troubleshooting
+
+Check **Last prediction** on the same page without reloading or toggling. It reports the most recent phase across panes, not necessarily the current chat. “Ready” is historical, not a promise that a dismissed suggestion is still on screen.
+
+| Phase | Meaning and next step |
+| --- | --- |
+| Watching reply / Checking composer | A run was seen / the empty editor is being checked. Neither proves a model call. |
+| Waiting for chat to become active | Return to the same empty chat within 12 s. No prediction has been sent yet. |
+| Request in progress | The page requested a prediction from the worker. Provider dispatch is not yet confirmed. |
+| Suggestion ready — return to chat | A result arrived while the editor was covered. Return within 12 s of receipt. No second call. |
+| Context or privacy check | Only the initiating person’s text and final visible answer qualify. Image-only messages, long identifiers or sensitive labels may be excluded. Do not paste private data to diagnose a skip. |
+| No suggestion / Output rejected / Output limit reached | The model abstained / the answer failed validation / output was truncated. No automatic retry. |
+| Timed out / Provider unavailable | Check the selected provider’s availability and quota. The plugin does not switch providers. |
+| Cancelled / expired | Read the reason. Typing, hiding the page, leaving a conversation or starting another turn can discard a result. A consumed prediction is not replayed. |
+
+Never share transcripts, credentials or sign-in links in a bug report. A phase, timing, device class and whether a dialog was open are usually enough. See [readiness audit](READINESS.md) for evidence and unverified cases.
+
 ## Why a separate plugin
 
 A theme-only approach would load worker code and require access to session APIs even for people who only want typography. Separate facets give a separate switch, permission checks, tests and release cycle. No change to Inkwell, its manifest or its deployment script. Pi's plugin loader rejects dynamic imports in web facets; the small static bridge is mounted only while enabled. The off state still pays registration, preference binding and constant-time worker hook checks, not composer listeners, model requests, timers or transcript subscriptions.

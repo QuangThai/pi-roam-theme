@@ -87,6 +87,34 @@ test("real Pi worker, faux provider, signed-in WebSocket client", async (t) => {
 				after.entries.map((e) => e.id),
 				view.entries.map((e) => e.id),
 			);
+			// Keep the same real worker and both signed-in clients across a long run of turns.
+			await t.test("predict before and after a manual context compaction", async () => {
+				let last = answer;
+				for (let turn = 2; turn <= 102; turn++) {
+					await agent.submit(
+						{
+							parts: [turn < 100 ? "Synthetic layout sample. ".repeat(48) : "Compare the layouts."],
+							whenBusy: "followUp",
+							requestId: `r${turn}`,
+						},
+						ctx,
+					);
+					const next = await until(
+						agent.view,
+						(v) =>
+							v?.entries.at(-1)?.id > last &&
+							v.entries.at(-1).kind === AssistantEntry.kind &&
+							!v.docs["pi.live"]?.run,
+						ctx,
+					);
+					last = next.entries.at(-1).id;
+					if (turn >= 100) {
+						const pair = await Promise.all([ref, second].map((client) => client.predict({ answer: last }, ctx)));
+						assert.deepEqual(pair, [expected, expected]);
+					}
+					if (turn === 100) await agent.compact({}, ctx);
+				}
+			});
 			assert.deepEqual(
 				server.errors.map((e) => e.kind),
 				[],
