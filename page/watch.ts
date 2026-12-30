@@ -49,7 +49,10 @@ function tell(records: readonly MutationRecord[]): void {
 	}
 	if (!elements) return;
 	const nested = elements.size > 1 && records.some(({ target }) => target instanceof Element && elements.has(target));
-	for (const { selector, changed } of [...watchers]) {
+	for (const watcher of [...watchers]) {
+		// A previous callback can synchronously unmount another watcher in this batch.
+		if (!watchers.has(watcher)) continue;
+		const { selector, changed } = watcher;
 		// Keep pseudo-classes such as :scope relative to the original search root.
 		const canSkipChildren = nested && !selector.includes(":");
 		for (const element of elements) {
