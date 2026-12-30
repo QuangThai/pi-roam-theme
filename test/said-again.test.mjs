@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { inputDraft } from "@earendil-works/pi-roam/v1/harness";
-import { everSaid, lastSaid, recallInputs, retryInput } from "../conversation/said-again.ts";
+import { everSaid, recallInputs, retryInput } from "../conversation/said-again.ts";
 import { titleOf } from "../page/title-words.ts";
 
 const me = { kind: "person", person: "me", name: "Me" };
@@ -18,19 +18,21 @@ const input = (author, said, mentions = []) => {
 };
 const failed = { kind: "pi.assistant", model: [{ role: "assistant", content: [] }] };
 
-it("finds what the reader said last, without what Pi put around it", () => {
-	assert.deepEqual(lastSaid([failed, input(me, "Say hi."), input(me, "Before.")], "me"), ["Say hi."]);
+const retry = (items) => retryInput(async () => ({ items, more: false }), "me");
+
+it("finds what the reader said last, without what Pi put around it", async () => {
+	assert.deepEqual(await retry([input(me, "Before."), input(me, "Say hi."), failed]), ["Say hi."]);
 });
 
-it("keeps its mentions where they were", () => {
+it("keeps its mentions where they were", async () => {
 	const said = "Look at @a.js now";
 	const sent = input(me, said, [{ ...file, at: 8, end: 13 }]);
-	assert.deepEqual(lastSaid([failed, sent], "me"), ["Look at ", { kind: "mention", ...file }, " now"]);
+	assert.deepEqual(await retry([sent, failed]), ["Look at ", { kind: "mention", ...file }, " now"]);
 });
 
-it("offers nothing where someone else wrote last, or nobody", () => {
-	assert.equal(lastSaid([failed, input(other, "Mine."), input(me, "Yours.")], "me"), undefined);
-	assert.equal(lastSaid([failed], "me"), undefined);
+it("offers nothing where someone else wrote last, or nobody", async () => {
+	assert.equal(await retry([input(me, "Yours."), input(other, "Mine."), failed]), undefined);
+	assert.equal(await retry([failed]), undefined);
 });
 
 it("says a session on its tab, how it goes first", () => {

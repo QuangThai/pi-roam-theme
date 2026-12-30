@@ -14,15 +14,6 @@ export type Entry = {
 	readonly model?: readonly unknown[] | undefined;
 };
 
-/**
- * What `person` said last in `entries` (the newest first), its mentions with it; `undefined` where the newest input is
- * someone else's, a plugin's, or not among them.
- */
-export function lastSaid(entries: readonly Omit<Entry, "id">[], person: string): readonly SendPart[] | undefined {
-	const entry = entries.find((one) => inputAuthor(one) !== undefined);
-	return entry && saidIn(entry, person);
-}
-
 /** All `person` said in `entries`, in their order, as a composer takes it: each mention a chip. */
 export function everSaid(entries: readonly Omit<Entry, "id">[], person: string): ComposerSegment[][] {
 	return entries.flatMap((entry) => {
