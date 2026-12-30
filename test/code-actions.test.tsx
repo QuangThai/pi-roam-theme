@@ -43,6 +43,14 @@ it("attaches Wrap when Copy arrives late and keeps unkeyed snippets independent"
 				["true", "false"],
 			),
 		);
+		const retained = page.screen.getAllByRole("button", { name: "Wrap lines" })[0]!;
+		retained.focus();
+		render(2);
+		await waitFor(() => assert.equal(page.screen.getByRole("button", { name: "Wrap lines" }), retained));
+		assert.equal(document.activeElement, retained);
+		assert.equal(retained.getAttribute("aria-pressed"), "true");
+		await page.user.keyboard("{Enter}");
+		assert.equal(retained.getAttribute("aria-pressed"), "false");
 		assert.deepEqual(page.errors, []);
 	} finally {
 		await page.close(context);

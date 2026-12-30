@@ -6,7 +6,7 @@
 import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { AnswerFootProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, type ReactPortal, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { messages } from "../messages.ts";
 import { watchFor } from "../page/watch.ts";
@@ -19,12 +19,11 @@ const BLOCK = "[data-transcript-markdown] [data-code-snippet]";
 const LANGUAGE = "data-quangthai-language";
 const WRAPPED = "data-quangthai-wrapped";
 
-/** A block on the page: where its button goes, and its name while the page lives. */
+/** Keep the portal and its child for as long as the same block owns the host. */
 type Block = {
 	readonly element: Element;
 	readonly place: HTMLElement;
-	readonly key: string;
-	readonly initial: boolean;
+	readonly portal: ReactPortal;
 };
 
 /** The blocks a person wrapped, by name: a row scrolled away and back is drawn anew. */
@@ -71,7 +70,7 @@ export function CodeBlocks() {
 			for (const { place } of places.values()) place.remove();
 		};
 	}, []);
-	return blocks.map((block) => createPortal(<Wrap block={block} />, block.place, block.key));
+	return blocks.map((block) => block.portal);
 }
 
 let last = 0;
@@ -86,11 +85,12 @@ function blockAt(
 	const place = spare.pop() ?? document.createElement("span");
 	copy.before(place);
 	const initial = localWrap.has(element) || (rows !== undefined && isWrapped(element, rows));
-	return { element, place, key: String(++last), initial };
+	const portal = createPortal(<Wrap element={element} initial={initial} />, place, String(++last));
+	return { element, place, portal };
 }
 
 // Loading older messages keeps the existing blocks and their button hosts.
-const Wrap = memo(function Wrap({ block: { element, initial } }: { readonly block: Block }) {
+const Wrap = memo(function Wrap({ element, initial }: { readonly element: Element; readonly initial: boolean }) {
 	const { t } = useMessages(messages);
 	const [on, setOn] = useState(initial);
 	useLayoutEffect(() => {
