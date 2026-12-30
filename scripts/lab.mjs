@@ -4,7 +4,7 @@
 // `link` prints a new sign-in link; `on` and `off` switch the theme. `start` and `apply` copy the plugin into that Pi's own plugins folder first.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nodeForPi } from "./pi-node.mjs";
@@ -68,23 +68,45 @@ function checkSource(folder) {
 }
 
 function copy() {
-	const plugins = /^plugins\s+(.+?)\s*$/m.exec(pi(["paths"], true).stdout ?? "")?.[1];
+	const paths = pi(["paths"], true);
+	if (paths.status !== 0 || paths.error) throw new Error(`Pi paths failed for ${PI}: ${paths.error ?? paths.stderr}`);
+	const plugins = /^plugins[ \t]+(.+?)[ \t]*$/m.exec(paths.stdout)?.[1];
 	if (!plugins || (PI === "theme-lab" && !plugins.includes(PI)))
 		throw new Error(`${PI}'s plugins folder is unknown: ${plugins}`);
 	const folder = join(plugins, "quangthai-theme");
-	if (existsSync(folder) && JSON.parse(readFileSync(join(folder, "plugin.json"), "utf8")).name !== "quangthai.theme")
-		throw new Error(`${folder} is not this plugin`);
-	if (PI === "theme-lab") return replace(folder);
 	mkdirSync(plugins, { recursive: true });
-	// Serialize the revision check and copy across worktrees targeting this Pi.
+	// Serialize verification and swap across worktrees; both renames stay on this filesystem.
 	const lock = join(plugins, ".quangthai-theme-deploy.lock");
+	const staged = join(lock, "staged");
+	const backup = join(lock, "backup");
 	mkdirSync(lock);
+	let preserveBackup = false;
 	try {
-		const head = checkSource(folder);
-		replace(folder);
-		writeFileSync(join(folder, ".inkwell-revision"), `${head}\n`);
+		const installed = existsSync(folder);
+		if (installed && JSON.parse(readFileSync(join(folder, "plugin.json"), "utf8")).name !== "quangthai.theme")
+			throw new Error(`${folder} is not this plugin`);
+		const head = PI === "theme-lab" ? undefined : checkSource(folder);
+		stage(staged, deployedManifest(folder));
+		if (head) writeFileSync(join(staged, ".inkwell-revision"), `${head}\n`);
+		if (installed) renameSync(folder, backup);
+		try {
+			renameSync(staged, folder);
+		} catch (error) {
+			if (installed) {
+				try {
+					renameSync(backup, folder);
+				} catch (rollback) {
+					preserveBackup = true;
+					throw new AggregateError(
+						[error, rollback],
+						`Swap and rollback failed. Restore ${backup} to ${folder} manually.`,
+					);
+				}
+			}
+			throw error;
+		}
 	} finally {
-		rmdirSync(lock);
+		if (!preserveBackup) rmSync(lock, { recursive: true, force: true });
 	}
 }
 
@@ -107,19 +129,26 @@ function deployedManifest(folder) {
 	return comparable(previous) === comparable(next) ? previous : next;
 }
 
-function replace(folder) {
-	const manifest = deployedManifest(folder);
-	rmSync(folder, { recursive: true, force: true });
-	mkdirSync(folder, { recursive: true });
+function stage(folder, manifest) {
+	mkdirSync(folder);
 	if (manifest) writeFileSync(join(folder, "package.json"), manifest);
 	for (const file of readdirSync(root))
 		if (/\.(tsx?|md)$/.test(file) || ["plugin.json", "LICENSE", ...FOLDERS].includes(file))
 			cpSync(join(root, file), join(folder, file), { recursive: true });
 }
 
+function apply() {
+	const result = pi(["apply"]);
+	if (result.status !== 0) console.error(`Theme copied to ${PI}, but apply failed.`, result.error ?? "");
+	process.exit(result.status ?? 1);
+}
+
 if (verb === "deploy") {
 	copy();
-	if (/^running/m.test(pi(["status"], true).stdout ?? "")) process.exit(pi(["apply"]).status ?? 1);
+	const status = pi(["status"], true);
+	if (!status.error && status.status === 0 && /^running\b/m.test(status.stdout)) apply();
+	if (status.error || status.status !== 1 || !/^not running\r?$/m.test(status.stdout ?? ""))
+		throw new Error(`Theme copied to ${PI}, but status failed: ${status.error ?? (status.stderr || status.stdout)}`);
 	console.log("Pi isn't running: it loads the theme when it starts.");
 	process.exit(0);
 }
@@ -128,5 +157,6 @@ if (!["start", "stop", "status", "apply", "link", "on", "off"].includes(verb)) {
 	process.exit(2);
 }
 if (verb === "start" || verb === "apply") copy();
+if (verb === "apply") apply();
 if (verb === "on" || verb === "off") process.exit(pi(["plugin", verb, "quangthai.theme"]).status ?? 1);
 process.exit(pi(["start", "link"].includes(verb) ? ["start", "--port", PORT] : [verb]).status ?? 1);
