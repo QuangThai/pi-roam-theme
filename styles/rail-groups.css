@@ -216,6 +216,12 @@
 	margin-block-end: var(--quangthai-archive, 2rem);
 }
 
+/* Pi 1.12 puts Archive in a separate section. Its empty wrapper shouldn't add a flex gap. */
+[data-coding-rail-scroll] [data-coding-section="pi.coding.archive-section"]:has(> [data-coding-archive]) {
+	display: contents;
+}
+
+[data-coding-rail-scroll] [data-coding-section="pi.coding.archive-section"] > [data-coding-archive],
 [data-coding-rail-scroll] [data-coding-level][data-coding-level] > [data-coding-archive] {
 	position: absolute;
 	z-index: 2;

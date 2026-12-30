@@ -6,7 +6,10 @@ import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
 import { ArchiveFoot } from "../sidebar/archive-foot.ts";
 
-it("keeps Archive above the drawer footer when its height changes or the footer leaves", async () => {
+it("keeps Archive above the changing drawer footer in Places (Pi 1.11)", () => checkDrawer(false));
+it("keeps Archive above the changing drawer footer in its own section (Pi 1.12)", () => checkDrawer(true));
+
+async function checkDrawer(section: boolean) {
 	const page = await pageStandIns(
 		{
 			tree: { workspace: ids.workspace("pi"), kind: ids.kind("pi.things.pi"), name: "Root", children: [] },
@@ -29,14 +32,17 @@ it("keeps Archive above the drawer footer when its height changes or the footer 
 			}
 			disconnect() {}
 		};
+		const row = <div data-coding-archive="">Archive</div>;
 		page.render(
 			<>
 				<ArchiveFoot />
 				<section data-coding-drawer="">
 					<div data-coding-rail-scroll="">
-						<div data-coding-level="">
-							<div data-coding-archive="">Archive</div>
-						</div>
+						{section ? (
+							<section data-coding-section="pi.coding.archive-section">{row}</section>
+						) : (
+							<div data-coding-level="">{row}</div>
+						)}
 					</div>
 					<div data-coding-rail-foot="">Footer</div>
 				</section>
@@ -44,7 +50,7 @@ it("keeps Archive above the drawer footer when its height changes or the footer 
 		);
 		const archive = await page.screen.findByText("Archive");
 		const footer = page.screen.getByText("Footer");
-		const drawer = archive.closest("section");
+		const drawer = archive.closest<HTMLElement>("[data-coding-drawer]");
 		assert.ok(drawer);
 		Object.defineProperties(archive, { offsetParent: { value: drawer }, offsetHeight: { value: 36 } });
 		let top = 760;
@@ -64,4 +70,4 @@ it("keeps Archive above the drawer footer when its height changes or the footer 
 		window.ResizeObserver = original;
 		await page.close(context);
 	}
-});
+}

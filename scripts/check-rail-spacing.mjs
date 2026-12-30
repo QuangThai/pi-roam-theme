@@ -67,33 +67,43 @@ try {
 			<footer data-coding-rail-foot style="flex:none"></footer>
 		</aside>`;
 	});
-	for (const width of [320, 390, 430]) {
-		await page.setViewportSize({ width, height: 740 });
-		for (const height of [48, 96]) {
-			const result = await page.evaluate((footHeight) => {
-				const drawer = document.querySelector("[data-coding-drawer]");
-				const list = drawer.querySelector("[data-coding-rail-scroll]");
-				const archive = drawer.querySelector("[data-coding-archive]");
-				const items = archive.querySelector("[data-coding-archived]");
-				const foot = drawer.querySelector("[data-coding-rail-foot]");
-				foot.style.height = `${footHeight}px`;
-				drawer.style.setProperty("--quangthai-archive-end", `${foot.offsetHeight}px`);
-				drawer.style.setProperty("--quangthai-archive", `${archive.offsetHeight}px`);
-				list.scrollTop = list.scrollHeight;
-				items.scrollTop = items.scrollHeight;
-				const box = archive.getBoundingClientRect();
-				return {
-					scrolled: list.scrollTop > 0 && items.scrollTop > 0,
-					above: box.top - list.getBoundingClientRect().bottom,
-					below: foot.getBoundingClientRect().top - box.bottom,
-					overflow: drawer.scrollWidth - drawer.clientWidth,
-				};
-			}, height);
-			assert.deepEqual(
-				result,
-				{ scrolled: true, above: 0, below: 0, overflow: 0 },
-				`${width}px, footer ${height}px`,
-			);
+	for (const layout of ["level", "section"]) {
+		if (layout === "section")
+			await page.evaluate(() => {
+				const section = document.createElement("section");
+				section.dataset.codingSection = "pi.coding.archive-section";
+				const archive = document.querySelector("[data-coding-archive]");
+				archive.parentElement.after(section);
+				section.append(archive);
+			});
+		for (const width of [320, 390, 430]) {
+			await page.setViewportSize({ width, height: 740 });
+			for (const height of [48, 96]) {
+				const result = await page.evaluate((footHeight) => {
+					const drawer = document.querySelector("[data-coding-drawer]");
+					const list = drawer.querySelector("[data-coding-rail-scroll]");
+					const archive = drawer.querySelector("[data-coding-archive]");
+					const items = archive.querySelector("[data-coding-archived]");
+					const foot = drawer.querySelector("[data-coding-rail-foot]");
+					foot.style.height = `${footHeight}px`;
+					drawer.style.setProperty("--quangthai-archive-end", `${foot.offsetHeight}px`);
+					drawer.style.setProperty("--quangthai-archive", `${archive.offsetHeight}px`);
+					list.scrollTop = list.scrollHeight;
+					items.scrollTop = items.scrollHeight;
+					const box = archive.getBoundingClientRect();
+					return {
+						scrolled: list.scrollTop > 0 && items.scrollTop > 0,
+						above: box.top - list.getBoundingClientRect().bottom,
+						below: foot.getBoundingClientRect().top - box.bottom,
+						overflow: drawer.scrollWidth - drawer.clientWidth,
+					};
+				}, height);
+				assert.deepEqual(
+					result,
+					{ scrolled: true, above: 0, below: 0, overflow: 0 },
+					`${layout}, ${width}px, footer ${height}px`,
+				);
+			}
 		}
 	}
 	console.log("Passed sidebar spacing and mobile drawer checks");

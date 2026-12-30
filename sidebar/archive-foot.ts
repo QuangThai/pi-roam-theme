@@ -7,7 +7,8 @@ import { useLayoutEffect } from "react";
 import { watchFor } from "../page/watch.ts";
 
 const FOOT = "[data-coding-rail-foot]";
-const ARCHIVE = "[data-coding-level] > [data-coding-archive]";
+// Pi 1.11 nests Archive in Places; 1.12 gives it its own rail section.
+const ARCHIVE = ':is([data-coding-level], [data-coding-section="pi.coding.archive-section"]) > [data-coding-archive]';
 /** The list fades out over its last lines. */
 const GAP = 24;
 /** On what holds a list with Archive in it, and on the sidebar around it, for the stylesheet. */
