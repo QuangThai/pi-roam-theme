@@ -1,7 +1,7 @@
 import type { FacetSelf } from "@earendil-works/pi-roam/v1";
 import { Translations } from "@earendil-works/pi-roam/v1";
 import { readableName } from "../conversation/slack-words.ts";
-import { messages } from "../messages.ts";
+import { messages, unopened } from "../messages.ts";
 import { chromeTimes, codingTimes, thingsTimes, times } from "../page/day-clock.ts";
 import { kindOfFile } from "../panes/file-kind.ts";
 import { cutName } from "../session-bar/cut-name.ts";
@@ -15,6 +15,7 @@ const GOES =
 export function registerTranslations(self: FacetSelf): void {
 	self.contribute(Translations, [
 		...messages.translations,
+		...unopened.translations,
 		...times,
 		{ namespace: "pi.chrome", locale: "en", override: true, messages: { ...chromeTimes, theme: "Appearance mode" } },
 		// The add menu's last item is "New…" in English, which reads as cut off: named as the sidebar's menu names it.

@@ -893,3 +893,63 @@
 		outline-offset: 1px;
 	}
 }
+
+/* The three session + menus share the same disclosure. */
+[data-coding-add-menu] [data-quangthai-older-thing] {
+	display: none;
+}
+[data-quangthai-more-things] {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	inline-size: 100%;
+	min-block-size: 2rem;
+	padding: 0.375rem 0.5rem;
+	background: none;
+	border: 0;
+	border-radius: 0.5rem;
+	color: var(--th-link);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+	cursor: pointer;
+}
+[data-quangthai-more-things]::before {
+	content: "";
+	inline-size: 0.375rem;
+	block-size: 0.375rem;
+	margin-inline: 0.3125rem;
+	border-inline-end: 1.5px solid;
+	border-block-end: 1.5px solid;
+	transform: translateY(-1px) rotate(45deg);
+}
+[data-quangthai-more-things][aria-expanded="true"]::before {
+	transform: translateY(1px) rotate(225deg);
+}
+[data-quangthai-more-things]:is(:hover, :focus-visible) {
+	background: var(--th-hover);
+}
+[data-quangthai-more-things]:focus-visible {
+	outline: 2px solid var(--th-link);
+	outline-offset: -2px;
+}
+[data-coding-add-menu] li:has(> [data-quangthai-more-things]) {
+	grid-column: 1 / -1;
+	list-style: none;
+}
+li > [data-quangthai-more-things] {
+	min-block-size: 2.75rem;
+	padding-inline: 1rem;
+	font-size: 1rem;
+}
+
+/* Room for the five choices and the action below them on a phone. */
+[data-coding-add-menu]:has(> ul [data-quangthai-more-things]) {
+	max-block-size: min(74dvh, 40rem);
+	scroll-padding-block-end: 3.25rem;
+}
+[data-coding-add-menu]:has([data-quangthai-more-things])
+	:is(li:has([data-coding-add-new]), li[data-coding-add-new], [role="menuitem"][data-coding-add-new]) {
+	position: sticky;
+	inset-block-end: 0;
+	background-color: var(--th-surface);
+}

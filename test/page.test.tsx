@@ -846,6 +846,47 @@ it("says what a +'s dot is about over the first thing not open, and nothing wher
 	assert.deepEqual(page.errors, []);
 });
 
+it("lists the five newest unopened things and keeps the rest behind one reversible action", async () => {
+	const menu = (ids: readonly number[]) => (
+		<div data-coding-add-menu="">
+			<button type="button" data-coding-add-item="files">
+				Files
+			</button>
+			{ids.map((id) => (
+				<button type="button" data-coding-add-thing={`00000000-000${id}-7000-8000-000000000000`} key={id}>
+					{id}
+				</button>
+			))}
+			<button type="button" data-coding-add-new="">
+				New thing
+			</button>
+		</div>
+	);
+	const visible = () =>
+		[...document.querySelectorAll("[data-coding-add-thing]:not([data-quangthai-older-thing])")].map(
+			(el) => el.textContent,
+		);
+	const more = () => document.querySelector<HTMLButtonElement>("[data-quangthai-more-things]");
+	page.render(menu([3, 1, 4, 5, 2]));
+	await waitFor(() => assert.deepEqual(visible(), ["5", "4", "3", "2", "1"]));
+	assert.equal(more(), null);
+	page.render(menu([3, 1, 4, 5, 2, 6, 7]));
+	await waitFor(() => assert.deepEqual(visible(), ["7", "6", "5", "4", "3"]));
+	const button = more();
+	assert.ok(button);
+	assert.equal(button.textContent, "Show 2 more");
+	assert.ok(button.nextElementSibling?.hasAttribute("data-coding-add-new"));
+	await page.user.click(button);
+	assert.equal(button.getAttribute("aria-expanded"), "true");
+	assert.deepEqual(visible(), ["7", "6", "5", "4", "3", "2", "1"]);
+	await page.user.click(button);
+	assert.equal(visible().length, 5);
+	page.render(menu([3, 1, 4, 5, 2]));
+	await waitFor(() => assert.equal(more(), null));
+	assert.deepEqual(visible(), ["5", "4", "3", "2", "1"]);
+	assert.deepEqual(page.errors, []);
+});
+
 it("leads home from a page that is not available, not from a pane that is", async () => {
 	const notice = (
 		<div data-things-not-available="">
