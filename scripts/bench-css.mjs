@@ -3,6 +3,7 @@
 // selector attempts, then validate changes with untraced runs of bench-switch.mjs.
 import { parseArgs } from "node:util";
 import { chromium } from "playwright-core";
+import { labRow } from "./bench-session.mjs";
 
 const paths = {
 	home: "/",
@@ -11,20 +12,24 @@ const paths = {
 };
 const { positionals, values } = parseArgs({
 	allowPositionals: true,
-	options: { surfaces: { type: "string" }, top: { type: "string" } },
+	options: { "switch-to": { type: "string" }, surfaces: { type: "string" }, top: { type: "string" } },
 });
 const [title] = positionals;
-const surfaces = values.surfaces?.split(",") ?? Object.keys(paths);
+const destination = values["switch-to"];
+const surfaces = values.surfaces?.split(",") ?? (destination ? ["chat"] : Object.keys(paths));
 const limit = Number(values.top ?? 12);
 if (
 	positionals.length > 1 ||
+	(destination !== undefined && (!destination.trim() || destination === title || surfaces.join() !== "chat")) ||
 	(surfaces.includes("chat") && !title?.trim()) ||
 	surfaces.some((s) => !Object.hasOwn(paths, s)) ||
 	new Set(surfaces).size !== surfaces.length ||
 	!Number.isSafeInteger(limit) ||
 	limit < 1
 )
-	throw Error('Expected "chat title fragment" [--surfaces=home,chat,settings] [--top=12]');
+	throw Error(
+		'Expected "chat title fragment" [--surfaces=home,chat,settings] [--top=12] [--switch-to="another session"]',
+	);
 
 const browser = await chromium.launch({ channel: "msedge" });
 try {
@@ -37,13 +42,7 @@ try {
 		try {
 			await page.goto(`http://127.0.0.1:8840${paths[surface]}`);
 			if (surface === "chat") {
-				const rows = page.locator("[data-coding-places] [data-coding-row]");
-				await rows.first().waitFor({ state: "attached" });
-				for (const project of ["Design notes", "School app"]) {
-					const expand = page.getByRole("button", { name: `Show what is in ${project}` });
-					if (await expand.count()) await expand.first().click();
-				}
-				await rows.filter({ hasText: title }).first().click();
+				await (await labRow(page, title)).click();
 				const chat = page.locator("[data-coding-session] [data-transcript-scroller]").first();
 				await chat.locator("[data-transcript-user],[data-transcript-markdown]").first().waitFor();
 			} else
@@ -56,8 +55,9 @@ try {
 			await page.waitForTimeout(2500);
 			const selectors = await page.evaluate(themeSelectors);
 			if (!selectors.length) throw Error("Theme missing");
-			const sample = await profile(page, new Set(selectors));
-			console.log(JSON.stringify({ surface, ...sample }));
+			const target = destination ? await labRow(page, destination) : undefined;
+			const sample = await profile(page, new Set(selectors), target);
+			console.log(JSON.stringify({ surface, ...(target ? { interaction: "switch" } : {}), ...sample }));
 		} catch (error) {
 			// Playwright call logs can include private titles, locators and page content.
 			throw Error(
@@ -87,7 +87,17 @@ function themeSelectors() {
 	return [...selectors];
 }
 
-async function profile(page, selectors) {
+async function profile(page, selectors, target) {
+	const session = page.locator("[data-coding-session]").first();
+	const previous = target ? await session.getAttribute("data-coding-session") : null;
+	let point;
+	if (target) {
+		await target.scrollIntoViewIfNeeded();
+		await target.click({ trial: true });
+		const box = await target.boundingBox();
+		if (!box) throw Error("Target row not visible");
+		point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+	}
 	const client = await page.context().newCDPSession(page);
 	const rows = new Map();
 	client.on("Tracing.dataCollected", ({ value }) => {
@@ -112,22 +122,40 @@ async function profile(page, selectors) {
 				"disabled-by-default-devtools.timeline",
 				"disabled-by-default-blink.debug",
 				"blink.debug",
-				"blink",
+				...(target ? [] : ["blink"]),
 				"disabled-by-default-devtools.timeline.selectorStats",
 			],
 		},
 	});
 	// The page is closed after the trace. No theme attributes or saved settings change.
-	const elements = await page.evaluate(() => {
-		const probe = new CSSStyleSheet();
-		probe.replaceSync("* { --ink-restyle-probe: 1; }");
-		document.adoptedStyleSheets = [...document.adoptedStyleSheets, probe];
-		document.body.getBoundingClientRect();
-		return document.querySelectorAll("*").length;
-	});
+	let elements;
+	if (point) {
+		// Avoid Playwright's locator tracing while CDP is collecting selector statistics.
+		await page.mouse.click(point.x, point.y);
+		// Keep the window fixed. Check the result after CDP releases the trace.
+		await page.waitForTimeout(2500);
+	} else
+		elements = await page.evaluate(() => {
+			const probe = new CSSStyleSheet();
+			probe.replaceSync("* { --ink-restyle-probe: 1; }");
+			document.adoptedStyleSheets = [...document.adoptedStyleSheets, probe];
+			document.body.getBoundingClientRect();
+			return document.querySelectorAll("*").length;
+		});
 	const complete = new Promise((resolve) => client.once("Tracing.tracingComplete", resolve));
 	await client.send("Tracing.end");
 	await complete;
+	if (point) {
+		const changed = await session.evaluate(
+			(el, old) =>
+				el.dataset.codingSession !== old &&
+				!el.querySelector("[data-transcript-loading]") &&
+				!!el.querySelector("[data-transcript-scroller] :is([data-transcript-user],[data-transcript-markdown])"),
+			previous,
+		);
+		if (!changed) throw Error("No new transcript");
+		elements = await page.locator("*").count();
+	}
 	if (!rows.size) throw Error("No selector timings");
 	const all = [...rows.values()].sort((a, b) => b.us - a.us);
 	const sum = (key) => all.reduce((total, row) => total + row[key], 0);
