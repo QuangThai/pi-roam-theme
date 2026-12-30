@@ -13,10 +13,10 @@ Plugins page, Pi looks as it did.
 
 ## Install
 
-Made for Pi Roam 1.11.0. In a clone of this repository:
+Made for Pi Roam 1.11.0. Use Node 26.15.1 or later in a clone of this repository:
 
 ```sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm run deploy              # copies the theme into your default Pi and applies it; `-- <name>`: another Pi
 ```
 
@@ -25,7 +25,9 @@ and the commit last deployed to that Pi. Fetch and merge the missing changes if 
 The check uses local Git history and records `HEAD` in the installed theme's `.inkwell-revision`.
 Commit changes you want other worktrees to preserve. Uncommitted edits are copied but have no revision of their own.
 Use `npm run lab -- apply` to try older branches in `theme-lab`. Older checkouts must update their deploy script
-before using a live Pi.
+before using a live Pi. After changing `package.json`, restart the target Pi as needed. To roll back,
+disable the theme first, revert the offending commit on top of current main, verify, then deploy the revert.
+Do not delete the revision marker to bypass the history check.
 
 Turn it off, and on again, on Pi's Plugins page. The files are copied: Pi's own `plugin install` links them, which Windows
 refuses without Developer Mode.
@@ -107,8 +109,12 @@ npm run lab -- stop
 
 ### Checking visual and performance regressions
 
-Use Node 26 and Microsoft Edge on Windows. Run `npm run verify` for the compiler, Biome, plugin check,
-unit tests and page stand-ins. The browser runs below are separate. They require a signed-in, disposable
+Run `npm run verify` locally for TypeScript, Biome, plugin validation, unit tests and page stand-ins.
+`npm run typecheck` and `npm run lint` run independently. Page tests use three workers to limit contention
+and exit naturally, so a leaked handle is visible. Before deployment on Windows, run `npm run verify:full`
+to include the account-free Microsoft Edge checks (`npm run verify:ui`). None of these commands deploys.
+
+The browser runs below are separate. They require a signed-in, disposable
 theme-lab and a session visible in the sidebar. Replace the sample titles with unique fragments of your own.
 
 ```sh
@@ -124,6 +130,13 @@ npm run bench:background -- "quiet chat" --minutes=30 --sample=60
 npm run bench:memory -- --minutes=60 "first" "second" "scrollable chat"
 npm run report
 ```
+
+To trace CSS while switching sessions instead of forcing a full restyle, run
+`node scripts/bench-css.mjs "first chat" "--switch-to=second chat" --top=12` with two distinct,
+unique title fragments in the lab. This prints a separate 2.5-second selector trace without replacing
+the regular CSS report. Compare the same interaction across builds and confirm any improvement with
+untraced `bench:performance` runs. Tracing adds overhead; fewer selector attempts alone do not imply
+faster rendering.
 
 The combined visual suite runs all palettes, six additional views and simulated zoom at 80%, 100%, 125%,
 150% and 200%. Zoom scales the CSS viewport and device pixel ratio together. A nonzero exit from comparison
