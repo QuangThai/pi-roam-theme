@@ -51,6 +51,15 @@ it("keeps ranges on untouched lines during streaming and removes obsolete ranges
 		for (const token of tokens.slice(-64)) token.style.color = "var(--semantic-color-text-code-comment)";
 		await waitFor(() => assert.equal(ranges().length, tokens.length - 65));
 		assert.ok(ranges().includes(first));
+		// Two adjacent streaming chunks can land in one observer batch. Mutate in
+		// reverse order to check that repairs still use the original line numbers.
+		for (const token of tokens.slice(-65).reverse()) token.style.color = "red";
+		await waitFor(() => assert.equal(ranges().length, tokens.length - 1));
+		assert.ok(ranges().includes(first));
+		assert.deepEqual(
+			new Set(ranges().map((range) => range.toString())),
+			new Set(tokens.filter((_, i) => i !== 1).map((token) => token.textContent)),
+		);
 		code.firstElementChild?.remove();
 		await waitFor(() => assert.equal(highlights.size, 0));
 		page.render(<p>Done</p>);

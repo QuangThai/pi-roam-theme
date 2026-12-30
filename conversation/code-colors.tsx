@@ -129,13 +129,24 @@ function watchColors(block: Element, right: Lines | undefined, ready: () => void
 		// late tokens. A change to the list itself can shift every line number.
 		const changed = code && records.length && records.length < lines.length ? changedLines(code, records) : undefined;
 		if (changed) {
-			for (const line of changed) erase(line);
-			const subset = [...changed];
-			drawOver(
-				subset,
-				subset.map((line) => right[lines.indexOf(line)] ?? []),
-				repaired,
-			);
+			const subset: Element[] = [];
+			const wanted: (readonly Piece[])[] = [];
+			// Walk the cached lines once for large batches instead of repeatedly searching
+			// from the start or recreating the highlights of every untouched line.
+			if (changed.size > 16) {
+				lines.forEach((line, index) => {
+					if (!changed.has(line)) return;
+					subset.push(line);
+					wanted.push(right[index] ?? []);
+				});
+			} else {
+				for (const line of changed) {
+					subset.push(line);
+					wanted.push(right[lines.indexOf(line)] ?? []);
+				}
+			}
+			for (const line of subset) erase(line);
+			drawOver(subset, wanted, repaired);
 		} else {
 			for (const line of repaired.keys()) erase(line);
 			lines = [...(code?.children ?? [])];
@@ -153,19 +164,13 @@ function watchColors(block: Element, right: Lines | undefined, ready: () => void
 	};
 }
 
-// Pi colours code in blocks of 64 lines. Keep a block incremental without
-// doing an indexOf scan per line during a full recolour.
-const BLOCK_LINES = 64;
-
 function changedLines(code: Element, records: MutationRecord[]) {
-	const limit = records.length <= BLOCK_LINES ? BLOCK_LINES : 16;
 	const changed = new Set<Element>();
 	for (const { target } of records) {
 		let line: Node | null = target;
 		while (line && line !== code && line.parentNode !== code) line = line.parentNode;
 		if (line === code || !(line instanceof Element)) return;
 		changed.add(line);
-		if (changed.size > limit) return;
 	}
 	return changed;
 }
