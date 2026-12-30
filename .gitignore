@@ -2,3 +2,13 @@ node_modules/
 shots/
 .env*
 *.log
+!.env.example
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+.DS_Store
+Thumbs.db
