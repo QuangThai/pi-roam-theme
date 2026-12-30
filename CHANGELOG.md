@@ -3,9 +3,23 @@
 This file tracks user-visible changes and deployment requirements for Inkwell (`quangthai.theme`).
 Ink is the default palette.
 
-## [0.1.0] - Unreleased
+## [0.2.0] - 2026-12-30
 
 Inkwell targets Pi Roam 1.11.0.
+
+### Changed
+
+- Preserve highlights on untouched lines during large streaming updates and reuse code block controls.
+- Stage deployments before replacing the installed theme; recover the previous files if the swap fails.
+
+### Fixed
+
+- Release obsolete code highlights and avoid reconnecting stopped page observers.
+- Preserve updated accessibility labels when Pi reuses a Slack message field.
+
+- Long Move dialog titles no longer split emoji or letters with combining marks at the truncation boundary.
+
+## 0.1.0
 
 ### Added
 
@@ -153,4 +167,4 @@ Inkwell targets Pi Roam 1.11.0.
 - The isolated `theme-lab` instance uses port 8840. `npm run check` includes Pi's plugin
   validation, and `npm run test:page` exercises page behaviour using Pi's test environment.
 
-[0.1.0]: https://github.com/QuangThai/pi-roam-theme/commits/main/
+[0.2.0]: https://github.com/QuangThai/pi-roam-theme/tree/v0.2.0
