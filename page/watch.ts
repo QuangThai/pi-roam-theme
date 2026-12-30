@@ -35,7 +35,10 @@ function tell(records: readonly MutationRecord[]): void {
 	let elements: Set<Element> | undefined;
 	for (const { addedNodes, removedNodes } of records) {
 		for (const nodes of [addedNodes, removedNodes]) {
-			for (const node of nodes) {
+			// Mutation records hold static NodeLists. Index them to avoid two DOM iterators per record.
+			const count = nodes.length;
+			for (let i = 0; i < count; i++) {
+				const node = nodes[i];
 				if (!(node instanceof Element) || elements?.has(node)) continue;
 				any ??= [...new Set([...watchers].map(({ selector }) => selector))].join(", ");
 				if (!has(node, any)) continue;
