@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright-core";
+import { labRow } from "./bench-session.mjs";
 
 const { positionals, values } = parseArgs({
 	allowPositionals: true,
@@ -81,7 +82,7 @@ try {
 	const page = await context.newPage();
 	if (!values.smoke) {
 		await page.goto("http://127.0.0.1:8840/?app=pi.coding.app");
-		await page.locator("[data-coding-places] [data-coding-row]").filter({ hasText: title }).first().click();
+		await (await labRow(page, title)).click();
 		await page
 			.locator(
 				"[data-transcript-scroller] [data-transcript-user],[data-transcript-scroller] [data-transcript-markdown]",
