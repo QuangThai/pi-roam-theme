@@ -163,7 +163,10 @@ export function AnswerFootNamingCode(props: AnswerFootProps) {
 	const [named, setNamed] = useState<readonly NamedCode[]>([]);
 	useLayoutEffect(() => {
 		const blocks = [...(mark.current?.closest("[data-transcript-answer]")?.querySelectorAll(BLOCK) ?? [])];
-		if (blocks.length === 0) return;
+		if (blocks.length === 0) {
+			setNamed((previous) => (previous.length ? [] : previous));
+			return;
+		}
 		const codes = blocks.map((block) => block.querySelector("code")?.textContent ?? "");
 		const languages = languagesOf(codes, codesIn(markdown));
 		const found: NamedCode[] = [];

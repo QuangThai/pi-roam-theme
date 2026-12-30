@@ -3,8 +3,66 @@ import { it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import { waitFor } from "@testing-library/dom";
-import { CodeBlocks } from "../conversation/code-blocks.tsx";
+import { AnswerFootNamingCode, CodeBlocks } from "../conversation/code-blocks.tsx";
 import { TableTools } from "../conversation/table-tools.tsx";
+
+it("releases code highlights when the same answer changes to plain text", async (t) => {
+	const page = await pageStandIns({}, context);
+	const highlights = new Map<string, Set<Range>>();
+	for (const [name, value] of Object.entries({
+		CSS: { escape: String, supports: () => true, highlights },
+		Highlight: Set,
+	})) {
+		const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+		Object.defineProperty(globalThis, name, { configurable: true, value, writable: true });
+		t.after(() => {
+			if (previous) Object.defineProperty(globalThis, name, previous);
+			else Reflect.deleteProperty(globalThis, name);
+		});
+	}
+	try {
+		const code = "// example";
+		const BuiltIn = () => <span>Foot</span>;
+		const render = (withCode: boolean) =>
+			page.render(
+				<div data-transcript-answer="">
+					<div data-transcript-markdown="">
+						{withCode ? (
+							<div data-code-snippet="">
+								<code>
+									<span>
+										<span>{code}</span>
+									</span>
+								</code>
+							</div>
+						) : (
+							"Plain text"
+						)}
+					</div>
+					<AnswerFootNamingCode
+						answer={{ key: "answer", markdown: withCode ? `~~~javascript\n${code}\n~~~` : "Plain text" }}
+						arrived={false}
+						BuiltIn={BuiltIn}
+						copy={null}
+						quote={null}
+						quoteButton={null}
+						time={null}
+						timeNode={null}
+					/>
+				</div>,
+			);
+		render(true);
+		await waitFor(() => assert.equal(highlights.get("quangthai-code-comment")?.size, 1));
+		const foot = page.screen.getByText("Foot");
+		render(false);
+		await page.screen.findByText("Plain text");
+		assert.equal(page.screen.getByText("Foot"), foot);
+		assert.equal(highlights.size, 0);
+		assert.deepEqual(page.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
 
 it("attaches Wrap when Copy arrives late and keeps unkeyed snippets independent", async () => {
 	const page = await pageStandIns({}, context);
