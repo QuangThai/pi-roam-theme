@@ -53,7 +53,50 @@ try {
 			assert.deepEqual(gaps, expected, `${width}px ${state}`);
 		}
 	}
-	console.log("Passed sidebar spacing checks at 320, 390 and 1024px");
+	// Exercise the CSS side of ArchiveFoot's contract with real scroll boxes. On a phone,
+	// the list and expanded archive scroll independently above a possibly wrapped footer.
+	await page.evaluate(() => {
+		document.body.innerHTML = `<aside data-coding-drawer data-coding-rail data-quangthai-archive
+			style="position:fixed;inset:0;display:flex;flex-direction:column">
+			<nav data-coding-rail-scroll style="overflow:auto;flex:auto"><div data-coding-level>
+				<div style="height:2000px"></div>
+				<section data-coding-archive><button data-coding-archive-fold>Archive</button>
+					<div data-coding-archived><div style="height:1000px"></div></div>
+				</section>
+			</div></nav>
+			<footer data-coding-rail-foot style="flex:none"></footer>
+		</aside>`;
+	});
+	for (const width of [320, 390, 430]) {
+		await page.setViewportSize({ width, height: 740 });
+		for (const height of [48, 96]) {
+			const result = await page.evaluate((footHeight) => {
+				const drawer = document.querySelector("[data-coding-drawer]");
+				const list = drawer.querySelector("[data-coding-rail-scroll]");
+				const archive = drawer.querySelector("[data-coding-archive]");
+				const items = archive.querySelector("[data-coding-archived]");
+				const foot = drawer.querySelector("[data-coding-rail-foot]");
+				foot.style.height = `${footHeight}px`;
+				drawer.style.setProperty("--quangthai-archive-end", `${foot.offsetHeight}px`);
+				drawer.style.setProperty("--quangthai-archive", `${archive.offsetHeight}px`);
+				list.scrollTop = list.scrollHeight;
+				items.scrollTop = items.scrollHeight;
+				const box = archive.getBoundingClientRect();
+				return {
+					scrolled: list.scrollTop > 0 && items.scrollTop > 0,
+					above: box.top - list.getBoundingClientRect().bottom,
+					below: foot.getBoundingClientRect().top - box.bottom,
+					overflow: drawer.scrollWidth - drawer.clientWidth,
+				};
+			}, height);
+			assert.deepEqual(
+				result,
+				{ scrolled: true, above: 0, below: 0, overflow: 0 },
+				`${width}px, footer ${height}px`,
+			);
+		}
+	}
+	console.log("Passed sidebar spacing and mobile drawer checks");
 } finally {
 	await browser.close();
 }
