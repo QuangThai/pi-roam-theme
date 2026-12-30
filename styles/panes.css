@@ -1,5 +1,22 @@
 /* The panes beside a conversation: Changes, files, steps, documents, boards. */
 
+/* A widget with only one version needs no navigation. Keep the row's natural
+   height via the trailing button so the frame stays put when version 2 arrives. */
+[data-html-widgets-view="1"] > :has(> [data-html-widgets-older]:disabled):has(> [data-html-widgets-newer]:disabled) {
+	& > [data-html-widgets-older] {
+		display: none;
+	}
+
+	& > [data-html-widgets-newer] {
+		visibility: hidden;
+	}
+}
+
+[data-html-widgets-view] :is([data-html-widgets-older], [data-html-widgets-newer]):disabled {
+	opacity: 0.44;
+	cursor: default;
+}
+
 [data-vcs-pane] svg {
 	inline-size: 1rem;
 	block-size: 1rem;

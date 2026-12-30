@@ -4,9 +4,9 @@
 // (conversation/answer-files.tsx). Turning the plugin off brings Pi's own look back whole.
 
 // biome-ignore assist/source/organizeImports: the order of these imports is the order of the built stylesheet.
-import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { defineFacet, type KindName, Translations } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
-import { command, Components, componentOf, MoveDialog, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { CodeIcon, command, Components, componentOf, MoveDialog, pageHold } from "@earendil-works/pi-roam/v1/web";
 import {
 	CodingRailRows,
 	CodingRailSections,
@@ -342,10 +342,18 @@ export default defineFacet((_host, self) => {
 	pageHold(self, RailGroups);
 	pageHold(self, ArchiveFoot);
 	pageHold(self, WholeName);
-	self.contribute(CodingRailRows, [{ kind: Project.name, mark: PlaceStatus }]);
+	self.contribute(CodingRailRows, [
+		{ kind: Project.name, mark: PlaceStatus },
+		{ kind: "pi.html-widgets.widget" as KindName, icon: WidgetRowIcon },
+	]);
 	self.contribute(CodingRailSections, [
 		{ slot: "header", part: themePlugin.id("head"), order: 1, component: RailHead },
 		// Before Pinned (10).
 		{ slot: "body", part: themePlugin.id("needs-you"), order: 5, component: NeedsYou },
 	]);
 });
+
+// A lone row exposes a thing ID, not its kind. Do not infer it from the title or URL.
+function WidgetRowIcon() {
+	return <CodeIcon data-ink-kind="pi.html-widgets.widget" />;
+}

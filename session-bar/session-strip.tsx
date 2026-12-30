@@ -171,7 +171,7 @@ function Add({ tabs }: { readonly tabs: SessionTabs }) {
 								))}
 								{rows.map(({ thing, name, kind }) => (
 									<ChoiceRow
-										data={{ "data-coding-add-thing": thing }}
+										data={{ "data-coding-add-thing": thing, "data-ink-kind": kind }}
 										Icon={iconOf(kind)}
 										key={thing}
 										name={name}

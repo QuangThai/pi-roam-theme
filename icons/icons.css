@@ -487,4 +487,18 @@
 		svg:has(> path:first-child) {
 		--th-icon: 45.4545% 100%;
 	}
+
+	svg[data-ink-kind="pi.html-widgets.widget"]:has(> path:first-child[d^="M336-240 96-"]),
+	:is(
+			[data-ink-kind="pi.html-widgets.widget"],
+			[data-things-make="pi.html-widgets.widget"],
+			[data-coding-group-item="pi.html-widgets.widget"],
+			[data-things-kind-group="pi.html-widgets.widget"],
+			[data-mention-type="pi.html-widgets.widget"],
+			[data-mention-open="pi.html-widgets.widget"],
+			[data-suggestion-group="things"]
+		)
+		svg:has(> path:first-child[d^="M336-240 96-"]) {
+		--th-icon: 54.5455% 100%;
+	}
 }

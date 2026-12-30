@@ -106,6 +106,7 @@ function Choices({ tabs: { entries, things, make, open } }: { readonly tabs: Ses
 				return (
 					<Menu.Item
 						data-coding-add-thing={thing}
+						data-ink-kind={kind}
 						icon={<Icon />}
 						key={thing}
 						onClick={() => open({ kind: "thing", thing })}

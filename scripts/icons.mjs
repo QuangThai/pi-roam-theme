@@ -159,7 +159,7 @@ if (missing.length > 0) console.warn(`Pi has these no longer: ${missing.join(", 
 
 // One file with every drawing, 12 to a row: Pi's build takes a file beside the stylesheet, not one written into it.
 const across = 12;
-const drawings = [...new Set([...known.map(([, to]) => to), ...Object.keys(PLACES)])];
+const drawings = [...new Set([...known.map(([, to]) => to), ...Object.keys(PLACES), "app-window"])];
 const down = Math.ceil(drawings.length / across);
 const cells = drawings.map(
 	(name, at) => `<g transform="translate(${(at % across) * 24} ${Math.floor(at / across) * 24})">${drawing(name)}</g>`,
@@ -182,6 +182,19 @@ const rules = known.map(
 );
 for (const [name, at] of Object.entries(PLACES))
 	rules.push(`${at} svg:has(> path:first-child) {\n\t--th-icon: ${place(name)};\n}`);
+// CodeIcon is shared with scripts, Code mode and the coding app. Match the widget kind,
+// or the Things mention picker (only mentionable kinds have entries), never CodeIcon globally.
+const widget = "pi.html-widgets.widget";
+const original = paths.get("code");
+if (original) {
+	const code = `:has(> path:first-child${test(original.d)})`;
+	rules.push(`svg[data-ink-kind="${widget}"]${code},
+:is([data-ink-kind="${widget}"], [data-things-make="${widget}"], [data-coding-group-item="${widget}"],
+[data-things-kind-group="${widget}"], [data-mention-type="${widget}"], [data-mention-open="${widget}"],
+[data-suggestion-group="things"]) svg${code} {
+	--th-icon: ${place("app-window")};
+}`);
+}
 writeFileSync(
 	join(root, "icons", "icons.css"),
 	`/* Written by scripts/icons.mjs: change that, not this.

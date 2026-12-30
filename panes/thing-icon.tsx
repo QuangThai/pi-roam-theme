@@ -47,5 +47,5 @@ function Known({
 	const kind = things.kind === "ready" ? things.rows.find((row) => row.thing === thing)?.kind : undefined;
 	if (kind === undefined) return null;
 	const Icon = iconOf(kind);
-	return children(<Icon />);
+	return children(<Icon data-ink-kind={kind} />);
 }
