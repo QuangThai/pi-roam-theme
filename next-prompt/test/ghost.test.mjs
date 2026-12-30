@@ -79,10 +79,10 @@ test("only plain Tab consumes, inserts once through Pi, then yields to native na
 	assert.equal(key("Tab"), false);
 	assert.equal(button(), null);
 	assert.ok(key("Tab"));
-	assert.deepEqual(calls, ["invalidate", ["insert", suggestion], "focus"]);
+	assert.deepEqual(calls, [["insert", suggestion], "focus"]);
 });
 
-test("Escape, pending invalidation, Telex composition, real Space input, paste and drop do not edit the draft", (t) => {
+test("Escape dismisses; edits while pending still invalidate before any suggestion has been delivered", (t) => {
 	const { show, key, calls, button, ghost, fire, root } = setup(t)();
 	show();
 	assert.equal(key("Escape"), false);
@@ -95,7 +95,7 @@ test("Escape, pending invalidation, Telex composition, real Space input, paste a
 	ghost.show(suggestion);
 	assert.equal(button(), null);
 	for (const event of ["beforeinput", "input", "paste", "drop"]) {
-		show();
+		assert.ok(ghost.eligible());
 		assert.ok(key(" "));
 		assert.ok(fire(event, event === "drop" ? root.parentElement : undefined));
 		assert.equal(button(), null);
@@ -103,22 +103,14 @@ test("Escape, pending invalidation, Telex composition, real Space input, paste a
 	assert.deepEqual(calls, Array(6).fill("invalidate"));
 });
 
-test("existing text, chip, restored draft, read-only or hidden field, chat, pending upload and pane switch fail closed", async (t) => {
+test("read-only, hidden field, chat, stop and pane switch invalidate the current turn", async (t) => {
 	const make = setup(t);
 	for (const change of [
-		({ field }) => {
-			field.textContent = " ";
-		},
-		({ field }) => field.append(field.ownerDocument.createElement("span")),
-		({ field }) => field.removeAttribute("data-empty"),
 		({ field }) => field.setAttribute("aria-readonly", "true"),
 		({ field }) => field.setAttribute("contenteditable", "false"),
-		({ field }) => field.setAttribute("data-popup-open", ""),
-		({ field }) => field.setAttribute("data-composing", ""),
 		({ root }) => root.setAttribute("inert", ""),
 		({ root }) => root.insertAdjacentHTML("afterbegin", '<button data-composer-chat-mode="on"></button>'),
 		({ root }) => root.insertAdjacentHTML("afterbegin", "<button data-composer-stop></button>"),
-		({ root }) => root.insertAdjacentHTML("afterbegin", "<div data-upload-waiting></div>"),
 		({ group }) => group.removeAttribute("data-focused"),
 		({ root }) => root.parentElement.setAttribute("data-pane-kept", "other"),
 	]) {
@@ -146,7 +138,7 @@ test("two composers, tap, synchronous stale guards, repeated destroy and strict 
 	assert.equal(first.ghost.eligible(), false);
 	assert.deepEqual(first.calls, []);
 	second.button().click();
-	assert.deepEqual(second.calls, ["invalidate", ["insert", suggestion], "focus"]);
+	assert.deepEqual(second.calls, [["insert", suggestion], "focus"]);
 	const remount = first.attach();
 	assert.ok(remount.eligible());
 	remount.show(suggestion);
@@ -254,6 +246,68 @@ test("a covered pending editor survives observer callbacks, but input or attachm
 		root.removeAttribute("inert");
 		await Promise.resolve();
 		ghost.show(suggestion);
+		assert.equal(button(), null);
+		ghost.destroy();
+	}
+});
+
+test("temporarily conceal a delivered ghost for drafts, chips, uploads, menus and IME; Escape is final", async (t) => {
+	const { field, fire, key, show, button, root, calls } = setup(t)();
+	show();
+	const stale = button();
+	for (const [start, end] of [
+		[
+			() => {
+				field.textContent = " ";
+			},
+			() => field.replaceChildren(),
+		],
+		[() => field.append(field.ownerDocument.createElement("span")), () => field.replaceChildren()],
+		[() => field.removeAttribute("data-empty"), () => field.setAttribute("data-empty", "")],
+		[() => field.setAttribute("data-popup-open", ""), () => field.removeAttribute("data-popup-open")],
+		[() => field.setAttribute("data-composing", ""), () => field.removeAttribute("data-composing")],
+		[() => fire("compositionstart"), () => fire("compositionend")],
+		[() => root.insertAdjacentHTML("afterbegin", "<div data-upload-waiting></div>"), () => root.firstChild.remove()],
+	]) {
+		start();
+		await Promise.resolve();
+		assert.equal(button(), null);
+		assert.ok(key("Tab"));
+		assert.equal(field.getAttribute("aria-describedby"), "other");
+		end();
+		await Promise.resolve();
+		assert.equal(button()?.querySelector("bdi").textContent, suggestion);
+		assert.equal(root.querySelectorAll("[role=status]").length, 1);
+	}
+	stale.click();
+	assert.deepEqual(calls, []);
+	assert.equal(key("Escape"), false);
+	field.textContent = "x";
+	await Promise.resolve();
+	field.replaceChildren();
+	await Promise.resolve();
+	assert.equal(button(), null);
+	assert.deepEqual(calls, ["invalidate"]);
+});
+
+test("never resurrect a masked result after send, cancellation or unmount", async (t) => {
+	const make = setup(t);
+	for (const action of ["send", "enter", "clear", "destroy"]) {
+		const { root, field, ghost, button, show, key } = make();
+		show();
+		field.textContent = "x";
+		field.removeAttribute("data-empty");
+		await Promise.resolve();
+		assert.equal(button(), null);
+		if (action === "send") {
+			const send = root.querySelector("[data-composer-send]");
+			send.disabled = false;
+			send.click();
+		} else if (action === "enter") assert.ok(key("Enter"));
+		else ghost[action]();
+		field.replaceChildren();
+		field.setAttribute("data-empty", "");
+		await Promise.resolve();
 		assert.equal(button(), null);
 		ghost.destroy();
 	}

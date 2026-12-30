@@ -19,11 +19,19 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 	let request: AbortController | undefined;
 	let remove: (() => void) | undefined;
 
+	// Keep at most one already displayed value, scoped to the current turn and visit.
+	let delivered: string | undefined;
+	let enterHeld = false;
+	const hide = () => {
+		remove?.();
+		remove = undefined;
+	};
 	const clear = () => {
 		request?.abort();
 		request = undefined;
-		remove?.();
-		remove = undefined;
+		delivered = undefined;
+		enterHeld = false;
+		hide();
 	};
 	const invalidate = () => {
 		if (!request) return;
@@ -32,10 +40,13 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 	};
 	const composingNow = () => {
 		composing = true;
-		invalidate();
+		if (delivered) hide();
+		else invalidate();
 	};
 	const finish = () => {
+		if (!composing) return;
 		composing = false;
+		if (delivered) queueMicrotask(refresh);
 	};
 	// A run may finish mid-composition, before even one character has reached the DOM.
 	const options = { signal: lifetime.signal };
@@ -49,21 +60,21 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 			return "field";
 		if (doc.hidden || root.closest("[data-pane-kept], [data-coding-strip-kept]") || field.closest("[hidden]"))
 			return "hidden";
-		if (composing || field.matches("[data-composing]")) return "ime";
-		if (field.matches("[data-popup-open]")) return "popup";
 		if (root.querySelector('[data-composer-chat-mode="on"]')) return "chat";
-		if (
-			root.querySelector(
-				"[data-upload], [data-upload-waiting], [data-upload-unheld], [data-upload-stranded], [data-upload-left-out], [data-upload-failed]",
-			)
-		)
-			return "attachment";
 		if (root.querySelector("[data-composer-stop], [data-composer-state]")) return "busy";
 		if (
 			!field.matches('[contenteditable="true"]') ||
 			field.closest('[aria-disabled="true"], [aria-readonly="true"], [data-disabled], [data-readonly]')
 		)
 			return "locked";
+		if (composing || field.matches("[data-composing]")) return "ime";
+		if (field.matches("[data-popup-open]")) return "popup";
+		if (
+			root.querySelector(
+				"[data-upload], [data-upload-waiting], [data-upload-unheld], [data-upload-stranded], [data-upload-left-out], [data-upload-failed]",
+			)
+		)
+			return "attachment";
 		if (!field.matches("[data-empty]")) return "draft";
 		if (field.hasChildNodes()) return "nodes";
 		if (field.closest('[inert], [aria-hidden="true"]')) return "covered";
@@ -73,19 +84,35 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 	};
 	const valid = () => !blocked();
 
-	// Arm only while a prediction is pending or visible. Nothing watches the transcript.
+	// Only local edits are reversible. Never call predict from here. Pending requests
+	// still abort on input; a later empty field cannot generate a suggestion by itself.
+	const refresh = () => {
+		if (!request) return;
+		const reason = blocked();
+		if (delivered) {
+			if (!reason) {
+				if (!remove && enterHeld) return invalidate();
+				if (!remove) show(delivered);
+				return;
+			}
+			if (
+				reason === "draft" ||
+				reason === "nodes" ||
+				reason === "attachment" ||
+				reason === "popup" ||
+				reason === "ime"
+			)
+				return hide();
+		} else if (reason === "pane" || reason === "covered") return;
+		if (reason) invalidate();
+	};
+	// Arm only while pending or retaining a result. Nothing watches the transcript DOM.
 	const eligible = () => {
 		if (!valid()) return false;
 		if (request) return true;
 		request = new win.AbortController();
 		const { signal } = request;
-		const check = () => {
-			const reason = blocked();
-			// A pending request owns no visible UI. Only defer display, never a hard invalidation.
-			if (!remove && (reason === "pane" || reason === "covered")) return;
-			if (reason) invalidate();
-		};
-		const observer = new win.MutationObserver(check);
+		const observer = new win.MutationObserver(refresh);
 		observer.observe(root, {
 			subtree: true,
 			childList: true,
@@ -102,6 +129,14 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 				"aria-hidden",
 				"inert",
 				"data-composer-chat-mode",
+				"data-composer-stop",
+				"data-composer-state",
+				"data-upload",
+				"data-upload-waiting",
+				"data-upload-unheld",
+				"data-upload-stranded",
+				"data-upload-left-out",
+				"data-upload-failed",
 			],
 		});
 		// Pi portals and keeps panes mounted. Their ancestors can change after this part mounts.
@@ -114,16 +149,54 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 			}
 		}
 		signal.addEventListener("abort", () => observer.disconnect());
-		doc.addEventListener("visibilitychange", check, { signal });
+		doc.addEventListener("visibilitychange", refresh, { signal });
+		const edit = () => {
+			enterHeld = false;
+			if (!delivered) invalidate();
+		};
 		for (const event of ["beforeinput", "input", "paste", "cut"])
-			field.addEventListener(event, invalidate, { signal, capture: true });
-		(root.closest("[data-attach-drop]") ?? root).addEventListener("drop", invalidate, { signal, capture: true });
+			field.addEventListener(event, edit, { signal, capture: true });
+		(root.closest("[data-attach-drop]") ?? root).addEventListener("drop", edit, { signal, capture: true });
+		// Pi can clear the draft synchronously before the busy view arrives. Do not
+		// briefly restore the last answer on Send. Leave the actual shortcut to Pi.
+		root.addEventListener(
+			"click",
+			(e) => {
+				if (e.target instanceof win.Element && e.target.closest("[data-composer-send], [data-composer-send-as]"))
+					invalidate();
+			},
+			{ signal, capture: true },
+		);
+		field.addEventListener(
+			"keydown",
+			(e) => {
+				// Newlines also use Enter; a real edit resets this guard. Never cancel the native event.
+				enterHeld =
+					e.key === "Enter" &&
+					!e.isComposing &&
+					e.keyCode !== 229 &&
+					!composing &&
+					!field.hasAttribute("data-popup-open") &&
+					!field.hasAttribute("data-empty");
+			},
+			{ signal, capture: true },
+		);
+		field.addEventListener(
+			"keyup",
+			() => {
+				enterHeld = false;
+			},
+			{ signal },
+		);
 		return true;
 	};
 
 	const show = (text: string) => {
 		if (!request || remove || !text.trim() || !valid()) return;
-		const { signal } = request;
+		delivered = text;
+		// Each rendering has its own listeners: an old button cannot accept the cached text.
+		const presentation = new win.AbortController();
+		const { signal } = presentation;
 		const button = doc.createElement("button");
 		button.type = "button";
 		button.tabIndex = -1;
@@ -163,6 +236,7 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		const resize = win.ResizeObserver && new win.ResizeObserver(align);
 		resize?.observe(field);
 		remove = () => {
+			presentation.abort();
 			resize?.disconnect();
 			button.remove();
 			status.remove();
@@ -175,7 +249,7 @@ export function mount(anchor: HTMLElement, props: ComposerButtonProps, onInvalid
 		};
 		const accept = () => {
 			if (signal.aborted || !valid()) return invalidate();
-			invalidate();
+			hide();
 			props.insert(text);
 			props.focus();
 		};

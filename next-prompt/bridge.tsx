@@ -60,8 +60,10 @@ function Connected({
 	const sender = remote.kind === "ready" && remote.held.data.watching ? remote.held.can.send : undefined;
 	const { overlap: watch } = useAction(reader);
 	const { overlap: call } = useAction(sender);
-	const { empty, disabled, readOnly } = Composer.useStatus();
-	const writable = empty && !disabled && !readOnly;
+	// A draft masks a delivered suggestion, not the conversation. Keep observing new
+	// turns while typing so an old result can never survive a send or a remote update.
+	const { disabled, readOnly } = Composer.useStatus();
+	const writable = !disabled && !readOnly;
 	const { t } = useMessages(ghostMessages);
 	const attach = useEffectEvent((mark: HTMLElement, cancel: () => void) =>
 		mount(mark, button, cancel, {

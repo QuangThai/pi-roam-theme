@@ -61,6 +61,15 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 		assert.equal((await f.innerText()).trim(), "");
 		assert(await p.locator("[data-composer] [aria-label=Send]").isDisabled());
 	};
+	const clearAndRestore = async () => {
+		const count = stats.requests.length;
+		await f.press("Control+a");
+		await f.press("Backspace");
+		await wait();
+		assert.equal(await g.count(), 1);
+		assert.equal(await g.locator("bdi").innerText(), suggestion);
+		assert.equal(stats.requests.length, count);
+	};
 	const turn = async (kind = "normal") => {
 		stats.mode = kind;
 		const n = stats.requests.length;
@@ -99,11 +108,17 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			assert.equal((await f.innerText()).trim(), suggestion);
 			await shot(p, "accepted");
 			assert.equal(stats.turns, 1);
-			await clear();
+			await clearAndRestore();
+			await f.press("Backspace");
+			await wait();
+			await f.press("Escape");
 		});
 		await test("Escape", async () => {
 			await turn();
 			await f.press("Escape");
+			await absent();
+			await f.press("x");
+			await f.press("Backspace");
 			await absent();
 			await shot(p, "dismissed");
 			assert.equal((await f.innerText()).trim(), "");
@@ -114,7 +129,8 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await absent();
 			assert.equal((await f.innerText()).trim(), "Kiểm tra");
 			await shot(p, "typing");
-			await clear();
+			await clearAndRestore();
+			await f.press("Escape");
 		});
 		await test("Long", async () => {
 			await turn("long");
@@ -129,7 +145,8 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await absent();
 			await c.send("Input.insertText", { text: "Được" });
 			assert.equal((await f.innerText()).trim(), "Được");
-			await clear();
+			await clearAndRestore();
+			await f.press("Escape");
 		});
 		await test("paste", async () => {
 			await turn();
@@ -183,7 +200,8 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await absent();
 			assert.equal((await f.innerText()).trim(), suggestion);
 			await shot(p, "tap");
-			await clear();
+			await clearAndRestore();
+			await f.press("Escape");
 		});
 		await test("native space", async () => {
 			await turn();
