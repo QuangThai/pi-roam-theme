@@ -13,7 +13,7 @@ try {
  <div contenteditable="true" role="textbox" aria-placeholder="Ask"></div>
  </div></div>
  <div data-transcript-markdown><div data-text-context="prose">
- <p>Đọc <code>thread_create</code> và <strong>kiểm tra kết quả</strong>.</p>
+ <p>Read <code>thread_create</code> and <strong>check the result</strong>.</p>
  <pre><code>example</code></pre>
  </div></div>
  </body></html>`,
@@ -100,7 +100,7 @@ try {
 	assert.ok(await input.evaluate((e) => e.matches(":focus-visible")));
 	assert.equal(await marker(), "none");
 	assert.equal(await frame(), idle);
-	await input.fill("Gõ tiếng Việt");
+	await input.fill("Enter sample text");
 	assert.equal(await marker(), "none");
 	await input.evaluate((el) => el.setAttribute("aria-invalid", "true"));
 	assert.equal(await marker(), "none");
@@ -140,7 +140,7 @@ try {
 	for (const deviceScaleFactor of [1, 1.25, 1.5, 2]) {
 		const phone = await browser.newPage({ viewport: { width: 320, height: 844 }, hasTouch: true, deviceScaleFactor });
 		await phone.setContent(`<!doctype html><style>button {font:inherit;border:0;padding:0}button::before {content:"";position:absolute} [data-icon-button]{position:relative;display:block}</style>
- <div data-transcript-answer><p>Agent B cũng đang sửa <button data-mention-open="pi.files.file">Sidebar.tsx</button>.</p></div>
+ <div data-transcript-answer><p>Agent B is also editing <button data-mention-open="pi.files.file">Sidebar.tsx</button>.</p></div>
  <div data-transcript-to-end><button data-icon-button aria-label="End"></button></div>`);
 		await phone.addStyleTag({ path: "styles/phone.css" });
 		const result = await phone.evaluate(() => {

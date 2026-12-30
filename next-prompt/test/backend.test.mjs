@@ -29,7 +29,7 @@ function entries() {
 					content: [
 						text("sender"),
 						text("digest"),
-						text("Sửa lỗi."),
+						text("Fix the bug."),
 						{ type: "image", data: "private" },
 						text("expanded"),
 					],
@@ -42,7 +42,7 @@ function entries() {
 			model: [
 				{
 					role: "assistant",
-					content: [{ type: "thinking", thinking: "hidden" }, text("Đã sửa.")],
+					content: [{ type: "thinking", thinking: "hidden" }, text("Fixed.")],
 					provider: "adapter",
 					model: "test",
 					stopReason: "stop",
@@ -54,7 +54,7 @@ function entries() {
 
 test("only the initiating person's text and visible answer, without images, reasoning, sender, digest or expansions", () => {
 	const [first, last] = entries();
-	assert.deepEqual(dialogue(first, last, "alice"), { user: "Sửa lỗi.", reply: "Đã sửa.", model: "test" });
+	assert.deepEqual(dialogue(first, last, "alice"), { user: "Fix the bug.", reply: "Fixed.", model: "test" });
 	assert.equal(dialogue(first, last, "bob"), undefined);
 	first.model[0].content[2] = text("more ".repeat(1500));
 	assert.ok(dialogue(first, last, "alice").user.length <= 1203);
@@ -314,7 +314,7 @@ test("parallel pages and later calls share a single exact-provider request, no t
 	assert.equal(model.id, "test");
 	assert.equal(context.tools, undefined);
 	assert.equal(context.messages.length, 1);
-	assert.deepEqual(JSON.parse(context.messages[0].content), { user: "Sửa lỗi.", reply: "Đã sửa." });
+	assert.deepEqual(JSON.parse(context.messages[0].content), { user: "Fix the bug.", reply: "Fixed." });
 	assert.equal(options.maxRetries, 0);
 	assert.equal(options.maxTokens, 128);
 });

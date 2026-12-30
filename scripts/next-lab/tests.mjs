@@ -73,7 +73,7 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 	const turn = async (kind = "normal") => {
 		stats.mode = kind;
 		const n = stats.requests.length;
-		await send(p, "Cải thiện độ tương phản của giao diện.");
+		await send(p, "Improve the contrast of the interface.");
 		await wait();
 		assert.equal(stats.requests.length, n + 1);
 		assert.equal(stats.requests.at(-1).tools, 0);
@@ -125,9 +125,9 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 		});
 		await test("Typing", async () => {
 			await turn();
-			await f.pressSequentially("Kiểm tra");
+			await f.pressSequentially("Check");
 			await absent();
-			assert.equal((await f.innerText()).trim(), "Kiểm tra");
+			assert.equal((await f.innerText()).trim(), "Check");
 			await shot(p, "typing");
 			await clearAndRestore();
 			await f.press("Escape");
@@ -152,17 +152,17 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await turn();
 			await f.focus();
 			await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: "http://127.0.0.1:8840" });
-			await p.evaluate(() => navigator.clipboard.writeText("Mẫu thử"));
+			await p.evaluate(() => navigator.clipboard.writeText("Sample text"));
 			await p.keyboard.press("Control+v");
 			await absent();
-			assert.equal((await f.innerText()).trim(), "Mẫu thử");
+			assert.equal((await f.innerText()).trim(), "Sample text");
 			await clear();
 		});
 		await test("history", async () => {
 			await turn();
 			await f.press("ArrowUp");
 			await absent();
-			assert.match(await f.innerText(), /độ tương phản/);
+			assert.match(await f.innerText(), /contrast/);
 			await clear();
 		});
 		for (const key of ["/", "@"])
@@ -183,13 +183,13 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await absent();
 		});
 		await test("draft restore", async () => {
-			await f.fill("Đang viết");
+			await f.fill("Writing a draft");
 			await p.waitForTimeout(950);
 			await p.reload();
 			await f.waitFor();
 			await p.waitForTimeout(1300);
 			await absent();
-			assert.equal((await f.innerText()).trim(), "Đang viết");
+			assert.equal((await f.innerText()).trim(), "Writing a draft");
 			await clear();
 		});
 	}
@@ -275,14 +275,14 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 			await test(kind, async () => {
 				stats.mode = kind;
 				const n = stats.requests.length;
-				await send(p, `Mẫu ${kind}`);
+				await send(p, `Sample ${kind}`);
 				await until(() => stats.requests.length > n);
-				if (kind === "slow") await f.fill("Vẫn đang viết");
+				if (kind === "slow") await f.fill("Still writing");
 				await p.waitForTimeout(kind === "timeout" ? 11000 : 2400);
 				await absent();
 				assert.equal(stats.requests.length, n + 1);
 				if (kind === "slow") {
-					assert.equal((await f.innerText()).trim(), "Vẫn đang viết");
+					assert.equal((await f.innerText()).trim(), "Still writing");
 					await clear();
 				}
 			});
@@ -291,7 +291,7 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 				stats.mode = kind;
 				const n = stats.requests.length;
 				const previous = stats.turns;
-				await send(p, "Kiểm tra phản hồi");
+				await send(p, "Check the response");
 				const stop = p.locator("[data-composer-stop]");
 				// An immediate mock HTTP 400 can finish before Edge paints Stop.
 				await until(() => stats.turns > previous);
@@ -315,7 +315,7 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 		await test("switch during request", async () => {
 			stats.mode = "slow";
 			const n = stats.requests.length;
-			await send(p, "Đổi phiên");
+			await send(p, "Switch sessions");
 			await until(() => stats.requests.length > n);
 			await p.goto(urls[0]);
 			await f.waitFor();
@@ -338,9 +338,9 @@ export async function scenarios(p, stats, send, open, urls, mode) {
 		await test("queue", async () => {
 			stats.mode = "stop";
 			const n = stats.requests.length;
-			await send(p, "Bắt đầu kiểm tra");
+			await send(p, "Start the test");
 			await p.locator("[data-composer-stop]").waitFor();
-			await f.fill("Thêm mẫu thử");
+			await f.fill("Add a sample");
 			await f.press("Enter");
 			await p.waitForTimeout(600);
 			stats.mode = "normal";

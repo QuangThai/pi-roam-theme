@@ -25,7 +25,7 @@ import { Enabled } from "../preference.ts";
 import { status } from "../status.ts";
 import web from "../web.tsx";
 
-const ready: Prediction = { status: "ready", text: "Cho tôi xem kết quả." };
+const ready: Prediction = { status: "ready", text: "Show me the results." };
 const busy = { docs: { "pi.live": { run: { turns: 0 } } }, entries: [] };
 function idle(id: number, live: JsonValue = {}, queued = false, part = "text") {
 	return {

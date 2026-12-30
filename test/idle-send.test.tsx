@@ -11,7 +11,7 @@ it("echoes only an idle send, yields to Pi and preserves real queue controls", a
 	const page = await pageStandIns({ builtIns: ["preferences", "transcript"] }, context);
 	let sends = 0,
 		withdrawals = 0;
-	const words = "Tóm tắt các thay đổi";
+	const words = "Summarize the changes";
 	function Chat({ idle, accept = true }: { idle: boolean; accept?: boolean }) {
 		const [value, set] = useState<ComposerValue>([words]);
 		return (

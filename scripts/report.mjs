@@ -14,7 +14,7 @@ import { join } from "node:path";
 
 const root = "shots";
 const alerts = [];
-const fmt = (value) => (Number.isFinite(value) ? value.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) : "—");
+const fmt = (value) => (Number.isFinite(value) ? value.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—");
 const count = (items, test, description) => {
 	const n = items.filter(test).length;
 	if (n) alerts.push(`${fmt(n)} ${description}`);
@@ -38,7 +38,7 @@ function read(name, folder = "metrics") {
 			skipped++;
 		}
 	}
-	if (skipped) alerts.push(`Bỏ qua ${skipped} dòng không hợp lệ trong ${name}.jsonl`);
+	if (skipped) alerts.push(`Skipped ${skipped} invalid lines in ${name}.jsonl`);
 	return rows;
 }
 
@@ -71,16 +71,18 @@ function chart(title, description, rows, label, columns) {
 		.join("");
 	return `<section><h2>${title}</h2>${
 		body
-			? `<p>${description}</p><div class="scroll"><table><thead><tr><th>Nhóm</th><th>Mẫu</th>${Object.keys(columns)
+			? `<p>${description}</p><div class="scroll"><table><thead><tr><th>Group</th><th>Samples</th>${Object.keys(
+					columns,
+				)
 					.map((key) => `<th>${key}</th>`)
 					.join("")}</tr></thead><tbody>${body}</tbody></table></div>`
-			: "<p>Chưa có mẫu.</p>"
+			: "<p>No samples yet.</p>"
 	}</section>`;
 }
 
 function trend(samples) {
 	const rows = samples.filter((row) => Number.isFinite(row.memory?.heapMiB));
-	if (!rows.length) return "<section><h2>Bộ nhớ sau thu gom rác</h2><p>Chưa có mẫu.</p></section>";
+	if (!rows.length) return "<section><h2>Memory after garbage collection</h2><p>No samples yet.</p></section>";
 	const first = rows[0].memory;
 	const last = rows.at(-1).memory;
 	const elapsed = rows.at(-1).elapsedMs;
@@ -93,10 +95,10 @@ function trend(samples) {
 				`${((600 * i) / Math.max(1, sizes.length - 1)).toFixed(2)},${(105 - (100 * (v - lo)) / (hi - lo)).toFixed(2)}`,
 		)
 		.join(" ");
-	return `<section><h2>Bộ nhớ sau thu gom rác</h2>
-	<p>${fmt(rows.length)} mẫu theo thứ tự đo${Number.isFinite(elapsed) ? ` trong ${fmt(elapsed / 60000)} phút` : ""}, tính cả lượt mở đầu. Trục dọc từ ${fmt(lo)} đến ${fmt(hi)} MiB.</p>
-	<svg viewBox="0 0 600 110" role="img" aria-label="Heap JavaScript theo thứ tự đo"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points}"/></svg>
-	<p>Đầu → cuối · Heap <b>${fmt(first.heapMiB)} → ${fmt(last.heapMiB)} MiB</b> · Node <b>${fmt(first.nodes)} → ${fmt(last.nodes)}</b> · Listener <b>${fmt(first.listeners)} → ${fmt(last.listeners)}</b></p></section>`;
+	return `<section><h2>Memory after garbage collection</h2>
+	<p>${fmt(rows.length)} samples in chronological order${Number.isFinite(elapsed) ? ` over ${fmt(elapsed / 60000)} minutes` : ""}, including the warm-up. The vertical axis runs from ${fmt(lo)} to ${fmt(hi)} MiB.</p>
+	<svg viewBox="0 0 600 110" role="img" aria-label="JavaScript heap over time"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${points}"/></svg>
+	<p>First → last · Heap <b>${fmt(first.heapMiB)} → ${fmt(last.heapMiB)} MiB</b> · Nodes <b>${fmt(first.nodes)} → ${fmt(last.nodes)}</b> · Listeners <b>${fmt(first.listeners)} → ${fmt(last.listeners)}</b></p></section>`;
 }
 
 const startup = read("startup");
@@ -107,29 +109,33 @@ const idle = read("idle");
 const background = read("background");
 const css = read("css");
 const zoom = read("zoom");
-count(startup, (r) => r.errors > 0, "lượt khởi động có lỗi trang");
-count(mobile, (r) => r.overflowPx > 0 || r.drawerOverflowPx > 0, "lượt bị tràn ngang trên điện thoại");
-count(zoom, (r) => r.overflow > 0 || r.composerVisible === false, "lượt thu phóng bị tràn hoặc mất ô soạn tin");
-count(zoom, (r) => r.changedPixels > 0, "lượt thu phóng khác ảnh gốc");
-count([...mobile, ...sessions, ...memory], (r) => Math.abs(r.bottomPx ?? r.bottom ?? 0) > 1, "lượt cuộn không về cuối");
+count(startup, (r) => r.errors > 0, "startup runs with page errors");
+count(mobile, (r) => r.overflowPx > 0 || r.drawerOverflowPx > 0, "mobile runs with horizontal overflow");
+count(zoom, (r) => r.overflow > 0 || r.composerVisible === false, "zoom tests with overflow or a hidden composer");
+count(zoom, (r) => r.changedPixels > 0, "zoom tests that differed from the baseline screenshot");
+count(
+	[...mobile, ...sessions, ...memory],
+	(r) => Math.abs(r.bottomPx ?? r.bottom ?? 0) > 1,
+	"scroll tests that did not reach the bottom",
+);
 const names = new Map(
 	Object.entries({
 		desktop: "Desktop",
 		laptop: "Laptop",
-		mobile: "Điện thoại",
+		mobile: "Mobile",
 		fast3g: "Fast 3G",
 		slow4g: "Slow 4G",
-		home: "Trang chủ",
-		chat: "Hội thoại",
-		settings: "Cài đặt",
-		before: "Trước khi ẩn",
-		hidden: "Tab ẩn",
-		after: "Hiện lại",
-		files: "Tệp",
-		inbox: "Hộp thư",
+		home: "Home",
+		chat: "Chat",
+		settings: "Settings",
+		before: "Before hiding",
+		hidden: "Hidden tab",
+		after: "Visible again",
+		files: "Files",
+		inbox: "Inbox",
 		terminal: "Terminal",
-		code: "Mã",
-		composer: "Ô soạn tin",
+		code: "Code",
+		composer: "Composer",
 	}),
 );
 // Compare only equivalent groups with enough samples. Warn for review, never fail on timing noise.
@@ -148,69 +154,75 @@ function checkTiming(metric, rows, group, field, label) {
 		const old = median(prior.map((r) => r[field]));
 		const now = median(batch.map((r) => r[field]));
 		if (old > 0 && now > old * 1.2)
-			alerts.push(`${label} · ${key} · ${fmt(old)} → ${fmt(now)} ms. Kiểm tra lại trong cùng điều kiện.`);
+			alerts.push(`${label} · ${key} · ${fmt(old)} → ${fmt(now)} ms. Repeat the test under the same conditions.`);
 	}
 }
-checkTiming("startup", startup, (r) => names.get(r.profile) ?? "Khác", "readyMs", "Khởi động");
-checkTiming("performance", sessions, (r) => `Phiên ${fmt(r.session + 1)}`, "content", "Chuyển phiên");
-checkTiming("mobile", mobile, (r) => `${fmt(r.width)} px · ${fmt(r.cpu)}×`, "frame95Ms", "Cuộn P95");
+checkTiming("startup", startup, (r) => names.get(r.profile) ?? "Other", "readyMs", "Startup");
+checkTiming("performance", sessions, (r) => `Session ${fmt(r.session + 1)}`, "content", "Session switching");
+checkTiming("mobile", mobile, (r) => `${fmt(r.width)} px · ${fmt(r.cpu)}×`, "frame95Ms", "Scroll P95");
 const phase = (rows) => rows.map((r) => ({ ...r, busy: r.elapsedMs > 0 ? (r.taskMs * 100) / r.elapsedMs : undefined }));
-const cpu = { "Tác vụ (%)": "busy", "Heap (MiB)": "heapMiB", Node: "nodes", Listener: "listeners" };
+const cpu = { "Task time (%)": "busy", "Heap (MiB)": "heapMiB", Nodes: "nodes", Listeners: "listeners" };
 const panels = [
 	chart(
-		"Khởi động lạnh",
-		"Thời gian đến khi thấy ô soạn tin và lần vẽ nội dung đầu tiên (FCP).",
+		"Cold start",
+		"Time until the composer appears and time to first contentful paint (FCP).",
 		startup,
-		(r) => `${names.get(r.profile) ?? "Khác"} · ${fmt(r.cpu)}×`,
+		(r) => `${names.get(r.profile) ?? "Other"} · ${fmt(r.cpu)}×`,
 		{
-			"Soạn tin (ms)": "readyMs",
+			"Composer ready (ms)": "readyMs",
 			"FCP (ms)": "fcpMs",
 			"JS (ms)": "scriptMs",
 			"CSS (ms)": "styleMs",
-			"Tải (KiB)": "resourceKiB",
+			"Transferred (KiB)": "resourceKiB",
 		},
 	),
 	chart(
-		"Chuyển phiên",
-		"Từ lúc nhấn đến khung hình có hội thoại. Bỏ lượt mở đầu.",
+		"Session switching",
+		"Time from the click to the first frame showing the conversation. Excludes the warm-up run.",
 		sessions.filter((r) => r.round > 0),
-		(r) => `Phiên ${fmt(r.session + 1)}`,
+		(r) => `Session ${fmt(r.session + 1)}`,
 		{
-			"Nội dung (ms)": "content",
-			"Tác vụ (ms)": "TaskMs",
+			"Content (ms)": "content",
+			"Task time (ms)": "TaskMs",
 			"JS (ms)": "ScriptMs",
 			"CSS (ms)": "RecalcStyleMs",
-			"Bố cục (ms)": "LayoutMs",
+			"Layout (ms)": "LayoutMs",
 		},
 	),
 	chart(
-		"Điện thoại",
-		"Chiều rộng CSS và mức làm chậm CPU. P95 là khoảng cách giữa các khung hình trong một lượt cuộn.",
+		"Mobile",
+		"Grouped by width in CSS pixels and CPU throttling factor. P95 is the 95th percentile of frame intervals during a scroll.",
 		mobile,
 		(r) => `${fmt(r.width)} px · ${fmt(r.cpu)}×`,
 		{
 			"P95 (ms)": "frame95Ms",
-			"Mở menu (ms)": "drawerOpenMs",
-			"Đóng (ms)": "drawerCloseMs",
-			"Tác vụ (ms)": "taskMs",
-			"Tràn (px)": "overflowPx",
+			"Open menu (ms)": "drawerOpenMs",
+			"Close menu (ms)": "drawerCloseMs",
+			"Task time (ms)": "taskMs",
+			"Overflow (px)": "overflowPx",
 		},
 	),
 	trend(memory.length ? memory : sessions),
 	chart(
-		"Tab nền",
-		"Tỷ lệ thời gian trình duyệt xử lý tác vụ trong mỗi mẫu.",
+		"Background tab",
+		"Percentage of each sample the browser spent running tasks.",
 		phase(background),
-		(r) => names.get(r.phase) ?? "Khác",
+		(r) => names.get(r.phase) ?? "Other",
 		cpu,
 	),
-	chart("Trang nghỉ", "Tỷ lệ thời gian xử lý tác vụ khi không tương tác.", phase(idle), () => "Đang hiện", cpu),
 	chart(
-		"Selector CSS",
-		"Dữ liệu khi ép trình duyệt tính lại style và bật theo dõi.",
+		"Idle page",
+		"Percentage of time spent running tasks without user interaction.",
+		phase(idle),
+		() => "Visible",
+		cpu,
+	),
+	chart(
+		"CSS selectors",
+		"Measured during forced style recalculation with tracing enabled.",
 		css,
-		(r) => names.get(r.surface) ?? "Khác",
-		{ "Lượt xét": "attempts", Khớp: "matches", "Phần tử": "elements", "Thời gian (µs)": "selectorUs" },
+		(r) => names.get(r.surface) ?? "Other",
+		{ Attempts: "attempts", Matches: "matches", Elements: "elements", "Time (µs)": "selectorUs" },
 	),
 ].join("");
 
@@ -233,7 +245,7 @@ function pairs(kind) {
 		try {
 			run = JSON.parse(readFileSync(manifest, "utf8").trim());
 		} catch {
-			alerts.push(`Không đọc được thông tin ảnh ${kind}`);
+			alerts.push(`Could not read screenshot metadata for ${kind}`);
 			return [];
 		}
 	}
@@ -253,8 +265,8 @@ function pairs(kind) {
 		if (Array.isArray(sizes) && !sizes.includes(Number(size))) continue;
 		const choices = kind === "surfaces" ? run?.surfaces : run?.palettes;
 		if (run && !(Array.isArray(choices) ? choices : [undefined]).includes(part)) continue;
-		const group = zoom ? "Thu phóng" : (names.get(part) ?? part ?? "Hội thoại");
-		const name = `${group} · ${scheme === "light" ? "Sáng" : "Tối"} · ${size}${zoom ? "%" : " px"}`;
+		const group = zoom ? "Zoom" : (names.get(part) ?? part ?? "Chat");
+		const name = `${group} · ${scheme === "light" ? "Light" : "Dark"} · ${size}${zoom ? "%" : " px"}`;
 		const a = join(dir, "baseline", file);
 		const b = join(dir, "compare", file);
 		const left = lstatSync(a, { throwIfNoEntry: false });
@@ -273,12 +285,12 @@ function pairs(kind) {
 }
 
 const pictures = ["surfaces", "regression", "zoom"].flatMap(pairs);
-count(pictures, (p) => p.missing, "cặp ảnh thiếu, không hợp lệ hoặc chưa chụp lại");
+count(pictures, (p) => p.missing, "screenshot pairs missing, invalid or awaiting recapture");
 const complete = pictures.filter((p) => !p.missing);
 const html = `<!doctype html>
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>Pi Roam · Kiểm tra theme</title>
+<title>Pi Roam · Theme checks</title>
 <style>
 :root{color-scheme:light dark;--paper:#f5f8fc;--text:#14253c;--muted:#4f6378;--ink:#086f6a;--wash:#daefeb;--line:#cfdbe4;--warn:#9b3714}
 @media(prefers-color-scheme:dark){:root{--paper:#111c29;--text:#ebf1fc;--muted:#a6bdd0;--ink:#74dbcd;--wash:#1a3e42;--line:#354758;--warn:#ffad83}}
@@ -294,14 +306,14 @@ button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px soli
 #images.full{grid-template-columns:1fr}#images.full img{width:auto;max-width:100%}
 @media(max-width:650px){#images{grid-template-columns:1fr}th,td{padding:8px}}
 </style>
-<header><h1>Pi Roam · Kiểm tra theme</h1><small>${new Date().toLocaleString("vi-VN")} · Dùng nội bộ</small></header>
-<p>Ảnh có thể chứa dữ liệu cá nhân. Giữ tệp trên máy. Các bảng hiển thị trung vị theo nhóm, dấu — chỉ dữ liệu thiếu.</p>
+<header><h1>Pi Roam · Theme checks</h1><small>${new Date().toLocaleString("en-US")} · Internal use only</small></header>
+<p>Screenshots may contain personal information. Keep this file on your device. Tables show group medians. A dash (—) indicates missing data.</p>
 ${alerts.length ? `<ul class="warn">${alerts.map((s) => `<li>${s}</li>`).join("")}</ul>` : ""}
-<section><h2>Đối chiếu giao diện</h2>
-<p id="result" role="status">${complete.length ? `Đang kiểm tra ${complete.length} cặp ảnh…` : "Chưa có cặp ảnh hợp lệ."}</p>
+<section><h2>Visual comparison</h2>
+<p id="result" role="status">${complete.length ? `Checking screenshot pairs: ${complete.length}…` : "No valid screenshot pairs yet."}</p>
 <div id="viewer" hidden>
-<header><select id="pick" aria-label="Chọn cặp ảnh"></select><label id="filter" hidden><input type="checkbox" id="issues"> Chỉ ảnh cần kiểm tra</label><button id="expand" type="button" aria-pressed="false">Xem ảnh lớn</button></header>
-<div id="images"><figure><figcaption>Trước</figcaption><img id="left" alt="Ảnh trước tối ưu"></figure><figure><figcaption>Sau</figcaption><img id="right" alt="Ảnh sau tối ưu"></figure></div>
+<header><select id="pick" aria-label="Select a screenshot pair"></select><label id="filter" hidden><input type="checkbox" id="issues"> Show only pairs that need review</label><button id="expand" type="button" aria-pressed="false">View full size</button></header>
+<div id="images"><figure><figcaption>Before</figcaption><img id="left" alt="Screenshot before optimization"></figure><figure><figcaption>After</figcaption><img id="right" alt="Screenshot after optimization"></figure></div>
 </div></section>
 ${panels}
 <script>
@@ -317,7 +329,7 @@ function show(){
 el("expand").onclick=()=>{
 	const full=el("images").classList.toggle("full");
 	el("expand").setAttribute("aria-pressed",String(full));
-	el("expand").textContent=full?"Thu nhỏ":"Xem ảnh lớn";
+	el("expand").textContent=full?"Fit to width":"View full size";
 };
 async function decode(png){
 	const img=new Image();
@@ -340,28 +352,28 @@ async function check(){
 	show();
 	let issues=0;
 	for(const [i,shot] of shots.entries()){
-		let status="Khớp";
+		let status="Match";
 		if(shot.b)try{
 			const a=await decode(shot.a),b=await decode(shot.b);
-			if(a.width!==b.width||a.height!==b.height)status="Khác kích thước";
+			if(a.width!==b.width||a.height!==b.height)status="Size mismatch";
 			else{
 				const left=new Uint32Array(a.data.buffer),right=new Uint32Array(b.data.buffer);
 				let n=0;
 				for(let j=0;j<left.length;j++)if(left[j]!==right[j])n++;
-				if(n)status=n.toLocaleString("vi-VN")+" pixel khác";
+				if(n)status=n.toLocaleString("en-US")+" differing pixels";
 			}
-		}catch{status="Không đọc được ảnh"}
-		if(status!=="Khớp")issues++;
+		}catch{status="Could not read screenshot"}
+		if(status!=="Match")issues++;
 		pick.options[i].textContent=shot.name+" · "+status;
 	}
-	el("result").textContent=(shots.length-issues)+"/"+shots.length+" cặp khớp từng pixel. "+(issues?issues+" cặp cần kiểm tra.":"");
+	el("result").textContent=(shots.length-issues)+"/"+shots.length+" pairs matched pixel for pixel. "+(issues?issues+" to review.":"");
 	if(issues){
 		el("result").className="warn";
 		el("filter").hidden=false;
 		const options=Array.from(pick.options);
 		el("issues").onchange=()=>{
 			const current=pick.value;
-			const shown=options.filter(o=>!el("issues").checked||!o.textContent.endsWith(" · Khớp"));
+			const shown=options.filter(o=>!el("issues").checked||!o.textContent.endsWith(" · Match"));
 			pick.replaceChildren(...shown);
 			pick.value=shown.find(o=>o.value===current)?.value??shown[0].value;
 			show();
@@ -395,4 +407,4 @@ try {
 } finally {
 	closeSync(fd);
 }
-console.log(`${output} · ${complete.length} cặp ảnh · ${alerts.length} cảnh báo dữ liệu`);
+console.log(`${output} · ${complete.length} screenshot pairs · ${alerts.length} data warnings`);

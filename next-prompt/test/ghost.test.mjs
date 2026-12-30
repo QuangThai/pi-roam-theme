@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import { mount } from "../ghost/index.ts";
 
-const suggestion = "Cho tôi xem ảnh chụp trước và sau.";
+const suggestion = "Show me before-and-after screenshots.";
 const labels = { accept: (text) => `Draft: ${text}`, hint: (text) => `Tab: ${text}` };
 
 function setup(t) {
@@ -47,7 +47,7 @@ function setup(t) {
 
 test("ghost is text, outside the editable; describes without replacing the existing description or placeholder", (t) => {
 	const { show, root, calls, field, button, ghost } = setup(t)();
-	const text = "<img src=x> & đôi lời";
+	const text = "<img src=x> & a few words";
 	show(text);
 	assert.equal(field.hasChildNodes(), false);
 	assert.equal(field.getAttribute("aria-placeholder"), "Ask anything…");

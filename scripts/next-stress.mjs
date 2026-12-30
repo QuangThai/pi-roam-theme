@@ -72,7 +72,7 @@ try {
 								hint: (s) => s,
 							});
 							if (!ghost.eligible()) throw Error("Not eligible");
-							ghost.show("Cho tôi xem ảnh sau khi sửa. ".repeat(7));
+							ghost.show("Show me the updated screenshot. ".repeat(7));
 							const button = document.querySelector("[data-quangthai-next-prompt]");
 							const a = light(getComputedStyle(button).color),
 								b = light(getComputedStyle(composer).backgroundColor);

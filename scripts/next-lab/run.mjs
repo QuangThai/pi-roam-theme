@@ -74,12 +74,12 @@ async function seed(n, capture = false, mobile = false) {
 		await p.setViewportSize({ width: 390, height: 820 });
 		await p.waitForTimeout(700);
 	}
-	await send(p, n < 2 ? `Readability report ${n + 1}` : "Cải thiện độ tương phản của giao diện.");
+	await send(p, n < 2 ? `Readability report ${n + 1}` : "Improve the contrast of the interface.");
 	console.log("sent");
 	await p.waitForTimeout(capture ? 2300 : 5000);
 	console.log("turns", stats.turns);
 	await p
-		.getByText(n < 2 ? "Section 48" : /Đã cải thiện/)
+		.getByText(n < 2 ? "Section 48" : /I improved/)
 		.last()
 		.waitFor();
 	check(p.url());

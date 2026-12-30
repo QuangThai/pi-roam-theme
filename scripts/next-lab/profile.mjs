@@ -55,7 +55,7 @@ export async function profile(p, phase, stats, send) {
 		await p.waitForTimeout(150);
 		assert.equal(stats.requests.length, count);
 		const a = await metrics();
-		await send(p, `Độ tương phản mẫu ${n + 1}`);
+		await send(p, `Contrast sample ${n + 1}`);
 		await p.waitForFunction(() => window.sample.idleAt, null, { polling: 30, timeout: 11000 });
 		const b = await metrics();
 		await p.waitForTimeout(750);

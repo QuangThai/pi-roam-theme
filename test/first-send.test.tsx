@@ -8,7 +8,7 @@ import { FirstSend } from "../conversation/first-send.tsx";
 
 it("only echoes a cleared first draft, leaving submission, rejection and unmount to Pi", async () => {
 	const page = await pageStandIns({ builtIns: ["preferences", "transcript"] }, context);
-	const words = "Tóm tắt thay đổi";
+	const words = "Summarize the changes";
 	let sends = 0;
 	function Start() {
 		const [value, set] = useState<ComposerValue>([words]);

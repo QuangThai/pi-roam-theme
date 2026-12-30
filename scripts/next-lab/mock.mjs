@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 
-export const suggestion = "Cho tôi xem ảnh trước và sau khi sửa.";
+export const suggestion = "Show me before-and-after screenshots.";
 export async function mock() {
 	const stats = { mode: "normal", turns: 0, requests: [] };
 	const server = createServer(async (req, res) => {
@@ -42,7 +42,7 @@ export async function mock() {
 			send({
 				content:
 					mode === "long"
-						? "Cho tôi xem ảnh trước và sau khi sửa trên cả điện thoại và máy tính, kèm bảng so sánh độ tương phản giữa các phiên bản giao diện sáng và tối."
+						? "Show me before-and-after screenshots on mobile and desktop, along with a table comparing contrast in the light and dark themes."
 						: mode === "none"
 							? "NONE"
 							: mode === "bad"
@@ -57,7 +57,7 @@ export async function mock() {
 							{ length: 48 },
 							(_, i) => `### Section ${i + 1}\n\nReadability and contrast on desktop and mobile.\n\n`,
 						)
-					: ["Đã cải thiện ", "độ tương phản ", "và kiểm tra ", "trên cả hai ", "giao diện."];
+					: ["I improved ", "the contrast ", "and tested ", "both ", "themes."];
 			for (const content of answer) {
 				if (res.destroyed) return;
 				send({ content });
