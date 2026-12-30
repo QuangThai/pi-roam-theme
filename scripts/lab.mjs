@@ -21,6 +21,7 @@ const FOLDERS = [
 	"page",
 	"palettes",
 	"panes",
+	"registration",
 	"session-bar",
 	"settings",
 	"sidebar",

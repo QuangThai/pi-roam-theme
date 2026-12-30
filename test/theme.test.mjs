@@ -270,7 +270,7 @@ test("every font and size offered is one the server takes, and every setting has
 	);
 	assert.deepEqual(sizes, /TERMINAL_SIZES = \[([^\]]+)\]/.exec(type)[1].split(", "));
 	assert.match(
-		read("web.tsx"),
+		read("registration/translations.ts"),
 		/contribute\(Translations, \[\s+\.\.\.messages\.translations/,
 		"else a title shows as its key",
 	);
