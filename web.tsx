@@ -20,6 +20,7 @@ import "./styles/markdown.css";
 import "./icons/icons.css";
 import "./icons/file-icons.css";
 import "./styles/panes.css";
+import "./styles/session-info.css";
 import "./styles/settings.css";
 import "./styles/requests.css";
 import "./styles/phone.css";

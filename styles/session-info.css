@@ -1,0 +1,314 @@
+/* Pi's debug pane can be a narrow split even on a large desktop. Keep its
+   navigation independent of the viewport and of the translated tab names. */
+[data-debug-pane] {
+	container: session-info / inline-size;
+	--info-target: 2rem;
+
+	& > :first-child {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		padding: 0.375rem 0.75rem;
+		gap: 0.25rem;
+		background: var(--th-canvas);
+		border-bottom: 1px solid var(--th-edge);
+	}
+
+	& > :first-child > :first-child {
+		flex-basis: 0;
+	}
+
+	& > :first-child > :last-child {
+		margin-inline-start: auto;
+		max-inline-size: 100%;
+	}
+
+	& [data-icon-button][data-density] {
+		min-inline-size: var(--info-target);
+		min-block-size: var(--info-target);
+		margin: 0;
+	}
+	& [data-debug-conversation] {
+		max-inline-size: 8rem;
+		font-size: 0.875rem;
+		gap: 0.25rem;
+		min-block-size: var(--info-target);
+		& > :first-child {
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+	}
+	& [role="tablist"] {
+		flex-wrap: wrap;
+		gap: 0.125rem;
+		border: 0;
+	}
+
+	/* A moving underline can't follow a wrapped tab list. Mark the tab itself. */
+	& [role="tablist"] > [role="presentation"] {
+		display: none;
+	}
+
+	& [data-debug-tab] {
+		min-block-size: var(--info-target);
+		padding: 0.25rem 0.375rem;
+		border-radius: 0.5rem;
+		font-size: 0.875rem;
+		/* Changing weight on selection can reflow a translated tab at larger scales. */
+		font-weight: 600;
+		color: var(--th-muted);
+	}
+
+	& [data-debug-tab][aria-selected="true"] {
+		background: var(--th-blue-soft);
+		color: var(--th-link);
+	}
+
+	& button:focus-visible {
+		outline: 2px solid var(--th-link);
+		outline-offset: -2px;
+	}
+
+	& > :last-child {
+		padding: clamp(1rem, 3.5cqi, 1.5rem);
+		gap: 1.5rem;
+		overflow-wrap: anywhere;
+	}
+
+	& > :last-child button {
+		scroll-margin-block-start: 8rem;
+	}
+
+	& section {
+		gap: 0.625rem;
+	}
+
+	& h3 {
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		font-size: 1rem;
+		line-height: 1.4;
+		font-weight: 600;
+	}
+
+	& h3 > :not(:first-child) {
+		font-size: 0.875rem;
+		font-weight: 400;
+		color: var(--th-muted);
+	}
+
+	& p {
+		line-height: 1.625;
+	}
+
+	/* Cap the label track: a long extension key must not squeeze the value
+	   into a column a character wide. Leave IDs selectable in full. */
+	& dl {
+		grid-template-columns: min(34%, 8.75rem) minmax(0, 1fr);
+		gap: 0.5rem 1rem;
+		line-height: 1.5;
+	}
+
+	& dt {
+		min-width: 0;
+		color: var(--th-muted);
+	}
+
+	/* Keep wide usage and task tables local to their own sections. */
+	& section:has(> table) {
+		overflow-x: auto;
+		flex-shrink: 0;
+	}
+
+	& table {
+		font-size: 0.875rem;
+		line-height: 1.5;
+		overflow-wrap: normal;
+	}
+
+	& table :is(th, td) {
+		padding: 0.375rem 0.5rem;
+		border-color: var(--th-edge);
+	}
+
+	& [data-debug-conversation-row] > :nth-child(2) {
+		overflow-wrap: anywhere;
+		min-inline-size: 7ch;
+	}
+	& [data-debug-conversation-row] > :last-child {
+		white-space: normal;
+	}
+	& dd > span:only-child {
+		font-weight: 400;
+	}
+	& table td {
+		font-size: inherit;
+	}
+	& :is(dd, dt, th, td) {
+		font-variant-numeric: tabular-nums;
+	}
+
+	& table thead th {
+		white-space: normal;
+		text-wrap: balance;
+		background: var(--th-soft);
+		color: var(--th-muted);
+		font-weight: 500;
+	}
+
+	& :is([data-debug-span], button[aria-expanded]:has(> svg:first-child)) {
+		min-block-size: var(--info-target);
+		border-radius: 0.5rem;
+	}
+
+	& button[aria-expanded]:has(> svg:first-child) {
+		padding: 0.375rem 0.625rem;
+		line-height: 1.5;
+	}
+	& button[aria-expanded] > svg:first-child {
+		flex: none;
+	}
+	& button[aria-expanded="true"]:has(> svg:first-child) > span:first-of-type {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	/* Keep the cached share darker, as described in Pi's legend. */
+	& [data-debug-chart] > [title]:not([data-error]) {
+		background: var(--th-link);
+	}
+	& [data-debug-chart] > [title] > div {
+		background: color-mix(in srgb, var(--th-link) 40%, black);
+		box-shadow: inset 0 0 0 1px var(--th-link);
+	}
+
+	/* Pi's Figures: label and value spans, distinct from folds and chart bars.
+   Flex lets five metrics fill two rows rather than stranding the fifth. */
+	& section > div:has(> div:first-child > span:first-child + span:last-child),
+	& > :last-child > div:has(> div:first-child > span:first-child + span:last-child) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		& > div {
+			flex: 1 1 min(8.5rem, 47%);
+			min-inline-size: 0;
+			padding: 0.5rem 0.625rem;
+			gap: 0.25rem;
+			justify-content: space-between;
+			& > span:first-child {
+				font-size: 0.875rem;
+				line-height: 1.4;
+				color: var(--th-muted);
+			}
+			& > span:last-child {
+				font-weight: 600;
+				line-height: 1.4;
+			}
+		}
+	}
+	& [data-debug-detail] {
+		margin-inline-start: 0.5rem;
+		border-inline-start-color: var(--th-link);
+	}
+
+	& pre[data-selectable] {
+		padding: 0.75rem;
+		line-height: 1.55;
+		background: var(--th-soft);
+	}
+}
+
+@media (hover: hover) {
+	[data-debug-pane] :is([data-debug-tab]:not([aria-selected="true"]), tbody tr):hover {
+		background: var(--th-hover);
+		color: var(--th-text);
+	}
+}
+
+@media (pointer: coarse), (width < 48rem) {
+	[data-debug-pane] {
+		--info-target: 2.5rem;
+	}
+}
+
+/* Reserve the same toolbar footprint with or without a conversation picker. */
+@container session-info (width < 33rem) {
+	[data-debug-pane] > :first-child {
+		padding-inline: 0.5rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(5.375rem, 26cqi, 7rem);
+		& > :last-child {
+			flex-direction: column;
+			align-items: end;
+			gap: 0.125rem;
+		}
+		& [data-debug-conversation] {
+			max-inline-size: 100%;
+			padding-inline: 0.25rem;
+		}
+	}
+
+	[data-debug-pane] [role="tablist"] {
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+	}
+
+	[data-debug-pane] [data-debug-tab] {
+		min-width: 0;
+		padding-inline: 0.125rem;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
+@container session-info (width < 28rem) {
+	[data-debug-pane] table :is(th, td) {
+		padding-inline: 0.3125rem;
+	}
+	[data-debug-pane] table thead th {
+		font-size: 0.75rem;
+	}
+	[data-debug-pane="trace"] button[aria-expanded]:has(> svg:first-child) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 0.125rem;
+		& > span + span {
+			grid-column: 2;
+			font-size: 0.75rem;
+		}
+	}
+}
+
+@container session-info (width < 22rem) {
+	[data-debug-pane] > :last-child {
+		padding: 0.75rem;
+	}
+	[data-debug-pane] dl {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 0.125rem;
+	}
+
+	[data-debug-pane] dd + dt {
+		margin-block-start: 0.375rem;
+	}
+}
+
+@container session-info (width < 19rem) {
+	[data-debug-pane] [role="tablist"] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (width < 48rem) {
+	[data-debug-pane] :is(p, dl, button[aria-expanded]:has(> svg:first-child)) {
+		font-size: 1rem;
+		line-height: 1.5;
+	}
+}
+
+@media (forced-colors: active) {
+	[data-debug-pane] [data-debug-tab][aria-selected="true"] {
+		outline: 2px solid Highlight;
+		outline-offset: -3px;
+	}
+}
