@@ -1077,6 +1077,13 @@ body [data-quangthai-ways] button[aria-busy="true"]::before {
 	font-size: var(--semantic-typography-prose-primary-font-size);
 }
 
+/* Only the running command: 13px alongside 14px prose at the default desktop scale. */
+@media (min-width: 48rem) {
+	[data-transcript-activity]:has(> [data-transcript-working]) code[data-variant="plain"] {
+		font-size: calc(13em / 14);
+	}
+}
+
 [data-transcript-activity] > span:not([data-transcript-working]) > svg {
 	inline-size: 0.875rem;
 	block-size: 0.875rem;
