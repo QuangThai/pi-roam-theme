@@ -1,5 +1,6 @@
 // Keep a quiet lab session in the foreground. No prompts or preferences are written.
 import { chromium } from "playwright-core";
+import { labRow } from "./bench-session.mjs";
 
 const [title, count = "6", seconds = "10"] = process.argv.slice(2);
 if (!title?.trim() || !Number.isSafeInteger(+count) || +count < 1 || !(+seconds > 0 && +seconds <= 3600))
@@ -17,7 +18,7 @@ try {
 	const read = async () =>
 		Object.fromEntries((await client.send("Performance.getMetrics")).metrics.map(({ name, value }) => [name, value]));
 	await page.goto("http://127.0.0.1:8840/?app=pi.coding.app");
-	await page.locator("[data-coding-places] [data-coding-row]").filter({ hasText: title }).first().click();
+	await (await labRow(page, title)).click();
 	const transcript = page.locator("[data-coding-session] [data-transcript-scroller]").first();
 	await transcript.locator("[data-transcript-user],[data-transcript-markdown]").first().waitFor();
 	await page.mouse.move(0, 0);
