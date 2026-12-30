@@ -630,6 +630,26 @@ it("says a Slack thread's name in a sentence of Pi's, and a request to an agent 
 	assert.deepEqual(page.errors, []);
 });
 
+it("keeps Slack labels readable as cards, menus and tooltips appear and leave", async () => {
+	const name = "slack-1798084836-049499";
+	page.render(<div data-testid="labels" />);
+	const host = await page.screen.findByTestId("labels");
+	for (const markup of [
+		`<bdi>${name}</bdi>`,
+		`<div data-subagent-card="${name}"><button>${name}</button></div>`,
+		`<div data-subagents-row="${name}"><span>${name}</span></div>`,
+		`<div data-pane-pick><span>${name}</span></div>`,
+		`<div data-command-menu><div role="option"><span>${name}</span></div></div>`,
+		`<div role="presentation"><span data-side="top">${name}</span></div>`,
+	]) {
+		host.innerHTML = markup;
+		const label = page.screen.getByText(name);
+		await waitFor(() => assert.match(label.getAttribute("data-quangthai-name") ?? "", /^Slack ·/));
+		assert.equal(label.textContent, name);
+	}
+	assert.deepEqual(page.errors, []);
+});
+
 it("shares Slack headers only among sibling paragraphs and reads new paragraphs on arrival", async () => {
 	const message = (more: boolean) => (
 		<>

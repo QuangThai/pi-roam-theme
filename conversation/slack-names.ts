@@ -12,7 +12,13 @@ import { readableWords } from "./slack-words.ts";
 
 const CHIP = "[data-subagents-summary]";
 const TIP = '[role="presentation"] > [data-side]';
-const NAMES = `[data-subagent-card^="slack-"] > button, [data-subagents-row^="slack-"] span, [data-pane-pick] span, bdi, [data-command-menu] [role="option"] span, ${TIP}`;
+const CARD = '[data-subagent-card^="slack-"]';
+const ROW = '[data-subagents-row^="slack-"]';
+const PICK = "[data-pane-pick]";
+const MENU = "[data-command-menu]";
+const HOSTS = `${CARD}, ${ROW}, ${PICK}, ${MENU}`;
+const DIRECT = `bdi, ${TIP}`;
+const NAMES = `${CARD} > button, ${ROW} span, ${PICK} span, ${MENU} [role="option"] span, ${DIRECT}`;
 /** The attributes that say a name, and where what Pi wrote in them is kept. */
 const SAID = { "aria-label": "data-quangthai-label", "aria-placeholder": "data-quangthai-placeholder" } as const;
 const SAYING = Object.keys(SAID) as (keyof typeof SAID)[];
@@ -72,7 +78,9 @@ export function SlackNames() {
 			write(chip.querySelectorAll<HTMLElement>("span"));
 		};
 		const read = () => {
-			write(document.querySelectorAll<HTMLElement>(NAMES));
+			// Ordinary chats have many spans and buttons but no host for a nested Slack label.
+			// Check each batch afresh: menus and cards can mount or disappear between reads.
+			write(document.querySelectorAll<HTMLElement>(document.querySelector(HOSTS) ? NAMES : DIRECT));
 			for (const attribute of SAYING)
 				for (const element of document.querySelectorAll(`[${attribute}*="slack-"]`)) say(element);
 			for (const chip of chips) if (!chip.isConnected) chips.delete(chip);
