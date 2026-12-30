@@ -102,7 +102,10 @@ export function SlackNames() {
 			resaid.disconnect();
 			for (const attribute of SAYING)
 				for (const element of document.querySelectorAll(`[${SAID[attribute]}]`)) {
-					element.setAttribute(attribute, element.getAttribute(SAID[attribute]) ?? "");
+					// Pi may have reused the field, even before the observer gets its last turn.
+					const raw = element.getAttribute(SAID[attribute]);
+					if (raw !== null && element.getAttribute(attribute) === readableWords(raw, locale))
+						element.setAttribute(attribute, raw);
 					element.removeAttribute(SAID[attribute]);
 				}
 			for (const element of document.querySelectorAll<HTMLElement>(`[${SHOWN}]`)) clear(element);
