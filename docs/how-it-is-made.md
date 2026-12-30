@@ -6,8 +6,9 @@ At the root: what Pi and npm look for there, and what every folder uses.
 
 | File | What |
 | --- | --- |
-| `web.tsx` | Loads everything below. It replaces five parts of Pi's: the row under an answer (`AnswerFoot`), drawing Pi's own row in it and naming the languages of its code, a pane's tab (`PaneTab`), the title in the top row (`CodingScreenTitle`), Share (`SessionHere`) and a phone's tabs (`SessionStripView`). It stores the four choices of `settings/` and the two of `palettes/`, and on the device which of the sidebar's groups are folded, whether files wrap their lines, and the branch and line counts each session last showed; it sends nothing out. |
-| `server.ts` | Keeps the four settings of `settings/` and the two palettes, and puts the palettes this browser last saw on a page before its first paint. |
+| `web.tsx` | Loads global styles in cascade order and wires the web facet. |
+| `registration/` | Registers English host overrides, component replacements (including Move), composer controls, settings, page holds, commands, viewers and sidebar contributions. Add new runtime folders to `scripts/lab.mjs` too. |
+| `server.ts` | Registers eight appearance and type settings plus two palettes, and restores palette selection before first paint. |
 | `plugin.json`, `plugin.ts`, `messages.ts` | The manifest, the maker of the plugin's names, and its words. |
 
 `styles/`
